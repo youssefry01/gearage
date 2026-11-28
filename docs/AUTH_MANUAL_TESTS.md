@@ -194,3 +194,14 @@ select type, "createdAt" from security_event order by "createdAt" desc limit 6;
 10. Sign in as a SECOND person in another browser: their address book is empty and never shows the first person's.
 11. Header height: on Security at 1024, 1280 and 1440px scroll down: the side menu sits one rem under the header (no overlap, no big gap), including when you resize the window with the page scrolled.
 12. Real Brevo: no email is sent for address changes (none is planned); confirm none arrives.
+
+## 20. Sticky offsets on the catalog and product pages (M6a-1, issue 124)
+
+Needs the seeded catalog. Shipping zones have no screen yet, so this is the only visual check of M6a-1.
+
+1. `/en/c/components/cpus` at 1024, 1280 and 1440px, scroll down: the **filter rail** stays one rem under the header (no overlap, no big gap) and its last control is reachable (the rail scrolls inside itself if the window is short). **[required now]**
+2. Resize the window with the page scrolled: the rail follows the header's height (it does not jump under it). **[required now]**
+3. Open any product at 1024, 1280 and 1440px and scroll: the **gallery** never slides under the header; where the description is long enough for it to stick, it sticks one rem below the header. **[required now]**
+4. Repeat 1 and 3 in Arabic (`/ar/...`): same offsets, right-to-left layout, rail on the correct side. **[required now]**
+5. At 320px, 768px and a phone in landscape the rail and gallery are NOT sticky (normal flow) and nothing scrolls sideways. **[can wait for the pre-launch pass]**
+6. Dark and light theme: no change to colours, shadows or borders around the rail and gallery. **[can wait for the pre-launch pass]**

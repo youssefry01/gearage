@@ -66,7 +66,7 @@ const block = `${START}
 ${summary}
 
 ${data.categories.length} categories, ${data.brands.length} brands, ${data.tags.length} tags, ${Object.values(data.specDefinitions).reduce((n, d) => n + d.length, 0)} spec definitions across ${Object.keys(data.specDefinitions).length} categories.
-Data-only files (validated, inserted when their tables ship): ${governorates.length} governorates in ${shippingZones.length} shipping zones, ${promoCodes.length} sample promo codes, ${branches.length} sample branches.
+Inserted: ${governorates.length} governorates in ${shippingZones.length} shipping zones. Data-only files (validated, inserted when their tables ship): ${promoCodes.length} sample promo codes, ${branches.length} sample branches.
 
 ### Specs to verify (${flagged.length} of ${data.products.length} products flagged)
 

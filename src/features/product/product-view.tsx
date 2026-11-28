@@ -76,7 +76,7 @@ export function ProductView({ product }: { product: ProductPage }) {
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
-        <div className="lg:sticky lg:top-24">
+        <div className="lg:sticky lg:top-[calc(var(--header-sticky-h)+1rem)]">
           <ProductGallery images={product.images} title={title} />
         </div>
 

@@ -28,23 +28,26 @@ npm run db:seed        # safe to run as often as you like
 
 ## What is in `prisma/seed/`
 
-| Path                                 | Contents                                                                                    |
-| ------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `data/categories.ts`                 | The category tree (3 levels, 9 top-level; `gift-cards` is inactive and reserved for later). |
-| `data/brands.ts`, `data/tags.ts`     | Brands and editorial tags.                                                                  |
-| `data/catalog/*.ts`                  | One file per product family: its **spec definitions** and its **products** (en + ar).       |
-| `data/bundles.ts`                    | Six fixed-price bundles and the `pc-bundles` spec definitions.                              |
-| `data/shipping-zones.ts`             | 27 governorates in 6 zones, fees, delivery estimates (**data only**, see below).            |
-| `data/promo-codes.ts`                | Sample promo codes: valid, expired, usage-limited, category-restricted (**data only**).     |
-| `data/branches.ts`                   | Three fictional sample branches for the store locator (**data only**).                      |
-| `placeholders/`                      | The SVG generator (glyphs, layouts).                                                        |
-| `validate.ts`, `derive.ts`, `run.ts` | Validation, derived values (slugs, prices, storage keys), the sync itself.                  |
+| Path                                 | Contents                                                                                                        |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `data/categories.ts`                 | The category tree (3 levels, 9 top-level; `gift-cards` is inactive and reserved for later).                     |
+| `data/brands.ts`, `data/tags.ts`     | Brands and editorial tags.                                                                                      |
+| `data/catalog/*.ts`                  | One file per product family: its **spec definitions** and its **products** (en + ar).                           |
+| `data/bundles.ts`                    | Six fixed-price bundles and the `pc-bundles` spec definitions.                                                  |
+| `data/shipping-zones.ts`             | 27 governorates in 6 zones, fees, delivery estimates, free-shipping threshold (inserted since M6a-1, ADR 0030). |
+| `data/promo-codes.ts`                | Sample promo codes: valid, expired, usage-limited, category-restricted (**data only**).                         |
+| `data/branches.ts`                   | Three fictional sample branches for the store locator (**data only**).                                          |
+| `placeholders/`                      | The SVG generator (glyphs, layouts).                                                                            |
+| `validate.ts`, `derive.ts`, `run.ts` | Validation, derived values (slugs, prices, storage keys), the sync itself.                                      |
 
 ### Data-only files
 
-Shipping zones and promo codes have no tables yet (M6a), branches neither (M12). The seed **validates** these files (all 27
-governorates covered exactly once, promo dates consistent, branch coordinates inside Egypt) so they cannot rot, but does **not**
-insert them. The milestone that adds each table also adds its seed step, reading the same file.
+**Shipping zones are inserted since M6a-1** (six zones, 27 governorate links, and the StoreSetting `shipping` with the
+free-shipping threshold; ADR 0030). The seed repairs a seed-managed field that drifted but never deletes a governorate link,
+so a re-run cannot undo a later admin edit. Their governorate codes are the address book's (`fayoum`, not `faiyum`).
+Promo codes have no table yet (M6a-3) and branches neither (M12): the seed **validates** those files (promo dates consistent,
+branch coordinates inside Egypt) so they cannot rot, but does **not** insert them. The milestone that adds each table also
+adds its seed step, reading the same file. All fees, delivery times and the threshold are illustrative.
 
 ## Spec definitions and inheritance
 
@@ -114,7 +117,7 @@ The block below is generated from the data files (`npm run seed:docs`; CI fails 
 | **Total** | **79** | **6** |
 
 53 categories, 21 brands, 17 tags, 123 spec definitions across 22 categories.
-Data-only files (validated, inserted when their tables ship): 27 governorates in 6 shipping zones, 5 sample promo codes, 3 sample branches.
+Inserted: 27 governorates in 6 shipping zones. Data-only files (validated, inserted when their tables ship): 5 sample promo codes, 3 sample branches.
 
 ### Specs to verify (56 of 79 products flagged)
 

@@ -8,6 +8,14 @@ import { fetchAvailability } from "@/server/repositories/catalog.repository";
 import { LocalStorageProvider } from "@/server/storage/local";
 import { loadSeedData } from "../../prisma/seed/data";
 import { changesIn, runSeed, type SeedReport } from "../../prisma/seed/run";
+import { GOVERNORATE_CODES } from "@/domain/egypt-governorates";
+import { fromPounds } from "@/domain/money";
+import {
+  findUncoveredGovernorates,
+  getShippingSettings,
+  quoteShippingFor,
+} from "@/server/services/shipping.service";
+import { freeShippingThresholdEgp, shippingZones } from "../../prisma/seed/data/shipping-zones";
 import { db, resetData } from "./helpers";
 
 const data = loadSeedData();
@@ -100,7 +108,7 @@ describe("seed: idempotency", () => {
 });
 
 describe("seed: catalog data only", () => {
-  it("writes only catalog tables (no users, orders, reviews or settings)", async () => {
+  it("writes only catalog and store-configuration tables (no users, orders or reviews; the one setting is shipping)", async () => {
     const snap = await snapshot();
     const filled = Object.entries(snap)
       .filter(([, rows]) => rows.length > 0)
@@ -118,11 +126,15 @@ describe("seed: catalog data only", () => {
         "product_search", // derived: the search triggers build it from the catalog rows above
         "product_tag",
         "search_vocab", // derived, same
+        "shipping_zone", // store configuration since M6a-1 (illustrative fees)
+        "shipping_zone_governorate",
         "showcase_block",
         "spec_definition",
+        "store_setting",
         "tag",
       ].sort(),
     );
+    expect((await db().storeSetting.findMany()).map((r) => r.key)).toEqual(["shipping"]);
   });
 
   it("writes one RECEIVED adjustment per in-stock product and none for out-of-stock ones", async () => {
@@ -248,5 +260,48 @@ describe("seed: nothing crosses a bundle part boundary by accident", () => {
     pick("CASE-LIANLI-LANCOOL-216", "case");
     pick("COOL-NOCTUA-NH-D15", "cooler");
     expect(analyzeBuild(parts).compatible).toBe(true);
+  });
+});
+
+describe("seed: shipping zones and the free-shipping setting (M6a-1)", () => {
+  it("covers all 27 address-book governorates with active zones, each exactly once", async () => {
+    expect(first.entities.shippingZones.created).toBeGreaterThan(0);
+    expect(await findUncoveredGovernorates()).toEqual([]);
+    expect(await db().shippingZoneGovernorate.count()).toBe(GOVERNORATE_CODES.length);
+    expect(await db().shippingZone.count()).toBe(shippingZones.length);
+  });
+
+  it('stores fees in piastres and the threshold as the "shipping" setting', async () => {
+    const cairo = await db().shippingZone.findUniqueOrThrow({ where: { code: "greater-cairo" } });
+    const seeded = shippingZones.find((z) => z.code === "greater-cairo")!;
+    expect(cairo.fee).toBe(fromPounds(seeded.feeEgp));
+    expect(await getShippingSettings()).toEqual({
+      freeShippingThreshold: fromPounds(freeShippingThresholdEgp),
+    });
+  });
+
+  it("quotes every governorate, including Fayoum (the code the address book uses)", async () => {
+    for (const code of GOVERNORATE_CODES) {
+      const quote = await quoteShippingFor(code, fromPounds(1000));
+      expect(quote.status, code).toBe("ok");
+    }
+  });
+
+  it("a re-run neither rewrites zones nor undoes an edit made after seeding", async () => {
+    const zone = await db().shippingZone.findUniqueOrThrow({ where: { code: "greater-cairo" } });
+    const before = zone.updatedAt.getTime();
+    expect(changesIn(await runSeed({ storage }))).toBe(0);
+    expect(
+      (
+        await db().shippingZone.findUniqueOrThrow({ where: { code: "greater-cairo" } })
+      ).updatedAt.getTime(),
+    ).toBe(before);
+    // A seed-managed field that drifted is repaired (like products); links are never deleted.
+    await db().shippingZone.update({ where: { code: "greater-cairo" }, data: { fee: 1 } });
+    const report = await runSeed({ storage });
+    expect(report.entities.shippingZones.updated).toBe(1);
+    expect(
+      (await db().shippingZone.findUniqueOrThrow({ where: { code: "greater-cairo" } })).fee,
+    ).toBe(zone.fee);
   });
 });

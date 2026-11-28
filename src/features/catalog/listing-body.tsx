@@ -55,7 +55,7 @@ export function ListingBody({
     <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
       <aside
         aria-labelledby="filters-heading"
-        className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:pe-2"
+        className="hidden lg:sticky lg:top-[calc(var(--header-sticky-h)+1rem)] lg:block lg:max-h-[calc(100dvh-var(--header-sticky-h)-2rem)] lg:overflow-y-auto lg:pe-2"
       >
         <h2 id="filters-heading" className="text-heading mb-1 font-semibold">
           {t("filters")}

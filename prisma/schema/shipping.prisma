@@ -1,0 +1,35 @@
+// Shipping zones (M6a-1, ADR 0030). A zone is a group of governorates that share one flat delivery fee and one delivery
+// estimate. Every governorate belongs to AT MOST one zone (the governorate code is the primary key of the link table, so
+// the database refuses a second zone). A governorate with no active zone is "not deliverable" and checkout says so.
+// Money is integer piastres. The free-shipping threshold is NOT here: it is one store-wide StoreSetting ("shipping").
+// Timestamps are set by code (HANDOFF "Time zones").
+
+model ShippingZone {
+  id           String                    @id @default(uuid(7)) @db.Uuid
+  /// Stable machine key (`greater-cairo`).
+  code         String                    @unique
+  nameEn       String
+  nameAr       String
+  /// Flat delivery fee in piastres. 0 is allowed (a free zone).
+  fee          Int
+  /// Delivery estimate in WORKING days (no calendar dates: holidays are not modelled).
+  etaMinDays   Int
+  etaMaxDays   Int
+  isActive     Boolean                   @default(true)
+  sortOrder    Int                       @default(0)
+  governorates ShippingZoneGovernorate[]
+  createdAt    DateTime
+  updatedAt    DateTime
+
+  @@map("shipping_zone")
+}
+
+model ShippingZoneGovernorate {
+  /// Governorate code from `src/domain/egypt-governorates.ts` (same codes as `address.governorate`).
+  governorate String       @id
+  zoneId      String       @db.Uuid
+  zone        ShippingZone @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+
+  @@index([zoneId])
+  @@map("shipping_zone_governorate")
+}

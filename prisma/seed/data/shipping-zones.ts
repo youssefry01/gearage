@@ -1,9 +1,10 @@
 /**
- * Shipping zones by governorate: DATA ONLY. The tables that store them arrive in M6a (shipping zones and fees), so the
- * seed validates this file but does not insert it yet. Fees, delivery times and the free-shipping threshold are
- * ILLUSTRATIVE and must be confirmed with the delivery partner before launch (HANDOFF known issue 20: no delivery
- * claim is shown to shoppers until the owner confirms them).
+ * Shipping zones by governorate (inserted by the seed since M6a-1, ADR 0030). Fees, delivery times and the
+ * free-shipping threshold are ILLUSTRATIVE and must be confirmed with the delivery partner before launch (HANDOFF
+ * known issue 20 and launch blocker 2: no delivery claim is shown to shoppers until the owner confirms them). The
+ * governorate codes are the address book's (`src/domain/egypt-governorates.ts`); a test proves every one is covered.
  */
+import { GOVERNORATES } from "@/domain/egypt-governorates";
 import type { Localized } from "../types";
 import { t } from "./helpers";
 
@@ -18,36 +19,11 @@ export type SeedShippingZone = {
   etaDays: { min: number; max: number };
 };
 
-/** The 27 governorates of Egypt. */
-export const governorates: readonly SeedGovernorate[] = [
-  { code: "cairo", name: t("Cairo", "القاهرة") },
-  { code: "giza", name: t("Giza", "الجيزة") },
-  { code: "alexandria", name: t("Alexandria", "الإسكندرية") },
-  { code: "qalyubia", name: t("Qalyubia", "القليوبية") },
-  { code: "port-said", name: t("Port Said", "بورسعيد") },
-  { code: "suez", name: t("Suez", "السويس") },
-  { code: "dakahlia", name: t("Dakahlia", "الدقهلية") },
-  { code: "sharqia", name: t("Sharqia", "الشرقية") },
-  { code: "gharbia", name: t("Gharbia", "الغربية") },
-  { code: "monufia", name: t("Monufia", "المنوفية") },
-  { code: "kafr-el-sheikh", name: t("Kafr El Sheikh", "كفر الشيخ") },
-  { code: "beheira", name: t("Beheira", "البحيرة") },
-  { code: "ismailia", name: t("Ismailia", "الإسماعيلية") },
-  { code: "damietta", name: t("Damietta", "دمياط") },
-  { code: "faiyum", name: t("Faiyum", "الفيوم") },
-  { code: "beni-suef", name: t("Beni Suef", "بني سويف") },
-  { code: "minya", name: t("Minya", "المنيا") },
-  { code: "asyut", name: t("Asyut", "أسيوط") },
-  { code: "sohag", name: t("Sohag", "سوهاج") },
-  { code: "qena", name: t("Qena", "قنا") },
-  { code: "luxor", name: t("Luxor", "الأقصر") },
-  { code: "aswan", name: t("Aswan", "أسوان") },
-  { code: "red-sea", name: t("Red Sea", "البحر الأحمر") },
-  { code: "new-valley", name: t("New Valley", "الوادي الجديد") },
-  { code: "matrouh", name: t("Matrouh", "مطروح") },
-  { code: "north-sinai", name: t("North Sinai", "شمال سيناء") },
-  { code: "south-sinai", name: t("South Sinai", "جنوب سيناء") },
-];
+/** The 27 governorates of Egypt: the address book's list (one source of truth, so the codes can never drift apart). */
+export const governorates: readonly SeedGovernorate[] = GOVERNORATES.map((g) => ({
+  code: g.code,
+  name: t(g.en, g.ar),
+}));
 
 export const shippingZones: readonly SeedShippingZone[] = [
   {
@@ -89,7 +65,7 @@ export const shippingZones: readonly SeedShippingZone[] = [
   {
     code: "upper-egypt",
     name: t("Upper Egypt", "الصعيد"),
-    governorates: ["faiyum", "beni-suef", "minya", "asyut", "sohag", "qena", "luxor", "aswan"],
+    governorates: ["fayoum", "beni-suef", "minya", "asyut", "sohag", "qena", "luxor", "aswan"],
     feeEgp: 110,
     etaDays: { min: 3, max: 5 },
   },
@@ -102,5 +78,5 @@ export const shippingZones: readonly SeedShippingZone[] = [
   },
 ];
 
-/** Orders at or above this amount ship free (illustrative, whole EGP). Becomes a StoreSetting in M6a. */
+/** Orders at or above this amount ship free (illustrative, whole EGP). Stored as the StoreSetting "shipping" by the seed (M6a-1). */
 export const freeShippingThresholdEgp = 5000;

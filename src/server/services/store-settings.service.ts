@@ -32,7 +32,11 @@ export function resetStoreSettingsWarningsForTests(): void {
  * falls back to `fallback` so pages keep rendering (the DB is not required to boot). No DATABASE_URL at all (CI builds)
  * is an expected state and falls back quietly.
  */
-async function readValidated<T>(key: string, schema: ZodType<T>, fallback: T): Promise<T> {
+export async function readValidatedSetting<T>(
+  key: string,
+  schema: ZodType<T>,
+  fallback: T,
+): Promise<T> {
   if (!process.env.DATABASE_URL) {
     logger.debug("store_setting_skipped_no_database", { setting: key });
     return fallback;
@@ -55,8 +59,8 @@ async function readValidated<T>(key: string, schema: ZodType<T>, fallback: T): P
 
 /** Contact and social details for footer, contact page, emails and JSON-LD. */
 export const getContactSettings = (): Promise<ContactSettings> =>
-  readValidated(CONTACT_SETTINGS_KEY, contactSettingsSchema, defaultContactSettings);
+  readValidatedSetting(CONTACT_SETTINGS_KEY, contactSettingsSchema, defaultContactSettings);
 
 /** Top-bar information lines. Empty (neutral) until the owner configures them. */
 export const getTopBarSettings = (): Promise<TopBarSettings> =>
-  readValidated(TOP_BAR_SETTINGS_KEY, topBarSettingsSchema, defaultTopBarSettings);
+  readValidatedSetting(TOP_BAR_SETTINGS_KEY, topBarSettingsSchema, defaultTopBarSettings);

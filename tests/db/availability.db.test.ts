@@ -20,6 +20,10 @@ function mulberry32(seed: number) {
   };
 }
 
+// The two PROPERTY tests reset and rebuild the database once per trial, so their run time grows with the machine's disk
+// and CPU load (about 30 s on a busy Windows PostgreSQL, right at the 30 s default). A generous bound keeps them stable.
+const PROPERTY_TEST_TIMEOUT_MS = 120_000;
+
 describe("product_availability: physical products", () => {
   it("is stock on hand minus ACTIVE, unexpired reservations", async () => {
     const p = await makeProduct({ onHand: 10 });
@@ -92,52 +96,56 @@ describe("product_availability: bundles are derived, never stored", () => {
     const empty = await makeBundle({ components: [] });
     expect(await availability(empty.id)).toBe(0);
   });
-  it("PROPERTY: always equals the TypeScript bundleMaxSellable on random data", async () => {
-    const rnd = mulberry32(77);
-    for (let trial = 0; trial < 25; trial++) {
-      await resetData();
-      const parts: {
-        p: Awaited<ReturnType<typeof makeProduct>>;
-        quantity: number;
-        onHand: number;
-        status: "ACTIVE" | "ARCHIVED";
-      }[] = [];
-      for (let i = 0, n = 1 + Math.floor(rnd() * 4); i < n; i++) {
-        const onHand = Math.floor(rnd() * 20);
-        const status = rnd() < 0.15 ? ("ARCHIVED" as const) : ("ACTIVE" as const);
-        const p = await makeProduct({ onHand, status });
-        const reserved = Math.floor(rnd() * 6);
-        if (reserved > 0)
-          await makeReservation({
-            productId: p.id,
-            quantity: reserved,
-            expiresInMs: rnd() < 0.3 ? -1000 : 600_000,
-          });
-        parts.push({ p, quantity: 1 + Math.floor(rnd() * 3), onHand, status });
-      }
-      const bundle = await makeBundle({
-        components: parts.map((x) => ({ product: x.p, quantity: x.quantity })),
-      });
-      // independent TypeScript computation from the raw facts
-      const map = new Map<string, { available: number; sellable: boolean }>();
-      for (const x of parts) {
-        const held = (
-          await db().stockReservation.findMany({
-            where: { productId: x.p.id, status: "ACTIVE", expiresAt: { gt: new Date() } },
-          })
-        ).reduce((s, r) => s + r.quantity, 0);
-        map.set(x.p.id, {
-          available: Math.max(x.onHand - held, 0),
-          sellable: x.status === "ACTIVE",
+  it(
+    "PROPERTY: always equals the TypeScript bundleMaxSellable on random data",
+    async () => {
+      const rnd = mulberry32(77);
+      for (let trial = 0; trial < 25; trial++) {
+        await resetData();
+        const parts: {
+          p: Awaited<ReturnType<typeof makeProduct>>;
+          quantity: number;
+          onHand: number;
+          status: "ACTIVE" | "ARCHIVED";
+        }[] = [];
+        for (let i = 0, n = 1 + Math.floor(rnd() * 4); i < n; i++) {
+          const onHand = Math.floor(rnd() * 20);
+          const status = rnd() < 0.15 ? ("ARCHIVED" as const) : ("ACTIVE" as const);
+          const p = await makeProduct({ onHand, status });
+          const reserved = Math.floor(rnd() * 6);
+          if (reserved > 0)
+            await makeReservation({
+              productId: p.id,
+              quantity: reserved,
+              expiresInMs: rnd() < 0.3 ? -1000 : 600_000,
+            });
+          parts.push({ p, quantity: 1 + Math.floor(rnd() * 3), onHand, status });
+        }
+        const bundle = await makeBundle({
+          components: parts.map((x) => ({ product: x.p, quantity: x.quantity })),
         });
+        // independent TypeScript computation from the raw facts
+        const map = new Map<string, { available: number; sellable: boolean }>();
+        for (const x of parts) {
+          const held = (
+            await db().stockReservation.findMany({
+              where: { productId: x.p.id, status: "ACTIVE", expiresAt: { gt: new Date() } },
+            })
+          ).reduce((s, r) => s + r.quantity, 0);
+          map.set(x.p.id, {
+            available: Math.max(x.onHand - held, 0),
+            sellable: x.status === "ACTIVE",
+          });
+        }
+        const expected = bundleMaxSellable(
+          parts.map((x) => ({ componentId: x.p.id, quantity: x.quantity })),
+          map,
+        );
+        expect(await availability(bundle.id), `trial ${trial}`).toBe(expected);
       }
-      const expected = bundleMaxSellable(
-        parts.map((x) => ({ componentId: x.p.id, quantity: x.quantity })),
-        map,
-      );
-      expect(await availability(bundle.id), `trial ${trial}`).toBe(expected);
-    }
-  });
+    },
+    PROPERTY_TEST_TIMEOUT_MS,
+  );
 });
 
 describe("product_availability does not depend on the session time zone", () => {
@@ -201,51 +209,59 @@ describe("product_pricing", () => {
       [g.id]: 500_00,
     });
   });
-  it("PROPERTY: always equals the TypeScript quoteBundle (including half-piastre rounding)", async () => {
-    const rnd = mulberry32(2026);
-    for (let trial = 0; trial < 40; trial++) {
-      await resetData();
-      const comps: {
-        p: Awaited<ReturnType<typeof makeProduct>>;
-        price: number;
-        quantity: number;
-      }[] = [];
-      for (let i = 0, n = 1 + Math.floor(rnd() * 4); i < n; i++) {
-        const price = Math.floor(rnd() * 5_000_00) + (rnd() < 0.5 ? 1 : 0); // odd piastres force rounding
-        comps.push({ p: await makeProduct({ price }), price, quantity: 1 + Math.floor(rnd() * 3) });
+  it(
+    "PROPERTY: always equals the TypeScript quoteBundle (including half-piastre rounding)",
+    async () => {
+      const rnd = mulberry32(2026);
+      for (let trial = 0; trial < 40; trial++) {
+        await resetData();
+        const comps: {
+          p: Awaited<ReturnType<typeof makeProduct>>;
+          price: number;
+          quantity: number;
+        }[] = [];
+        for (let i = 0, n = 1 + Math.floor(rnd() * 4); i < n; i++) {
+          const price = Math.floor(rnd() * 5_000_00) + (rnd() < 0.5 ? 1 : 0); // odd piastres force rounding
+          comps.push({
+            p: await makeProduct({ price }),
+            price,
+            quantity: 1 + Math.floor(rnd() * 3),
+          });
+        }
+        const kind = Math.floor(rnd() * 3);
+        const pricing: BundlePricing =
+          kind === 0
+            ? { mode: "FIXED", price: Math.floor(rnd() * 9_000_00) }
+            : kind === 1
+              ? {
+                  mode: "DISCOUNT_PERCENT",
+                  bps: [0, 1, 50, 333, 5000, 9999, 10_000][Math.floor(rnd() * 7)] ?? 0,
+                }
+              : { mode: "DISCOUNT_FIXED", amount: Math.floor(rnd() * 9_000_00) };
+        const bundle = await makeBundle({
+          components: comps.map((c) => ({ product: c.p, quantity: c.quantity })),
+          mode: pricing.mode,
+          ...(pricing.mode === "FIXED"
+            ? { price: pricing.price }
+            : pricing.mode === "DISCOUNT_PERCENT"
+              ? { bps: pricing.bps }
+              : { amount: pricing.amount }),
+        });
+        const expected = quoteBundle(
+          pricing,
+          comps.map((c) => ({ productId: c.p.id, quantity: c.quantity, unitPrice: c.price })),
+        );
+        const row = (
+          await db().$queryRaw<
+            { p: number; t: number }[]
+          >`SELECT "effectivePrice"::int AS p, "listTotal"::int AS t FROM "product_pricing" WHERE "productId" = ${bundle.id}::uuid`
+        )[0];
+        expect({ p: row?.p, t: row?.t }, `trial ${trial} ${JSON.stringify(pricing)}`).toEqual({
+          p: expected.price,
+          t: expected.listTotal,
+        });
       }
-      const kind = Math.floor(rnd() * 3);
-      const pricing: BundlePricing =
-        kind === 0
-          ? { mode: "FIXED", price: Math.floor(rnd() * 9_000_00) }
-          : kind === 1
-            ? {
-                mode: "DISCOUNT_PERCENT",
-                bps: [0, 1, 50, 333, 5000, 9999, 10_000][Math.floor(rnd() * 7)] ?? 0,
-              }
-            : { mode: "DISCOUNT_FIXED", amount: Math.floor(rnd() * 9_000_00) };
-      const bundle = await makeBundle({
-        components: comps.map((c) => ({ product: c.p, quantity: c.quantity })),
-        mode: pricing.mode,
-        ...(pricing.mode === "FIXED"
-          ? { price: pricing.price }
-          : pricing.mode === "DISCOUNT_PERCENT"
-            ? { bps: pricing.bps }
-            : { amount: pricing.amount }),
-      });
-      const expected = quoteBundle(
-        pricing,
-        comps.map((c) => ({ productId: c.p.id, quantity: c.quantity, unitPrice: c.price })),
-      );
-      const row = (
-        await db().$queryRaw<
-          { p: number; t: number }[]
-        >`SELECT "effectivePrice"::int AS p, "listTotal"::int AS t FROM "product_pricing" WHERE "productId" = ${bundle.id}::uuid`
-      )[0];
-      expect({ p: row?.p, t: row?.t }, `trial ${trial} ${JSON.stringify(pricing)}`).toEqual({
-        p: expected.price,
-        t: expected.listTotal,
-      });
-    }
-  });
+    },
+    PROPERTY_TEST_TIMEOUT_MS,
+  );
 });

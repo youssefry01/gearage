@@ -1029,11 +1029,11 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | governorate: sharqia | Sharqia | الشرقية |
 | governorate: gharbia | Gharbia | الغربية |
 | governorate: monufia | Monufia | المنوفية |
-| governorate: kafr-el-sheikh | Kafr El Sheikh | كفر الشيخ |
 | governorate: beheira | Beheira | البحيرة |
-| governorate: ismailia | Ismailia | الإسماعيلية |
+| governorate: kafr-el-sheikh | Kafr El Sheikh | كفر الشيخ |
 | governorate: damietta | Damietta | دمياط |
-| governorate: faiyum | Faiyum | الفيوم |
+| governorate: ismailia | Ismailia | الإسماعيلية |
+| governorate: fayoum | Fayoum | الفيوم |
 | governorate: beni-suef | Beni Suef | بني سويف |
 | governorate: minya | Minya | المنيا |
 | governorate: asyut | Asyut | أسيوط |

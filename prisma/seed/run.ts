@@ -20,9 +20,11 @@ import {
 } from "./derive";
 import { allPlaceholderAssets, PRODUCT_IMAGE_COUNT } from "./placeholders";
 import type { Localized, SeedBundle, SeedProduct, ShowcaseSeed } from "./types";
+import { freeShippingThresholdEgp, shippingZones } from "./data/shipping-zones";
 import { assertValidSeedData } from "./validate";
 import { fromPounds } from "@/domain/money";
 import { resolveSpecDefinitions } from "@/domain/specs";
+import { SHIPPING_SETTINGS_KEY } from "@/domain/shipping";
 
 export type Counts = { created: number; updated: number; unchanged: number };
 const ENTITIES = [
@@ -37,6 +39,8 @@ const ENTITIES = [
   "showcaseBlocks",
   "bundleItems",
   "inventory",
+  "shippingZones",
+  "settings",
 ] as const;
 export type SeedEntity = (typeof ENTITIES)[number];
 export type SeedReport = { entities: Record<SeedEntity, Counts>; assetsWritten: number };
@@ -498,6 +502,75 @@ async function syncBundle(ctx: Ctx, b: SeedBundle) {
  * changes nothing (same ids, same updatedAt). Stock and the view/sold counters are set when a row is created and never
  * touched again. The seed only adds and updates, it never deletes. Catalog data only: no users, orders or reviews.
  */
+
+/** Fixed creation time of seeded zones, so a re-run never has a reason to rewrite them. */
+const SHIPPING_SEED_CREATED_AT = new Date("2026-01-01T00:00:00Z");
+
+/**
+ * Shipping zones, their governorate links and the free-shipping setting (M6a-1). Idempotent like every sync here: a row
+ * that already matches is left alone. Values are ILLUSTRATIVE (see data/shipping-zones.ts). Links are only created or
+ * moved, never deleted, so a re-run cannot undo a zone edited later in the admin.
+ */
+async function syncShipping({ tx, report }: Ctx) {
+  for (const [index, z] of shippingZones.entries()) {
+    const desired = {
+      nameEn: z.name.en,
+      nameAr: z.name.ar,
+      fee: fromPounds(z.feeEgp),
+      etaMinDays: z.etaDays.min,
+      etaMaxDays: z.etaDays.max,
+      isActive: true,
+      sortOrder: index,
+    };
+    const existing = await tx.shippingZone.findUnique({ where: { code: z.code } });
+    let zoneId: string;
+    if (!existing) {
+      const now = new Date();
+      const created = await tx.shippingZone.create({
+        data: { code: z.code, ...desired, createdAt: SHIPPING_SEED_CREATED_AT, updatedAt: now },
+      });
+      zoneId = created.id;
+      count(report, "shippingZones", "created");
+    } else {
+      zoneId = existing.id;
+      if (matches(existing, desired)) count(report, "shippingZones", "unchanged");
+      else {
+        await tx.shippingZone.update({
+          where: { id: existing.id },
+          data: { ...desired, updatedAt: new Date() },
+        });
+        count(report, "shippingZones", "updated");
+      }
+    }
+    for (const governorate of z.governorates) {
+      const link = await tx.shippingZoneGovernorate.findUnique({ where: { governorate } });
+      if (!link) {
+        await tx.shippingZoneGovernorate.create({ data: { governorate, zoneId } });
+        count(report, "shippingZones", "created");
+      } else if (link.zoneId !== zoneId) {
+        await tx.shippingZoneGovernorate.update({ where: { governorate }, data: { zoneId } });
+        count(report, "shippingZones", "updated");
+      } else count(report, "shippingZones", "unchanged");
+    }
+  }
+
+  const value = { freeShippingThreshold: fromPounds(freeShippingThresholdEgp) };
+  const setting = await tx.storeSetting.findUnique({ where: { key: SHIPPING_SETTINGS_KEY } });
+  if (!setting) {
+    await tx.storeSetting.create({
+      data: { key: SHIPPING_SETTINGS_KEY, value, updatedAt: new Date() },
+    });
+    count(report, "settings", "created");
+  } else if (isDeepStrictEqual(setting.value, value)) count(report, "settings", "unchanged");
+  else {
+    await tx.storeSetting.update({
+      where: { key: SHIPPING_SETTINGS_KEY },
+      data: { value, updatedAt: new Date() },
+    });
+    count(report, "settings", "updated");
+  }
+}
+
 export async function runSeed(options: SeedOptions): Promise<SeedReport> {
   assertLocalDatabaseForSeed(options.env ?? process.env);
   const data = options.data ?? loadSeedData();
@@ -530,6 +603,7 @@ export async function runSeed(options: SeedOptions): Promise<SeedReport> {
     await syncTags(ctx);
     for (const p of data.products) await syncPhysical(ctx, p);
     for (const b of data.bundles) await syncBundle(ctx, b);
+    await syncShipping(ctx);
   }, TX_OPTIONS);
 
   return report;
