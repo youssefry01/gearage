@@ -124,7 +124,15 @@ test.describe("cart badge", () => {
       await page.addInitScript(() =>
         localStorage.setItem(
           "cart",
-          JSON.stringify({ state: { lines: { a: 2, b: 1 } }, version: 1 }),
+          JSON.stringify({
+            state: {
+              lines: {
+                "00000000-0000-4000-8000-00000000000a": 2,
+                "00000000-0000-4000-8000-00000000000b": 1,
+              },
+            },
+            version: 2,
+          }),
         ),
       );
       await page.goto(`/${locale}`);
@@ -135,9 +143,13 @@ test.describe("cart badge", () => {
   test("no badge when the cart is empty, and 99+ is capped", async ({ page }) => {
     await page.goto("/en");
     await expect(page.getByTestId("cart-badge")).toHaveCount(0);
-    await page.evaluate(() =>
-      localStorage.setItem("cart", JSON.stringify({ state: { lines: { a: 250 } }, version: 1 })),
-    );
+    // Eleven lines of ten: a line is capped at 10 units, so the count only passes 99 with many lines.
+    await page.evaluate(() => {
+      const lines: Record<string, number> = {};
+      for (let i = 0; i < 11; i += 1)
+        lines[`00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`] = 10;
+      localStorage.setItem("cart", JSON.stringify({ state: { lines }, version: 2 }));
+    });
     await page.reload();
     await expect(page.getByTestId("cart-badge")).toHaveText("99+");
   });

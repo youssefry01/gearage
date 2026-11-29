@@ -43,6 +43,8 @@ model User {
   emailChangeRequest EmailChangeRequest?
   emailChangeReverts EmailChangeRevert[]
   addresses          Address[]
+  /// The signed-in cart (M6a-2): at most one per person.
+  cart               Cart?
 
   @@map("user")
 }

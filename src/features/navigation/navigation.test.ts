@@ -18,8 +18,8 @@ describe("route registry", () => {
     for (const p of paths) expect(p.startsWith("/")).toBe(true);
   });
   it("resolves placeholder paths with or without slashes, never home", () => {
-    expect(routeKeyForPath("/cart")).toBe("cart");
-    expect(routeKeyForPath("cart/")).toBe("cart");
+    expect(routeKeyForPath("/wishlist")).toBe("wishlist");
+    expect(routeKeyForPath("wishlist/")).toBe("wishlist");
     expect(routeKeyForPath("/shipping-delivery")).toBe("shipping");
     expect(routeKeyForPath("/")).toBeUndefined();
     expect(routeKeyForPath("/nope")).toBeUndefined();

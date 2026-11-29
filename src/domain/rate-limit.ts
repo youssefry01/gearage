@@ -59,6 +59,13 @@ export const policies = {
   // script holding a session cannot churn rows; reads are free. Counted before any work.
   addressWriteUser: policy("auth.address.write.user", 60, 60 * 60, "closed"),
   emailChangeRevertIp: policy("auth.email.change.revert.ip", 10, 15 * 60, "closed"),
+  // The cart (M6a-2, ADR 0031). A cart is not a security boundary, so all of these fail OPEN: a down counter store must
+  // not stop someone from shopping. Reads and the Server Actions are limited per IP; writes also per signed-in account
+  // so a script holding a session cannot churn rows (the cart holds at most 50 lines, but add/remove loops are cheap).
+  cartRead: policy("cart.read.ip", 120, 60, "open"),
+  cartWriteIp: policy("cart.write.ip", 120, 60, "open"),
+  cartWriteUser: policy("cart.write.user", 300, 60 * 60, "open"),
+  cartMergeUser: policy("cart.merge.user", 20, 60 * 60, "open"),
 } as const;
 
 export type LimitResult = {

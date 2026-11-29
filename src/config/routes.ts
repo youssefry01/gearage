@@ -58,6 +58,7 @@ const REAL_PAGES: ReadonlySet<RouteKey> = new Set<RouteKey>([
   "search",
   "deals",
   "compare",
+  "cart",
   "account",
   "login",
   "register",

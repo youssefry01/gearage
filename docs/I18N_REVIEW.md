@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-1185 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
+1244 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 The owner plans one native-review pass once more copy exists.
 
@@ -274,6 +274,9 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Product.perBundle | × {count} | × {count} |
 | messages: Product.cartMax | You already have the maximum of {max} in your cart. | لديك بالفعل الحد الأقصى ({max}) في سلتك. |
 | messages: Product.saving | You save | توفّر |
+| messages: Product.cartUnavailable | Sorry, this product is not available right now. | عذرًا، هذا المنتج غير متاح حاليًا. |
+| messages: Product.cartFull | Your cart is full. Remove an item before adding another. | سلتك ممتلئة. أزل منتجًا قبل إضافة منتج آخر. |
+| messages: Product.cartError | We could not add this to your cart. Please try again. | تعذّرت إضافة المنتج إلى سلتك. حاول مرة أخرى. |
 | messages: Compatibility.ok | All parts verified compatible | تم التحقق من توافق جميع القطع |
 | messages: Compatibility.notes | Compatible, with notes | متوافقة مع ملاحظات |
 | messages: Compatibility.problem | Compatibility problem | مشكلة في التوافق |
@@ -390,6 +393,62 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: RecentlyViewed.lead | Products you looked at on this device. | المنتجات التي تصفّحتها على هذا الجهاز. |
 | messages: RecentlyViewed.clear | Clear history | مسح السجل |
 | messages: RecentlyViewed.clearLabel | Clear recently viewed products | مسح المنتجات التي شوهدت مؤخرًا |
+| messages: Cart.title | Your cart | سلة التسوق |
+| messages: Cart.metaDescription | Review the items in your cart, see what is available and estimate delivery. | راجع المنتجات في سلتك، وتعرّف على المتاح منها، وقدّر تكلفة التوصيل. |
+| messages: Cart.loading | Loading your cart | جارٍ تحميل سلتك |
+| messages: Cart.loadError | We could not load your cart. | تعذّر تحميل سلتك. |
+| messages: Cart.retry | Try again | حاول مرة أخرى |
+| messages: Cart.emptyTitle | Your cart is empty | سلتك فارغة |
+| messages: Cart.emptyBody | Add something from the catalog and it will show up here. | أضف منتجًا من الكتالوج وسيظهر هنا. |
+| messages: Cart.continueShopping | Continue shopping | متابعة التسوق |
+| messages: Cart.itemsHeading | Items in your cart | المنتجات في سلتك |
+| messages: Cart.bundle | PC bundle | تجميعة كمبيوتر |
+| messages: Cart.remove | Remove | إزالة |
+| messages: Cart.removeLabel | Remove {title} from your cart | إزالة {title} من سلتك |
+| messages: Cart.quantity | Quantity | الكمية |
+| messages: Cart.quantityFor | Quantity for {title} | الكمية لـ {title} |
+| messages: Cart.each | {price} each | {price} للقطعة |
+| messages: Cart.was | Was {price} | كان {price} |
+| messages: Cart.lineTotal | Line total | إجمالي المنتج |
+| messages: Cart.lowStock | {count, plural, one {Only # left} other {Only # left}} | {count, plural, one {متبقي واحد فقط} two {متبقي اثنان فقط} few {متبقي # فقط} many {متبقي # فقط} other {متبقي # فقط}} |
+| messages: Cart.noteUnavailable | This product is no longer available. It is not included in your total. | لم يعد هذا المنتج متاحًا، ولا يدخل في إجمالي طلبك. |
+| messages: Cart.noteOutOfStock | Out of stock right now. It is not included in your total. | غير متوفر حاليًا، ولا يدخل في إجمالي طلبك. |
+| messages: Cart.noteReduced | {available, plural, one {Only # is available} other {Only # are available}}, so we reduced the quantity from {requested} to {quantity}. | {available, plural, one {المتاح واحد فقط} two {المتاح اثنان فقط} few {المتاح # فقط} many {المتاح # فقط} other {المتاح # فقط}}، لذلك خفّضنا الكمية من {requested} إلى {quantity}. |
+| messages: Cart.notePrice | The price changed from {from} to {to}. Your total uses the new price. | تغيّر السعر من {from} إلى {to}. يعتمد إجمالي طلبك على السعر الجديد. |
+| messages: Cart.gotIt | Got it | تم |
+| messages: Cart.gotItLabel | Got it, {title} | تم، {title} |
+| messages: Cart.notesSummary | Some items changed since you added them. Check the notes below. | تغيّرت بعض المنتجات منذ أضفتها. راجع الملاحظات أدناه. |
+| messages: Cart.mergeNotice | We added the items you picked before signing in to your cart. | أضفنا إلى سلتك المنتجات التي اخترتها قبل تسجيل الدخول. |
+| messages: Cart.mergeReduced | {count, plural, one {# quantity was} other {# quantities were}} lowered to what is in stock. | {count, plural, one {خُفّضت كمية واحدة} two {خُفّضت كميتان} few {خُفّضت # كميات} many {خُفّضت # كمية} other {خُفّضت # كمية}} إلى ما هو متوفر في المخزون. |
+| messages: Cart.mergeDropped | {count, plural, one {# item} other {# items}} could not be added. | {count, plural, one {تعذّرت إضافة منتج واحد} two {تعذّرت إضافة منتجين} few {تعذّرت إضافة # منتجات} many {تعذّرت إضافة # منتجًا} other {تعذّرت إضافة # منتج}} |
+| messages: Cart.signInHint | <link>Sign in</link> to keep this cart on all your devices. | <link>سجّل الدخول</link> لتبقى سلتك محفوظة على كل أجهزتك. |
+| messages: Cart.summaryTitle | Order summary | ملخص الطلب |
+| messages: Cart.itemCount | {count, plural, one {# item} other {# items}} | {count, plural, one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}} |
+| messages: Cart.goodsTotal | Items total | إجمالي المنتجات |
+| messages: Cart.savings | You save | توفّر |
+| messages: Cart.delivery | Delivery | التوصيل |
+| messages: Cart.governorate | Governorate | المحافظة |
+| messages: Cart.governoratePlaceholder | Choose a governorate | اختر المحافظة |
+| messages: Cart.deliveryPick | Choose a governorate to estimate the delivery fee and time. | اختر المحافظة لتقدير رسوم التوصيل ومدته. |
+| messages: Cart.deliveryFee | Delivery fee (estimate) | رسوم التوصيل (تقديرية) |
+| messages: Cart.deliveryWaived | Fee waived at this total | أُعفيت الرسوم عند هذا الإجمالي |
+| messages: Cart.deliveryEta | Estimated {min} to {max} working days | المدة المتوقعة من {min} إلى {max} أيام عمل |
+| messages: Cart.deliveryEtaSame | Estimated {days, plural, one {# working day} other {# working days}} | المدة المتوقعة {days, plural, one {يوم عمل واحد} two {يومان} few {# أيام عمل} many {# يوم عمل} other {# يوم عمل}} |
+| messages: Cart.amountToWaive | Add {amount} more to waive the delivery fee. | أضف {amount} أخرى لإعفاء رسوم التوصيل. |
+| messages: Cart.noZone | We cannot deliver to {name} yet. | لا يمكننا التوصيل إلى {name} حاليًا. |
+| messages: Cart.deliveryError | We could not calculate delivery right now. Please try again. | تعذّر حساب التوصيل الآن. حاول مرة أخرى. |
+| messages: Cart.estimateNote | Delivery fees and times are samples while the store is in demo mode. The final fee is confirmed at checkout. | رسوم التوصيل ومدته أمثلة تجريبية ما دام المتجر في الوضع التجريبي. تُؤكَّد الرسوم النهائية عند إتمام الطلب. |
+| messages: Cart.totalBeforeDelivery | Total before delivery | الإجمالي قبل التوصيل |
+| messages: Cart.totalEstimate | Estimated total | الإجمالي التقديري |
+| messages: Cart.checkout | Checkout opens soon | إتمام الطلب قريبًا |
+| messages: Cart.checkoutNote | Checkout is not open yet. Your cart is saved. | إتمام الطلب غير متاح بعد. سلتك محفوظة. |
+| messages: Cart.announceQuantity | Quantity updated | تم تحديث الكمية |
+| messages: Cart.announceRemoved | Removed from your cart | أُزيل من سلتك |
+| messages: Cart.announceAcknowledged | Note dismissed | تم إخفاء الملاحظة |
+| messages: Cart.actionError | That did not work. Please try again. | لم تنجح العملية. حاول مرة أخرى. |
+| messages: Cart.actionLimited | Too many changes in a short time. Wait a moment and try again. | تغييرات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى. |
+| messages: Cart.deliveryFeeFinal | Delivery fee | رسوم التوصيل |
+| messages: Cart.totalFinal | Total | الإجمالي |
 | messages: Email.common.footer | You received this email because this address was used at {brand}. If that wasn't you, you can ignore it. | وصلتك هذه الرسالة لأن هذا البريد استُخدم في {brand}. إن لم تكن أنت، يمكنك تجاهلها. |
 | messages: Email.common.automatic | This is an automatic message. Please don't reply to it with sensitive information. | هذه رسالة تلقائية. من فضلك لا ترد عليها بمعلومات حساسة. |
 | messages: Email.verifyCode.subject | Your {brand} verification code | رمز التحقق الخاص بك في {brand} |

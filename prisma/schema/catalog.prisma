@@ -194,6 +194,8 @@ model Product {
   adjustments    InventoryAdjustment[]
   /// Anonymous per-day view counts (M5a-1, ADR 0023).
   dailyViews     ProductViewDaily[]
+  /// Carts holding this product (M6a-2). A hard delete of a product removes its cart lines.
+  cartItems      CartItem[]
 
   @@index([categoryId, status])
   @@index([brandId])

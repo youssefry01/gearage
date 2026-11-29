@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
 import { CookieBanner } from "@/components/layout/cookie-banner";
+import { CartProviders } from "@/features/cart/cart-client";
 import { CompareTray } from "@/features/compare/compare-tray";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -86,15 +87,17 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
         <NextIntlClientProvider>
           <ThemeSync />
           <SkipLink />
-          <SiteHeader
-            supportPhone={contact.phone}
-            topBarLines={resolveTopBarLines(topBar, locale)}
-            categoryTree={categoryTree}
-          />
-          {children}
-          <SiteFooter contact={contact} categoryTree={categoryTree} />
-          <CompareTray />
-          <CookieBanner />
+          <CartProviders>
+            <SiteHeader
+              supportPhone={contact.phone}
+              topBarLines={resolveTopBarLines(topBar, locale)}
+              categoryTree={categoryTree}
+            />
+            {children}
+            <SiteFooter contact={contact} categoryTree={categoryTree} />
+            <CompareTray />
+            <CookieBanner />
+          </CartProviders>
         </NextIntlClientProvider>
       </body>
     </html>

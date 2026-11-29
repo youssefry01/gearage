@@ -28,6 +28,8 @@ export const LOCALES = ["en", "ar"] as const;
 export const THEMES = ["dark", "light"] as const;
 /** The verify page needs the signed pending-verification cookie (see page-setup.ts). */
 export const VERIFY_PAGE = "/verify-email";
+/** The cart page with a seeded guest cart (every line state). The query is ignored by the app; the specs key off it. */
+export const FILLED_CART_PAGE = "/cart?filled=1";
 /** Pages that need a signed-in session (global setup saves one; page-setup.ts loads it). */
 export const SIGNED_IN_PAGES = [
   "/account",
@@ -41,6 +43,7 @@ export const PAGES = [
   "",
   "/styleguide",
   "/cart",
+  FILLED_CART_PAGE,
   "/c/components/graphics-cards",
   "/c/components/graphics-cards?in_stock=1&sort=price-asc",
   "/c/pc-bundles",

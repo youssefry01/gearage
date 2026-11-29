@@ -205,3 +205,20 @@ Needs the seeded catalog. Shipping zones have no screen yet, so this is the only
 4. Repeat 1 and 3 in Arabic (`/ar/...`): same offsets, right-to-left layout, rail on the correct side. **[required now]**
 5. At 320px, 768px and a phone in landscape the rail and gallery are NOT sticky (normal flow) and nothing scrolls sideways. **[can wait for the pre-launch pass]**
 6. Dark and light theme: no change to colours, shadows or borders around the rail and gallery. **[can wait for the pre-launch pass]**
+
+## 21. The cart (M6a-2, ADR 0031)
+
+Needs the seeded catalog and a real mailbox (or the log email provider) for the sign-in steps. The demo notice should be ON, so delivery is labelled an estimate.
+
+1. As a guest add a product on its page: the header cart shows a badge, the page says it was added. Open `/en/cart`: the line, its price and the total match the product page. DevTools > Application > Local Storage > `cart` holds only ids, quantities and prices seen, no titles. **[required now]**
+2. Change the quantity in the picker: the line total, the summary and the badge follow, and a screen reader (or the hidden live region) says "Quantity updated". Remove the line: the empty state shows and the badge disappears. **[required now]**
+3. Pick a governorate: before that no delivery fee is shown; after it the fee reads "Delivery fee (estimate)", with "N to M working days" and, below the free-delivery threshold, how much more waives the fee; at or above it "Fee waived at this total". The choice is still there after a reload. **[required now]**
+4. Add a product, then in another tab change its stock or price (database or admin): reload the cart. A reduced quantity says "Only N are available ... from X to N"; a changed price says "The price changed from ... to ..." and the total uses the new price; an out-of-stock line is kept, explained and left out of the total. Nothing disappears until you press **Got it**. **[required now]**
+5. Sign in with a cart already in the browser: the header badge keeps the number; open the cart: the same lines are there (the larger quantity per product if you had them already, never the sum), the browser's list is empty afterwards and a notice says what was added or lowered. Sign out and in again: nothing doubles. **[required now]**
+6. Sign in on a second device or browser: the cart is the same; change it on one, reload the other. **[required now]**
+7. Sign in as a SECOND person: their cart is empty and never shows the first person's. **[required now]**
+8. Arabic (`/ar/cart`): right to left, labels, notes and the delivery block in Arabic, Western digits, the summary on the correct side. **[required now]**
+9. 1280px: scroll a long cart; the summary stays one rem under the header (no overlap, no gap). At 320px, a phone in landscape and 768px it is in normal flow and nothing scrolls sideways. **[can wait for the pre-launch pass]**
+10. Keyboard: Tab reaches each picker, Remove, Got it, the governorate list and the disabled checkout button in a sensible order; focus is always visible. Light and dark theme: notes and the summary are readable. **[can wait for the pre-launch pass]**
+11. Edit localStorage `cart` by hand to garbage: the cart page shows an empty cart and no error. **[can wait for the pre-launch pass]**
+12. The checkout button says "Checkout opens soon" and is disabled (M6b). **[required now]**

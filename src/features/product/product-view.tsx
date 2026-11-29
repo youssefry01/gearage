@@ -137,7 +137,7 @@ export function ProductView({ product }: { product: ProductPage }) {
               available={product.available}
               lowStockThreshold={product.lowStockThreshold}
             />
-            <AddToCart productId={product.id} available={product.available} />
+            <AddToCart productId={product.id} available={product.available} price={product.price} />
             {compareItem ? <CompareToggle item={compareItem} /> : null}
 
             <div className="border-border text-small flex flex-col gap-2 border-t pt-4">

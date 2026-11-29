@@ -4,7 +4,8 @@ import { ShoppingCart } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { routes } from "@/config/routes";
-import { selectCartCount, useCartStore } from "@/features/cart/store";
+import { useCartBadgeCount } from "@/features/cart/cart-client";
+import { useCartStore } from "@/features/cart/store";
 import { Link } from "@/i18n/navigation";
 import { headerIconLink } from "./header-styles";
 
@@ -15,7 +16,8 @@ export function CartLink() {
   const t = useTranslations("Nav");
   const locale = useLocale();
   const [hydrated, setHydrated] = useState(false);
-  const count = useCartStore((s) => (hydrated ? selectCartCount(s) : 0));
+  const badgeCount = useCartBadgeCount();
+  const count = hydrated ? badgeCount : 0;
 
   useEffect(() => {
     void Promise.resolve(useCartStore.persist.rehydrate()).then(() => setHydrated(true));
@@ -32,11 +34,10 @@ export function CartLink() {
   );
 
   return (
-    <Link
-      href={routes.cart}
-      aria-label={t("cartCount", { count })}
-      className={`${headerIconLink} inline-flex`}
-    >
+    <Link href={routes.cart} className={`${headerIconLink} inline-flex`}>
+      {/* The accessible name is real (screen-reader only) text, not aria-label: the visible parts (badge, "Cart")
+          are aria-hidden, and an aria-label that differs from visible text trips axe's label-in-name rule. */}
+      <span className="sr-only">{t("cartCount", { count })}</span>
       <span className="relative inline-flex">
         <ShoppingCart aria-hidden="true" className="size-6" />
         {count > 0 ? (

@@ -1,0 +1,35 @@
+import { parseLines } from "@/domain/cart";
+import { policies } from "@/domain/rate-limit";
+import { handle, ok } from "@/lib/api-response";
+import { getSession } from "@/server/auth/session";
+import { hasSessionCookie } from "@/server/auth/session-cookie";
+import { limitRequest } from "@/server/security/rate-limit/http";
+import { getCartView, type CartView } from "@/server/services/cart.service";
+
+export const dynamic = "force-dynamic";
+
+/** Per visitor and never shared: a CDN or the browser cache must not hand one person's cart to another. */
+const PRIVATE = { "Cache-Control": "private, no-store", Vary: "Cookie" } as const;
+const GOVERNORATE = /^[a-z]+(-[a-z]+)*$/;
+
+/**
+ * The priced cart (M6a-2, ADR 0031), fresh on every call: prices and stock are read now, never cached.
+ *  - signed in: the account's own cart; `lines` is ignored (the browser's list is never trusted over the account);
+ *  - guest: the cart in the query string (`lines=<id>.<qty>[.<seenPrice>],...`, product ids only, at most 50, parsed
+ *    strictly), priced and thrown away; nothing about a guest is stored.
+ * `gov` is the governorate code the shopper chose for the delivery estimate; anything that is not a code shape is
+ * ignored. Per-IP rate limited, fail open (ADR 0021).
+ */
+export const GET = handle(async (request: Request) => {
+  const limited = await limitRequest(request, policies.cartRead);
+  if (limited) return limited;
+  const params = new URL(request.url).searchParams;
+  const gov = params.get("gov");
+  const session = hasSessionCookie(request.headers.get("cookie")) ? await getSession() : null;
+  const view = await getCartView({
+    userId: session ? session.user.id : null,
+    guestLines: parseLines(params.get("lines")),
+    governorate: gov && gov.length <= 24 && GOVERNORATE.test(gov) ? gov : null,
+  });
+  return ok<CartView>(view, { headers: PRIVATE });
+});

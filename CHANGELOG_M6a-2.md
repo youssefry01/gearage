@@ -1,0 +1,5 @@
+# M6a-2: the cart
+
+Server cart for signed-in people (`cart`, `cart_item`, migration `20261128000000_cart`, hand-written: run the drift check), localStorage guest cart (ids, quantities, price last seen), merge at sign-in (larger quantity, capped by stock and 10, 50 lines max, idempotent), live stock with no reservation, price and stock notes with "Got it", TanStack Query, cart page with order summary and a delivery estimate per governorate, five `authedAction`s, `GET /api/cart` and `/api/cart/count`, four fail-open rate-limit policies. ADR 0031. Header cart link uses screen-reader text for its name (axe label-in-name). Shell badge tests now use UUID ids (input is sanitized). New dependency `@tanstack/react-query` 5.107.1 (exact). `package.json` otherwise unchanged; keep the `effect` 3.22.1 override.
+
+Tests: 30 new unit (domain/cart, store), 32 new DB (`tests/db/cart.db.test.ts`), 41 new e2e (17 in `cart.spec.ts`, 24 matrix entries for `/cart?filled=1`). Expected: unit 873, test:db 497, e2e 982.

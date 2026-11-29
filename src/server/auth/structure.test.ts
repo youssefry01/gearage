@@ -35,6 +35,7 @@ describe("auth structure (ADR 0002)", () => {
       "src/features/auth/auth.actions.ts",
       "src/features/account/account.actions.ts",
       "src/features/account/address.actions.ts",
+      "src/features/cart/cart.actions.ts",
     ]) {
       const src = readFileSync(join(root, file), "utf8");
       const actions = src.match(/export const \w+Action = /g) ?? [];
@@ -48,6 +49,7 @@ describe("auth structure (ADR 0002)", () => {
     for (const file of [
       "src/features/account/account.actions.ts",
       "src/features/account/address.actions.ts",
+      "src/features/cart/cart.actions.ts",
     ]) {
       const src = readFileSync(join(root, file), "utf8");
       const actions = src.match(/export const \w+Action = (\w+)/g) ?? [];
