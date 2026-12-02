@@ -13,3 +13,11 @@ orders, permissions or data deletion is never deferred. Tick an item when it has
 - [ ] The order summary is sticky one rem under the header at 1280px and in normal flow at 320px, 768px and phone landscape, with no horizontal scroll.
 - [ ] Keyboard order and visible focus across the cart page; notes and summary readable in light and dark theme.
 - [ ] A hand-edited localStorage `cart` gives an empty cart and no error.
+
+## From M6a-3 (docs/AUTH_MANUAL_TESTS.md section 22)
+
+- [ ] Screen reader announcements for applying, removing and refusing a code (step 9).
+- [ ] The promo box at 320px, phone landscape and 768px, 44px targets, light and dark theme (step 10).
+- [ ] The per-IP code-check limit with real Upstash (step 11).
+- [ ] A hand-edited `cart.promo` gives a normal cart (step 12).
+- Real touch devices, other browsers, CI on GitHub, the Windows setup.

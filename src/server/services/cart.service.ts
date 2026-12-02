@@ -6,6 +6,7 @@ import {
   type CartLineInput,
   type CartLineView,
   type CartProduct,
+  withPromoDiscount,
   type CartTotals,
   type MergeSummary,
 } from "@/domain/cart";
@@ -18,6 +19,7 @@ import { logger } from "@/lib/logger";
 import { getDb } from "@/server/db";
 import * as repo from "@/server/repositories/cart.repository";
 import { enforceLimit } from "@/server/services/enforce-limit";
+import { checkPromo, type PromoView } from "@/server/services/promo.service";
 import { quoteShippingFor } from "@/server/services/shipping.service";
 import { publicImageUrl } from "@/server/storage/public-url";
 
@@ -63,6 +65,8 @@ export type CartView = {
   /** Guest product ids that do not exist (the browser removes them from its list). Always empty for a signed-in cart. */
   unknownIds: string[];
   delivery: DeliveryView;
+  /** The promo code check (M6a-3). `totals.goodsTotal` already has an applied code's discount taken off. */
+  promo: PromoView;
   /** True while the catalog and the delivery figures are illustrative (CATALOG_DEMO_NOTICE): the UI says "estimate". */
   estimateOnly: boolean;
 };
@@ -71,6 +75,7 @@ const toCartProduct = (r: repo.CartProductRow): CartProduct => ({
   productId: r.productId,
   type: r.type,
   slug: r.slug,
+  categoryPath: r.categoryPath,
   titleEn: r.titleEn,
   titleAr: r.titleAr,
   brandNameEn: r.brandNameEn,
@@ -96,8 +101,9 @@ async function deliveryFor(governorate: string | null, totals: CartTotals): Prom
   if (!isGovernorateCode(governorate))
     return { status: "unavailable", governorate, reason: "unknown_governorate" };
   try {
-    // The free-shipping threshold is compared with the goods total AFTER item discounts and BEFORE delivery
-    // (ADR 0030 item 4). M6a-3 passes the discounted figure here.
+    // The free-shipping threshold is compared with the goods total AFTER item discounts AND the promo code, BEFORE
+    // delivery (ADR 0030 item 4, ADR 0032 item 7). `totals` here is already the discounted one: this is the single place
+    // the figure reaches the quote.
     const quote = await quoteShippingFor(governorate, totals.goodsTotal);
     if (quote.status === "unavailable")
       return { status: "unavailable", governorate, reason: quote.reason };
@@ -126,19 +132,47 @@ export async function getCartView(input: {
   userId: string | null;
   guestLines: readonly CartLineInput[];
   governorate: string | null;
+  /** The code the shopper typed (any case), or null. Never trusted: it is normalized and looked up. */
+  promoCode?: string | null;
+  /** The per-IP verdict for code checks (the route computes it). */
+  promoIpLimited?: boolean;
 }): Promise<CartView> {
   const lines = input.userId
     ? await repo.listItemsForUser(input.userId)
     : sanitizeLines(input.guestLines);
   const products = await loadProducts(lines.map((l) => l.productId));
   const priced = priceCart(lines, products);
-  const delivery = await deliveryFor(input.governorate, priced.totals);
+  const promoLines = priced.lines.flatMap((l) => {
+    const p = products.get(l.productId);
+    return l.quantity > 0 && p
+      ? [
+          {
+            productId: l.productId,
+            type: l.type,
+            categoryPath: p.categoryPath,
+            unitPrice: l.unitPrice,
+            quantity: l.quantity,
+          },
+        ]
+      : [];
+  });
+  const promo = await checkPromo({
+    rawCode: input.promoCode ?? null,
+    userId: input.userId,
+    lines: promoLines,
+    ipLimited: input.promoIpLimited ?? false,
+  });
+  const totals = promo.evaluation
+    ? withPromoDiscount(priced.totals, promo.evaluation.discount)
+    : priced.totals;
+  const delivery = await deliveryFor(input.governorate, totals);
   return {
     mode: input.userId ? "user" : "guest",
     lines: priced.lines,
-    totals: priced.totals,
+    totals,
     unknownIds: input.userId ? [] : priced.unknownIds,
     delivery,
+    promo: promo.view,
     estimateOnly: isDemoCatalog(),
   };
 }

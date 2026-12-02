@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { preparePage } from "./page-setup";
+import { preparePage, waitForPageContent } from "./page-setup";
 import { LOCALES, PAGES, VIEWPORTS } from "./viewports";
 
 for (const locale of LOCALES) {
@@ -22,6 +22,7 @@ for (const locale of LOCALES) {
             const response = await page.goto(`/${locale}${path}`);
             expect(response?.status()).toBe(200);
             await page.evaluate(() => document.fonts.ready);
+            await waitForPageContent(page, path);
 
             await expect(page.locator("html")).toHaveAttribute("lang", locale);
             await expect(page.locator("html")).toHaveAttribute(

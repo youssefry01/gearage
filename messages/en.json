@@ -479,7 +479,21 @@
     "actionError": "That did not work. Please try again.",
     "actionLimited": "Too many changes in a short time. Wait a moment and try again.",
     "deliveryFeeFinal": "Delivery fee",
-    "totalFinal": "Total"
+    "totalFinal": "Total",
+    "promoLabel": "Promo code",
+    "promoApply": "Apply",
+    "promoApplied": "<strong>{code}</strong> applied",
+    "promoRemove": "Remove",
+    "promoRemoveLabel": "Remove promo code {code}",
+    "promoDiscountRow": "Promo discount",
+    "promoRejected": "This code can't be used with your cart. Check the code, its dates and its conditions.",
+    "promoRateLimited": "Too many code checks. Wait a few minutes and try again.",
+    "promoError": "We could not check the code right now. Your total is shown without it.",
+    "promoChecking": "Checking the code",
+    "promoNote": "One code per order. The final discount is confirmed at checkout.",
+    "announceCodeChecking": "Checking the promo code",
+    "announceCodeRemoved": "Promo code removed",
+    "announceCodeApplied": "Promo code applied"
   },
   "Email": {
     "common": {

@@ -20,6 +20,7 @@ import {
 } from "./derive";
 import { allPlaceholderAssets, PRODUCT_IMAGE_COUNT } from "./placeholders";
 import type { Localized, SeedBundle, SeedProduct, ShowcaseSeed } from "./types";
+import { promoCodes } from "./data/promo-codes";
 import { freeShippingThresholdEgp, shippingZones } from "./data/shipping-zones";
 import { assertValidSeedData } from "./validate";
 import { fromPounds } from "@/domain/money";
@@ -40,6 +41,7 @@ const ENTITIES = [
   "bundleItems",
   "inventory",
   "shippingZones",
+  "promoCodes",
   "settings",
 ] as const;
 export type SeedEntity = (typeof ENTITIES)[number];
@@ -571,6 +573,63 @@ async function syncShipping({ tx, report }: Ctx) {
   }
 }
 
+/** Fixed creation time of seeded promo codes, so a re-run never has a reason to rewrite them. */
+const PROMO_SEED_CREATED_AT = new Date("2026-01-01T00:00:00Z");
+
+/**
+ * Sample promo codes (M6a-3) from `data/promo-codes.ts`: ILLUSTRATIVE test codes, not real campaigns (launch blocker 2
+ * covers deleting or deactivating them before launch). Idempotent like every sync here: a row that already matches is
+ * left alone, a drifted seed-managed field is repaired. Category links are only created, never deleted, and
+ * redemptions are never touched (the seed writes no orders, so there are none).
+ */
+async function syncPromoCodes({ tx, report, categoryIds }: Ctx) {
+  for (const p of promoCodes) {
+    const desired = {
+      description: p.description,
+      kind: p.kind,
+      value: p.kind === "PERCENT" ? p.value : fromPounds(p.value),
+      minOrder: p.minOrderEgp === undefined ? null : fromPounds(p.minOrderEgp),
+      maxDiscount: p.maxDiscountEgp === undefined ? null : fromPounds(p.maxDiscountEgp),
+      startsAt: new Date(p.startsAt),
+      expiresAt: p.expiresAt === null ? null : new Date(p.expiresAt),
+      usageLimit: nul(p.usageLimit),
+      perUserLimit: nul(p.perUserLimit),
+      isActive: true,
+    };
+    const existing = await tx.promoCode.findUnique({ where: { code: p.code } });
+    let promoCodeId: string;
+    if (!existing) {
+      const created = await tx.promoCode.create({
+        data: { code: p.code, ...desired, createdAt: PROMO_SEED_CREATED_AT, updatedAt: new Date() },
+      });
+      promoCodeId = created.id;
+      count(report, "promoCodes", "created");
+    } else {
+      promoCodeId = existing.id;
+      if (matches(existing, desired)) count(report, "promoCodes", "unchanged");
+      else {
+        await tx.promoCode.update({
+          where: { id: existing.id },
+          data: { ...desired, updatedAt: new Date() },
+        });
+        count(report, "promoCodes", "updated");
+      }
+    }
+    for (const path of p.categoryPaths ?? []) {
+      const categoryId = categoryIds.get(path);
+      if (!categoryId) throw new Error(`promo ${p.code}: category "${path}" was not seeded`);
+      const link = await tx.promoCodeCategory.findUnique({
+        where: { promoCodeId_categoryId: { promoCodeId, categoryId } },
+      });
+      if (link) count(report, "promoCodes", "unchanged");
+      else {
+        await tx.promoCodeCategory.create({ data: { promoCodeId, categoryId } });
+        count(report, "promoCodes", "created");
+      }
+    }
+  }
+}
+
 export async function runSeed(options: SeedOptions): Promise<SeedReport> {
   assertLocalDatabaseForSeed(options.env ?? process.env);
   const data = options.data ?? loadSeedData();
@@ -604,6 +663,7 @@ export async function runSeed(options: SeedOptions): Promise<SeedReport> {
     for (const p of data.products) await syncPhysical(ctx, p);
     for (const b of data.bundles) await syncBundle(ctx, b);
     await syncShipping(ctx);
+    await syncPromoCodes(ctx);
   }, TX_OPTIONS);
 
   return report;

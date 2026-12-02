@@ -8,6 +8,7 @@ import {
   serializeLines,
   type CartLineInput,
   type CartProduct,
+  withPromoDiscount,
 } from "./cart";
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -20,6 +21,7 @@ const product = (n: number, over: Partial<CartProduct> = {}): CartProduct => ({
   productId: id(n),
   type: "PHYSICAL",
   slug: `p-${n}`,
+  categoryPath: "components/cpus",
   titleEn: `Product ${n}`,
   titleAr: `منتج ${n}`,
   brandNameEn: null,
@@ -212,9 +214,32 @@ describe("priceCart", () => {
     expect(priceCart([], catalog()).totals).toEqual({
       itemCount: 0,
       purchasableLines: 0,
+      subtotal: 0,
+      promoDiscount: 0,
       goodsTotal: 0,
       savings: 0,
       hasNotes: false,
+    });
+  });
+});
+
+describe("withPromoDiscount", () => {
+  const priced = () => priceCart([line(1, 2)], catalog(product(1))).totals;
+  it("priceCart leaves the promo at zero: goodsTotal equals the subtotal", () => {
+    const t = priced();
+    expect(t.promoDiscount).toBe(0);
+    expect(t.goodsTotal).toBe(t.subtotal);
+    expect(t.subtotal).toBe(200_000);
+  });
+  it("takes the discount off goodsTotal and keeps the subtotal", () => {
+    const t = withPromoDiscount(priced(), 30_000);
+    expect(t).toMatchObject({ subtotal: 200_000, promoDiscount: 30_000, goodsTotal: 170_000 });
+  });
+  it("never goes below zero and ignores a negative discount", () => {
+    expect(withPromoDiscount(priced(), 999_999_999).goodsTotal).toBe(0);
+    expect(withPromoDiscount(priced(), -5)).toMatchObject({
+      promoDiscount: 0,
+      goodsTotal: 200_000,
     });
   });
 });

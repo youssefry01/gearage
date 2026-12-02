@@ -9,6 +9,8 @@ export const SLUGS = {
   outOfStock: "intel-arc-b580-limited-edition-12gb",
   plenty: "asus-dual-geforce-rtx-4060-oc-edition-8gb",
   bundle: "budget-gaming-pc-ryzen-5-5600-rtx-4060",
+  /** A keyboard, 1,150 EGP, 50 in stock: the one product the category-restricted code PERIPHERALS15 applies to. */
+  keyboard: "redragon-k552-kumara-mechanical-gaming-keyboard-tkl",
 } as const;
 
 export type Card = { id: string; slug: string; effectivePrice: number; available: number | null };

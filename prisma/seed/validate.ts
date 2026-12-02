@@ -263,6 +263,8 @@ export function validateSeedData(data: SeedData = loadSeedData()): string[] {
     if (pc.kind === "PERCENT" && (pc.value < 1 || pc.value > 10_000))
       bad(`promo ${pc.code}: percent must be 1 to 10000 basis points`);
     if (pc.kind === "FIXED" && pc.value < 1) bad(`promo ${pc.code}: fixed amount must be positive`);
+    if (pc.kind === "FIXED" && pc.maxDiscountEgp !== undefined)
+      bad(`promo ${pc.code}: a cap only makes sense on a percentage`);
     const starts = Date.parse(pc.startsAt);
     const ends = pc.expiresAt === null ? null : Date.parse(pc.expiresAt);
     if (Number.isNaN(starts) || (ends !== null && Number.isNaN(ends)))

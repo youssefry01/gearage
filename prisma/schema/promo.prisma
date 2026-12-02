@@ -1,0 +1,77 @@
+// Promo codes (M6a-3, ADR 0032). A code is either a percentage (basis points, with an optional cap) or a fixed amount.
+// ONE code per order. Money is integer piastres; a percentage is basis points (1000 = 10%). All times are UTC and are
+// set by code (HANDOFF "Time zones"). A code is stored UPPER-CASE (a CHECK enforces the shape).
+//
+// Limits are COUNTED AT ORDER CREATION, never at apply: `PromoRedemption` rows are written by the order transaction
+// (M6b) under a row lock on the code, so two orders cannot both take the last use. An order that is cancelled or never
+// paid releases its use (`releasedAt`). `orderId` has no foreign key yet (there is no order table until M6b), the same
+// as `StockReservation.orderId`; M6b adds it.
+//
+// A code that is restricted to categories lists them in `PromoCodeCategory` (the category and all its descendants
+// qualify). The category foreign key is RESTRICT on purpose: if a link vanished, a restricted code would silently
+// become a code for the whole store.
+
+enum PromoKind {
+  PERCENT
+  FIXED
+}
+
+model PromoCode {
+  id           String              @id @default(uuid(7)) @db.Uuid
+  /// Upper-case, 3 to 32 characters of A-Z, 0-9, "_" and "-". Unique.
+  code         String              @unique
+  /// For the owner and staff only. Never shown to shoppers.
+  description  String
+  kind         PromoKind
+  /// PERCENT: basis points, 1..10000 (1000 = 10%). FIXED: piastres, at least 1.
+  value        Int
+  /// The eligible goods must total at least this, in piastres (null = no minimum).
+  minOrder     Int?
+  /// PERCENT only: the discount never exceeds this, in piastres.
+  maxDiscount  Int?
+  startsAt     DateTime
+  /// null = no expiry. The code stops working AT this instant.
+  expiresAt    DateTime?
+  /// Redemptions allowed in total (null = unlimited).
+  usageLimit   Int?
+  /// Redemptions allowed per signed-in person (null = unlimited).
+  perUserLimit Int?
+  isActive     Boolean             @default(true)
+  categories   PromoCodeCategory[]
+  redemptions  PromoRedemption[]
+  createdAt    DateTime
+  updatedAt    DateTime
+
+  @@map("promo_code")
+}
+
+model PromoCodeCategory {
+  promoCodeId String    @db.Uuid
+  promoCode   PromoCode @relation(fields: [promoCodeId], references: [id], onDelete: Cascade)
+  categoryId  String    @db.Uuid
+  category    Category  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@id([promoCodeId, categoryId])
+  @@index([categoryId])
+  @@map("promo_code_category")
+}
+
+model PromoRedemption {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  /// RESTRICT: a code that has been used is deactivated, never deleted, so the history stays true.
+  promoCodeId String    @db.Uuid
+  promoCode   PromoCode @relation(fields: [promoCodeId], references: [id], onDelete: Restrict)
+  /// SET NULL when the account is deleted (M8b): the global count stays right, the per-person count is gone with them.
+  userId      String?   @db.Uuid
+  user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// The order that used the code. One code per order (unique). No foreign key until M6b creates the order table.
+  orderId     String    @unique @db.Uuid
+  /// The discount this order received, in piastres (a snapshot; later edits to the code do not change it).
+  amount      Int
+  redeemedAt  DateTime
+  /// Set when the order was cancelled or never paid: the use is given back and no longer counts toward any limit.
+  releasedAt  DateTime?
+
+  @@index([promoCodeId, userId])
+  @@map("promo_redemption")
+}

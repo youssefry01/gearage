@@ -80,6 +80,7 @@ model Category {
 
   products        Product[]
   specDefinitions SpecDefinition[]
+  promoCodes      PromoCodeCategory[]
 
   @@index([parentId, sortOrder])
   @@map("category")

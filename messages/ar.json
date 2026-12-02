@@ -479,7 +479,21 @@
     "actionError": "لم تنجح العملية. حاول مرة أخرى.",
     "actionLimited": "تغييرات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.",
     "deliveryFeeFinal": "رسوم التوصيل",
-    "totalFinal": "الإجمالي"
+    "totalFinal": "الإجمالي",
+    "promoLabel": "رمز الخصم",
+    "promoApply": "تطبيق",
+    "promoApplied": "تم تطبيق <strong>{code}</strong>",
+    "promoRemove": "إزالة",
+    "promoRemoveLabel": "إزالة رمز الخصم {code}",
+    "promoDiscountRow": "خصم الرمز",
+    "promoRejected": "لا يمكن استخدام هذا الرمز مع سلتك. تحقق من الرمز ومن تواريخه وشروطه.",
+    "promoRateLimited": "محاولات كثيرة للتحقق من الرمز. انتظر بضع دقائق ثم حاول مرة أخرى.",
+    "promoError": "تعذّر التحقق من الرمز الآن. يظهر الإجمالي بدونه.",
+    "promoChecking": "جارٍ التحقق من الرمز",
+    "promoNote": "رمز واحد لكل طلب. يتم تأكيد الخصم النهائي عند إتمام الطلب.",
+    "announceCodeChecking": "جارٍ التحقق من رمز الخصم",
+    "announceCodeRemoved": "تمت إزالة رمز الخصم",
+    "announceCodeApplied": "تم تطبيق رمز الخصم"
   },
   "Email": {
     "common": {

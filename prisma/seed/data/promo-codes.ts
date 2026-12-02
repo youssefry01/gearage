@@ -1,6 +1,7 @@
 /**
- * Sample promo codes for testing: DATA ONLY. The promo engine and its tables arrive in M6a, so the seed validates this
- * file but does not insert it yet. Dates are UTC. One code per order (no stacking) is the approved default.
+ * Sample promo codes for testing (ILLUSTRATIVE, not real campaigns; inserted by the seed since M6a-3). Dates are UTC.
+ * One code per order (no stacking) is the approved default. NOTE for tests: PERIPHERALS15 and SAVE200 and FIRST100 stop
+ * working at their `expiresAt` (end of 2027); the e2e promo tests rely on them being valid until then.
  */
 export type SeedPromoCode = {
   code: string;

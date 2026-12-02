@@ -222,3 +222,20 @@ Needs the seeded catalog and a real mailbox (or the log email provider) for the 
 10. Keyboard: Tab reaches each picker, Remove, Got it, the governorate list and the disabled checkout button in a sensible order; focus is always visible. Light and dark theme: notes and the summary are readable. **[can wait for the pre-launch pass]**
 11. Edit localStorage `cart` by hand to garbage: the cart page shows an empty cart and no error. **[can wait for the pre-launch pass]**
 12. The checkout button says "Checkout opens soon" and is disabled (M6b). **[required now]**
+
+## 22. Promo codes in the cart (M6a-3, ADR 0032)
+
+Needs the seeded catalog (`npm run db:seed`). Sample codes (illustrative): **SAVE200** (200 EGP off, minimum 3,000 EGP), **WELCOME10** (10%, cap 500, minimum 2,000, one use per person), **PERIPHERALS15** (15% off peripherals, cap 800), **SUMMER2026** (expired). Use a cart of about 3,300 to 6,600 EGP.
+
+1. Add a graphics card or similar to the cart, open `/en/cart`, type `save200` in lower case and press Enter: the box shows "SAVE200 applied", a "Promo discount" row with a minus sign and 200 EGP, and the total is 200 EGP lower than the items total. DevTools > Local Storage > `cart.promo` holds only `{"state":{"code":"SAVE200"},"version":1}`. **[required now]**
+2. Reload: the code is still applied. Click Remove: the row and the saving disappear, the total goes back, `cart.promo` is `null`. **[required now]**
+3. Type `NOPE404`, then `SUMMER2026`, then `!!`: each shows the SAME sentence ("This code can't be used with your cart. Check the code, its dates and its conditions."). Nothing says whether the code exists, expired or is used up. The typed text stays in the box and `cart.promo` is empty. **[required now]**
+4. With only a bundle in the cart, apply `WELCOME10`: the generic sentence. With a bundle plus a 3,300 EGP part: the discount is 10% of the part only (330), not of the bundle. **[required now]**
+5. With a keyboard or mouse plus a graphics card, apply `PERIPHERALS15`: the discount is 15% of the peripheral only. With only a graphics card: the generic sentence. **[required now]**
+6. Pick a governorate with a free-delivery threshold just above your goods total after the code: the summary tells you how much more waives the fee, counted from the total AFTER the code, and the fee is not waived until the discounted total reaches the threshold. **[required now]**
+7. Sign in with a cart and apply `WELCOME10`: it works for the account's cart. In a second browser (signed in to the same account) the code is NOT carried over (it is device-only) and the cart is the same. **[required now]**
+8. Open `/ar/cart` and repeat 1 to 3: right to left, Arabic labels and messages, the code field stays left to right, Western digits. Type the code with Arabic-Indic digits if your keyboard has them (`SAVE٢٠٠`): it works. **[required now]**
+9. Screen reader (or watch the hidden live region): applying announces "Promo code applied", removing announces "Promo code removed", a refused code reads the generic sentence. **[can wait for the pre-launch pass]**
+10. 320px, a phone in landscape and 768px: the box, the applied chip and the message never scroll sideways, the button and Remove are at least 44px tall. Light and dark theme: the message and the discount row are readable. **[can wait for the pre-launch pass]**
+11. Rate limit (production-like setup with real Upstash): about 60 code checks in 10 minutes from one address show "Too many code checks. Wait a few minutes and try again." and the cart itself keeps working. **[can wait for the pre-launch pass]**
+12. Hand-edit `cart.promo` in Local Storage to garbage: the cart loads normally with no code and no error. **[can wait for the pre-launch pass]**

@@ -1,9 +1,15 @@
+import { expect, type BrowserContext, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import type { BrowserContext } from "@playwright/test";
 import { AUTH_STATE_FILE } from "./e2e-env";
 import { seedGuestCart } from "./cart-fixtures";
 import { addPendingVerification } from "./pending-cookie";
-import { FILLED_CART_PAGE, SIGNED_IN_PAGES, VERIFY_PAGE } from "./viewports";
+import {
+  FILLED_CART_PAGES,
+  FILLED_CART_PROMO_BAD_PAGE,
+  FILLED_CART_PROMO_PAGE,
+  SIGNED_IN_PAGES,
+  VERIFY_PAGE,
+} from "./viewports";
 
 /** Gives a context what a page in the matrices needs: the pending-verification cookie, or a signed-in session. */
 export async function preparePage(
@@ -13,7 +19,7 @@ export async function preparePage(
 ): Promise<void> {
   if (path === VERIFY_PAGE) await addPendingVerification(context, baseURL);
   // A cart page with every kind of line on it (ok, reduced with a price note, bundle, out of stock), as a guest.
-  if (path === FILLED_CART_PAGE) {
+  if (FILLED_CART_PAGES.includes(path)) {
     await seedGuestCart(context, baseURL, [
       { slug: "nvidia-geforce-rtx-5080-founders-edition-16gb", quantity: 10, seenPrice: 1 },
       { slug: "budget-gaming-pc-ryzen-5-5600-rtx-4060", quantity: 1, seenPrice: "current" },
@@ -21,10 +27,44 @@ export async function preparePage(
       { slug: "intel-arc-b580-limited-edition-12gb", quantity: 1 },
     ]);
   }
+  // A code in the browser before the first script runs: a good sample code, or one the server will refuse.
+  const code =
+    path === FILLED_CART_PROMO_PAGE
+      ? "SAVE200"
+      : path === FILLED_CART_PROMO_BAD_PAGE
+        ? "NOPE404"
+        : null;
+  if (code) await seedPromoCode(context, code);
   if ((SIGNED_IN_PAGES as readonly string[]).includes(path.split("?")[0]!)) {
     const state = JSON.parse(await readFile(AUTH_STATE_FILE, "utf8")) as {
       cookies: Parameters<BrowserContext["addCookies"]>[0];
     };
     await context.addCookies(state.cookies);
   }
+}
+
+/** Puts a promo code in localStorage (`cart.promo`) before the first page script runs. */
+export async function seedPromoCode(context: BrowserContext, code: string): Promise<void> {
+  await context.addInitScript((value) => {
+    try {
+      if (!localStorage.getItem("cart.promo"))
+        localStorage.setItem("cart.promo", JSON.stringify({ state: { code: value }, version: 1 }));
+    } catch {
+      // storage unavailable: the test will say so
+    }
+  }, code);
+}
+
+/**
+ * Waits until the page shows the content its matrix entry is about. The filled cart is drawn after a client fetch, so
+ * measuring right after `load` can look at an empty skeleton and pass without testing anything (this raced on a fast
+ * run and hid two real undersized links). Other pages render on the server and need no wait.
+ */
+export async function waitForPageContent(page: Page, path: string): Promise<void> {
+  if (!FILLED_CART_PAGES.includes(path)) return;
+  await expect(page.getByTestId("cart-line").first()).toBeVisible();
+  if (path === FILLED_CART_PROMO_PAGE)
+    await expect(page.getByTestId("cart-promo-applied")).toBeVisible();
+  if (path === FILLED_CART_PROMO_BAD_PAGE)
+    await expect(page.getByTestId("cart-promo-message").locator("p")).toBeVisible();
 }

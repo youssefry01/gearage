@@ -15,6 +15,7 @@ import {
   getShippingSettings,
   quoteShippingFor,
 } from "@/server/services/shipping.service";
+import { promoCodes } from "../../prisma/seed/data/promo-codes";
 import { freeShippingThresholdEgp, shippingZones } from "../../prisma/seed/data/shipping-zones";
 import { db, resetData } from "./helpers";
 
@@ -125,6 +126,8 @@ describe("seed: catalog data only", () => {
         "product_image",
         "product_search", // derived: the search triggers build it from the catalog rows above
         "product_tag",
+        "promo_code", // sample test codes since M6a-3 (illustrative)
+        "promo_code_category",
         "search_vocab", // derived, same
         "shipping_zone", // store configuration since M6a-1 (illustrative fees)
         "shipping_zone_governorate",
@@ -303,5 +306,46 @@ describe("seed: shipping zones and the free-shipping setting (M6a-1)", () => {
     expect(
       (await db().shippingZone.findUniqueOrThrow({ where: { code: "greater-cairo" } })).fee,
     ).toBe(zone.fee);
+  });
+});
+
+describe("seed: promo codes (M6a-3)", () => {
+  it("inserts every sample code, in piastres and basis points, and no redemption", async () => {
+    expect(await db().promoCode.count()).toBe(promoCodes.length);
+    expect(await db().promoRedemption.count()).toBe(0);
+    const welcome = await db().promoCode.findUniqueOrThrow({ where: { code: "WELCOME10" } });
+    expect(welcome).toMatchObject({
+      kind: "PERCENT",
+      value: 1000,
+      minOrder: fromPounds(2000),
+      maxDiscount: fromPounds(500),
+      perUserLimit: 1,
+      expiresAt: null,
+    });
+    const save = await db().promoCode.findUniqueOrThrow({ where: { code: "SAVE200" } });
+    expect(save).toMatchObject({ kind: "FIXED", value: fromPounds(200), maxDiscount: null });
+    expect(save.expiresAt?.toISOString()).toBe("2027-12-31T23:59:59.000Z");
+  });
+
+  it("links a restricted code to its category", async () => {
+    const links = await db().promoCodeCategory.findMany({
+      where: { promoCode: { code: "PERIPHERALS15" } },
+      include: { category: true },
+    });
+    expect(links.map((l) => l.category.path)).toEqual(["peripherals"]);
+  });
+
+  it("a re-run neither rewrites codes nor deletes a link, and repairs a drifted field", async () => {
+    const before = await db().promoCode.findUniqueOrThrow({ where: { code: "SAVE200" } });
+    expect(changesIn(await runSeed({ storage }))).toBe(0);
+    expect(
+      (await db().promoCode.findUniqueOrThrow({ where: { code: "SAVE200" } })).updatedAt.getTime(),
+    ).toBe(before.updatedAt.getTime());
+    await db().promoCode.update({ where: { code: "SAVE200" }, data: { value: 1 } });
+    const report = await runSeed({ storage });
+    expect(report.entities.promoCodes.updated).toBe(1);
+    expect((await db().promoCode.findUniqueOrThrow({ where: { code: "SAVE200" } })).value).toBe(
+      before.value,
+    );
   });
 });

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { openDrawer, openMegaMenu } from "./helpers";
-import { preparePage } from "./page-setup";
+import { preparePage, waitForPageContent } from "./page-setup";
 import { LOCALES, PAGES, THEMES } from "./viewports";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -27,6 +27,7 @@ for (const locale of LOCALES) {
           await preparePage(context, baseURL!, path);
           await page.goto(`/${locale}${path}`);
           await page.evaluate(() => document.fonts.ready);
+          await waitForPageContent(page, path);
           await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
           expect(await scan(page)).toEqual([]);
         });

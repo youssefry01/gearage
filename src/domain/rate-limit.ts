@@ -66,6 +66,12 @@ export const policies = {
   cartWriteIp: policy("cart.write.ip", 120, 60, "open"),
   cartWriteUser: policy("cart.write.user", 300, 60 * 60, "open"),
   cartMergeUser: policy("cart.merge.user", 20, 60 * 60, "open"),
+  // Promo code checks (M6a-3, ADR 0032). EVERY priced-cart request that carries a code counts, right or wrong, because
+  // the limiter has no "count failures only"; the numbers leave room for a shopper changing quantities with a code on.
+  // Fail OPEN like the rest of the cart: a code carries a capped value and the limits are enforced at order creation
+  // (M6b) whatever happens here. Over the limit the cart still loads; only the code check is refused.
+  promoCheckIp: policy("cart.promo.ip", 60, 10 * 60, "open"),
+  promoCheckUser: policy("cart.promo.user", 200, 60 * 60, "open"),
 } as const;
 
 export type LimitResult = {

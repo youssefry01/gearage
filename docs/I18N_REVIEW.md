@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-1244 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
+1258 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 The owner plans one native-review pass once more copy exists.
 
@@ -449,6 +449,20 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Cart.actionLimited | Too many changes in a short time. Wait a moment and try again. | تغييرات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى. |
 | messages: Cart.deliveryFeeFinal | Delivery fee | رسوم التوصيل |
 | messages: Cart.totalFinal | Total | الإجمالي |
+| messages: Cart.promoLabel | Promo code | رمز الخصم |
+| messages: Cart.promoApply | Apply | تطبيق |
+| messages: Cart.promoApplied | <strong>{code}</strong> applied | تم تطبيق <strong>{code}</strong> |
+| messages: Cart.promoRemove | Remove | إزالة |
+| messages: Cart.promoRemoveLabel | Remove promo code {code} | إزالة رمز الخصم {code} |
+| messages: Cart.promoDiscountRow | Promo discount | خصم الرمز |
+| messages: Cart.promoRejected | This code can't be used with your cart. Check the code, its dates and its conditions. | لا يمكن استخدام هذا الرمز مع سلتك. تحقق من الرمز ومن تواريخه وشروطه. |
+| messages: Cart.promoRateLimited | Too many code checks. Wait a few minutes and try again. | محاولات كثيرة للتحقق من الرمز. انتظر بضع دقائق ثم حاول مرة أخرى. |
+| messages: Cart.promoError | We could not check the code right now. Your total is shown without it. | تعذّر التحقق من الرمز الآن. يظهر الإجمالي بدونه. |
+| messages: Cart.promoChecking | Checking the code | جارٍ التحقق من الرمز |
+| messages: Cart.promoNote | One code per order. The final discount is confirmed at checkout. | رمز واحد لكل طلب. يتم تأكيد الخصم النهائي عند إتمام الطلب. |
+| messages: Cart.announceCodeChecking | Checking the promo code | جارٍ التحقق من رمز الخصم |
+| messages: Cart.announceCodeRemoved | Promo code removed | تمت إزالة رمز الخصم |
+| messages: Cart.announceCodeApplied | Promo code applied | تم تطبيق رمز الخصم |
 | messages: Email.common.footer | You received this email because this address was used at {brand}. If that wasn't you, you can ignore it. | وصلتك هذه الرسالة لأن هذا البريد استُخدم في {brand}. إن لم تكن أنت، يمكنك تجاهلها. |
 | messages: Email.common.automatic | This is an automatic message. Please don't reply to it with sensitive information. | هذه رسالة تلقائية. من فضلك لا ترد عليها بمعلومات حساسة. |
 | messages: Email.verifyCode.subject | Your {brand} verification code | رمز التحقق الخاص بك في {brand} |

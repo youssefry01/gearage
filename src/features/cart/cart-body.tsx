@@ -22,6 +22,7 @@ import {
 } from "./cart.actions";
 import { cartKeys, useCartHydrated, useCartNotice, useCartView } from "./cart-client";
 import { useDeliveryChoice } from "./delivery-store";
+import { PromoBox } from "./promo-box";
 import { useCartStore } from "./store";
 
 type Announce = "announceQuantity" | "announceRemoved" | "announceAcknowledged";
@@ -155,7 +156,12 @@ export function CartBody() {
               ))}
             </ul>
           </section>
-          <Summary view={view} busy={query.isFetching} signedIn={signedIn} />
+          <Summary
+            view={view}
+            busy={query.isFetching}
+            signedIn={signedIn}
+            onAnnounce={setAnnounce}
+          />
         </div>
       </>
     );
@@ -299,7 +305,7 @@ function CartLine({
             {line.slug ? (
               <Link
                 href={productHref(line.slug)}
-                className="hover:text-link-hover underline-offset-4 hover:underline"
+                className="hover:text-link-hover inline-flex min-h-11 items-center underline-offset-4 hover:underline"
               >
                 {title}
               </Link>
@@ -416,7 +422,17 @@ function CartLine({
   );
 }
 
-function Summary({ view, busy, signedIn }: { view: CartView; busy: boolean; signedIn: boolean }) {
+function Summary({
+  view,
+  busy,
+  signedIn,
+  onAnnounce,
+}: {
+  view: CartView;
+  busy: boolean;
+  signedIn: boolean;
+  onAnnounce: (message: string) => void;
+}) {
   const t = useTranslations("Cart");
   const locale = useLocale() as Locale;
   const selectId = useId();
@@ -439,14 +455,23 @@ function Summary({ view, busy, signedIn }: { view: CartView; busy: boolean; sign
       </h2>
       <dl className="flex flex-col gap-2">
         <Row label={`${t("goodsTotal")} (${t("itemCount", { count: totals.itemCount })})`}>
-          <bdi data-testid="cart-goods-total">{money(totals.goodsTotal)}</bdi>
+          <bdi data-testid="cart-goods-total">{money(totals.subtotal)}</bdi>
         </Row>
+        {totals.promoDiscount > 0 ? (
+          <Row label={t("promoDiscountRow")}>
+            <bdi className="text-success" data-testid="cart-promo-discount">
+              {`\u2212${money(totals.promoDiscount)}`}
+            </bdi>
+          </Row>
+        ) : null}
         {totals.savings > 0 ? (
           <Row label={t("savings")}>
             <bdi className="text-success">{money(totals.savings)}</bdi>
           </Row>
         ) : null}
       </dl>
+
+      <PromoBox promo={view.promo} busy={busy} onAnnounce={onAnnounce} />
 
       <div className="border-border flex flex-col gap-2 border-t pt-4">
         <label htmlFor={selectId} className="text-small font-medium">
@@ -515,7 +540,7 @@ function Summary({ view, busy, signedIn }: { view: CartView; busy: boolean; sign
             link: (chunks) => (
               <Link
                 href={routes.login}
-                className="text-link hover:text-link-hover underline underline-offset-4"
+                className="inline-link text-link hover:text-link-hover underline underline-offset-4"
               >
                 {chunks}
               </Link>

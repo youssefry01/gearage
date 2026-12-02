@@ -30,6 +30,14 @@ export const THEMES = ["dark", "light"] as const;
 export const VERIFY_PAGE = "/verify-email";
 /** The cart page with a seeded guest cart (every line state). The query is ignored by the app; the specs key off it. */
 export const FILLED_CART_PAGE = "/cart?filled=1";
+/** The same cart with the sample code SAVE200 applied (M6a-3), and with a code the server refuses (the one generic message). */
+export const FILLED_CART_PROMO_PAGE = "/cart?filled=1&promo=ok";
+export const FILLED_CART_PROMO_BAD_PAGE = "/cart?filled=1&promo=bad";
+export const FILLED_CART_PAGES = [
+  FILLED_CART_PAGE,
+  FILLED_CART_PROMO_PAGE,
+  FILLED_CART_PROMO_BAD_PAGE,
+] as string[];
 /** Pages that need a signed-in session (global setup saves one; page-setup.ts loads it). */
 export const SIGNED_IN_PAGES = [
   "/account",
@@ -44,6 +52,8 @@ export const PAGES = [
   "/styleguide",
   "/cart",
   FILLED_CART_PAGE,
+  FILLED_CART_PROMO_PAGE,
+  FILLED_CART_PROMO_BAD_PAGE,
   "/c/components/graphics-cards",
   "/c/components/graphics-cards?in_stock=1&sort=price-asc",
   "/c/pc-bundles",

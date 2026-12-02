@@ -117,7 +117,7 @@ The block below is generated from the data files (`npm run seed:docs`; CI fails 
 | **Total** | **79** | **6** |
 
 53 categories, 21 brands, 17 tags, 123 spec definitions across 22 categories.
-Inserted: 27 governorates in 6 shipping zones. Data-only files (validated, inserted when their tables ship): 5 sample promo codes, 3 sample branches.
+Inserted: 27 governorates in 6 shipping zones. 5 sample promo codes. Data-only file (validated, inserted when its table ships): 3 sample branches.
 
 ### Specs to verify (56 of 79 products flagged)
 

@@ -149,6 +149,8 @@ export type CartProduct = {
   productId: string;
   type: "PHYSICAL" | "BUNDLE" | "GIFT_CARD" | "DIGITAL";
   slug: string;
+  /** Category path (`components/gpus`), for category-restricted promo codes. Never shown. */
+  categoryPath: string;
   titleEn: string;
   titleAr: string;
   brandNameEn: string | null;
@@ -206,7 +208,14 @@ export type CartTotals = {
   itemCount: number;
   /** Lines that are totalled. */
   purchasableLines: number;
-  /** After item-level discounts, before delivery: what the free-shipping threshold is compared with. */
+  /** After item-level discounts (sale prices), before any promo code and before delivery. */
+  subtotal: Piastres;
+  /** What the applied promo code takes off (0 when none). Set by `withPromoDiscount`; `priceCart` leaves it 0. */
+  promoDiscount: Piastres;
+  /**
+   * After item-level discounts AND the promo code, before delivery: what the free-shipping threshold is compared with
+   * (ADR 0030 item 4, ADR 0032 item 7). Equal to `subtotal` until `withPromoDiscount` is applied.
+   */
   goodsTotal: Piastres;
   /** What the shopper saves versus the "was" prices, on the totalled lines. */
   savings: Piastres;
@@ -271,6 +280,8 @@ export function priceCart(
   const totals: CartTotals = {
     itemCount: bought.reduce((n, l) => n + l.quantity, 0),
     purchasableLines: bought.length,
+    subtotal: sum(bought.map((l) => l.lineTotal)),
+    promoDiscount: 0,
     goodsTotal: sum(bought.map((l) => l.lineTotal)),
     savings: sum(
       bought.map((l) => (l.wasPrice === null ? 0 : mulQty(l.wasPrice - l.unitPrice, l.quantity))),
@@ -278,4 +289,10 @@ export function priceCart(
     hasNotes: lines.some((l) => l.status !== "ok" || l.priceChange !== null),
   };
   return { lines, totals, unknownIds };
+}
+
+/** The totals after a promo code took `discount` off the goods (never below zero). The ONE place `goodsTotal` changes. */
+export function withPromoDiscount(totals: CartTotals, discount: Piastres): CartTotals {
+  const promoDiscount = Math.min(Math.max(0, discount), totals.subtotal);
+  return { ...totals, promoDiscount, goodsTotal: totals.subtotal - promoDiscount };
 }

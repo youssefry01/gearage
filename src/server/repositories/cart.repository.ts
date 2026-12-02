@@ -11,6 +11,7 @@ export type CartProductRow = {
   productId: string;
   type: "PHYSICAL" | "BUNDLE" | "GIFT_CARD" | "DIGITAL";
   slug: string;
+  categoryPath: string;
   titleEn: string;
   titleAr: string;
   brandNameEn: string | null;
@@ -37,7 +38,7 @@ export async function findCartProducts(
 ): Promise<CartProductRow[]> {
   if (productIds.length === 0) return [];
   return db.$queryRaw<CartProductRow[]>`
-    SELECT p."id" AS "productId", p."type", p."slug", p."titleEn", p."titleAr",
+    SELECT p."id" AS "productId", p."type", p."slug", cat."path" AS "categoryPath", p."titleEn", p."titleAr",
            b."nameEn" AS "brandNameEn", b."nameAr" AS "brandNameAr",
            img."storageKey" AS "imageKey", img."altEn" AS "imageAltEn", img."altAr" AS "imageAltAr",
            (${VISIBLE_PRODUCT}) AS "visible",

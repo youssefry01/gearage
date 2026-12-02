@@ -14,6 +14,7 @@ import { useAccountStateStore } from "@/features/account/account-state-store";
 import type { CartView } from "@/server/services/cart.service";
 import { mergeGuestCartAction } from "./cart.actions";
 import { useDeliveryChoice } from "./delivery-store";
+import { usePromoChoice, usePromoNotice } from "./promo-store";
 import { guestLines, selectCartCount, useCartStore } from "./store";
 
 /**
@@ -24,8 +25,8 @@ import { guestLines, selectCartCount, useCartStore } from "./store";
 
 export const cartKeys = {
   all: ["cart"] as const,
-  view: (mode: "user" | "guest", lines: string, gov: string | null) =>
-    ["cart", "view", mode, lines, gov] as const,
+  view: (mode: "user" | "guest", lines: string, gov: string | null, promo: string | null) =>
+    ["cart", "view", mode, lines, gov, promo] as const,
   count: ["cart", "count"] as const,
 };
 
@@ -91,10 +92,12 @@ export function useCartHydrated(): boolean {
     void Promise.all([
       Promise.resolve(useCartStore.persist.rehydrate()),
       Promise.resolve(useDeliveryChoice.persist.rehydrate()),
+      Promise.resolve(usePromoChoice.persist.rehydrate()),
     ]).then(() => setHydrated(true));
     const onStorage = (e: StorageEvent) => {
       if (e.key === "cart") void useCartStore.persist.rehydrate();
       if (e.key === "cart.governorate") void useDeliveryChoice.persist.rehydrate();
+      if (e.key === "cart.promo") void usePromoChoice.persist.rehydrate();
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
@@ -117,6 +120,9 @@ export function useCartView(hydrated: boolean) {
   const lines = useCartStore((s) => s.lines);
   const seen = useCartStore((s) => s.seen);
   const gov = useDeliveryChoice((s) => s.governorate);
+  const promo = usePromoChoice((s) => s.code);
+  const clearPromo = usePromoChoice((s) => s.clear);
+  const setPromoNotice = usePromoNotice((s) => s.set);
   const prune = useCartStore((s) => s.prune);
   const signedIn = status === "signed-in";
   const linesParam = signedIn ? "" : serializeLines(guestLines({ lines, seen }));
@@ -126,13 +132,14 @@ export function useCartView(hydrated: boolean) {
   }, [status, refresh]);
 
   const query = useQuery({
-    queryKey: cartKeys.view(signedIn ? "user" : "guest", linesParam, gov),
+    queryKey: cartKeys.view(signedIn ? "user" : "guest", linesParam, gov, promo),
     enabled: hydrated && status !== "unknown",
     placeholderData: keepPreviousData,
     queryFn: ({ signal }) => {
       const params = new URLSearchParams();
       if (linesParam) params.set("lines", linesParam);
       if (gov) params.set("gov", gov);
+      if (promo) params.set("promo", promo);
       return fetchJson<CartView>(`/api/cart?${params.toString()}`, signal);
     },
   });
@@ -146,6 +153,17 @@ export function useCartView(hydrated: boolean) {
   useEffect(() => {
     if (data?.mode === "guest" && data.unknownIds.length > 0) prune(data.unknownIds);
   }, [data, prune]);
+
+  // A code the server does not accept is dropped from the browser (so it is not re-checked on every refresh, which
+  // would spend the shopper's code-check budget) and the reason shown is ONE generic message (ADR 0032). Only a REAL
+  // answer counts: while the new key shows the previous answer (placeholder data), that answer is about another code.
+  useEffect(() => {
+    if (!promo || !data || query.isPlaceholderData || query.isFetching) return;
+    if (data.promo.status === "rejected" || data.promo.status === "rate_limited") {
+      setPromoNotice(data.promo.status);
+      clearPromo();
+    }
+  }, [promo, data, query.isPlaceholderData, query.isFetching, setPromoNotice, clearPromo]);
 
   return { query, signedIn, status };
 }
