@@ -7,9 +7,12 @@ import {
   listStorefrontProducts,
 } from "@/server/services/catalog.service";
 import { reserveStock } from "@/server/services/inventory.service";
-import { db, makeBundle, makeProduct, resetData } from "./helpers";
+import { db, makeBundle, makeProduct, poolOrderId, resetData, seedOrderPool } from "./helpers";
 
-beforeEach(resetData);
+beforeEach(async () => {
+  await resetData();
+  await seedOrderPool();
+});
 
 /** A realistic, mutually compatible AM5 gaming build, one product per role. */
 async function build() {
@@ -173,7 +176,7 @@ describe("getBundleDetail", () => {
     const bundle = await makeBundle({ components: parts.all.map((product) => ({ product })) });
     await reserveStock({
       lines: [{ productId: parts.gpu.id, quantity: 2 }],
-      orderId: randomUUID(),
+      orderId: poolOrderId(),
       ttlSeconds: 600,
     });
     expect((await getBundleDetail(bundle.id)).available).toBe(1);

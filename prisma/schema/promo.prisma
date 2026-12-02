@@ -64,8 +64,9 @@ model PromoRedemption {
   /// SET NULL when the account is deleted (M8b): the global count stays right, the per-person count is gone with them.
   userId      String?   @db.Uuid
   user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
-  /// The order that used the code. One code per order (unique). No foreign key until M6b creates the order table.
+  /// The order that used the code. One code per order (unique). RESTRICT: an order that used a code is never hard-deleted.
   orderId     String    @unique @db.Uuid
+  order       Order     @relation(fields: [orderId], references: [id], onDelete: Restrict)
   /// The discount this order received, in piastres (a snapshot; later edits to the code do not change it).
   amount      Int
   redeemedAt  DateTime

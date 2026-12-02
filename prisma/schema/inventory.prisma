@@ -37,8 +37,9 @@ model StockReservation {
   quantity   Int
   status     ReservationStatus @default(ACTIVE)
   expiresAt  DateTime
-  /// The order this reservation belongs to. The foreign key to Order is added by M6b (orders do not exist yet).
+  /// The order this reservation belongs to (foreign key added in M6b-1; RESTRICT).
   orderId    String?           @db.Uuid
+  order      Order?            @relation(fields: [orderId], references: [id], onDelete: Restrict)
   createdAt  DateTime          @default(now())
   resolvedAt DateTime?
 
@@ -60,6 +61,7 @@ model InventoryAdjustment {
   /// Staff member who made a manual adjustment (users arrive in M5a, so no foreign key yet).
   actorId     String?          @db.Uuid
   orderId     String?          @db.Uuid
+  order       Order?           @relation(fields: [orderId], references: [id], onDelete: Restrict)
   createdAt   DateTime         @default(now())
 
   @@index([productId, createdAt])

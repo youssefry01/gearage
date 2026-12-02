@@ -3,9 +3,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { bundleMaxSellable } from "@/domain/stock";
 import { quoteBundle, type BundlePricing } from "@/domain/pricing";
 import { fetchAvailability } from "@/server/repositories/catalog.repository";
-import { db, makeBundle, makeProduct, makeReservation, resetData } from "./helpers";
+import { db, makeBundle, makeProduct, makeReservation, resetData, seedOrderPool } from "./helpers";
 
-beforeEach(resetData);
+beforeEach(async () => {
+  await resetData();
+  await seedOrderPool();
+});
 
 const availability = async (id: string) => (await fetchAvailability([id])).get(id);
 
@@ -102,6 +105,7 @@ describe("product_availability: bundles are derived, never stored", () => {
       const rnd = mulberry32(77);
       for (let trial = 0; trial < 25; trial++) {
         await resetData();
+        await seedOrderPool(20);
         const parts: {
           p: Awaited<ReturnType<typeof makeProduct>>;
           quantity: number;

@@ -2,7 +2,16 @@ import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SHIPPING_SETTINGS_KEY } from "@/domain/shipping";
 import type { PromoLine } from "@/domain/promo";
-import { db, expectDbError, makeBundle, makeCategory, makeProduct, resetData } from "./helpers";
+import {
+  db,
+  expectDbError,
+  makeBundle,
+  makeCategory,
+  makeProduct,
+  poolOrderId,
+  resetData,
+  seedOrderPool,
+} from "./helpers";
 
 // Real PostgreSQL. Only the rate limiter is replaced, so a test can say which budget is spent.
 let blocked: Set<string> = new Set();
@@ -102,6 +111,7 @@ const line = (over: Partial<PromoLine> = {}): PromoLine => ({
 
 beforeEach(async () => {
   await resetData();
+  await seedOrderPool();
   blocked = new Set();
   hits.length = 0;
 });
@@ -137,7 +147,7 @@ describe("promo tables", () => {
 
   it("a redemption is unique per order, never negative, never released before it was taken", async () => {
     const p = await makePromo();
-    const orderId = randomUUID();
+    const orderId = poolOrderId();
     const at = new Date("2026-11-01T10:00:00Z");
     const base = { promoCodeId: p.id, userId: null, amount: 100, redeemedAt: at };
     await db().promoRedemption.create({ data: { ...base, orderId } });
@@ -146,12 +156,12 @@ describe("promo tables", () => {
       /promo_redemption_orderId_key|Unique constraint/,
     );
     await expectDbError(
-      db().promoRedemption.create({ data: { ...base, orderId: randomUUID(), amount: -1 } }),
+      db().promoRedemption.create({ data: { ...base, orderId: poolOrderId(), amount: -1 } }),
       /promo_redemption_amount_check/,
     );
     await expectDbError(
       db().promoRedemption.create({
-        data: { ...base, orderId: randomUUID(), releasedAt: new Date("2026-10-31T00:00:00Z") },
+        data: { ...base, orderId: poolOrderId(), releasedAt: new Date("2026-10-31T00:00:00Z") },
       }),
       /promo_redemption_released_check/,
     );
@@ -163,7 +173,7 @@ describe("promo tables", () => {
       data: {
         promoCodeId: p.id,
         userId: null,
-        orderId: randomUUID(),
+        orderId: poolOrderId(),
         amount: 1,
         redeemedAt: new Date(),
       },
@@ -186,7 +196,7 @@ describe("promo tables", () => {
       data: {
         promoCodeId: p.id,
         userId: user.id,
-        orderId: randomUUID(),
+        orderId: poolOrderId(),
         amount: 1,
         redeemedAt: new Date(),
       },
@@ -362,7 +372,7 @@ describe("no enumeration: one answer for every reason", () => {
       data: {
         promoCodeId: used.id,
         userId: null,
-        orderId: randomUUID(),
+        orderId: poolOrderId(),
         amount: 1,
         redeemedAt: new Date(),
       },
@@ -407,7 +417,7 @@ describe("limits are read at apply and counted at order creation", () => {
     const p = await makeProduct({ onHand: 9, price: 100_000 });
     const user = await makeUser();
     const code = await makePromo({ code: "ONCE", usageLimit: 1 });
-    const orderId = randomUUID();
+    const orderId = poolOrderId();
     await db().$transaction((tx) =>
       promo.redeemPromo(tx, { rawCode: "ONCE", userId: user.id, orderId, lines }),
     );
@@ -423,7 +433,7 @@ describe("limits are read at apply and counted at order creation", () => {
     const b = await makeUser();
     await makePromo({ code: "WELCOME", perUserLimit: 1 });
     await db().$transaction((tx) =>
-      promo.redeemPromo(tx, { rawCode: "WELCOME", userId: a.id, orderId: randomUUID(), lines }),
+      promo.redeemPromo(tx, { rawCode: "WELCOME", userId: a.id, orderId: poolOrderId(), lines }),
     );
     const as = (userId: string | null) =>
       cart.getCartView({
@@ -443,13 +453,13 @@ describe("limits are read at apply and counted at order creation", () => {
 
 describe("redeemPromo (the order transaction, used by M6b)", () => {
   const lines = [line({ unitPrice: 200_000, quantity: 2 })];
-  const redeem = (rawCode: string, userId: string | null, orderId = randomUUID()) =>
+  const redeem = (rawCode: string, userId: string | null, orderId = poolOrderId()) =>
     db().$transaction((tx) => promo.redeemPromo(tx, { rawCode, userId, orderId, lines }));
 
   it("records the use with the discount the order received", async () => {
     const user = await makeUser();
     const code = await makePromo({ code: "TEN", value: 1000 });
-    const orderId = randomUUID();
+    const orderId = poolOrderId();
     const r = await redeem("ten", user.id, orderId);
     expect(r.discount).toBe(40_000);
     const row = await db().promoRedemption.findUniqueOrThrow({ where: { orderId } });
@@ -477,7 +487,12 @@ describe("redeemPromo (the order transaction, used by M6b)", () => {
     const code = await makePromo({ code: "TEN", usageLimit: 1 });
     await expect(
       db().$transaction(async (tx) => {
-        await promo.redeemPromo(tx, { rawCode: "TEN", userId: null, orderId: randomUUID(), lines });
+        await promo.redeemPromo(tx, {
+          rawCode: "TEN",
+          userId: null,
+          orderId: poolOrderId(),
+          lines,
+        });
         throw new Error("order failed later");
       }),
     ).rejects.toThrow("order failed later");
@@ -487,7 +502,7 @@ describe("redeemPromo (the order transaction, used by M6b)", () => {
 
   it("an order cannot take two uses (unique order id) and a retried order is not double counted", async () => {
     await makePromo({ code: "TEN" });
-    const orderId = randomUUID();
+    const orderId = poolOrderId();
     await redeem("TEN", null, orderId);
     await expect(redeem("TEN", null, orderId)).rejects.toThrow();
     expect(await db().promoRedemption.count()).toBe(1);
@@ -522,7 +537,7 @@ describe("redeemPromo (the order transaction, used by M6b)", () => {
       db().$transaction((tx) =>
         promo.redeemPromo(
           tx,
-          { rawCode: "WINDOW", userId: null, orderId: randomUUID(), lines },
+          { rawCode: "WINDOW", userId: null, orderId: poolOrderId(), lines },
           { now: () => new Date(iso) },
         ),
       );
@@ -533,8 +548,8 @@ describe("redeemPromo (the order transaction, used by M6b)", () => {
 
   it("release is idempotent and only touches that order", async () => {
     await makePromo({ code: "TEN" });
-    const a = randomUUID();
-    const b = randomUUID();
+    const a = poolOrderId();
+    const b = poolOrderId();
     await redeem("TEN", null, a);
     await redeem("TEN", null, b);
     expect(await db().$transaction((tx) => promo.releasePromo(tx, a))).toBe(true);

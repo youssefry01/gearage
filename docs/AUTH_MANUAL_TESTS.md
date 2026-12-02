@@ -239,3 +239,13 @@ Needs the seeded catalog (`npm run db:seed`). Sample codes (illustrative): **SAV
 10. 320px, a phone in landscape and 768px: the box, the applied chip and the message never scroll sideways, the button and Remove are at least 44px tall. Light and dark theme: the message and the discount row are readable. **[can wait for the pre-launch pass]**
 11. Rate limit (production-like setup with real Upstash): about 60 code checks in 10 minutes from one address show "Too many code checks. Wait a few minutes and try again." and the cart itself keeps working. **[can wait for the pre-launch pass]**
 12. Hand-edit `cart.promo` in Local Storage to garbage: the cart loads normally with no code and no error. **[can wait for the pre-launch pass]**
+
+## 23. Orders core (M6b-1, ADR 0033)
+
+There is no checkout screen yet (M6b-2), so there is nothing to click. The behaviour is proven by 30 database tests (`npm run test:db`). Two quick checks by hand against your local database prove the guards are really installed. Use `psql` or any SQL client on the `gearage` database; these only read, or try a change that must be refused.
+
+1. After `npx prisma migrate dev`, run `SELECT last_value FROM customer_order_number_seq;` : expect `100001` (nothing has been ordered yet). **[required now]**
+2. `SELECT conname FROM pg_constraint WHERE conname IN ('promo_redemption_orderId_fkey','stock_reservation_orderId_fkey','inventory_adjustment_orderId_fkey');` : expect three rows. **[required now]**
+3. `SELECT tgname FROM pg_trigger WHERE tgname LIKE 'customer_order%' OR tgname LIKE 'order_item%' OR tgname LIKE 'order_status%';` : expect the three `*_totals_trg` constraint triggers and the guard triggers (nine rows in all, no more). **[required now]**
+4. `npx prisma migrate diff --from-config-datasource --to-schema prisma/schema --exit-code` : expect exit code 0 (no drift). **[required now]**
+5. Open the seeded store, add to cart and sign in as before: nothing about the cart or checkout changed in this milestone (the checkout button is still disabled). **[can wait for the pre-launch pass]**

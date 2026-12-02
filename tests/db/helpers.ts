@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import type { Category } from "@/generated/prisma/client";
 import type { ProductStatus, ProductType } from "@/generated/prisma/enums";
 import { getDb } from "@/server/db";
@@ -16,6 +15,45 @@ export async function resetData(): Promise<void> {
     SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename NOT LIKE '\\_prisma%'`;
   const list = tables.map((t) => `"${t.tablename}"`).join(", ");
   await client.$executeRawUnsafe(`TRUNCATE ${list} RESTART IDENTITY CASCADE`);
+}
+
+// --- Order ids for tests that exercise stock and promo code without placing real orders -----------------------------
+// `stock_reservation`, `inventory_adjustment` and `promo_redemption` have a foreign key to the order table (M6b-1), so a
+// test that used to make up an order id needs a real row. `seedOrderPool` inserts a pool of minimal, valid orders in ONE
+// statement (the deferred totals check runs at commit), and `poolOrderId()` hands out one id per call. Opt in per file
+// (`beforeEach(async () => { await resetData(); await seedOrderPool(); })`): suites that assert "no orders" must not call it.
+let orderPool: string[] = [];
+
+export async function seedOrderPool(count = 250): Promise<void> {
+  const rows = await db().$queryRaw<{ id: string }[]>`
+    WITH o AS (
+      INSERT INTO "customer_order" ("id", "customerName", "customerEmail", "customerPhone", "locale", "paymentMethod",
+        "shipName", "shipPhone", "shipGovernorate", "shipCity", "shipArea", "shipStreet", "shipBuilding",
+        "shippingZoneCode", "shippingBaseFee", "shippingFee", "shippingWaived", "etaMinDays", "etaMaxDays",
+        "subtotal", "promoDiscount", "total", "vatTotal", "termsVersion", "termsAcceptedAt", "placedAt", "createdAt", "updatedAt")
+      SELECT gen_random_uuid(), 'Test Buyer', 'buyer@example.test', '+201012345678', 'en', 'COD',
+        'Test Buyer', '+201012345678', 'cairo', 'c', 'a', 's', '1',
+        'zone', 0, 0, false, 1, 2,
+        100, 0, 100, 0, 'test', now() AT TIME ZONE 'UTC', now() AT TIME ZONE 'UTC', now() AT TIME ZONE 'UTC', now() AT TIME ZONE 'UTC'
+      FROM generate_series(1, ${count}) RETURNING "id"
+    ), i AS (
+      INSERT INTO "order_item" ("id", "orderId", "type", "sku", "titleEn", "titleAr", "quantity", "unitPrice", "lineSubtotal",
+        "promoShare", "lineTotal", "vatAmount", "warrantyMonths", "sortOrder")
+      SELECT gen_random_uuid(), o."id", 'PHYSICAL', 'SKU', 'T', 'ت', 1, 100, 100, 0, 100, 0, 0, 0 FROM o RETURNING "id"
+    ), c AS (
+      INSERT INTO "order_item_component" ("id", "orderItemId", "sku", "titleEn", "titleAr", "quantity", "allocatedSubtotal",
+        "promoShare", "allocatedTotal", "vatAmount", "warrantyMonths", "sortOrder")
+      SELECT gen_random_uuid(), i."id", 'SKU', 'T', 'ت', 1, 100, 0, 100, 0, 0, 0 FROM i RETURNING "id"
+    )
+    SELECT "id" FROM o`;
+  orderPool = rows.map((r) => r.id);
+}
+
+export function poolOrderId(): string {
+  const id = orderPool.pop();
+  if (!id)
+    throw new Error("order pool is empty: call seedOrderPool() in beforeEach (or raise its count)");
+  return id;
 }
 
 let counter = 0;
@@ -143,7 +181,7 @@ export async function makeReservation(input: {
       quantity: input.quantity,
       status,
       expiresAt: new Date(Date.now() + input.expiresInMs),
-      orderId: input.orderId ?? randomUUID(),
+      orderId: input.orderId ?? poolOrderId(),
       resolvedAt: status === "ACTIVE" ? null : new Date(),
     },
   });

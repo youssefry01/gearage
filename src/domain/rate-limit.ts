@@ -72,6 +72,13 @@ export const policies = {
   // (M6b) whatever happens here. Over the limit the cart still loads; only the code check is refused.
   promoCheckIp: policy("cart.promo.ip", 60, 10 * 60, "open"),
   promoCheckUser: policy("cart.promo.user", 200, 60 * 60, "open"),
+  // Orders (M6b, ADR 0033). Fail OPEN like the rest of the shop: a counter outage must not stop a paying customer. What
+  // protects stock is not this limiter but the account requirement (verified email), the idempotency key, the one-click
+  // cancel that restocks, and the per-account budget below. Placing an order costs a database transaction, so the budgets
+  // are small: ten orders an hour per account is far above a real shopper.
+  checkoutIp: policy("checkout.ip", 30, 60 * 60, "open"),
+  checkoutUser: policy("checkout.user", 10, 60 * 60, "open"),
+  orderCancelUser: policy("order.cancel.user", 20, 60 * 60, "open"),
 } as const;
 
 export type LimitResult = {

@@ -1,0 +1,186 @@
+// Orders (M6b-1, ADR 0033). An order is a SNAPSHOT: it copies everything it needs (the shopper's name, email and phone, the
+// delivery address, the zone's fee and estimate, every line's title, SKU, price, VAT, promo share and cost, the terms
+// version accepted) and points at nothing that can change or disappear. The links to `User` and `Product` exist only so
+// the owner can find "my orders" and staff can follow a product; they are SET NULL, so an account or a product that is
+// deleted later never deletes or alters a past order (account deletion arrives in M8b; accounting needs the order).
+//
+// Money is integer piastres. Prices are VAT-inclusive (the catalog convention); `vatAmount` is the VAT CONTAINED in
+// the amount paid for the goods. Delivery fees carry no VAT figure (legal review, HANDOFF launch blocker 12).
+//
+// A bundle line is presented as one item but is stored per component (`OrderItemComponent`): the line's price, promo
+// share, VAT and cost are allocated to the components (largest remainder, summing exactly) so returns, refunds,
+// restocking and invoices work per component. A physical line has exactly one component, itself, so every consumer
+// iterates components the same way.
+//
+// All times are UTC and set by code (HANDOFF "Time zones"). Hand-written migration `20261201000000_orders`.
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+enum PaymentMethod {
+  COD
+  CARD
+}
+
+/// COD orders are UNPAID until the cash is collected. M7 (online payments) adds states by extending this enum.
+enum PaymentStatus {
+  UNPAID
+  PAID
+}
+
+model Order {
+  id     String @id @default(uuid(7)) @db.Uuid
+  /// The number the shopper quotes: a database sequence starting at 100001. No store name or prefix is baked in.
+  number Int    @unique @default(autoincrement())
+
+  /// SET NULL when the account is deleted (M8b); the order keeps its own copy of who bought.
+  userId        String? @db.Uuid
+  user          User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  customerName  String
+  customerEmail String
+  customerPhone String
+  /// The page language at purchase; emails about this order use it.
+  locale        String
+
+  status        OrderStatus   @default(PENDING)
+  paymentMethod PaymentMethod
+  paymentStatus PaymentStatus @default(UNPAID)
+
+  // Delivery address, copied from the address book (a saved address can be edited or deleted later).
+  shipName        String
+  shipPhone       String
+  shipGovernorate String
+  shipCity        String
+  shipArea        String
+  shipStreet      String
+  shipBuilding    String
+  shipFloor       String?
+  shipApartment   String?
+  shipLandmark    String?
+
+  // Delivery, copied from the zone at purchase.
+  shippingZoneCode String
+  /// The zone's fee before any waiver.
+  shippingBaseFee  Int
+  /// What the shopper pays for delivery (0 when waived).
+  shippingFee      Int
+  shippingWaived   Boolean
+  etaMinDays       Int
+  etaMaxDays       Int
+
+  // Money. subtotal - promoDiscount + shippingFee = total (CHECK).
+  subtotal      Int
+  promoCode     String?
+  promoDiscount Int     @default(0)
+  total         Int
+  /// The VAT contained in the goods (after the promo); delivery is not included.
+  vatTotal      Int
+
+  /// The legal texts accepted at purchase (HANDOFF section 15).
+  termsVersion    String
+  termsAcceptedAt DateTime
+
+  /// Makes a double click or a retry create ONE order (unique per account).
+  idempotencyKey String?
+
+  placedAt    DateTime
+  cancelledAt DateTime?
+  createdAt   DateTime
+  updatedAt   DateTime
+
+  items           OrderItem[]
+  events          OrderStatusEvent[]
+  promoRedemption PromoRedemption?
+  reservations    StockReservation[]
+  adjustments     InventoryAdjustment[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, placedAt])
+  @@index([status, placedAt])
+  @@map("customer_order")
+}
+
+model OrderItem {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  orderId        String      @db.Uuid
+  order          Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  /// SET NULL if the product row is ever hard-deleted; the snapshot below stays.
+  productId      String?     @db.Uuid
+  product        Product?    @relation(fields: [productId], references: [id], onDelete: SetNull)
+  type           ProductType
+  sku            String
+  titleEn        String
+  titleAr        String
+  brandEn        String?
+  brandAr        String?
+  quantity       Int
+  /// The price of one unit at purchase (VAT-inclusive), after item-level discounts, before the promo code.
+  unitPrice      Int
+  /// unitPrice * quantity.
+  lineSubtotal   Int
+  /// This line's share of the promo discount (0 when the code did not apply to it).
+  promoShare     Int
+  /// lineSubtotal - promoShare: what the shopper pays for the line.
+  lineTotal      Int
+  vatAmount      Int
+  warrantyMonths Int
+  sortOrder      Int
+
+  components OrderItemComponent[]
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_item")
+}
+
+/// The physical parts of a line. Returns, refunds, restocks and invoices work here.
+model OrderItemComponent {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  orderItemId       String    @db.Uuid
+  orderItem         OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  productId         String?   @db.Uuid
+  product           Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  sku               String
+  titleEn           String
+  titleAr           String
+  /// Units in total (the bundle's component quantity times the line quantity).
+  quantity          Int
+  /// This component's share of the line's price (before the promo), summing exactly to the line subtotal.
+  allocatedSubtotal Int
+  promoShare        Int
+  /// allocatedSubtotal - promoShare.
+  allocatedTotal    Int
+  vatAmount         Int
+  /// Total cost of the units (unit cost times quantity); null when the cost is unknown.
+  costTotal         Int?
+  /// The part's own warranty in months (a bundle has no single warranty; each part keeps its own).
+  warrantyMonths    Int
+  sortOrder         Int
+
+  @@index([orderItemId])
+  @@index([productId])
+  @@map("order_item_component")
+}
+
+/// The order's history, one row per status change (including the first). Append-only by convention; M9 adds the staff actor.
+model OrderStatusEvent {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  orderId    String       @db.Uuid
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  /// Staff member or the shopper; no foreign key (accounts can be deleted).
+  actorId    String?      @db.Uuid
+  note       String?
+  createdAt  DateTime
+
+  @@index([orderId, createdAt])
+  @@map("order_status_event")
+}

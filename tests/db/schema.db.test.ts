@@ -8,9 +8,13 @@ import {
   makeReservation,
   resetData,
   unique,
+  seedOrderPool,
 } from "./helpers";
 
-beforeEach(resetData);
+beforeEach(async () => {
+  await resetData();
+  await seedOrderPool();
+});
 
 const base = async () => {
   const category = await makeCategory("components/cpus");

@@ -181,22 +181,25 @@ model Product {
   updatedAt            DateTime           @updatedAt
   deletedAt            DateTime?
 
-  images         ProductImage[]
-  showcaseBlocks ShowcaseBlock[]
-  tags           ProductTag[]
+  images          ProductImage[]
+  showcaseBlocks  ShowcaseBlock[]
+  tags            ProductTag[]
   /// For a BUNDLE: its components.
-  bundleItems    BundleItem[]          @relation("BundleParent")
+  bundleItems     BundleItem[]          @relation("BundleParent")
   /// For a PHYSICAL product: the bundles it is a component of.
-  usedInBundles  BundleItem[]          @relation("BundleComponent")
-  inventory      Inventory?
+  usedInBundles   BundleItem[]          @relation("BundleComponent")
+  inventory       Inventory?
   /// The search document (maintained by triggers).
-  searchDocument ProductSearch?
-  reservations   StockReservation[]
-  adjustments    InventoryAdjustment[]
+  searchDocument  ProductSearch?
+  reservations    StockReservation[]
+  adjustments     InventoryAdjustment[]
   /// Anonymous per-day view counts (M5a-1, ADR 0023).
-  dailyViews     ProductViewDaily[]
+  dailyViews      ProductViewDaily[]
   /// Carts holding this product (M6a-2). A hard delete of a product removes its cart lines.
-  cartItems      CartItem[]
+  cartItems       CartItem[]
+  /// Order lines and parts that came from this product (M6b-1); SET NULL on a hard delete, the snapshot stays.
+  orderItems      OrderItem[]
+  orderComponents OrderItemComponent[]
 
   @@index([categoryId, status])
   @@index([brandId])
