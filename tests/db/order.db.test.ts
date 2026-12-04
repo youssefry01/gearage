@@ -13,6 +13,9 @@ vi.mock("@/server/security/rate-limit/limiter", () => ({
   }),
 }));
 
+// The confirmation email is queued inside the order transaction; sending it after the response is not under test here.
+vi.mock("@/server/services/after-response", () => ({ dispatchAfterResponse: () => undefined }));
+
 const cart = await import("@/server/services/cart.service");
 const orders = await import("@/server/services/order.service");
 const orderRepo = await import("@/server/repositories/order.repository");

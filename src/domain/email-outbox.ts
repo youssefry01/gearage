@@ -12,6 +12,7 @@ export const EMAIL_TEMPLATES = [
   "email-change-taken",
   "email-reverted",
   "email-revert-released",
+  "order-placed",
   "test",
 ] as const;
 export type EmailTemplate = (typeof EMAIL_TEMPLATES)[number];
@@ -33,6 +34,7 @@ export const EMAIL_CATEGORIES = {
   "email-change-taken": "transactional",
   "email-reverted": "transactional",
   "email-revert-released": "transactional",
+  "order-placed": "transactional",
   test: "transactional",
 } as const satisfies Record<EmailTemplate, "transactional" | "marketing">;
 
@@ -101,6 +103,42 @@ export const emailPayloads = {
   // To an address that already has an account, when someone asks to move another account to it. Reveals nothing but
   // that THIS inbox's own account exists, which the inbox owner is entitled to know (same rule as "account-exists").
   "email-change-taken": z.object({}),
+  // The order confirmation (M6b-2, ADR 0034). Built INSIDE the order transaction from the order's own snapshot, so it
+  // can never disagree with what was stored. Titles are already in the order's language; money is integer piastres.
+  // No card data exists (Cash on Delivery only) and no phone number: the address is the delivery place the shopper chose.
+  "order-placed": z.object({
+    number: z.number().int().min(1),
+    orderUrl: httpUrl,
+    lines: z
+      .array(
+        z.object({
+          title: z.string().min(1).max(300),
+          quantity: z.number().int().min(1).max(99),
+          lineTotal: z.number().int().min(0),
+        }),
+      )
+      .min(1)
+      .max(100),
+    subtotal: z.number().int().min(0),
+    discount: z.number().int().min(0),
+    shippingFee: z.number().int().min(0),
+    shippingWaived: z.boolean(),
+    total: z.number().int().min(0),
+    paymentMethod: z.literal("COD"),
+    recipient: z.string().min(1).max(200),
+    address: z.object({
+      governorate: z.string().min(1).max(40),
+      city: z.string().min(1).max(200),
+      area: z.string().min(1).max(200),
+      street: z.string().min(1).max(300),
+      building: z.string().min(1).max(100),
+      floor: z.string().max(50).nullable(),
+      apartment: z.string().max(50).nullable(),
+      landmark: z.string().max(300).nullable(),
+    }),
+    etaMinDays: z.number().int().min(0).max(60),
+    etaMaxDays: z.number().int().min(0).max(60),
+  }),
   test: z.object({}),
 } as const satisfies Record<EmailTemplate, z.ZodType>;
 
@@ -116,9 +154,11 @@ export function outboxExpiry(template: EmailTemplate, payload: unknown, now: Dat
     template === "email-reverted" ||
     template === "email-revert-released"
       ? 24 * 60
-      : template === "test" || template === "account-exists" || template === "email-change-taken"
-        ? 60
-        : ((payload as { expiresMinutes?: number }).expiresMinutes ?? 15);
+      : template === "order-placed"
+        ? 48 * 60
+        : template === "test" || template === "account-exists" || template === "email-change-taken"
+          ? 60
+          : ((payload as { expiresMinutes?: number }).expiresMinutes ?? 15);
   return new Date(now.getTime() + minutes * 60_000);
 }
 

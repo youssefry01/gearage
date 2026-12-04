@@ -21,3 +21,11 @@ orders, permissions or data deletion is never deferred. Tick an item when it has
 - [ ] The per-IP code-check limit with real Upstash (step 11).
 - [ ] A hand-edited `cart.promo` gives a normal cart (step 12).
 - Real touch devices, other browsers, CI on GitHub, the Windows setup.
+
+## From M6b-2a (docs/AUTH_MANUAL_TESTS.md section 24)
+
+- [ ] Arabic checkout, confirmation page and email, right-to-left (step 10).
+- [ ] Checkout at 320px, phone landscape, 768px and 1280px, light and dark theme, 44px targets (step 11).
+- [ ] Keyboard and screen reader behaviour of the address radios and the error alert (step 12).
+- [ ] The order email in Gmail and Outlook, desktop and phone (step 13).
+- [ ] The per-IP checkout limit with real Upstash (step 14).

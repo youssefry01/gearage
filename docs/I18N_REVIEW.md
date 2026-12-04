@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-1258 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
+1347 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 The owner plans one native-review pass once more copy exists.
 
@@ -440,8 +440,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Cart.estimateNote | Delivery fees and times are samples while the store is in demo mode. The final fee is confirmed at checkout. | رسوم التوصيل ومدته أمثلة تجريبية ما دام المتجر في الوضع التجريبي. تُؤكَّد الرسوم النهائية عند إتمام الطلب. |
 | messages: Cart.totalBeforeDelivery | Total before delivery | الإجمالي قبل التوصيل |
 | messages: Cart.totalEstimate | Estimated total | الإجمالي التقديري |
-| messages: Cart.checkout | Checkout opens soon | إتمام الطلب قريبًا |
-| messages: Cart.checkoutNote | Checkout is not open yet. Your cart is saved. | إتمام الطلب غير متاح بعد. سلتك محفوظة. |
+| messages: Cart.checkout | Checkout | إتمام الطلب |
+| messages: Cart.checkoutNote | You review everything before the order is placed. | تراجع كل شيء قبل تأكيد الطلب. |
 | messages: Cart.announceQuantity | Quantity updated | تم تحديث الكمية |
 | messages: Cart.announceRemoved | Removed from your cart | أُزيل من سلتك |
 | messages: Cart.announceAcknowledged | Note dismissed | تم إخفاء الملاحظة |
@@ -463,6 +463,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Cart.announceCodeChecking | Checking the promo code | جارٍ التحقق من رمز الخصم |
 | messages: Cart.announceCodeRemoved | Promo code removed | تمت إزالة رمز الخصم |
 | messages: Cart.announceCodeApplied | Promo code applied | تم تطبيق رمز الخصم |
+| messages: Cart.checkoutGuestNote | You will sign in first. Your cart is kept. | ستسجّل الدخول أولًا. سلتك محفوظة. |
 | messages: Email.common.footer | You received this email because this address was used at {brand}. If that wasn't you, you can ignore it. | وصلتك هذه الرسالة لأن هذا البريد استُخدم في {brand}. إن لم تكن أنت، يمكنك تجاهلها. |
 | messages: Email.common.automatic | This is an automatic message. Please don't reply to it with sensitive information. | هذه رسالة تلقائية. من فضلك لا ترد عليها بمعلومات حساسة. |
 | messages: Email.verifyCode.subject | Your {brand} verification code | رمز التحقق الخاص بك في {brand} |
@@ -540,6 +541,24 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Email.emailRevertReleased.heading | This address is no longer used for the account | لم يعد هذا العنوان مستخدمًا للحساب |
 | messages: Email.emailRevertReleased.intro | The owner of a {brand} account restored an earlier email address, so this address is no longer used for that account. | استعاد صاحب حساب في {brand} بريدًا إلكترونيًا سابقًا، لذلك لم يعد هذا العنوان مستخدمًا لذلك الحساب. |
 | messages: Email.emailRevertReleased.ignore | No action is needed. | لا يلزم أي إجراء. |
+| messages: Email.orderPlaced.subject | Your {brand} order {number} is placed | تم استلام طلبك رقم {number} من {brand} |
+| messages: Email.orderPlaced.heading | Your order is placed | تم استلام طلبك |
+| messages: Email.orderPlaced.intro | Thank you for ordering from {brand}. Your order number is {number}. | شكرًا لطلبك من {brand}. رقم طلبك {number}. |
+| messages: Email.orderPlaced.line | {title} × {quantity} | {title} × {quantity} |
+| messages: Email.orderPlaced.subtotal | Items total | إجمالي المنتجات |
+| messages: Email.orderPlaced.discount | Promo discount | خصم الرمز |
+| messages: Email.orderPlaced.delivery | Delivery | التوصيل |
+| messages: Email.orderPlaced.deliveryFree | Free | مجاني |
+| messages: Email.orderPlaced.total | Total | الإجمالي |
+| messages: Email.orderPlaced.payment | Pay in cash when your order arrives. | الدفع نقدًا عند وصول طلبك. |
+| messages: Email.orderPlaced.deliverTo | Delivering to: | التوصيل إلى: |
+| messages: Email.orderPlaced.floorWord | Floor | الدور |
+| messages: Email.orderPlaced.apartmentWord | Apartment | الشقة |
+| messages: Email.orderPlaced.landmarkWord | Landmark | علامة مميزة |
+| messages: Email.orderPlaced.eta | Estimated delivery: {min} to {max} working days (an estimate, not a promise). | التوصيل المتوقع: من {min} إلى {max} أيام عمل (تقدير وليس وعدًا). |
+| messages: Email.orderPlaced.button | View your order | عرض طلبك |
+| messages: Email.orderPlaced.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك: |
+| messages: Email.orderPlaced.help | If something looks wrong, contact us and quote your order number. | إن بدا أي شيء غير صحيح، تواصل معنا واذكر رقم طلبك. |
 | messages: Auth.login.title | Sign in | تسجيل الدخول |
 | messages: Auth.login.metaDescription | Sign in to your {brand} account. | سجّل الدخول إلى حسابك في {brand}. |
 | messages: Auth.login.intro | Welcome back. Sign in to see your orders and saved items. | مرحبًا بعودتك. سجّل الدخول لمتابعة طلباتك وعناصرك المحفوظة. |
@@ -819,6 +838,76 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.revertEmailChange.advice | The old password no longer works. We emailed this address a link to choose a new one; it can take a few minutes to arrive. | لم تعد كلمة المرور القديمة تعمل. أرسلنا إلى هذا العنوان رابطًا لاختيار كلمة مرور جديدة؛ قد يستغرق وصوله بضع دقائق. |
 | messages: Account.revertEmailChange.resetLink | Reset your password | إعادة تعيين كلمة المرور |
 | messages: Account.revertEmailChange.signInLink | Go to sign in | الذهاب إلى تسجيل الدخول |
+| messages: Checkout.title | Checkout | إتمام الطلب |
+| messages: Checkout.metaDescription | Review your order and place it. Pay in cash when it arrives. | راجع طلبك ثم أكّده. الدفع نقدًا عند الاستلام. |
+| messages: Checkout.loading | Loading your order… | جارٍ تحميل طلبك… |
+| messages: Checkout.emptyTitle | Your cart is empty | سلتك فارغة |
+| messages: Checkout.emptyBody | Add something to your cart before you check out. | أضف منتجًا إلى السلة قبل إتمام الطلب. |
+| messages: Checkout.backToCart | Back to cart | العودة إلى السلة |
+| messages: Checkout.continueShopping | Continue shopping | متابعة التسوق |
+| messages: Checkout.problemTitle | Your cart needs a look first | سلتك تحتاج إلى مراجعة أولًا |
+| messages: Checkout.problemBody | Some items changed or are no longer available. Review your cart, then come back. | تغيّر بعض المنتجات أو لم تعد متاحة. راجع سلتك ثم عد إلى هنا. |
+| messages: Checkout.stepAddress | Delivery address | عنوان التوصيل |
+| messages: Checkout.addressIntro | Choose where this order is delivered. | اختر المكان الذي يُوصَّل إليه هذا الطلب. |
+| messages: Checkout.addressLegend | Delivery address | عنوان التوصيل |
+| messages: Checkout.addressNone | You have no saved address yet. Add one to continue. | ليس لديك عنوان محفوظ بعد. أضف عنوانًا للمتابعة. |
+| messages: Checkout.addAddress | Add a new address | إضافة عنوان جديد |
+| messages: Checkout.addressAdded | Address added and selected. | تمت إضافة العنوان واختياره. |
+| messages: Checkout.addressDefault | Default | الافتراضي |
+| messages: Checkout.manageAddresses | Manage addresses | إدارة العناوين |
+| messages: Checkout.addressCount | {current} of {max} saved addresses | {current} من {max} عناوين محفوظة |
+| messages: Checkout.stepPayment | Payment | الدفع |
+| messages: Checkout.paymentCod | Cash on Delivery | الدفع عند الاستلام |
+| messages: Checkout.paymentCodBody | Pay in cash when your order arrives. Nothing is charged online. | ادفع نقدًا عند وصول طلبك. لا يُخصم أي مبلغ عبر الإنترنت. |
+| messages: Checkout.stepReview | Review your items | راجع منتجاتك |
+| messages: Checkout.itemQty | Quantity {count} | الكمية {count} |
+| messages: Checkout.bundleTag | Bundle | باقة |
+| messages: Checkout.termsLabel | I have read and accept the <terms>Terms and Conditions</terms> and the <privacy>Privacy Policy</privacy>. | قرأتُ <terms>الشروط والأحكام</terms> و<privacy>سياسة الخصوصية</privacy> وأوافق عليهما. |
+| messages: Checkout.termsHint | Tick the box to place your order. | ضع علامة في المربع لتأكيد طلبك. |
+| messages: Checkout.placeOrder | Place order | تأكيد الطلب |
+| messages: Checkout.placing | Placing your order… | جارٍ تأكيد طلبك… |
+| messages: Checkout.placeOrderNote | Your order is placed only when you press this button. | لا يتم تأكيد طلبك إلا عند الضغط على هذا الزر. |
+| messages: Checkout.summaryTitle | Order summary | ملخص الطلب |
+| messages: Checkout.itemsRow | Items ({count}) | المنتجات ({count}) |
+| messages: Checkout.discountRow | Promo code {code} | الرمز {code} |
+| messages: Checkout.deliveryRow | Delivery | التوصيل |
+| messages: Checkout.deliveryFree | Free | مجاني |
+| messages: Checkout.deliveryPick | Choose an address to see the delivery fee. | اختر عنوانًا لعرض رسوم التوصيل. |
+| messages: Checkout.deliveryNoZone | We cannot deliver to this address yet. Choose another address. | لا نوصّل إلى هذا العنوان بعد. اختر عنوانًا آخر. |
+| messages: Checkout.deliveryError | The delivery fee could not be calculated. Try again in a moment. | تعذّر حساب رسوم التوصيل. حاول مرة أخرى بعد قليل. |
+| messages: Checkout.summaryLoading | Updating your total | جارٍ تحديث الإجمالي |
+| messages: Checkout.errors.termsNotAccepted | Accept the terms to place your order. | وافق على الشروط لتتمكن من تأكيد طلبك. |
+| messages: Checkout.errors.emailUnverified | Verify your email address before you check out. | تحقق من بريدك الإلكتروني قبل إتمام الطلب. |
+| messages: Checkout.errors.addressUnavailable | That address is no longer available. Choose another one. | هذا العنوان لم يعد متاحًا. اختر عنوانًا آخر. |
+| messages: Checkout.errors.cartEmpty | Your cart is empty, so no order was placed. | سلتك فارغة، لذلك لم يُنشأ أي طلب. |
+| messages: Checkout.errors.cartChanged | Something in your cart changed or is no longer available, so no order was placed. Review your cart. | تغيّر شيء في سلتك أو لم يعد متاحًا، لذلك لم يُنشأ أي طلب. راجع سلتك. |
+| messages: Checkout.errors.unsupportedProduct | Your cart has an item that cannot be ordered with Cash on Delivery yet. No order was placed. | في سلتك منتج لا يمكن طلبه بالدفع عند الاستلام بعد. لم يُنشأ أي طلب. |
+| messages: Checkout.errors.promoUnavailable | The promo code no longer works, so no order was placed. Review your cart. | لم يعد الرمز الترويجي يعمل، لذلك لم يُنشأ أي طلب. راجع سلتك. |
+| messages: Checkout.errors.deliveryUnavailable | We cannot work out delivery for this address. Choose another address. | لا يمكننا حساب التوصيل لهذا العنوان. اختر عنوانًا آخر. |
+| messages: Checkout.errors.totalChanged | A price or the total changed since you last looked, so no order was placed. Review the new figures in your cart. | تغيّر سعر أو الإجمالي منذ آخر مراجعة، لذلك لم يُنشأ أي طلب. راجع الأرقام الجديدة في سلتك. |
+| messages: Checkout.errors.outOfStock | The quantity you asked for is no longer in stock, so no order was placed. Review your cart. | لم تعد الكمية المطلوبة متوفرة، لذلك لم يُنشأ أي طلب. راجع سلتك. |
+| messages: Checkout.errors.rateLimited | Too many attempts. Wait a little and try again. | محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى. |
+| messages: Checkout.errors.unavailable | The service is temporarily unavailable. Try again shortly. | الخدمة غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل. |
+| messages: Checkout.errors.signedOut | Your session ended. Sign in to continue. | انتهت جلستك. سجّل الدخول للمتابعة. |
+| messages: Checkout.errors.generic | Something went wrong and your order was not placed. Try again. | حدث خطأ ولم يُنشأ طلبك. حاول مرة أخرى. |
+| messages: Checkout.confirmation.title | Order placed | تم استلام طلبك |
+| messages: Checkout.confirmation.heading | Thank you, your order is placed | شكرًا لك، تم استلام طلبك |
+| messages: Checkout.confirmation.number | Order number | رقم الطلب |
+| messages: Checkout.confirmation.intro | We sent a confirmation to {email}. | أرسلنا تأكيدًا إلى {email}. |
+| messages: Checkout.confirmation.payNote | Pay in cash when your order arrives. | ادفع نقدًا عند وصول طلبك. |
+| messages: Checkout.confirmation.itemsTitle | Items | المنتجات |
+| messages: Checkout.confirmation.deliveryTitle | Delivering to | التوصيل إلى |
+| messages: Checkout.confirmation.paymentTitle | Payment | الدفع |
+| messages: Checkout.confirmation.paymentValue | Cash on Delivery | الدفع عند الاستلام |
+| messages: Checkout.confirmation.statusTitle | Status | الحالة |
+| messages: Checkout.confirmation.statusPending | Received | تم الاستلام |
+| messages: Checkout.confirmation.etaTitle | Estimated delivery | التوصيل المتوقع |
+| messages: Checkout.confirmation.totalTitle | Total | الإجمالي |
+| messages: Checkout.confirmation.subtotal | Items total | إجمالي المنتجات |
+| messages: Checkout.confirmation.discount | Promo code {code} | الرمز {code} |
+| messages: Checkout.confirmation.delivery | Delivery | التوصيل |
+| messages: Checkout.confirmation.deliveryFree | Free | مجاني |
+| messages: Checkout.confirmation.continueShopping | Continue shopping | متابعة التسوق |
 
 ## Brand copy
 

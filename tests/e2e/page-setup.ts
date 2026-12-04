@@ -7,6 +7,7 @@ import {
   FILLED_CART_PAGES,
   FILLED_CART_PROMO_BAD_PAGE,
   FILLED_CART_PROMO_PAGE,
+  FILLED_CHECKOUT_PAGE,
   SIGNED_IN_PAGES,
   VERIFY_PAGE,
 } from "./viewports";
@@ -25,6 +26,13 @@ export async function preparePage(
       { slug: "budget-gaming-pc-ryzen-5-5600-rtx-4060", quantity: 1, seenPrice: "current" },
       { slug: "asus-dual-geforce-rtx-4060-oc-edition-8gb", quantity: 2 },
       { slug: "intel-arc-b580-limited-edition-12gb", quantity: 1 },
+    ]);
+  }
+  // The checkout page: two purchasable lines in the guest cart; signing in merges them into the matrix account's cart.
+  if (path === FILLED_CHECKOUT_PAGE) {
+    await seedGuestCart(context, baseURL, [
+      { slug: "redragon-k552-kumara-mechanical-gaming-keyboard-tkl", quantity: 1 },
+      { slug: "asus-dual-geforce-rtx-4060-oc-edition-8gb", quantity: 1 },
     ]);
   }
   // A code in the browser before the first script runs: a good sample code, or one the server will refuse.
@@ -61,6 +69,14 @@ export async function seedPromoCode(context: BrowserContext, code: string): Prom
  * run and hid two real undersized links). Other pages render on the server and need no wait.
  */
 export async function waitForPageContent(page: Page, path: string): Promise<void> {
+  if (path === FILLED_CHECKOUT_PAGE) {
+    // Drawn after a client fetch of the priced cart, and the address cards arrive with the page: wait for both and
+    // for the delivery row, so the scan measures the real page and not the skeleton.
+    await expect(page.getByTestId("checkout-items").locator("li").first()).toBeVisible();
+    await expect(page.getByTestId("checkout-address-option").first()).toBeVisible();
+    await expect(page.getByTestId("checkout-delivery-fee")).toBeVisible();
+    return;
+  }
   if (!FILLED_CART_PAGES.includes(path)) return;
   await expect(page.getByTestId("cart-line").first()).toBeVisible();
   if (path === FILLED_CART_PROMO_PAGE)

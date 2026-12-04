@@ -22,7 +22,14 @@ describe("delivery copy makes no coverage claim", () => {
     expect(ar.Product.deliveryBody).toContain("إتمام الطلب");
   });
   it("no Product, Compare, Home or Cart message claims coverage", () => {
-    for (const ns of ["Product", "Compare", "Home", "RecentlyViewed", "Cart"] as const) {
+    for (const ns of [
+      "Product",
+      "Compare",
+      "Home",
+      "RecentlyViewed",
+      "Cart",
+      "Checkout",
+    ] as const) {
       for (const [key, value] of Object.entries({ ...en[ns] })) {
         if (typeof value === "string") expect(`${ns}.${key}: ${value}`).not.toMatch(COVERAGE_EN);
       }

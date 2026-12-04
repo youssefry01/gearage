@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useId, useState } from "react";
 import { buttonStyles } from "@/components/ui/button";
-import { routes } from "@/config/routes";
+import { checkoutRoutes, routes } from "@/config/routes";
 import type { CartLineView } from "@/domain/cart";
 import { productHref } from "@/domain/catalog";
 import { governorateName, sortedGovernorates } from "@/domain/egypt-governorates";
@@ -20,7 +20,13 @@ import {
   removeCartLineAction,
   setCartQuantityAction,
 } from "./cart.actions";
-import { cartKeys, useCartHydrated, useCartNotice, useCartView } from "./cart-client";
+import {
+  cartKeys,
+  useCartHydrated,
+  useCartNotice,
+  useCheckoutNotice,
+  useCartView,
+} from "./cart-client";
 import { useDeliveryChoice } from "./delivery-store";
 import { PromoBox } from "./promo-box";
 import { useCartStore } from "./store";
@@ -172,6 +178,7 @@ export function CartBody() {
         {announce}
       </p>
       {merge ? <MergeNotice /> : null}
+      <CheckoutNotice />
       {error ? (
         <p role="alert" className="text-danger text-small flex items-center gap-2 font-medium">
           <CircleAlert aria-hidden="true" className="size-4" />
@@ -208,6 +215,34 @@ function MergeNotice() {
         className="text-link hover:text-link-hover min-h-11 min-w-11 px-2 font-medium underline underline-offset-4"
       >
         {t("gotIt")}
+      </button>
+    </div>
+  );
+}
+
+/** Why checkout sent the shopper back here (M6b-2): nothing was ordered, so the figures below are the new ones. */
+function CheckoutNotice() {
+  const t = useTranslations("Checkout.errors");
+  const tc = useTranslations("Cart");
+  const key = useCheckoutNotice((s) => s.key);
+  const set = useCheckoutNotice((s) => s.set);
+  if (!key) return null;
+  return (
+    <div
+      role="status"
+      className="border-warning bg-card text-small rounded-control flex flex-wrap items-center gap-x-3 gap-y-1 border px-3 py-2"
+      data-testid="cart-checkout-notice"
+    >
+      <span className="flex items-start gap-2">
+        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <span>{t(key as never)}</span>
+      </span>
+      <button
+        type="button"
+        onClick={() => set(null)}
+        className="text-link hover:text-link-hover min-h-11 min-w-11 px-2 font-medium underline underline-offset-4"
+      >
+        {tc("gotIt")}
       </button>
     </div>
   );
@@ -524,15 +559,31 @@ function Summary({
       ) : null}
 
       <div className="flex flex-col gap-2">
-        <button
-          type="button"
-          disabled
-          className={`${buttonStyles()} w-full`}
-          data-testid="cart-checkout"
-        >
-          {t("checkout")}
-        </button>
-        <p className="text-small text-muted-foreground">{t("checkoutNote")}</p>
+        {totals.purchasableLines > 0 ? (
+          <Link
+            href={
+              signedIn
+                ? checkoutRoutes.checkout
+                : `${routes.login}?next=${encodeURIComponent(checkoutRoutes.checkout)}`
+            }
+            className={`${buttonStyles()} w-full`}
+            data-testid="cart-checkout"
+          >
+            {t("checkout")}
+          </Link>
+        ) : (
+          <button
+            type="button"
+            disabled
+            className={`${buttonStyles()} w-full`}
+            data-testid="cart-checkout"
+          >
+            {t("checkout")}
+          </button>
+        )}
+        <p className="text-small text-muted-foreground">
+          {signedIn ? t("checkoutNote") : t("checkoutGuestNote")}
+        </p>
       </div>
       {!signedIn ? (
         <p className="text-small text-muted-foreground">

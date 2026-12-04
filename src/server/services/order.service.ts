@@ -20,6 +20,9 @@ import * as cartRepo from "@/server/repositories/cart.repository";
 import * as promoRepo from "@/server/repositories/promo.repository";
 import * as repo from "@/server/repositories/order.repository";
 import { getAddress } from "@/server/repositories/address.repository";
+import { getEnv } from "@/lib/env";
+import { dispatchAfterResponse } from "@/server/services/after-response";
+import { enqueueEmail } from "@/server/services/email.service";
 import { enforceLimit } from "@/server/services/enforce-limit";
 import {
   releaseReservations,
@@ -74,6 +77,8 @@ export type PlaceOrderInput = {
 
 export type PlacedOrder = { orderId: string; number: number; created: boolean };
 
+type PlacedInternal = PlacedOrder & { emailId: string | null };
+
 const isIdempotencyConflict = (e: unknown): boolean =>
   e instanceof Prisma.PrismaClientKnownRequestError &&
   e.code === "P2002" &&
@@ -94,7 +99,7 @@ export async function placeCodOrder(input: PlaceOrderInput, deps: Deps = {}): Pr
 
   const now = clock(deps);
   try {
-    const placed = await getDb().$transaction(async (tx) => {
+    const placed: PlacedInternal = await getDb().$transaction(async (tx) => {
       // 1. The person, the address and the cart (the cart's row lock also serializes two checkouts of one account).
       const user = await tx.user.findUnique({
         where: { id: input.userId },
@@ -290,17 +295,69 @@ export async function placeCodOrder(input: PlaceOrderInput, deps: Deps = {}): Pr
         if (redeemed.discount !== discount) throw conflict("promo_unavailable");
       }
 
+      // The confirmation email is queued in THIS transaction: it exists if and only if the order committed, and it is
+      // built from the same figures the order stored, so it cannot disagree with them (ADR 0034).
+      const emailId = await enqueueEmail(
+        {
+          template: "order-placed",
+          to: user.email,
+          locale: input.locale,
+          payload: {
+            number: order.number,
+            orderUrl: `${getEnv().APP_URL.replace(/\/+$/, "")}/${input.locale}/checkout/confirmation/${order.id}`,
+            lines: lines.map((l) => ({
+              title: (input.locale === "ar" ? l.titleAr : l.titleEn) || l.titleEn,
+              quantity: l.quantity,
+              lineTotal: l.lineSubtotal,
+            })),
+            subtotal: money.subtotal,
+            discount: money.promoDiscount,
+            shippingFee: quote.fee,
+            shippingWaived: quote.waived,
+            total: money.total,
+            paymentMethod: input.paymentMethod,
+            recipient: address.recipientName,
+            address: {
+              governorate: address.governorate,
+              city: address.city,
+              area: address.area,
+              street: address.street,
+              building: address.building,
+              floor: address.floor,
+              apartment: address.apartment,
+              landmark: address.landmark,
+            },
+            etaMinDays: quote.etaMinDays,
+            etaMaxDays: quote.etaMaxDays,
+          },
+        },
+        { db: tx, now },
+      );
+
       await cartRepo.clearItems(cartId, now, tx);
-      return { orderId: order.id, number: order.number, created: true };
+      return { orderId: order.id, number: order.number, created: true, emailId };
     }, TX_OPTIONS);
     logger.info("order_placed", { orderId: placed.orderId, number: placed.number });
-    return placed;
+    // Best effort after the commit; the outbox job retries anything this misses.
+    if (placed.emailId) dispatchAfterResponse([placed.emailId]);
+    return { orderId: placed.orderId, number: placed.number, created: placed.created };
   } catch (error) {
-    if (isIdempotencyConflict(error)) {
-      // A concurrent attempt with the same key committed first: return ITS order.
+    // The same key already has an order (a concurrent attempt committed first, or committed while this one waited on
+    // the cart lock and then found the cart empty): the answer is THAT order, whatever this attempt failed on.
+    if (isIdempotencyConflict(error) || (error instanceof AppError && error.code === "CONFLICT")) {
       const winner = await repo.findOrderByKey(input.userId, input.idempotencyKey);
       if (winner) return { orderId: winner.id, number: winner.number, created: false };
     }
+    // A shortage found under the stock locks: same error, plus the `issue` the checkout screen maps (a superset of
+    // the details `decrementStock` set, so existing callers and tests see what they always saw).
+    if (
+      error instanceof AppError &&
+      (error.details as { code?: string } | undefined)?.code === "INSUFFICIENT_STOCK"
+    )
+      throw new AppError(error.code, error.message, {
+        details: { ...(error.details as object), issue: "insufficient_stock" },
+        cause: error,
+      });
     throw error;
   }
 }

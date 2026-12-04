@@ -38,6 +38,11 @@ export const FILLED_CART_PAGES = [
   FILLED_CART_PROMO_PAGE,
   FILLED_CART_PROMO_BAD_PAGE,
 ] as string[];
+/**
+ * The checkout page (M6b-2) for the signed-in matrix account, which has one saved address (global setup). The page
+ * seeds a guest cart that merges into the account at sign-in; the query is ignored by the app.
+ */
+export const FILLED_CHECKOUT_PAGE = "/checkout?filled=1";
 /** Pages that need a signed-in session (global setup saves one; page-setup.ts loads it). */
 export const SIGNED_IN_PAGES = [
   "/account",
@@ -45,6 +50,7 @@ export const SIGNED_IN_PAGES = [
   "/account/security",
   "/account/addresses",
   "/account/email",
+  "/checkout",
 ] as const;
 /** Pages covered by the responsive/a11y specs ("" = home). The style guide is enabled by ENABLE_STYLEGUIDE=1. */
 export const PAGES = [
@@ -82,6 +88,8 @@ export const PAGES = [
   "/account/security",
   "/account/addresses",
   "/account/email",
+  // Checkout (M6b-2a): signed in, one saved address, two purchasable lines.
+  FILLED_CHECKOUT_PAGE,
   // Email change (M5b-2a): the public cancel page opened from the notice, with a token-shaped fragment.
   "/email-change/cancel#token=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
   // The undo link after a completed change (ADR 0027): the public revert page.

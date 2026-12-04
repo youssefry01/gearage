@@ -1,0 +1,100 @@
+import { z } from "zod";
+
+/**
+ * Checkout rules that need no I/O (M6b-2, ADR 0034). Two things live here:
+ *  - the shape of what the browser may send when placing an order (everything else is read on the server), and
+ *  - what the shopper is told and where they go for each way `placeCodOrder` can refuse (HANDOFF item 154).
+ */
+
+export const IDEMPOTENCY_KEY_LENGTH = { min: 8, max: 80 } as const;
+
+export const placeOrderSchema = z
+  .object({
+    addressId: z.uuid(),
+    /** The code as stored on the device (upper case) or null. The server re-checks it from scratch. */
+    promoCode: z.string().max(40).nullable(),
+    /** The total (piastres) shown on the review. If the server computes another one, the order is refused. */
+    expectedTotal: z.number().int().min(0).max(2_147_483_647),
+    idempotencyKey: z
+      .string()
+      .min(IDEMPOTENCY_KEY_LENGTH.min)
+      .max(IDEMPOTENCY_KEY_LENGTH.max)
+      .regex(/^[A-Za-z0-9_-]+$/),
+    acceptedTerms: z.literal(true),
+    locale: z.enum(["en", "ar"]),
+  })
+  .strict();
+export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
+
+/** Message keys under `Checkout.errors`. */
+export type CheckoutMessageKey =
+  | "termsNotAccepted"
+  | "emailUnverified"
+  | "addressUnavailable"
+  | "cartEmpty"
+  | "cartChanged"
+  | "unsupportedProduct"
+  | "promoUnavailable"
+  | "deliveryUnavailable"
+  | "totalChanged"
+  | "outOfStock"
+  | "rateLimited"
+  | "unavailable"
+  | "signedOut"
+  | "generic";
+
+export type CheckoutOutcome = {
+  messageKey: CheckoutMessageKey;
+  /**
+   * The cart changed under the shopper (a price, stock, a code): nothing was ordered, so they go back to the cart to
+   * see the new figures. Never a silent new price (decision 31f).
+   */
+  toCart: boolean;
+  /** The applied code did not hold: it is removed from the device so it is not re-checked on every view. */
+  clearPromo: boolean;
+};
+
+const stay = (messageKey: CheckoutMessageKey): CheckoutOutcome => ({
+  messageKey,
+  toCart: false,
+  clearPromo: false,
+});
+const cart = (messageKey: CheckoutMessageKey, clearPromo = false): CheckoutOutcome => ({
+  messageKey,
+  toCart: true,
+  clearPromo,
+});
+
+/** What a refused order means for the screen. `issue` is `details.issue` of the AppError, `code` its code. */
+export function checkoutOutcome(
+  error: { code?: string; issue?: string } | undefined,
+): CheckoutOutcome {
+  switch (error?.issue) {
+    case "terms_not_accepted":
+      return stay("termsNotAccepted");
+    case "email_unverified":
+      return stay("emailUnverified");
+    case "address_unavailable":
+      return stay("addressUnavailable");
+    case "delivery_unavailable":
+      return stay("deliveryUnavailable");
+    case "cart_empty":
+      return cart("cartEmpty");
+    case "cart_changed":
+      return cart("cartChanged");
+    case "unsupported_product":
+      return cart("unsupportedProduct");
+    case "promo_unavailable":
+      return cart("promoUnavailable", true);
+    case "total_changed":
+      return cart("totalChanged");
+    case "insufficient_stock":
+      return cart("outOfStock");
+    default:
+      break;
+  }
+  if (error?.code === "UNAUTHENTICATED") return stay("signedOut");
+  if (error?.code === "RATE_LIMITED") return stay("rateLimited");
+  if (error?.code === "UNAVAILABLE") return stay("unavailable");
+  return stay("generic");
+}

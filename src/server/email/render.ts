@@ -1,5 +1,7 @@
 import { brandVars } from "@/config/brand";
 import { describeDevice } from "@/domain/device";
+import { formatAddressLines } from "@/domain/address";
+import { formatPrice } from "@/domain/money";
 import { emailPayloads, type EmailPayload, type EmailTemplate } from "@/domain/email-outbox";
 import type { Locale } from "@/i18n/locales";
 import { colorTokens } from "@/design/tokens";
@@ -88,6 +90,17 @@ const button = (label: string, url: string): Block => ({
 const linkLine = (url: string): Block => ({
   html: `<p dir="ltr" style="margin:0 0 16px;font-size:13px;word-break:break-all;"><a href="${esc(url)}" style="color:${C.link};">${esc(url)}</a></p>`,
   text: url,
+});
+
+/** Label and value rows (the order's lines and totals). Values are shown as given; `strong` makes the last row bold. */
+const rowsTable = (rows: { label: string; value: string; strong?: boolean }[]): Block => ({
+  html: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 16px;border-top:1px solid ${C.border};">${rows
+    .map(
+      (r) =>
+        `<tr><td style="padding:8px 0;border-bottom:1px solid ${C.border};font-size:15px;${r.strong ? "font-weight:700;" : ""}">${esc(r.label)}</td><td dir="ltr" style="padding:8px 0;border-bottom:1px solid ${C.border};font-size:15px;white-space:nowrap;text-align:${"end"};${r.strong ? "font-weight:700;" : ""}">${esc(r.value)}</td></tr>`,
+    )
+    .join("")}</table>`,
+  text: rows.map((r) => `${r.label}: ${r.value}`).join("\n"),
 });
 
 /**
@@ -266,6 +279,50 @@ export async function renderEmail<T extends EmailTemplate>(
         paragraph(m.emailChangeTaken.intro),
         paragraph(m.emailChangeTaken.action),
         muted(m.emailChangeTaken.ignore),
+      ];
+      break;
+    }
+    case "order-placed": {
+      const p = payload as EmailPayload<"order-placed">;
+      const money = (n: number) => formatPrice(n, locale);
+      subject = fill(m.orderPlaced.subject, { number: p.number });
+      title = m.orderPlaced.heading;
+      blocks = [
+        heading(m.orderPlaced.heading),
+        paragraph(fill(m.orderPlaced.intro, { number: p.number })),
+        rowsTable(
+          p.lines.map((l) => ({
+            label: fill(m.orderPlaced.line, { title: l.title, quantity: l.quantity }),
+            value: money(l.lineTotal),
+          })),
+        ),
+        rowsTable([
+          { label: m.orderPlaced.subtotal, value: money(p.subtotal) },
+          ...(p.discount > 0
+            ? [{ label: m.orderPlaced.discount, value: `-${money(p.discount)}` }]
+            : []),
+          {
+            label: m.orderPlaced.delivery,
+            value: p.shippingWaived ? m.orderPlaced.deliveryFree : money(p.shippingFee),
+          },
+          { label: m.orderPlaced.total, value: money(p.total), strong: true },
+        ]),
+        paragraph(m.orderPlaced.payment),
+        paragraph(
+          `${m.orderPlaced.deliverTo} ${[
+            p.recipient,
+            ...formatAddressLines(p.address, locale, {
+              floor: m.orderPlaced.floorWord,
+              apartment: m.orderPlaced.apartmentWord,
+              landmark: m.orderPlaced.landmarkWord,
+            }),
+          ].join(", ")}`,
+        ),
+        muted(fill(m.orderPlaced.eta, { min: p.etaMinDays, max: p.etaMaxDays })),
+        button(m.orderPlaced.button, p.orderUrl),
+        muted(m.orderPlaced.fallback),
+        linkLine(p.orderUrl),
+        muted(m.orderPlaced.help),
       ];
       break;
     }

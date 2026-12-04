@@ -45,6 +45,15 @@ export function CartProviders({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Why checkout sent the shopper back to the cart (M6b-2): nothing was ordered, the figures changed. Not persisted: it
+ * is about this visit, like the merge notice. `key` is a `Checkout.errors` message key.
+ */
+export const useCheckoutNotice = create<{
+  key: string | null;
+  set: (key: string | null) => void;
+}>((set) => ({ key: null, set: (key) => set({ key }) }));
+
 /** A one-time message after a merge, shown on the cart page (not persisted: it is about this visit). */
 export const useCartNotice = create<{
   merge: MergeSummary | null;
@@ -114,12 +123,14 @@ async function fetchJson<T>(url: string, signal: AbortSignal): Promise<T> {
 }
 
 /** The priced cart for the cart page. Waits until the header knows whether a session exists. */
-export function useCartView(hydrated: boolean) {
+export function useCartView(hydrated: boolean, governorateOverride?: string | null) {
   const status = useAccountStateStore((s) => s.status);
   const refresh = useAccountStateStore((s) => s.refresh);
   const lines = useCartStore((s) => s.lines);
   const seen = useCartStore((s) => s.seen);
-  const gov = useDeliveryChoice((s) => s.governorate);
+  const savedGov = useDeliveryChoice((s) => s.governorate);
+  // Checkout prices delivery for the ADDRESS the shopper picked, not for the cart page's saved estimate choice.
+  const gov = governorateOverride === undefined ? savedGov : governorateOverride;
   const promo = usePromoChoice((s) => s.code);
   const clearPromo = usePromoChoice((s) => s.clear);
   const setPromoNotice = usePromoNotice((s) => s.set);

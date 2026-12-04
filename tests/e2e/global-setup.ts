@@ -2,7 +2,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { chromium, expect, type FullConfig } from "@playwright/test";
 import { codeFrom, waitForEmail } from "./emails";
 import { AUTH_STATE_FILE } from "./e2e-env";
-import { signOut } from "./helpers";
+import { fillAndSaveAddress } from "./address-ui";
+import { signOut, whenHydrated } from "./helpers";
 
 /**
  * Runs once, after the web server is up and before any test.
@@ -85,6 +86,14 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
   console.log(
     `e2e warm-up: wrong-address sign-in plus real sign-in took ${Math.round(signInMs)} ms`,
   );
+
+  // One saved address, so the signed-in checkout page in the matrices has something to show (M6b-2).
+  await page.goto("/en/account/addresses");
+  const add = page.getByTestId("address-add");
+  await whenHydrated(add);
+  await add.click();
+  await fillAndSaveAddress(page);
+  await expect(page.getByTestId("address-card")).toHaveCount(1);
 
   await mkdir("tests/.auth", { recursive: true });
   await context.storageState({ path: AUTH_STATE_FILE });

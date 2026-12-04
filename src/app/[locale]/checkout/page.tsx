@@ -1,0 +1,96 @@
+import type { Metadata } from "next";
+import { hasLocale } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { checkoutRoutes, routes } from "@/config/routes";
+import { formatAddressLines, MAX_ADDRESSES } from "@/domain/address";
+import { toLocalMobile } from "@/domain/auth";
+import { requireSession } from "@/features/account/require-session";
+import { CheckoutBody, type CheckoutAddress } from "@/features/checkout/checkout-body";
+import { routing } from "@/i18n/routing";
+import { pageMetadata } from "@/lib/seo";
+import { getProfile } from "@/server/services/account.service";
+import { listAddresses } from "@/server/services/address.service";
+
+/** Per-visitor page: it reads the session cookie, so it is never prerendered or cached (ADR 0024). */
+export const dynamic = "force-dynamic";
+
+type Props = { params: Promise<{ locale: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  const t = await getTranslations({ locale, namespace: "Checkout" });
+  const title = t("title");
+  return {
+    title,
+    ...pageMetadata(locale, {
+      title,
+      description: t("metaDescription"),
+      path: checkoutRoutes.checkout,
+    }),
+    // A private page: never indexed, no hreflang cluster, canonical is the bare path, no referrer.
+    alternates: { canonical: `/${locale}${checkoutRoutes.checkout}` },
+    robots: { index: false, follow: false },
+    referrer: "no-referrer",
+  };
+}
+
+/**
+ * Checkout (M6b-2, ADR 0034). Guests are sent to sign in and brought back here (the cart is kept and merges at
+ * sign-in). The server reads only what is the signed-in person's own: their addresses and their name and phone for a
+ * new address. Everything about the cart is priced by the browser's `/api/cart` request, like the cart page, and the
+ * order itself is created by a Server Action that re-reads all of it.
+ */
+export default async function CheckoutPage({ params }: Props) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const session = await requireSession(locale, checkoutRoutes.checkout);
+  const [profile, addresses, t, crumbs, tcart, ta] = await Promise.all([
+    getProfile(session.user.id),
+    listAddresses(session.user.id),
+    getTranslations("Checkout"),
+    getTranslations("Breadcrumb"),
+    getTranslations("Cart"),
+    getTranslations({ locale, namespace: "Account.addresses" }),
+  ]);
+  const words = {
+    floor: ta("floorWord"),
+    apartment: ta("apartmentWord"),
+    landmark: ta("landmarkWord"),
+  };
+  const cards: CheckoutAddress[] = addresses.map((a) => ({
+    id: a.id,
+    isDefault: a.isDefault,
+    title: a.label ?? a.recipientName,
+    recipient: a.label ? a.recipientName : null,
+    phone: toLocalMobile(a.phone),
+    lines: formatAddressLines(a, locale, words),
+    governorate: a.governorate,
+  }));
+  return (
+    <main
+      id="main"
+      className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col gap-6 py-6 sm:py-8"
+    >
+      <Breadcrumbs
+        items={[
+          { label: crumbs("home"), href: "/" },
+          { label: tcart("title"), href: routes.cart },
+          { label: t("title") },
+        ]}
+        currentPath={checkoutRoutes.checkout}
+      />
+      <h1 className="text-title font-bold">{t("title")}</h1>
+      <CheckoutBody
+        addresses={cards}
+        max={MAX_ADDRESSES}
+        defaults={{
+          recipientName: `${profile.firstName} ${profile.lastName}`,
+          phone: toLocalMobile(profile.phone),
+        }}
+      />
+    </main>
+  );
+}

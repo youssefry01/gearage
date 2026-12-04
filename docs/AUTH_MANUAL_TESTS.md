@@ -249,3 +249,34 @@ There is no checkout screen yet (M6b-2), so there is nothing to click. The behav
 3. `SELECT tgname FROM pg_trigger WHERE tgname LIKE 'customer_order%' OR tgname LIKE 'order_item%' OR tgname LIKE 'order_status%';` : expect the three `*_totals_trg` constraint triggers and the guard triggers (nine rows in all, no more). **[required now]**
 4. `npx prisma migrate diff --from-config-datasource --to-schema prisma/schema --exit-code` : expect exit code 0 (no drift). **[required now]**
 5. Open the seeded store, add to cart and sign in as before: nothing about the cart or checkout changed in this milestone (the checkout button is still disabled). **[can wait for the pre-launch pass]**
+
+## 24. Checkout, confirmation page and email (M6b-2a, ADR 0034)
+
+Use a signed-in account with a verified email, the seeded store, and a cart with one in-stock product (for example the
+keyboard). Open Prisma Studio (`npx prisma studio`) for the database steps.
+
+1. Cart page, signed in: the Checkout button is a link. Click it: `/checkout` opens with the items, no address chosen if
+   you have none. **[required now]**
+2. Add an address on the page ("Add a new address"): it is selected, the delivery fee and the "N to M working days" line
+   appear, and the summary says the total is an estimate. **[required now]**
+3. Terms unticked: Place order is disabled and a hint says to tick the box. Tick it: enabled. **[required now]**
+4. Place the order: you land on the confirmation page with an order number of 100001 or more, the same total as the
+   summary, "Cash on Delivery" and status "Received". **[required now]**
+5. Email: with `EMAIL_PROVIDER=log` read the newest file in the email log folder, with Brevo check the inbox. Expect the
+   order number in the subject, the items, totals, address and the "estimate, not a promise" line. **[required now]**
+6. Prisma Studio: `customer_order` has the new row with status PENDING; `email_outbox` has an `order-placed` row; the
+   product's stock on its page dropped by the quantity; your cart is empty. **[required now]**
+7. Double click Place order quickly on a fresh cart: exactly one new order and one email. **[required now]**
+8. Open the confirmation address in a private window: you are sent to sign in. Sign in as a DIFFERENT account and open it:
+   a not-found page. **[required now]**
+9. Price change: fill a cart, open `/checkout`, tick the terms, then in Prisma Studio change that product's price and save,
+   then press Place order. Expect to be back on the cart with a message that no order was placed and the new price, and
+   no new order or email. Put the price back afterwards. **[required now]**
+10. Same flow in Arabic (`/ar/checkout`): right-to-left layout, Arabic confirmation page and an Arabic RTL email.
+    **[can wait for the pre-launch pass]**
+11. Visual check in light and dark theme at 320px, phone landscape, 768px and 1280px (the summary is sticky under the
+    header only at desktop width); radios and the terms box have 44px targets. **[can wait for the pre-launch pass]**
+12. Keyboard only: arrow keys move the address radios, Tab reaches Place order, an error message is announced and takes
+    focus. **[can wait for the pre-launch pass]**
+13. The order email in Gmail and Outlook (desktop and phone), including Arabic. **[can wait for the pre-launch pass]**
+14. The per-IP checkout limit with real Upstash. **[can wait for the pre-launch pass]**

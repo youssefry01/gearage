@@ -48,6 +48,15 @@ export const accountRoutes = {
   revertEmailChange: "/email-change/revert",
 } as const;
 
+/**
+ * Checkout pages (M6b-2). Real pages from the start, so (like the account pages) not in `routes`. The confirmation
+ * page is addressed by the order's uuid and is only ever shown to its owner.
+ */
+export const checkoutRoutes = {
+  checkout: "/checkout",
+  confirmation: (orderId: string) => `/checkout/confirmation/${orderId}`,
+} as const;
+
 export type RouteKey = keyof typeof routes;
 /** Routes that have a title message (`Routes.*`): everything except home. */
 export type PlaceholderRouteKey = Exclude<RouteKey, "home">;
