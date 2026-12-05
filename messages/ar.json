@@ -763,9 +763,72 @@
     "nav": {
       "label": "أقسام الحساب",
       "overview": "نظرة عامة",
+      "orders": "الطلبات",
       "profile": "الملف الشخصي",
       "security": "الأمان",
       "addresses": "العناوين"
+    },
+    "orders": {
+      "title": "طلباتي",
+      "metaDescription": "اطّلع على طلباتك وعلى مكان كل طلب.",
+      "intro": "كل ما طلبته، من الأحدث إلى الأقدم.",
+      "listLabel": "طلباتك",
+      "empty": "لم تُجرِ أي طلب بعد.",
+      "emptyHint": "عندما تفعل ذلك سيظهر هنا.",
+      "startShopping": "ابدأ التسوق",
+      "orderLabel": "الطلب {number}",
+      "placedOn": "تاريخ الطلب {date}",
+      "units": "{count, plural, one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}}",
+      "otherLines": "و{count, plural, one {منتج آخر} two {منتجان آخران} few {# منتجات أخرى} many {# منتجًا آخر} other {# منتج آخر}}",
+      "total": "الإجمالي",
+      "paymentCod": "الدفع عند الاستلام",
+      "count": "{total, plural, one {طلب واحد} two {طلبان} few {# طلبات} many {# طلبًا} other {# طلب}}",
+      "status": {
+        "PENDING": "تم الاستلام",
+        "CONFIRMED": "تم التأكيد",
+        "PACKED": "تم التجهيز",
+        "SHIPPED": "تم الشحن",
+        "DELIVERED": "تم التسليم",
+        "CANCELLED": "ملغي",
+        "RETURNED": "تم الإرجاع"
+      }
+    },
+    "orderDetail": {
+      "title": "تفاصيل الطلب",
+      "metaDescription": "منتجات طلبك وتفاصيل التوصيل وتقدّم الطلب.",
+      "heading": "الطلب {number}",
+      "back": "كل الطلبات",
+      "placedOn": "تاريخ الطلب {date}",
+      "cancelledOn": "تاريخ الإلغاء {date}",
+      "timelineTitle": "تقدّم الطلب",
+      "stepDone": "مكتمل",
+      "stepCurrent": "الخطوة الحالية",
+      "stepUpcoming": "لم تتحقق بعد",
+      "stepStopped": "الحالة النهائية",
+      "trackingTitle": "التتبع",
+      "trackingCarrier": "شركة الشحن",
+      "trackingNumber": "رقم التتبع",
+      "itemsTitle": "المنتجات",
+      "sku": "رمز المنتج {sku}",
+      "each": "{price} للقطعة",
+      "includes": "يتضمن",
+      "paid": "تم الدفع",
+      "cancel": {
+        "button": "إلغاء الطلب",
+        "question": "هل تريد إلغاء هذا الطلب؟",
+        "explain": "ستعود المنتجات إلى المخزون ويُعاد استخدام رمز الخصم إن وُجد. لا يمكن التراجع عن ذلك.",
+        "keep": "الاحتفاظ بطلبي",
+        "confirm": "نعم، ألغِ الطلب",
+        "working": "جارٍ الإلغاء…",
+        "lockedHint": "بدأنا بالفعل في تجهيز هذا الطلب، لذلك لا يمكن إلغاؤه من هنا. تواصل معنا إذا أردت تغييره.",
+        "cancelled": "تم إلغاء طلبك.",
+        "alreadyCancelled": "تم إلغاء هذا الطلب من قبل.",
+        "notCancellable": "بدأنا بالفعل في معالجة هذا الطلب، لذلك لا يمكن إلغاؤه من هنا. تواصل معنا إذا أردت تغييره.",
+        "rateLimited": "محاولات كثيرة. حاول مرة أخرى لاحقًا.",
+        "unavailable": "الخدمة غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل.",
+        "signedOut": "انتهت جلستك. سجّل الدخول مرة أخرى.",
+        "generic": "لم تنجح العملية. حاول مرة أخرى."
+      }
     },
     "overview": {
       "profileTitle": "الملف الشخصي",
@@ -1023,7 +1086,8 @@
       "discount": "الرمز {code}",
       "delivery": "التوصيل",
       "deliveryFree": "مجاني",
-      "continueShopping": "متابعة التسوق"
+      "continueShopping": "متابعة التسوق",
+      "myOrders": "طلباتي"
     }
   }
 }

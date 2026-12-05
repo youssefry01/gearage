@@ -763,9 +763,72 @@
     "nav": {
       "label": "Account sections",
       "overview": "Overview",
+      "orders": "Orders",
       "profile": "Profile",
       "security": "Security",
       "addresses": "Addresses"
+    },
+    "orders": {
+      "title": "My orders",
+      "metaDescription": "See your orders and where each one is.",
+      "intro": "Everything you've ordered, newest first.",
+      "listLabel": "Your orders",
+      "empty": "You haven't placed an order yet.",
+      "emptyHint": "When you do, it will show up here.",
+      "startShopping": "Start shopping",
+      "orderLabel": "Order {number}",
+      "placedOn": "Placed on {date}",
+      "units": "{count, plural, one {# item} other {# items}}",
+      "otherLines": "and {count, plural, one {# other product} other {# other products}}",
+      "total": "Total",
+      "paymentCod": "Cash on Delivery",
+      "count": "{total, plural, one {# order} other {# orders}}",
+      "status": {
+        "PENDING": "Received",
+        "CONFIRMED": "Confirmed",
+        "PACKED": "Packed",
+        "SHIPPED": "Shipped",
+        "DELIVERED": "Delivered",
+        "CANCELLED": "Cancelled",
+        "RETURNED": "Returned"
+      }
+    },
+    "orderDetail": {
+      "title": "Order details",
+      "metaDescription": "Items, delivery details and progress of your order.",
+      "heading": "Order {number}",
+      "back": "All orders",
+      "placedOn": "Placed on {date}",
+      "cancelledOn": "Cancelled on {date}",
+      "timelineTitle": "Order progress",
+      "stepDone": "Completed",
+      "stepCurrent": "Current step",
+      "stepUpcoming": "Not reached yet",
+      "stepStopped": "Final status",
+      "trackingTitle": "Tracking",
+      "trackingCarrier": "Carrier",
+      "trackingNumber": "Tracking number",
+      "itemsTitle": "Items",
+      "sku": "SKU {sku}",
+      "each": "{price} each",
+      "includes": "Includes",
+      "paid": "Paid",
+      "cancel": {
+        "button": "Cancel order",
+        "question": "Cancel this order?",
+        "explain": "The items go back in stock and any promo code use is returned. This can't be undone.",
+        "keep": "Keep my order",
+        "confirm": "Yes, cancel order",
+        "working": "Cancelling…",
+        "lockedHint": "We've already started preparing this order, so it can't be cancelled here. Contact us if you need to change it.",
+        "cancelled": "Your order was cancelled.",
+        "alreadyCancelled": "This order was already cancelled.",
+        "notCancellable": "We've already started on this order, so it can't be cancelled here. Contact us if you need to change it.",
+        "rateLimited": "Too many attempts. Please try again later.",
+        "unavailable": "Temporarily unavailable. Please try again shortly.",
+        "signedOut": "Your session ended. Please sign in again.",
+        "generic": "That didn't work. Please try again."
+      }
     },
     "overview": {
       "profileTitle": "Profile",
@@ -1023,7 +1086,8 @@
       "discount": "Promo code {code}",
       "delivery": "Delivery",
       "deliveryFree": "Free",
-      "continueShopping": "Continue shopping"
+      "continueShopping": "Continue shopping",
+      "myOrders": "My orders"
     }
   }
 }

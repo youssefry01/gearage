@@ -1,6 +1,6 @@
 import { expect, type BrowserContext, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { AUTH_STATE_FILE } from "./e2e-env";
+import { AUTH_STATE_FILE, MATRIX_ORDER_FILE } from "./e2e-env";
 import { seedGuestCart } from "./cart-fixtures";
 import { addPendingVerification } from "./pending-cookie";
 import {
@@ -8,9 +8,17 @@ import {
   FILLED_CART_PROMO_BAD_PAGE,
   FILLED_CART_PROMO_PAGE,
   FILLED_CHECKOUT_PAGE,
+  ORDER_DETAIL_PAGE,
   SIGNED_IN_PAGES,
   VERIFY_PAGE,
 } from "./viewports";
+
+/** The path to open for a matrix entry: the order detail placeholder becomes the matrix account's real order. */
+export async function resolvePagePath(path: string): Promise<string> {
+  if (path !== ORDER_DETAIL_PAGE) return path;
+  const { orderId } = JSON.parse(await readFile(MATRIX_ORDER_FILE, "utf8")) as { orderId: string };
+  return `/account/orders/${orderId}`;
+}
 
 /** Gives a context what a page in the matrices needs: the pending-verification cookie, or a signed-in session. */
 export async function preparePage(
@@ -69,6 +77,12 @@ export async function seedPromoCode(context: BrowserContext, code: string): Prom
  * run and hid two real undersized links). Other pages render on the server and need no wait.
  */
 export async function waitForPageContent(page: Page, path: string): Promise<void> {
+  if (path === ORDER_DETAIL_PAGE) {
+    // Server-rendered, but the heading is the cheap proof the real order (not a 404) is on screen before measuring.
+    await expect(page.getByTestId("order-timeline")).toBeVisible();
+    await expect(page.getByTestId("order-item").first()).toBeVisible();
+    return;
+  }
   if (path === FILLED_CHECKOUT_PAGE) {
     // Drawn after a client fetch of the priced cart, and the address cards arrive with the page: wait for both and
     // for the delivery row, so the scan measures the real page and not the skeleton.

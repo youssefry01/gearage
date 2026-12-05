@@ -44,12 +44,19 @@ export const FILLED_CART_PAGES = [
  */
 export const FILLED_CHECKOUT_PAGE = "/checkout?filled=1";
 /** Pages that need a signed-in session (global setup saves one; page-setup.ts loads it). */
+/**
+ * The matrix account's order detail page. The order id exists only after global setup placed the order, so the path
+ * carries this placeholder and `resolvePagePath` (page-setup.ts) swaps in the real id before navigating.
+ */
+export const ORDER_DETAIL_PAGE = "/account/orders/matrix-order";
 export const SIGNED_IN_PAGES = [
   "/account",
   "/account/profile",
   "/account/security",
   "/account/addresses",
   "/account/email",
+  "/account/orders",
+  ORDER_DETAIL_PAGE,
   "/checkout",
 ] as const;
 /** Pages covered by the responsive/a11y specs ("" = home). The style guide is enabled by ENABLE_STYLEGUIDE=1. */
@@ -88,6 +95,9 @@ export const PAGES = [
   "/account/security",
   "/account/addresses",
   "/account/email",
+  // Order history (M6b-2b): the list (one order) and that order's page (a bundle with parts, a part, the timeline).
+  "/account/orders",
+  ORDER_DETAIL_PAGE,
   // Checkout (M6b-2a): signed in, one saved address, two purchasable lines.
   FILLED_CHECKOUT_PAGE,
   // Email change (M5b-2a): the public cancel page opened from the notice, with a token-shaped fragment.

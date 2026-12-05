@@ -11,6 +11,7 @@ import {
   type LineSource,
   type OrderStatus,
 } from "@/domain/order";
+import { ORDERS_PAGE_SIZE, pageCount } from "@/domain/order-view";
 import { evaluatePromo, normalizePromoCode, type PromoLine } from "@/domain/promo";
 import { policies } from "@/domain/rate-limit";
 import { AppError } from "@/lib/errors";
@@ -415,7 +416,6 @@ async function giveBackStockAndPromo(
 
 // --- Reading -----------------------------------------------------------------------------------------------------
 
-export type OrderStatusLabel = OrderStatus;
 export type OrderSummary = {
   id: string;
   number: number;
@@ -423,21 +423,39 @@ export type OrderSummary = {
   paymentMethod: "COD" | "CARD";
   total: number;
   placedAt: Date;
+  /** Units in the order (a bundle counts as its quantity, not its parts). */
   itemCount: number;
+  /** The first line's titles and how many other lines there are, for the one-line summary in the list. */
+  firstTitleEn: string;
+  firstTitleAr: string;
+  otherLines: number;
 };
 
-const PAGE = 20;
+export type OrderPage = {
+  orders: OrderSummary[];
+  total: number;
+  /** The page actually read (a page past the end is clamped to the last one). */
+  page: number;
+  pages: number;
+};
 
-/** The person's orders, newest first. `before` is the cursor returned by the previous page. */
-export async function listMyOrders(
-  userId: string,
-  before?: { placedAt: Date; id: string },
-): Promise<{ orders: OrderSummary[]; next: { placedAt: Date; id: string } | null }> {
-  const rows = await repo.listOrdersOfUser(userId, { limit: PAGE + 1, before });
-  const page = rows.slice(0, PAGE);
-  const last = page[page.length - 1];
+/**
+ * One numbered page of the person's orders, newest first. `page` is 1-based; a page past the end returns the LAST page
+ * (with `page` set to it) so a stale link or a hand-typed number never shows an empty list.
+ */
+export async function listMyOrders(userId: string, page = 1): Promise<OrderPage> {
+  const total = await repo.countOrdersOfUser(userId);
+  const pages = pageCount(total);
+  const current = Math.min(Math.max(1, Math.trunc(page) || 1), pages);
+  const rows =
+    total === 0
+      ? []
+      : await repo.listOrdersOfUser(userId, {
+          skip: (current - 1) * ORDERS_PAGE_SIZE,
+          take: ORDERS_PAGE_SIZE,
+        });
   return {
-    orders: page.map((r) => ({
+    orders: rows.map((r) => ({
       id: r.id,
       number: r.number,
       status: r.status,
@@ -445,8 +463,13 @@ export async function listMyOrders(
       total: r.total,
       placedAt: r.placedAt,
       itemCount: r.items.reduce((n, i) => n + i.quantity, 0),
+      firstTitleEn: r.items[0]?.titleEn ?? "",
+      firstTitleAr: r.items[0]?.titleAr ?? "",
+      otherLines: Math.max(0, r.items.length - 1),
     })),
-    next: rows.length > PAGE && last ? { placedAt: last.placedAt, id: last.id } : null,
+    total,
+    page: current,
+    pages,
   };
 }
 

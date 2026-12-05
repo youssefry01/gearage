@@ -18,12 +18,15 @@ export async function AccountShell({
   current,
   title,
   intro,
+  headingId,
   children,
 }: {
   locale: Locale;
   current: AccountSection;
   title: string;
   intro?: string;
+  /** Makes the page heading a focus target (`tabIndex=-1`): a page whose action removes the pressed button moves focus here. */
+  headingId?: string;
   children: ReactNode;
 }) {
   const t = await getTranslations({ locale, namespace: "Account.nav" });
@@ -33,7 +36,13 @@ export async function AccountShell({
       className="px-gutter max-w-page mx-auto flex w-full flex-1 flex-col gap-6 py-8 sm:py-12 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start lg:gap-x-10 lg:gap-y-6"
     >
       <header className="flex flex-col gap-2 lg:col-start-2 lg:row-start-1">
-        <h1 className="text-title font-bold text-balance">{title}</h1>
+        <h1
+          id={headingId}
+          tabIndex={headingId ? -1 : undefined}
+          className="text-title font-bold text-balance outline-none"
+        >
+          {title}
+        </h1>
         {intro ? <p className="text-muted-foreground">{intro}</p> : null}
       </header>
       <nav

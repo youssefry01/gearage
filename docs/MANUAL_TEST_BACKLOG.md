@@ -29,3 +29,11 @@ orders, permissions or data deletion is never deferred. Tick an item when it has
 - [ ] Keyboard and screen reader behaviour of the address radios and the error alert (step 12).
 - [ ] The order email in Gmail and Outlook, desktop and phone (step 13).
 - [ ] The per-IP checkout limit with real Upstash (step 14).
+
+## From M6b-2b (docs/AUTH_MANUAL_TESTS.md section 25)
+
+- [ ] Numbered pages with more than ten orders (step 9).
+- [ ] Arabic order list and order page, right-to-left timeline (step 10).
+- [ ] Order list and order page at 320px, phone landscape, 768px and 1280px, light and dark, 44px targets (step 11).
+- [ ] Screen reader: timeline announcement, cancel result and focus (step 12).
+- [ ] The per-account cancel limit with real Upstash (step 13).

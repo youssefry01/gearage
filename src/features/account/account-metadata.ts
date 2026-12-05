@@ -8,7 +8,14 @@ import { pageMetadata } from "@/lib/seo";
 export async function accountMetadata(
   locale: Locale,
   section:
-    "profile" | "security" | "addresses" | "email" | "cancelEmailChange" | "revertEmailChange",
+    | "profile"
+    | "security"
+    | "addresses"
+    | "orders"
+    | "orderDetail"
+    | "email"
+    | "cancelEmailChange"
+    | "revertEmailChange",
   path: string,
 ): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: `Account.${section}` });

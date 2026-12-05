@@ -7,3 +7,5 @@ export const E2E_PASSWORD_PEPPER = "e2e-only-pepper-e2e-only-pepper-000000000001
 
 /** Where the global setup saves the signed-in session used by the page matrices (gitignored). */
 export const AUTH_STATE_FILE = "tests/.auth/user.json";
+/** The matrix account's one placed order (global setup writes it): `{ orderId, number }`. */
+export const MATRIX_ORDER_FILE = "tests/.auth/order.json";

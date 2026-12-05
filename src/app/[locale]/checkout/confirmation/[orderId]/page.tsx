@@ -4,7 +4,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { buttonStyles } from "@/components/ui/button";
-import { checkoutRoutes, routes } from "@/config/routes";
+import { accountRoutes, checkoutRoutes, routes } from "@/config/routes";
 import { formatAddressLines } from "@/domain/address";
 import { toLocalMobile } from "@/domain/auth";
 import { formatPrice } from "@/domain/money";
@@ -176,6 +176,13 @@ export default async function ConfirmationPage({ params }: Props) {
 
           <Link href={routes.home} className={buttonStyles()}>
             {t("continueShopping")}
+          </Link>
+          <Link
+            href={accountRoutes.orders}
+            className={buttonStyles({ variant: "secondary" })}
+            data-testid="order-my-orders"
+          >
+            {t("myOrders")}
           </Link>
         </aside>
       </div>

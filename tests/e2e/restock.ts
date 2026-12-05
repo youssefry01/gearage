@@ -1,0 +1,171 @@
+import { config as loadEnv } from "dotenv";
+import pg from "pg";
+import { assertLocalDatabaseUrl } from "../../prisma/guard";
+
+/**
+ * Plain SQL against the LOCAL development database, for e2e specs only (M6b-2b). The Playwright process has none of the
+ * app's environment, so it cannot import the services; these helpers write what the services would write, in one
+ * transaction, and refuse any database that is not on this machine. In CI the database is fresh every run, and without
+ * `DATABASE_URL` they do nothing.
+ */
+export async function withLocalDb<T>(
+  fn: (client: pg.Client) => Promise<T>,
+): Promise<T | undefined> {
+  loadEnv({ quiet: true });
+  const url = process.env.DATABASE_URL;
+  if (!url) return undefined;
+  assertLocalDatabaseUrl("e2e database helper", "DATABASE_URL", url);
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await fn(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    throw error;
+  } finally {
+    await client.end();
+  }
+}
+
+/**
+ * Raises a seeded product's stock to AT LEAST `minOnHand`; for a bundle, every one of its parts. Every full e2e run
+ * places real orders on the development database and re-seeding never resets stock, so a long-lived database
+ * eventually runs out. Specs that place orders call this in `beforeAll`. It does nothing when stock is already enough,
+ * and writes a RECEIVED adjustment (the same history row the inventory service writes) when it tops a product up.
+ */
+export async function restockForE2E(slug: string, minOnHand = 40): Promise<void> {
+  await withLocalDb(async (client) => {
+    const found = await client.query<{ id: string; type: string }>(
+      `SELECT "id", "type" FROM "product" WHERE "slug" = $1 AND "deletedAt" IS NULL`,
+      [slug],
+    );
+    const product = found.rows[0];
+    if (!product) throw new Error(`restockForE2E: no product with slug "${slug}"`);
+    const ids =
+      product.type === "BUNDLE"
+        ? (
+            await client.query<{ componentId: string }>(
+              `SELECT "componentId" FROM "bundle_item" WHERE "bundleId" = $1 ORDER BY "componentId"`,
+              [product.id],
+            )
+          ).rows.map((r) => r.componentId)
+        : [product.id];
+    // Row locks in a fixed order, like the app, so two helpers never deadlock.
+    for (const id of [...ids].sort()) {
+      const row = await client.query<{ onHand: number }>(
+        `SELECT "onHand" FROM "inventory" WHERE "productId" = $1 FOR UPDATE`,
+        [id],
+      );
+      const onHand = row.rows[0]?.onHand;
+      if (onHand === undefined || onHand >= minOnHand) continue;
+      await client.query(
+        `UPDATE "inventory" SET "onHand" = $2, "updatedAt" = timezone('UTC', now()) WHERE "productId" = $1`,
+        [id, minOnHand],
+      );
+      await client.query(
+        `INSERT INTO "inventory_adjustment" ("id", "productId", "delta", "onHandAfter", "reason", "note", "createdAt")
+         VALUES (gen_random_uuid(), $1, $2, $3, 'RECEIVED', 'e2e restock', timezone('UTC', now()))`,
+        [id, minOnHand - onHand, minOnHand],
+      );
+    }
+  });
+}
+
+/**
+ * Moves an order on the way staff will in M9 (until then nothing in the app can): sets its status, records the status
+ * event, and optionally the tracking details. It does not touch stock or promo use, so use it only to put an order in a
+ * state the page should show; the cancel path itself is always exercised through the real button.
+ */
+export async function advanceOrderForE2E(
+  orderId: string,
+  to: "CONFIRMED" | "PACKED" | "SHIPPED" | "DELIVERED",
+  tracking?: { carrier: string; number: string },
+): Promise<void> {
+  await withLocalDb(async (client) => {
+    const row = await client.query<{ status: string }>(
+      `SELECT "status" FROM "customer_order" WHERE "id" = $1 FOR UPDATE`,
+      [orderId],
+    );
+    const from = row.rows[0]?.status;
+    if (!from) throw new Error(`advanceOrderForE2E: no order ${orderId}`);
+    await client.query(
+      `UPDATE "customer_order" SET "status" = $2::"OrderStatus", "updatedAt" = timezone('UTC', now()),
+         "trackingCarrier" = COALESCE($3, "trackingCarrier"), "trackingNumber" = COALESCE($4, "trackingNumber")
+       WHERE "id" = $1`,
+      [orderId, to, tracking?.carrier ?? null, tracking?.number ?? null],
+    );
+    await client.query(
+      `INSERT INTO "order_status_event" ("id", "orderId", "fromStatus", "toStatus", "createdAt")
+       VALUES (gen_random_uuid(), $1, $2::"OrderStatus", $3::"OrderStatus", timezone('UTC', now()))`,
+      [orderId, from, to],
+    );
+  });
+}
+
+const quoteList = (columns: readonly string[]) => columns.map((c) => `"${c}"`).join(", ");
+
+async function columnsOf(
+  client: pg.Client,
+  table: string,
+  omit: readonly string[],
+): Promise<string[]> {
+  const res = await client.query<{ column_name: string }>(
+    `SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1
+     ORDER BY ordinal_position`,
+    [table],
+  );
+  return res.rows.map((r) => r.column_name).filter((c) => !omit.includes(c));
+}
+
+/**
+ * Makes `copies` more orders for the same person, each a full copy of `orderId` (lines, parts and a first status
+ * event) placed one minute apart, newest copy first. It exists so the pagination spec can reach a second page without
+ * eleven trips through the checkout page. New numbers come from the sequence like real orders; everything else is the
+ * source order's own data, so the copies satisfy the database's own totals check. Returns the new order ids.
+ */
+export async function cloneOrderForE2E(orderId: string, copies: number): Promise<string[]> {
+  const ids = await withLocalDb(async (client) => {
+    const orderCols = await columnsOf(client, "customer_order", ["id", "number", "idempotencyKey"]);
+    const itemCols = await columnsOf(client, "order_item", ["id", "orderId"]);
+    const partCols = await columnsOf(client, "order_item_component", ["id", "orderItemId"]);
+    const items = await client.query<{ id: string }>(
+      `SELECT "id" FROM "order_item" WHERE "orderId" = $1 ORDER BY "sortOrder"`,
+      [orderId],
+    );
+    const created: string[] = [];
+    for (let i = 1; i <= copies; i++) {
+      const shifted = orderCols.map((c) =>
+        c === "placedAt" || c === "createdAt" ? `"${c}" - ($2 * interval '1 minute')` : `"${c}"`,
+      );
+      const order = await client.query<{ id: string }>(
+        `INSERT INTO "customer_order" ("id", ${quoteList(orderCols)})
+         SELECT gen_random_uuid(), ${shifted.join(", ")} FROM "customer_order" WHERE "id" = $1 RETURNING "id"`,
+        [orderId, i],
+      );
+      const newId = order.rows[0]!.id;
+      created.push(newId);
+      for (const item of items.rows) {
+        const copy = await client.query<{ id: string }>(
+          `INSERT INTO "order_item" ("id", "orderId", ${quoteList(itemCols)})
+           SELECT gen_random_uuid(), $2, ${quoteList(itemCols)} FROM "order_item" WHERE "id" = $1 RETURNING "id"`,
+          [item.id, newId],
+        );
+        await client.query(
+          `INSERT INTO "order_item_component" ("id", "orderItemId", ${quoteList(partCols)})
+           SELECT gen_random_uuid(), $2, ${quoteList(partCols)} FROM "order_item_component" WHERE "orderItemId" = $1`,
+          [item.id, copy.rows[0]!.id],
+        );
+      }
+      await client.query(
+        `INSERT INTO "order_status_event" ("id", "orderId", "fromStatus", "toStatus", "createdAt")
+         VALUES (gen_random_uuid(), $1, NULL, 'PENDING', timezone('UTC', now()) - ($2 * interval '1 minute'))`,
+        [newId, i],
+      );
+    }
+    return created;
+  });
+  return ids ?? [];
+}

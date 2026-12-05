@@ -599,12 +599,30 @@ describe("reading orders", () => {
     await place(other);
 
     const page1 = await orders.listMyOrders(s.user.id);
-    expect(page1.orders).toHaveLength(20);
+    expect(page1).toMatchObject({ total: 23, page: 1, pages: 3 });
+    expect(page1.orders).toHaveLength(10);
     expect(page1.orders[0]?.id).toBe(ids[22]);
-    expect(page1.next).not.toBeNull();
-    const page2 = await orders.listMyOrders(s.user.id, page1.next ?? undefined);
-    expect(page2.orders.map((o) => o.id)).toEqual([ids[2], ids[1], ids[0]]);
-    expect(page2.next).toBeNull();
+    expect(page1.orders[0]).toMatchObject({ itemCount: 1, otherLines: 0, status: "PENDING" });
+    const page2 = await orders.listMyOrders(s.user.id, 2);
+    expect(page2.orders.map((o) => o.id)).toEqual(ids.slice(3, 13).reverse());
+    const page3 = await orders.listMyOrders(s.user.id, 3);
+    expect(page3.orders.map((o) => o.id)).toEqual([ids[2], ids[1], ids[0]]);
+    // No page repeats or skips a row, and the person's other orders never appear.
+    expect(new Set([...page1.orders, ...page2.orders, ...page3.orders].map((o) => o.id)).size).toBe(
+      23,
+    );
+    // A page past the end is the last page; nonsense is page 1; a person with no orders gets one empty page.
+    expect((await orders.listMyOrders(s.user.id, 99)).page).toBe(3);
+    expect((await orders.listMyOrders(s.user.id, 0)).page).toBe(1);
+    expect((await orders.listMyOrders(s.user.id, Number.NaN)).page).toBe(1);
+    const none = await makeUser();
+    expect(await orders.listMyOrders(none.id)).toMatchObject({
+      orders: [],
+      total: 0,
+      page: 1,
+      pages: 1,
+    });
+    expect(await orders.listMyOrders(other.user.id)).toMatchObject({ total: 1 });
 
     const mine = await orders.getMyOrder(s.user.id, ids[0]!);
     expect(mine.items).toHaveLength(1);
@@ -669,6 +687,46 @@ describe("an order is a snapshot (database guards)", () => {
     await expectDbError(db().orderStatusEvent.deleteMany({}), /append-only/);
     // Status is the one thing that moves.
     await db().order.update({ where: { id: order.orderId }, data: { status: "CONFIRMED" } });
+  });
+
+  it("tracking is the one part of a past order that may be written, and the database checks its shape", async () => {
+    const { s, order } = await placed();
+    const before = await orders.getMyOrder(s.user.id, order.orderId);
+    expect(before).toMatchObject({ trackingCarrier: null, trackingNumber: null });
+    await db().order.update({
+      where: { id: order.orderId },
+      data: { status: "CONFIRMED" },
+    });
+    await db().order.update({
+      where: { id: order.orderId },
+      data: { trackingCarrier: "Bosta", trackingNumber: "BO-123456" },
+    });
+    const after = await orders.getMyOrder(s.user.id, order.orderId);
+    expect(after).toMatchObject({ trackingCarrier: "Bosta", trackingNumber: "BO-123456" });
+    // Everything else stays a snapshot, even in the same statement as a tracking change.
+    await expectDbError(
+      db().order.update({
+        where: { id: order.orderId },
+        data: { trackingNumber: "BO-2", total: 1 },
+      }),
+      /snapshot/,
+    );
+    // Shape: a courier needs a number, and neither may be empty or longer than 64 characters.
+    await expectDbError(
+      db().order.update({
+        where: { id: order.orderId },
+        data: { trackingCarrier: "Bosta", trackingNumber: null },
+      }),
+      /customer_order_tracking_check/,
+    );
+    await expectDbError(
+      db().order.update({ where: { id: order.orderId }, data: { trackingNumber: "" } }),
+      /customer_order_tracking_check/,
+    );
+    await expectDbError(
+      db().order.update({ where: { id: order.orderId }, data: { trackingNumber: "x".repeat(65) } }),
+      /customer_order_tracking_check/,
+    );
   });
 
   it("deleting the account keeps the order, with its own copy of who bought", async () => {

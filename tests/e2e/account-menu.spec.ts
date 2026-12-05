@@ -91,7 +91,7 @@ test.describe("header account menu: signed in", () => {
 
     await trigger(page).click();
     await expect(panel(page)).toContainText("Signed in as Mona");
-    for (const name of ["My account", "Profile", "Security", "Addresses"]) {
+    for (const name of ["My account", "Orders", "Profile", "Security", "Addresses"]) {
       await expect(panel(page).getByRole("link", { name })).toBeVisible();
     }
     await panel(page).getByRole("link", { name: "Profile" }).click();

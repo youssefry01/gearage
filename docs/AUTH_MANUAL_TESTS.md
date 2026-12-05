@@ -280,3 +280,35 @@ keyboard). Open Prisma Studio (`npx prisma studio`) for the database steps.
     focus. **[can wait for the pre-launch pass]**
 13. The order email in Gmail and Outlook (desktop and phone), including Arabic. **[can wait for the pre-launch pass]**
 14. The per-IP checkout limit with real Upstash. **[can wait for the pre-launch pass]**
+
+## 25. Order history, order page and cancel (M6b-2b, ADR 0035)
+
+Use a signed-in, verified account with the seeded store. Prisma Studio (`npx prisma studio`) is needed for steps 7 and 8.
+
+1. Header account menu and the account side menu list **Orders** between the overview and Profile; it is highlighted on
+   its pages. **[required now]**
+2. A new account's Orders page says it has no orders and offers "Start shopping". **[required now]**
+3. Place an order (cart with the keyboard and one bundle). On the confirmation page click **My orders**: one card with
+   the order number, today's date, "Received", "2 items", "and 1 other product" and the same total. **[required now]**
+4. Open it: the order number as the heading, the five-step progress with "Order received" current and the time of
+   placing, the bundle with its parts listed under it, totals equal to the confirmation page, the address and ETA.
+   **[required now]**
+5. Press **Cancel order**: a question appears with "Keep my order" focused. Press Enter: the order is kept and the
+   button is back. Cancel again and confirm: status "Cancelled", "Your order was cancelled.", the progress stops at the
+   cancellation, and the product's stock on its page went back up. **[required now]**
+6. Open the same order's address while signed in as a different account, and an invented id: not-found page both times.
+   Signed out: sent to sign in. **[required now]**
+7. Race: open the question, then in Prisma Studio set that order's `status` to CONFIRMED (and nothing else), press
+   "Yes, cancel order". Expect one calm message ("can't be cancelled here"), status "Confirmed", no button, no error
+   page. **[required now]**
+8. In Prisma Studio set `trackingCarrier` and `trackingNumber` on a SHIPPED order (status SHIPPED): the order page shows
+   both, no cancel button and no apology. Try to change `total` in Studio: the database refuses. **[required now]**
+9. With more than ten orders, the list has numbered links, `?page=99` goes to the last page, `?page=abc` shows page 1.
+   **[can wait for the pre-launch pass]**
+10. Arabic (`/ar/account/orders` and an order): right-to-left, Arabic status words and dates, numbers readable, the
+    timeline marker and the connecting line on the right-hand side. **[can wait for the pre-launch pass]**
+11. Order list and order page at 320px, phone landscape, 768px and 1280px, light and dark: no sideways scroll, 44px
+    targets, the status pill readable. **[can wait for the pre-launch pass]**
+12. Screen reader: the progress is announced as a list of five steps with each state in words; after cancelling, the
+    result is announced and focus is on the heading. **[can wait for the pre-launch pass]**
+13. The cancel limit with real Upstash (`order.cancel.user`). **[can wait for the pre-launch pass]**

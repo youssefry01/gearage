@@ -90,6 +90,11 @@ model Order {
   /// Makes a double click or a retry create ONE order (unique per account).
   idempotencyKey String?
 
+  /// Written by staff when the parcel ships (M9); NULL until then. They are the order's life, not its snapshot, so the
+  /// database guard lets them change (migration `20261204000000_order_tracking`).
+  trackingCarrier String?
+  trackingNumber  String?
+
   placedAt    DateTime
   cancelledAt DateTime?
   createdAt   DateTime

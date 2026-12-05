@@ -1,0 +1,303 @@
+import { ArrowLeft } from "lucide-react";
+import type { Metadata } from "next";
+import { hasLocale } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { accountRoutes } from "@/config/routes";
+import { formatAddressLines } from "@/domain/address";
+import { toLocalMobile } from "@/domain/auth";
+import { formatPrice } from "@/domain/money";
+import { customerCanCancel } from "@/domain/order";
+import { buildTimeline } from "@/domain/order-view";
+import { accountMetadata } from "@/features/account/account-metadata";
+import { AccountShell } from "@/features/account/account-shell";
+import { requireSession } from "@/features/account/require-session";
+import { CancelOrder, ORDER_HEADING_ID } from "@/features/orders/cancel-order";
+import { OrderStatusBadge } from "@/features/orders/order-status-badge";
+import { OrderTimeline } from "@/features/orders/order-timeline";
+import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
+import { isAppError } from "@/lib/errors";
+import { formatDate, formatDateTime } from "@/lib/format-datetime";
+import { getMyOrder } from "@/server/services/order.service";
+
+/** Per-visitor page: it reads the session cookie, so it is never prerendered or cached (ADR 0024). */
+export const dynamic = "force-dynamic";
+
+type Props = { params: Promise<{ locale: string; orderId: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  // A static title and the bare list path: no order id or number in anything that can be shared or logged by a crawler.
+  return hasLocale(routing.locales, locale)
+    ? accountMetadata(locale, "orderDetail", accountRoutes.orders)
+    : {};
+}
+
+/**
+ * One order (M6b-2b, ADR 0035). Owner-only: it is read with the signed-in person's id, and another person's id or an
+ * unknown one is the same 404. Everything shown is what the ORDER stored (its snapshot), never the live catalog, so
+ * it reads the same after later price, title or address edits. A bundle is one line with its parts listed under it.
+ */
+export default async function OrderDetailPage({ params }: Props) {
+  const { locale, orderId } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const session = await requireSession(locale, accountRoutes.order(orderId));
+  const order = await getMyOrder(session.user.id, orderId).catch((e: unknown) => {
+    if (isAppError(e) && e.code === "NOT_FOUND") return null;
+    throw e;
+  });
+  if (!order) notFound();
+
+  const t = await getTranslations({ locale, namespace: "Account.orderDetail" });
+  const to = await getTranslations({ locale, namespace: "Account.orders" });
+  const tc = await getTranslations({ locale, namespace: "Checkout.confirmation" });
+  const tcart = await getTranslations({ locale, namespace: "Cart" });
+  const ta = await getTranslations({ locale, namespace: "Account.addresses" });
+  const money = (n: number) => formatPrice(n, locale);
+  const number = new Intl.NumberFormat(locale, { numberingSystem: "latn" });
+  const pick = (en: string, ar: string) => (locale === "ar" ? ar : en) || en;
+
+  const addressLines = formatAddressLines(
+    {
+      governorate: order.shipGovernorate,
+      city: order.shipCity,
+      area: order.shipArea,
+      street: order.shipStreet,
+      building: order.shipBuilding,
+      floor: order.shipFloor,
+      apartment: order.shipApartment,
+      landmark: order.shipLandmark,
+    },
+    locale,
+    { floor: ta("floorWord"), apartment: ta("apartmentWord"), landmark: ta("landmarkWord") },
+  );
+
+  const timeline = buildTimeline(order.status, order.events, order.placedAt).map((step) => ({
+    status: step.status,
+    state: step.state,
+    label: to(`status.${step.status}`),
+    time: step.at ? formatDateTime(step.at, locale) : null,
+    iso: step.at ? step.at.toISOString() : null,
+  }));
+
+  const open = order.status !== "CANCELLED" && order.status !== "RETURNED";
+  const showEta = open && order.status !== "DELIVERED";
+  const hasTracking = order.trackingNumber !== null;
+
+  return (
+    <AccountShell
+      locale={locale}
+      current="orders"
+      title={t("heading", { number: order.number })}
+      headingId={ORDER_HEADING_ID}
+    >
+      <Link
+        href={accountRoutes.orders}
+        className="text-link hover:text-link-hover inline-flex min-h-11 min-w-11 items-center gap-2 self-start underline underline-offset-4 rtl:[&>svg]:-scale-x-100"
+        data-testid="order-back"
+      >
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        {t("back")}
+      </Link>
+
+      <section
+        aria-label={t("heading", { number: order.number })}
+        className="border-border bg-card rounded-card flex flex-col gap-3 border p-4 sm:p-6"
+        data-testid="order-summary"
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <OrderStatusBadge status={order.status} label={to(`status.${order.status}`)} />
+          <p className="text-small text-muted-foreground">
+            {t("placedOn", { date: formatDate(order.placedAt, locale) })}
+          </p>
+          {order.cancelledAt ? (
+            <p className="text-small text-muted-foreground">
+              {t("cancelledOn", { date: formatDate(order.cancelledAt, locale) })}
+            </p>
+          ) : null}
+        </div>
+        <CancelOrder
+          orderId={order.id}
+          canCancel={customerCanCancel(order.status)}
+          locked={order.status === "CONFIRMED" || order.status === "PACKED"}
+        />
+      </section>
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
+        <div className="flex min-w-0 flex-col gap-6">
+          <section
+            aria-labelledby="order-progress"
+            className="border-border bg-card rounded-card flex flex-col gap-4 border p-4 sm:p-6"
+          >
+            <h2 id="order-progress" className="text-heading font-bold">
+              {t("timelineTitle")}
+            </h2>
+            <OrderTimeline
+              items={timeline}
+              stateLabels={{
+                done: t("stepDone"),
+                current: t("stepCurrent"),
+                upcoming: t("stepUpcoming"),
+                stopped: t("stepStopped"),
+              }}
+            />
+            {hasTracking ? (
+              <dl
+                className="border-border flex flex-col gap-1 border-t pt-4"
+                data-testid="order-tracking"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <dt className="text-muted-foreground">{t("trackingNumber")}</dt>
+                  <dd className="font-semibold">
+                    <bdi dir="ltr" translate="no" className="break-all">
+                      {order.trackingNumber}
+                    </bdi>
+                  </dd>
+                </div>
+                {order.trackingCarrier ? (
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <dt className="text-muted-foreground">{t("trackingCarrier")}</dt>
+                    <dd className="font-semibold">
+                      <bdi>{order.trackingCarrier}</bdi>
+                    </dd>
+                  </div>
+                ) : null}
+              </dl>
+            ) : null}
+          </section>
+
+          <section
+            aria-labelledby="order-items"
+            className="border-border bg-card rounded-card flex flex-col gap-3 border p-4 sm:p-6"
+          >
+            <h2 id="order-items" className="text-heading font-bold">
+              {t("itemsTitle")}
+            </h2>
+            <ul className="divide-border flex flex-col divide-y" data-testid="order-items">
+              {order.items.map((item) => {
+                const parts = item.type === "BUNDLE" ? item.components : [];
+                return (
+                  <li
+                    key={item.id}
+                    data-testid="order-item"
+                    className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0"
+                  >
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="flex min-w-0 flex-col gap-0.5">
+                        <span className="font-medium break-words">
+                          {pick(item.titleEn, item.titleAr)}
+                        </span>
+                        <span className="text-small text-muted-foreground">
+                          {`× ${number.format(item.quantity)} · ${t("each", { price: money(item.unitPrice) })}`}
+                        </span>
+                        <span className="text-small text-muted-foreground" translate="no">
+                          {t("sku", { sku: item.sku })}
+                        </span>
+                      </span>
+                      <bdi className="font-semibold tabular-nums">{money(item.lineSubtotal)}</bdi>
+                    </div>
+                    {parts.length > 0 ? (
+                      <div className="text-small text-muted-foreground ps-4">
+                        <p className="font-semibold">{t("includes")}</p>
+                        <ul className="mt-1 flex flex-col gap-0.5" data-testid="order-item-parts">
+                          {parts.map((part) => (
+                            <li key={part.sku} className="break-words">
+                              {`${pick(part.titleEn, part.titleAr)} × ${number.format(part.quantity)}`}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        </div>
+
+        <aside className="flex flex-col gap-4 xl:sticky xl:top-[calc(var(--header-sticky-h)+1rem)]">
+          <section
+            aria-labelledby="order-totals"
+            className="border-border bg-card rounded-card flex flex-col gap-3 border p-4"
+          >
+            <h2 id="order-totals" className="sr-only">
+              {tc("totalTitle")}
+            </h2>
+            <dl className="flex flex-col gap-2">
+              <Row label={tc("subtotal")}>
+                <bdi>{money(order.subtotal)}</bdi>
+              </Row>
+              {order.promoDiscount > 0 && order.promoCode ? (
+                <Row label={tc("discount", { code: order.promoCode })}>
+                  <bdi className="text-success">{`\u2212${money(order.promoDiscount)}`}</bdi>
+                </Row>
+              ) : null}
+              <Row label={tc("delivery")}>
+                <bdi>{order.shippingWaived ? tc("deliveryFree") : money(order.shippingFee)}</bdi>
+              </Row>
+            </dl>
+            <dl className="border-border border-t pt-3">
+              <Row label={tc("totalTitle")} strong>
+                <bdi data-testid="order-total">{money(order.total)}</bdi>
+              </Row>
+            </dl>
+          </section>
+
+          <section className="border-border bg-card rounded-card flex flex-col gap-1 border p-4">
+            <h2 className="font-bold">{tc("deliveryTitle")}</h2>
+            <p className="font-medium">{order.shipName}</p>
+            <p className="text-small text-muted-foreground" dir="ltr">
+              {toLocalMobile(order.shipPhone)}
+            </p>
+            {addressLines.map((line) => (
+              <p key={line} className="text-small text-muted-foreground">
+                {line}
+              </p>
+            ))}
+            {showEta ? (
+              <p className="text-small text-muted-foreground mt-2">
+                {tc("etaTitle")}:{" "}
+                {order.etaMinDays === order.etaMaxDays
+                  ? tcart("deliveryEtaSame", { days: order.etaMinDays })
+                  : tcart("deliveryEta", {
+                      min: number.format(order.etaMinDays),
+                      max: number.format(order.etaMaxDays),
+                    })}
+              </p>
+            ) : null}
+          </section>
+
+          <section className="border-border bg-card rounded-card flex flex-col gap-1 border p-4">
+            <h2 className="font-bold">{tc("paymentTitle")}</h2>
+            <p>{order.paymentMethod === "COD" ? tc("paymentValue") : null}</p>
+            {order.paymentStatus === "PAID" ? (
+              <p className="text-small text-muted-foreground">{t("paid")}</p>
+            ) : open && order.paymentMethod === "COD" ? (
+              <p className="text-small text-muted-foreground">{tc("payNote")}</p>
+            ) : null}
+          </section>
+        </aside>
+      </div>
+    </AccountShell>
+  );
+}
+
+function Row({
+  label,
+  children,
+  strong,
+}: {
+  label: string;
+  children: React.ReactNode;
+  strong?: boolean;
+}) {
+  return (
+    <div
+      className={`flex items-baseline justify-between gap-3 ${strong ? "text-heading font-bold" : ""}`}
+    >
+      <dt className={strong ? "" : "text-muted-foreground"}>{label}</dt>
+      <dd className="text-end font-semibold tabular-nums">{children}</dd>
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-1347 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
+1403 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 The owner plans one native-review pass once more copy exists.
 
@@ -679,9 +679,64 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Auth.reset.done | Your password was changed. Sign in with your new password. | تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة. |
 | messages: Account.nav.label | Account sections | أقسام الحساب |
 | messages: Account.nav.overview | Overview | نظرة عامة |
+| messages: Account.nav.orders | Orders | الطلبات |
 | messages: Account.nav.profile | Profile | الملف الشخصي |
 | messages: Account.nav.security | Security | الأمان |
 | messages: Account.nav.addresses | Addresses | العناوين |
+| messages: Account.orders.title | My orders | طلباتي |
+| messages: Account.orders.metaDescription | See your orders and where each one is. | اطّلع على طلباتك وعلى مكان كل طلب. |
+| messages: Account.orders.intro | Everything you've ordered, newest first. | كل ما طلبته، من الأحدث إلى الأقدم. |
+| messages: Account.orders.listLabel | Your orders | طلباتك |
+| messages: Account.orders.empty | You haven't placed an order yet. | لم تُجرِ أي طلب بعد. |
+| messages: Account.orders.emptyHint | When you do, it will show up here. | عندما تفعل ذلك سيظهر هنا. |
+| messages: Account.orders.startShopping | Start shopping | ابدأ التسوق |
+| messages: Account.orders.orderLabel | Order {number} | الطلب {number} |
+| messages: Account.orders.placedOn | Placed on {date} | تاريخ الطلب {date} |
+| messages: Account.orders.units | {count, plural, one {# item} other {# items}} | {count, plural, one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}} |
+| messages: Account.orders.otherLines | and {count, plural, one {# other product} other {# other products}} | و{count, plural, one {منتج آخر} two {منتجان آخران} few {# منتجات أخرى} many {# منتجًا آخر} other {# منتج آخر}} |
+| messages: Account.orders.total | Total | الإجمالي |
+| messages: Account.orders.paymentCod | Cash on Delivery | الدفع عند الاستلام |
+| messages: Account.orders.count | {total, plural, one {# order} other {# orders}} | {total, plural, one {طلب واحد} two {طلبان} few {# طلبات} many {# طلبًا} other {# طلب}} |
+| messages: Account.orders.status.PENDING | Received | تم الاستلام |
+| messages: Account.orders.status.CONFIRMED | Confirmed | تم التأكيد |
+| messages: Account.orders.status.PACKED | Packed | تم التجهيز |
+| messages: Account.orders.status.SHIPPED | Shipped | تم الشحن |
+| messages: Account.orders.status.DELIVERED | Delivered | تم التسليم |
+| messages: Account.orders.status.CANCELLED | Cancelled | ملغي |
+| messages: Account.orders.status.RETURNED | Returned | تم الإرجاع |
+| messages: Account.orderDetail.title | Order details | تفاصيل الطلب |
+| messages: Account.orderDetail.metaDescription | Items, delivery details and progress of your order. | منتجات طلبك وتفاصيل التوصيل وتقدّم الطلب. |
+| messages: Account.orderDetail.heading | Order {number} | الطلب {number} |
+| messages: Account.orderDetail.back | All orders | كل الطلبات |
+| messages: Account.orderDetail.placedOn | Placed on {date} | تاريخ الطلب {date} |
+| messages: Account.orderDetail.cancelledOn | Cancelled on {date} | تاريخ الإلغاء {date} |
+| messages: Account.orderDetail.timelineTitle | Order progress | تقدّم الطلب |
+| messages: Account.orderDetail.stepDone | Completed | مكتمل |
+| messages: Account.orderDetail.stepCurrent | Current step | الخطوة الحالية |
+| messages: Account.orderDetail.stepUpcoming | Not reached yet | لم تتحقق بعد |
+| messages: Account.orderDetail.stepStopped | Final status | الحالة النهائية |
+| messages: Account.orderDetail.trackingTitle | Tracking | التتبع |
+| messages: Account.orderDetail.trackingCarrier | Carrier | شركة الشحن |
+| messages: Account.orderDetail.trackingNumber | Tracking number | رقم التتبع |
+| messages: Account.orderDetail.itemsTitle | Items | المنتجات |
+| messages: Account.orderDetail.sku | SKU {sku} | رمز المنتج {sku} |
+| messages: Account.orderDetail.each | {price} each | {price} للقطعة |
+| messages: Account.orderDetail.includes | Includes | يتضمن |
+| messages: Account.orderDetail.paid | Paid | تم الدفع |
+| messages: Account.orderDetail.cancel.button | Cancel order | إلغاء الطلب |
+| messages: Account.orderDetail.cancel.question | Cancel this order? | هل تريد إلغاء هذا الطلب؟ |
+| messages: Account.orderDetail.cancel.explain | The items go back in stock and any promo code use is returned. This can't be undone. | ستعود المنتجات إلى المخزون ويُعاد استخدام رمز الخصم إن وُجد. لا يمكن التراجع عن ذلك. |
+| messages: Account.orderDetail.cancel.keep | Keep my order | الاحتفاظ بطلبي |
+| messages: Account.orderDetail.cancel.confirm | Yes, cancel order | نعم، ألغِ الطلب |
+| messages: Account.orderDetail.cancel.working | Cancelling… | جارٍ الإلغاء… |
+| messages: Account.orderDetail.cancel.lockedHint | We've already started preparing this order, so it can't be cancelled here. Contact us if you need to change it. | بدأنا بالفعل في تجهيز هذا الطلب، لذلك لا يمكن إلغاؤه من هنا. تواصل معنا إذا أردت تغييره. |
+| messages: Account.orderDetail.cancel.cancelled | Your order was cancelled. | تم إلغاء طلبك. |
+| messages: Account.orderDetail.cancel.alreadyCancelled | This order was already cancelled. | تم إلغاء هذا الطلب من قبل. |
+| messages: Account.orderDetail.cancel.notCancellable | We've already started on this order, so it can't be cancelled here. Contact us if you need to change it. | بدأنا بالفعل في معالجة هذا الطلب، لذلك لا يمكن إلغاؤه من هنا. تواصل معنا إذا أردت تغييره. |
+| messages: Account.orderDetail.cancel.rateLimited | Too many attempts. Please try again later. | محاولات كثيرة. حاول مرة أخرى لاحقًا. |
+| messages: Account.orderDetail.cancel.unavailable | Temporarily unavailable. Please try again shortly. | الخدمة غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل. |
+| messages: Account.orderDetail.cancel.signedOut | Your session ended. Please sign in again. | انتهت جلستك. سجّل الدخول مرة أخرى. |
+| messages: Account.orderDetail.cancel.generic | That didn't work. Please try again. | لم تنجح العملية. حاول مرة أخرى. |
 | messages: Account.overview.profileTitle | Profile | الملف الشخصي |
 | messages: Account.overview.profileBody | Your name, mobile number, date of birth and gender. | اسمك ورقم موبايلك وتاريخ ميلادك ونوعك. |
 | messages: Account.overview.profileLink | Edit profile | تعديل الملف الشخصي |
@@ -908,6 +963,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Checkout.confirmation.delivery | Delivery | التوصيل |
 | messages: Checkout.confirmation.deliveryFree | Free | مجاني |
 | messages: Checkout.confirmation.continueShopping | Continue shopping | متابعة التسوق |
+| messages: Checkout.confirmation.myOrders | My orders | طلباتي |
 
 ## Brand copy
 

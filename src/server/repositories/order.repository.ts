@@ -331,6 +331,8 @@ const detailSelect = {
   termsAcceptedAt: true,
   placedAt: true,
   cancelledAt: true,
+  trackingCarrier: true,
+  trackingNumber: true,
   items: {
     orderBy: { sortOrder: "asc" as const },
     select: {
@@ -382,26 +384,18 @@ export async function findOrderOfUser(userId: string, orderId: string, db: Db = 
 
 export type OrderDetailRow = NonNullable<Awaited<ReturnType<typeof findOrderOfUser>>>;
 
-/** The person's orders, newest first, one page. The cursor is the (placedAt, id) of the last row of the previous page. */
+/** The person's orders, newest first: one numbered page (`skip` rows in), with the line titles the list shows. */
 export async function listOrdersOfUser(
   userId: string,
-  opts: { limit: number; before?: { placedAt: Date; id: string } },
+  opts: { skip: number; take: number },
   db: Db = getDb(),
 ) {
   return db.order.findMany({
-    where: {
-      userId,
-      ...(opts.before
-        ? {
-            OR: [
-              { placedAt: { lt: opts.before.placedAt } },
-              { placedAt: opts.before.placedAt, id: { lt: opts.before.id } },
-            ],
-          }
-        : {}),
-    },
+    where: { userId },
+    // `id` breaks ties between orders placed in the same instant, so a page never repeats or skips a row.
     orderBy: [{ placedAt: "desc" }, { id: "desc" }],
-    take: opts.limit,
+    skip: opts.skip,
+    take: opts.take,
     select: {
       id: true,
       number: true,
@@ -409,7 +403,14 @@ export async function listOrdersOfUser(
       paymentMethod: true,
       total: true,
       placedAt: true,
-      items: { select: { quantity: true } },
+      items: {
+        orderBy: { sortOrder: "asc" as const },
+        select: { titleEn: true, titleAr: true, quantity: true },
+      },
     },
   });
+}
+
+export async function countOrdersOfUser(userId: string, db: Db = getDb()): Promise<number> {
+  return db.order.count({ where: { userId } });
 }

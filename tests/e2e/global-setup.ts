@@ -1,9 +1,16 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium, expect, type FullConfig } from "@playwright/test";
 import { codeFrom, waitForEmail } from "./emails";
-import { AUTH_STATE_FILE } from "./e2e-env";
+import { AUTH_STATE_FILE, MATRIX_ORDER_FILE } from "./e2e-env";
 import { fillAndSaveAddress } from "./address-ui";
+import { guestCartJson, setStoredCart } from "./cart-fixtures";
 import { signOut, whenHydrated } from "./helpers";
+import { restockForE2E } from "./restock";
+
+const KEYBOARD_SLUG = "redragon-k552-kumara-mechanical-gaming-keyboard-tkl";
+const BUNDLE_SLUG = "budget-gaming-pc-ryzen-5-5600-rtx-4060";
+/** A part of the budget bundle that is often scarce on a long-lived development database. */
+const BUNDLE_COMPONENT_SLUGS = ["asus-dual-geforce-rtx-4060-oc-edition-8gb"] as const;
 
 /**
  * Runs once, after the web server is up and before any test.
@@ -95,7 +102,29 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
   await fillAndSaveAddress(page);
   await expect(page.getByTestId("address-card")).toHaveCount(1);
 
+  // One placed order (a bundle and a part), so the order list and the order page have something real to show in the
+  // matrices (M6b-2b). Stock first: a long-lived development database runs out of keyboards after enough runs.
+  await restockForE2E(KEYBOARD_SLUG);
+  await restockForE2E(BUNDLE_COMPONENT_SLUGS[0]);
+  await page.goto("/en/cart");
+  await setStoredCart(
+    page,
+    await guestCartJson(baseURL, [
+      { slug: KEYBOARD_SLUG, quantity: 1 },
+      { slug: BUNDLE_SLUG, quantity: 1 },
+    ]),
+  );
+  await page.goto("/en/checkout");
+  await expect(page.getByTestId("checkout-items").locator("li")).toHaveCount(2);
+  await expect(page.getByTestId("checkout-address-option")).toBeChecked();
+  await page.getByTestId("checkout-terms").check();
+  await page.getByTestId("checkout-place-order").click();
+  await page.waitForURL(/\/en\/checkout\/confirmation\/[0-9a-f-]{36}$/);
+  const orderId = /confirmation\/([0-9a-f-]{36})$/.exec(page.url())![1]!;
+  const orderNumber = Number((await page.getByTestId("order-number").innerText()).trim());
+
   await mkdir("tests/.auth", { recursive: true });
+  await writeFile(MATRIX_ORDER_FILE, JSON.stringify({ orderId, number: orderNumber }));
   await context.storageState({ path: AUTH_STATE_FILE });
   await writeFile(
     "tests/.auth/warmup.json",

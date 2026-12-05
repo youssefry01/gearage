@@ -37,6 +37,10 @@ export const accountRoutes = {
   profile: "/account/profile",
   security: "/account/security",
   addresses: "/account/addresses",
+  /** The order list (M6b-2b); `?page=N` for the numbered pages. */
+  orders: "/account/orders",
+  /** One order, addressed by its uuid and only ever shown to its owner. */
+  order: (orderId: string) => `/account/orders/${orderId}`,
   /** Change the email address (M5b-2a). Needs a session. */
   email: "/account/email",
   /**
