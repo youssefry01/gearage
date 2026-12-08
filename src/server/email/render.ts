@@ -307,7 +307,7 @@ export async function renderEmail<T extends EmailTemplate>(
           },
           { label: m.orderPlaced.total, value: money(p.total), strong: true },
         ]),
-        paragraph(m.orderPlaced.payment),
+        paragraph(p.paymentMethod === "CARD" ? m.orderPlaced.paymentCard : m.orderPlaced.payment),
         paragraph(
           `${m.orderPlaced.deliverTo} ${[
             p.recipient,

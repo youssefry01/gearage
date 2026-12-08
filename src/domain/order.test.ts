@@ -87,7 +87,15 @@ describe("order status machine", () => {
     expect(ORDER_STATUSES.filter(isFinalStatus)).toHaveLength(2);
   });
   it("lets a shopper cancel only a PENDING order", () => {
-    expect(ORDER_STATUSES.filter(customerCanCancel)).toEqual(["PENDING"]);
+    expect(ORDER_STATUSES.filter((s) => customerCanCancel(s))).toEqual(["PENDING"]);
+  });
+  it("lets a shopper cancel a card order only before it is paid", () => {
+    expect(customerCanCancel("PENDING", "UNPAID")).toBe(true); // Cash on Delivery
+    expect(customerCanCancel("PENDING", "AWAITING")).toBe(true); // card, nothing charged yet
+    expect(customerCanCancel("PENDING", "PAID")).toBe(false); // money held: needs a refund (M8b)
+    expect(customerCanCancel("PENDING", "REFUND_DUE")).toBe(false);
+    expect(customerCanCancel("PENDING", "ABANDONED")).toBe(false);
+    expect(customerCanCancel("CONFIRMED", "AWAITING")).toBe(false);
   });
   it("can reach every status from PENDING", () => {
     const seen = new Set<string>(["PENDING"]);

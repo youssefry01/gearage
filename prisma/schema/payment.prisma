@@ -1,0 +1,61 @@
+// Card payments (M7a-1, ADR 0036). A `Payment` is one ATTEMPT to pay an order through a gateway; an order can have several
+// (the shopper retries) and at most one should ever succeed. `PaymentEvent` is the append-only record of every VERIFIED
+// gateway callback; its unique (provider, eventId) is the idempotency key, so a callback delivered twice changes nothing.
+//
+// Money is integer piastres, the same unit the gateway calls "cents" (1 EGP = 100), so amounts compare without conversion.
+// No card data is ever stored or seen: the shopper pays on the gateway's own page.
+// Hand-written migration `20261205000000_payments`.
+
+enum PaymentAttemptStatus {
+  CREATED
+  SUCCEEDED
+  FAILED
+  EXPIRED
+}
+
+model Payment {
+  id            String               @id @default(uuid(7)) @db.Uuid
+  orderId       String               @db.Uuid
+  order         Order                @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  /// `paymob` or `mock` (a CHECK lists them). The mock exists for development and tests only and is refused in production.
+  provider      String
+  status        PaymentAttemptStatus @default(CREATED)
+  /// What was asked of the gateway: the order's total. The database refuses a later change.
+  amount        Int
+  currency      String               @default("EGP")
+  /// The gateway's own id for this attempt (Paymob's order id), set once the gateway session exists; callbacks find the
+  /// attempt by it.
+  providerRef   String?
+  /// The gateway's transaction id, set when the payment succeeds.
+  transactionId String?
+  /// When the gateway session stops accepting payment.
+  expiresAt     DateTime
+  paidAt        DateTime?
+  createdAt     DateTime
+  updatedAt     DateTime
+
+  events PaymentEvent[]
+
+  @@unique([provider, providerRef])
+  @@index([orderId])
+  @@map("payment")
+}
+
+model PaymentEvent {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  /// Null when the callback named a gateway order we have no attempt for (logged, never acted on).
+  paymentId String?  @db.Uuid
+  payment   Payment? @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  provider  String
+  /// Unique per provider: the gateway's transaction id plus the state it reports, so a retried callback is recognised.
+  eventId   String
+  kind      String
+  /// What the handler did with it (`applied`, `duplicate`, `amount_mismatch`, `late_refund_due`...).
+  outcome   String
+  amount    Int?
+  createdAt DateTime
+
+  @@unique([provider, eventId])
+  @@index([paymentId])
+  @@map("payment_event")
+}

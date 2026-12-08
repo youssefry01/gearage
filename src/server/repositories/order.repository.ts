@@ -1,4 +1,4 @@
-import type { LineSnapshot, OrderStatus, PartSource } from "@/domain/order";
+import type { LineSnapshot, OrderStatus, PartSource, PaymentStatus } from "@/domain/order";
 import type { VatClass } from "@/domain/money";
 import type { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/server/db";
@@ -115,6 +115,8 @@ export type NewOrder = {
   customerPhone: string;
   locale: "en" | "ar";
   paymentMethod: "COD" | "CARD";
+  /** UNPAID for Cash on Delivery, AWAITING for a card order (M7a-1). */
+  paymentStatus?: "UNPAID" | "AWAITING";
   ship: {
     name: string;
     phone: string;
@@ -158,7 +160,7 @@ export async function insertOrder(
       locale: o.locale,
       status: "PENDING",
       paymentMethod: o.paymentMethod,
-      paymentStatus: "UNPAID",
+      paymentStatus: o.paymentStatus ?? "UNPAID",
       shipName: o.ship.name,
       shipPhone: o.ship.phone,
       shipGovernorate: o.ship.governorate,
@@ -244,15 +246,75 @@ export async function findOrderByKey(
 // --- Cancelling ----------------------------------------------------------------------------------------------------
 
 /** Locks the order row of THIS owner for the rest of the transaction. Another person's id matches nothing. */
+export type LockedOrder = {
+  id: string;
+  status: OrderStatus;
+  paymentMethod: "COD" | "CARD";
+  paymentStatus: PaymentStatus;
+};
+
 export async function lockOrderOfUser(
   tx: Tx,
   orderId: string,
   userId: string,
-): Promise<{ id: string; status: OrderStatus } | null> {
-  const rows = await tx.$queryRaw<{ id: string; status: OrderStatus }[]>`
-    SELECT "id", "status" FROM "customer_order"
+): Promise<LockedOrder | null> {
+  const rows = await tx.$queryRaw<LockedOrder[]>`
+    SELECT "id", "status", "paymentMethod", "paymentStatus" FROM "customer_order"
     WHERE "id" = ${orderId}::uuid AND "userId" = ${userId}::uuid FOR UPDATE`;
   return rows[0] ?? null;
+}
+
+/** Locks an order by id alone, for the paths that act for the SYSTEM (a gateway callback, the expiry sweep). */
+export async function lockOrderById(tx: Tx, orderId: string): Promise<LockedOrder | null> {
+  const rows = await tx.$queryRaw<LockedOrder[]>`
+    SELECT "id", "status", "paymentMethod", "paymentStatus" FROM "customer_order"
+    WHERE "id" = ${orderId}::uuid FOR UPDATE`;
+  return rows[0] ?? null;
+}
+
+/** Unpaid card orders placed before `cutoff`: the expiry sweep's work list (oldest first, bounded). */
+export async function listStaleAwaitingOrderIds(
+  cutoff: Date,
+  limit: number,
+  db: Db = getDb(),
+): Promise<string[]> {
+  const rows = await db.order.findMany({
+    where: {
+      paymentMethod: "CARD",
+      paymentStatus: "AWAITING",
+      status: "PENDING",
+      placedAt: { lt: cutoff },
+    },
+    orderBy: { placedAt: "asc" },
+    take: limit,
+    select: { id: true },
+  });
+  return rows.map((r) => r.id);
+}
+
+/** One order by id, with everything it snapshotted. For system paths only (never reachable by a shopper's id). */
+export async function findOrderById(orderId: string, db: Db = getDb()) {
+  return db.order.findUnique({ where: { id: orderId }, select: detailSelect });
+}
+
+/** The few fields a payment start needs, scoped to the owner. */
+export async function findOrderForPayment(userId: string, orderId: string, db: Db = getDb()) {
+  return db.order.findFirst({
+    where: { id: orderId, userId },
+    select: {
+      id: true,
+      number: true,
+      status: true,
+      paymentMethod: true,
+      paymentStatus: true,
+      total: true,
+      placedAt: true,
+      locale: true,
+      customerName: true,
+      customerEmail: true,
+      customerPhone: true,
+    },
+  });
 }
 
 export async function partsOfOrder(
@@ -265,9 +327,33 @@ export async function partsOfOrder(
   });
 }
 
-export async function markCancelled(tx: Tx, orderId: string, now: Date): Promise<void> {
+export async function markCancelled(
+  tx: Tx,
+  orderId: string,
+  now: Date,
+  /** Set together with the cancellation when the order held a card payment that was never made (or must be refunded). */
+  paymentStatus?: "ABANDONED" | "REFUND_DUE",
+): Promise<void> {
+  if (paymentStatus) {
+    await tx.$executeRaw`
+      UPDATE "customer_order" SET "status" = 'CANCELLED', "cancelledAt" = ${utc(now)}, "updatedAt" = ${utc(now)},
+        "paymentStatus" = ${paymentStatus}::"PaymentStatus"
+      WHERE "id" = ${orderId}::uuid`;
+    return;
+  }
   await tx.$executeRaw`
     UPDATE "customer_order" SET "status" = 'CANCELLED', "cancelledAt" = ${utc(now)}, "updatedAt" = ${utc(now)}
+    WHERE "id" = ${orderId}::uuid`;
+}
+
+export async function setOrderPaymentStatus(
+  tx: Tx,
+  orderId: string,
+  paymentStatus: PaymentStatus,
+  now: Date,
+): Promise<void> {
+  await tx.$executeRaw`
+    UPDATE "customer_order" SET "paymentStatus" = ${paymentStatus}::"PaymentStatus", "updatedAt" = ${utc(now)}
     WHERE "id" = ${orderId}::uuid`;
 }
 

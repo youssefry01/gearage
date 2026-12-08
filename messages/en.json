@@ -611,6 +611,7 @@
       "deliveryFree": "Free",
       "total": "Total",
       "payment": "Pay in cash when your order arrives.",
+      "paymentCard": "Paid by card. Thank you.",
       "deliverTo": "Delivering to:",
       "floorWord": "Floor",
       "apartmentWord": "Apartment",

@@ -611,6 +611,7 @@
       "deliveryFree": "مجاني",
       "total": "الإجمالي",
       "payment": "الدفع نقدًا عند وصول طلبك.",
+      "paymentCard": "تم الدفع بالبطاقة. شكرًا لك.",
       "deliverTo": "التوصيل إلى:",
       "floorWord": "الدور",
       "apartmentWord": "الشقة",

@@ -312,3 +312,23 @@ Use a signed-in, verified account with the seeded store. Prisma Studio (`npx pri
 12. Screen reader: the progress is announced as a list of five steps with each state in words; after cancelling, the
     result is announced and focus is on the heading. **[can wait for the pre-launch pass]**
 13. The cancel limit with real Upstash (`order.cancel.user`). **[can wait for the pre-launch pass]**
+
+## 26. Card payments core (M7a-1)
+
+There is no checkout UI for cards yet (M7a-2), so these checks are about configuration and the callback door. Use a
+development database and `npm run dev` (or a production build with `E2E_PROD`-style env).
+
+1. In `.env` leave `PAYMENT_PROVIDER` blank and start the app. Send an unsigned POST:
+   `curl -i -X POST http://localhost:3000/api/webhooks/payments/mock -d "{}"`. Expect **404** (card payment is off).
+   **[required now]**
+2. Set `PAYMENT_PROVIDER=mock` and restart. The same command now answers **401** with an empty body. A GET answers 405.
+   **[required now]**
+3. Set `PAYMENT_PROVIDER=paymob` with no Paymob keys and start the app: it refuses to start and the message names
+   `PAYMOB_SECRET_KEY, PAYMOB_PUBLIC_KEY, PAYMOB_HMAC_SECRET, PAYMOB_INTEGRATION_ID`. **[required now]**
+4. Set `NODE_ENV=production` for a production build with `PAYMENT_PROVIDER=mock` and no `TEST_MODE`: it refuses to start
+   with "mock is not allowed in production". **[required now]**
+5. Paymob sandbox account: create it, find the Secret key, Public key, HMAC secret and the CARD integration id (do not paste
+   them anywhere), and set the transaction processed callback of that integration to
+   `https://<your tunnel>/api/webhooks/payments/paymob`. **[can wait: the real sandbox payment is the first test of M7a-2]**
+6. `npm run dev`, then in Prisma Studio check the new tables `payment` and `payment_event` exist and that editing a
+   payment's `amount` is refused by the database. **[required now]**

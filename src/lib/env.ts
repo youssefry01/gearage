@@ -49,6 +49,23 @@ const serverSchema = z.object({
   /** Where the `log` provider writes emails. Gitignored. */
   EMAIL_LOG_DIR: withDefault(z.string().min(1), ".emails"),
 
+  // --- Card payments (M7a-1, ADR 0036) ---
+  /**
+   * `paymob` charges cards through Paymob (sandbox keys give a sandbox); `mock` is a fake gateway for development and
+   * tests; `none` (the default) turns card payment off and the store takes Cash on Delivery only. Test mode ALWAYS
+   * means `mock`: a test run can never reach a real gateway. `mock` is refused in production.
+   */
+  PAYMENT_PROVIDER: optional(z.enum(["none", "paymob", "mock"])),
+  /** Paymob "Secret Key" (Dashboard > Settings > Account Info / API keys). Server only: creates payment sessions. */
+  PAYMOB_SECRET_KEY: optional(z.string().min(10)),
+  /** Paymob "Public Key": identifies the merchant on the hosted checkout page. */
+  PAYMOB_PUBLIC_KEY: optional(z.string().min(10)),
+  /** Paymob "HMAC secret": verifies every callback. Never leaves the server. */
+  PAYMOB_HMAC_SECRET: optional(z.string().min(10)),
+  /** The id of the CARD integration (Developers > Payment Integrations); the sandbox and live ids differ. */
+  PAYMOB_INTEGRATION_ID: optional(z.coerce.number().int().positive()),
+  PAYMOB_BASE_URL: withDefault(z.url(), "https://accept.paymob.com"),
+
   // --- Rate limiting (ADR 0021) ---
   UPSTASH_REDIS_REST_URL: optional(z.url()),
   UPSTASH_REDIS_REST_TOKEN: optional(z.string().min(10)),
@@ -75,6 +92,14 @@ export function resolveEmailProvider(
 ): "brevo" | "log" {
   if (isTestMode(env)) return "log";
   return env.EMAIL_PROVIDER ?? (env.BREVO_API_KEY ? "brevo" : "log");
+}
+
+/** Which card gateway runs. Test mode ALWAYS means `mock`: a test run can never charge a real card. */
+export function resolvePaymentProvider(
+  env: Pick<Env, "NODE_ENV" | "TEST_MODE" | "PAYMENT_PROVIDER">,
+): "none" | "paymob" | "mock" {
+  if (isTestMode(env)) return "mock";
+  return env.PAYMENT_PROVIDER ?? "none";
 }
 
 /** Upstash is used only with both REST values present and never in test mode. */
@@ -114,6 +139,27 @@ function crossChecks(source: NodeJS.ProcessEnv, env: Env): string[] {
     if (!env.BREVO_API_KEY) problems.push("BREVO_API_KEY is required when EMAIL_PROVIDER=brevo");
     if (!env.EMAIL_FROM) problems.push("EMAIL_FROM is required when EMAIL_PROVIDER=brevo");
   }
+  const gateway = resolvePaymentProvider(env);
+  if (gateway === "paymob") {
+    const missing = (
+      [
+        ["PAYMOB_SECRET_KEY", env.PAYMOB_SECRET_KEY],
+        ["PAYMOB_PUBLIC_KEY", env.PAYMOB_PUBLIC_KEY],
+        ["PAYMOB_HMAC_SECRET", env.PAYMOB_HMAC_SECRET],
+        ["PAYMOB_INTEGRATION_ID", env.PAYMOB_INTEGRATION_ID],
+      ] as const
+    )
+      .filter(([, v]) => v === undefined)
+      .map(([name]) => name);
+    if (missing.length > 0)
+      problems.push(
+        `${missing.join(", ")} ${missing.length === 1 ? "is" : "are"} required when PAYMENT_PROVIDER=paymob`,
+      );
+  }
+  if (gateway === "mock" && env.NODE_ENV === "production" && !isTestMode(env))
+    problems.push(
+      "PAYMENT_PROVIDER=mock is not allowed in production (use paymob, or none for Cash on Delivery only)",
+    );
   const peppers = loadPeppers(source);
   for (const [version, value] of peppers) {
     if (value.length < PEPPER_MIN_LENGTH) {

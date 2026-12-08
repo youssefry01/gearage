@@ -74,13 +74,26 @@ describe("order-placed email", () => {
   });
 });
 
+describe("order-placed for a card order", () => {
+  it("says the order was paid by card, in both languages, and never the cash sentence", async () => {
+    const card = { ...payload, paymentMethod: "CARD" as const };
+    expect(emailPayloads["order-placed"].safeParse(card).success).toBe(true);
+    const en = await renderEmail("order-placed", "en", card);
+    const ar = await renderEmail("order-placed", "ar", card);
+    expect(en.text).toContain("Paid by card");
+    expect(en.text).not.toContain("Pay in cash");
+    expect(ar.text).toContain("تم الدفع بالبطاقة");
+    expect(ar.text).not.toContain("الدفع نقدًا");
+  });
+});
+
 describe("order-placed payload", () => {
-  it("refuses fractional money, non-COD, an empty order and a non-http link", () => {
+  it("refuses fractional money, an unknown payment method, an empty order and a non-http link", () => {
     const p = emailPayloads["order-placed"];
     expect(p.safeParse(payload).success).toBe(true);
     for (const bad of [
       { ...payload, total: 10.5 },
-      { ...payload, paymentMethod: "CARD" },
+      { ...payload, paymentMethod: "CHEQUE" },
       { ...payload, lines: [] },
       { ...payload, orderUrl: "javascript:alert(1)" },
     ])

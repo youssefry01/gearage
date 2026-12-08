@@ -4,6 +4,9 @@ import { runJobs } from "@/server/jobs/registry";
 vi.mock("@/server/services/inventory.service", () => ({
   expireReservations: vi.fn().mockResolvedValue(0),
 }));
+vi.mock("@/server/services/order.service", () => ({
+  expireUnpaidCardOrders: vi.fn().mockResolvedValue(0),
+}));
 vi.mock("@/server/services/email.service", () => ({
   dispatchDueEmails: vi.fn().mockResolvedValue({}),
   pruneEmailOutbox: vi.fn().mockResolvedValue(0),

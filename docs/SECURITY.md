@@ -84,3 +84,11 @@ Residual after M5b-2a: an email change that finished cannot be undone by the own
 Not yet covered (later milestones): security headers and CSP (M13a), account deletion and data export (M8b), admin TOTP (M9), webhook HMAC (M7), an admin audit log (M9).
 
 Report vulnerabilities privately to the repository owner; do not open public issues for security problems.
+
+## Card payments (M7a-1, ADR 0036)
+
+- No card data is ever seen, stored or logged: the shopper pays on the gateway's page. Gateway secrets (`PAYMOB_SECRET_KEY`, `PAYMOB_HMAC_SECRET`) are server-only environment variables.
+- The only way an order becomes paid is a gateway callback whose signature verified (Paymob: HMAC-SHA512 over twenty ordered fields, constant-time compare; checked before the body is read) AND whose amount and currency equal the stored attempt. The browser's return is never trusted.
+- Callbacks are idempotent (unique per provider and event id, checked under the order's row lock) and every outcome is recorded in the append-only `payment_event` table; payments cannot be deleted and a succeeded payment cannot change state (database triggers).
+- The callback route reveals nothing: 401 with an empty body for a bad signature, 404 for an unconfigured gateway, 200 for everything verified.
+- The mock gateway is selected by test mode and refused in production by the environment checks.

@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-1403 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
+1404 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 The owner plans one native-review pass once more copy exists.
 
@@ -551,6 +551,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Email.orderPlaced.deliveryFree | Free | مجاني |
 | messages: Email.orderPlaced.total | Total | الإجمالي |
 | messages: Email.orderPlaced.payment | Pay in cash when your order arrives. | الدفع نقدًا عند وصول طلبك. |
+| messages: Email.orderPlaced.paymentCard | Paid by card. Thank you. | تم الدفع بالبطاقة. شكرًا لك. |
 | messages: Email.orderPlaced.deliverTo | Delivering to: | التوصيل إلى: |
 | messages: Email.orderPlaced.floorWord | Floor | الدور |
 | messages: Email.orderPlaced.apartmentWord | Apartment | الشقة |

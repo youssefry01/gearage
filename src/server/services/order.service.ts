@@ -12,6 +12,7 @@ import {
   type OrderStatus,
 } from "@/domain/order";
 import { ORDERS_PAGE_SIZE, pageCount } from "@/domain/order-view";
+import { PAYMENT_WINDOW_SECONDS, sweepCutoff } from "@/domain/payment";
 import { evaluatePromo, normalizePromoCode, type PromoLine } from "@/domain/promo";
 import { policies } from "@/domain/rate-limit";
 import { AppError } from "@/lib/errors";
@@ -22,12 +23,15 @@ import * as promoRepo from "@/server/repositories/promo.repository";
 import * as repo from "@/server/repositories/order.repository";
 import { getAddress } from "@/server/repositories/address.repository";
 import { getEnv } from "@/lib/env";
+import * as paymentRepo from "@/server/repositories/payment.repository";
+import { cardPaymentsEnabled } from "@/server/payments";
 import { dispatchAfterResponse } from "@/server/services/after-response";
 import { enqueueEmail } from "@/server/services/email.service";
 import { enforceLimit } from "@/server/services/enforce-limit";
 import {
   releaseReservations,
   decrementStock,
+  reserveStock,
   restockUnits,
 } from "@/server/services/inventory.service";
 import { redeemPromo, releasePromo } from "@/server/services/promo.service";
@@ -69,7 +73,8 @@ export type PlaceOrderInput = {
   expectedTotal: number;
   /** A fresh random value per checkout attempt (8 to 80 characters); a retry or double click with the same key is ONE order. */
   idempotencyKey: string;
-  paymentMethod: "COD";
+  /** COD takes the stock now; CARD holds it for the payment window and takes it when the gateway confirms (ADR 0008, 0036). */
+  paymentMethod: "COD" | "CARD";
   /** The page language; emails about the order use it. */
   locale: "en" | "ar";
   /** The shopper ticked the terms box. Must be literally true. */
@@ -85,11 +90,32 @@ const isIdempotencyConflict = (e: unknown): boolean =>
   e.code === "P2002" &&
   JSON.stringify(e.meta ?? {}).includes("idempotencyKey");
 
+/** Cash on Delivery: stock is taken now, the confirmation email is queued now (ADR 0033, 0034). */
+export async function placeCodOrder(
+  input: Omit<PlaceOrderInput, "paymentMethod"> & { paymentMethod: "COD" },
+  deps: Deps = {},
+): Promise<PlacedOrder> {
+  return placeOrder(input, deps);
+}
+
 /**
- * Places a Cash on Delivery order from the signed-in person's cart. Returns the order; `created: false` when the same
- * idempotency key was already used by this account (the earlier order is returned, nothing is placed twice).
+ * Card: the order is created AWAITING payment and its stock is HELD for the payment window; nothing is emailed and no
+ * stock is taken until the gateway's verified callback arrives (M7a-1, ADR 0036). The caller then starts the payment
+ * with `startCardPayment`. Refused with `card_unavailable` when no gateway is configured.
  */
-export async function placeCodOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<PlacedOrder> {
+export async function placeCardOrder(
+  input: Omit<PlaceOrderInput, "paymentMethod"> & { paymentMethod: "CARD" },
+  deps: Deps = {},
+): Promise<PlacedOrder> {
+  if (!cardPaymentsEnabled()) throw conflict("card_unavailable");
+  return placeOrder(input, deps);
+}
+
+/**
+ * Places an order from the signed-in person's cart. Returns the order; `created: false` when the same idempotency key
+ * was already used by this account (the earlier order is returned, nothing is placed twice).
+ */
+async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<PlacedOrder> {
   if (input.acceptedTerms !== true) throw conflict("terms_not_accepted");
   if (input.idempotencyKey.length < 8 || input.idempotencyKey.length > 80)
     throw new AppError("VALIDATION_FAILED", "Invalid idempotency key");
@@ -238,6 +264,7 @@ export async function placeCodOrder(input: PlaceOrderInput, deps: Deps = {}): Pr
           customerPhone: user.phone,
           locale: input.locale,
           paymentMethod: input.paymentMethod,
+          paymentStatus: input.paymentMethod === "CARD" ? "AWAITING" : "UNPAID",
           ship: {
             name: address.recipientName,
             phone: address.phone,
@@ -269,14 +296,19 @@ export async function placeCodOrder(input: PlaceOrderInput, deps: Deps = {}): Pr
       );
 
       // Aggregated across lines, locked in ascending product id, re-measured under the lock (ADR 0008). A shortage
-      // throws and the whole transaction, order row included, rolls back.
-      await decrementStock(
-        {
-          lines: priced.lines.map((l) => ({ productId: l.productId, quantity: l.quantity })),
-          orderId: order.id,
-        },
-        { tx, now },
-      );
+      // throws and the whole transaction, order row included, rolls back. COD takes the units now; a card order only
+      // HOLDS them for the payment window (they are taken when the verified payment arrives).
+      const stockLines = priced.lines.map((l) => ({
+        productId: l.productId,
+        quantity: l.quantity,
+      }));
+      if (input.paymentMethod === "COD")
+        await decrementStock({ lines: stockLines, orderId: order.id }, { tx, now });
+      else
+        await reserveStock(
+          { lines: stockLines, orderId: order.id, ttlSeconds: PAYMENT_WINDOW_SECONDS },
+          { tx, now },
+        );
 
       // A price edit that committed after step 2 must not be charged silently: re-read under the stock locks.
       const fresh = await cartRepo.findCartProducts(
@@ -298,42 +330,46 @@ export async function placeCodOrder(input: PlaceOrderInput, deps: Deps = {}): Pr
 
       // The confirmation email is queued in THIS transaction: it exists if and only if the order committed, and it is
       // built from the same figures the order stored, so it cannot disagree with them (ADR 0034).
-      const emailId = await enqueueEmail(
-        {
-          template: "order-placed",
-          to: user.email,
-          locale: input.locale,
-          payload: {
-            number: order.number,
-            orderUrl: `${getEnv().APP_URL.replace(/\/+$/, "")}/${input.locale}/checkout/confirmation/${order.id}`,
-            lines: lines.map((l) => ({
-              title: (input.locale === "ar" ? l.titleAr : l.titleEn) || l.titleEn,
-              quantity: l.quantity,
-              lineTotal: l.lineSubtotal,
-            })),
-            subtotal: money.subtotal,
-            discount: money.promoDiscount,
-            shippingFee: quote.fee,
-            shippingWaived: quote.waived,
-            total: money.total,
-            paymentMethod: input.paymentMethod,
-            recipient: address.recipientName,
-            address: {
-              governorate: address.governorate,
-              city: address.city,
-              area: address.area,
-              street: address.street,
-              building: address.building,
-              floor: address.floor,
-              apartment: address.apartment,
-              landmark: address.landmark,
-            },
-            etaMinDays: quote.etaMinDays,
-            etaMaxDays: quote.etaMaxDays,
-          },
-        },
-        { db: tx, now },
-      );
+      // A card order is confirmed by email when it is PAID, not when it is placed (`applyGatewayEvent`).
+      const emailId =
+        input.paymentMethod === "CARD"
+          ? null
+          : await enqueueEmail(
+              {
+                template: "order-placed",
+                to: user.email,
+                locale: input.locale,
+                payload: {
+                  number: order.number,
+                  orderUrl: `${getEnv().APP_URL.replace(/\/+$/, "")}/${input.locale}/checkout/confirmation/${order.id}`,
+                  lines: lines.map((l) => ({
+                    title: (input.locale === "ar" ? l.titleAr : l.titleEn) || l.titleEn,
+                    quantity: l.quantity,
+                    lineTotal: l.lineSubtotal,
+                  })),
+                  subtotal: money.subtotal,
+                  discount: money.promoDiscount,
+                  shippingFee: quote.fee,
+                  shippingWaived: quote.waived,
+                  total: money.total,
+                  paymentMethod: "COD",
+                  recipient: address.recipientName,
+                  address: {
+                    governorate: address.governorate,
+                    city: address.city,
+                    area: address.area,
+                    street: address.street,
+                    building: address.building,
+                    floor: address.floor,
+                    apartment: address.apartment,
+                    landmark: address.landmark,
+                  },
+                  etaMinDays: quote.etaMinDays,
+                  etaMaxDays: quote.etaMaxDays,
+                },
+              },
+              { db: tx, now },
+            );
 
       await cartRepo.clearItems(cartId, now, tx);
       return { orderId: order.id, number: order.number, created: true, emailId };
@@ -366,10 +402,14 @@ export async function placeCodOrder(input: PlaceOrderInput, deps: Deps = {}): Pr
 export type CancelResult = { status: "cancelled" | "already_cancelled" };
 
 /**
- * The shopper cancels their own order while it is still PENDING. In one transaction: lock the order (the owner's only),
- * check the state machine, give the units back (`CANCEL_RESTOCK`, per component), give the promo use back, release any
- * stock reservation, record the event. Idempotent: cancelling a cancelled order changes nothing.
- * Another person's order id, or an unknown one, is NOT_FOUND (no IDOR, nothing learned).
+ * The shopper cancels their own order while it is still PENDING and holds no money. In one transaction: lock the order
+ * (the owner's only), check the state machine, give back what the order held, record the event. Idempotent: cancelling
+ * a cancelled order changes nothing. Another person's order id, or an unknown one, is NOT_FOUND (no IDOR).
+ *  - COD: the units taken at placement go back (`CANCEL_RESTOCK`, per component).
+ *  - Card, not yet paid: only the HELD stock is released (nothing was taken), the order becomes ABANDONED, and any open
+ *    gateway attempt stops being payable on our side. A payment that still arrives is caught by the callback handler
+ *    and owed back (`paid_after_close`).
+ *  - Card, paid: refused. Money is held, and refunds arrive with M8b, so the shopper contacts the store.
  */
 export async function cancelOrderByCustomer(
   userId: string,
@@ -382,36 +422,97 @@ export async function cancelOrderByCustomer(
     const order = await repo.lockOrderOfUser(tx, orderId, userId);
     if (!order) throw new AppError("NOT_FOUND", "Order not found");
     if (order.status === "CANCELLED") return { status: "already_cancelled" } as const;
-    if (!customerCanCancel(order.status) || !canTransition(order.status, "CANCELLED"))
+    if (
+      !customerCanCancel(order.status, order.paymentStatus) ||
+      !canTransition(order.status, "CANCELLED")
+    )
       throw new AppError("CONFLICT", "This order can no longer be cancelled", {
         details: { issue: "not_cancellable" },
       });
-    await giveBackStockAndPromo(tx, orderId, now);
-    await repo.markCancelled(tx, orderId, now);
-    await repo.insertStatusEvent(
-      tx,
-      { orderId, from: order.status, to: "CANCELLED", actorId: userId, note: "customer" },
-      now,
-    );
+    await closeOrder(tx, order, now, { by: "customer", actorId: userId });
     logger.info("order_cancelled", { orderId, by: "customer" });
     return { status: "cancelled" } as const;
   }, TX_OPTIONS);
 }
 
-/** Shared by the shopper's cancel and, later, staff's (M9): units back per component, the promo use back. */
-async function giveBackStockAndPromo(
+/**
+ * Closes a PENDING order the caller has already locked and checked: gives back what it held (stock taken by COD,
+ * stock merely held by an unpaid card order), gives the promo use back, cancels it, records the event. Shared by the
+ * shopper's cancel, the expiry sweep and (later) staff (M9).
+ */
+async function closeOrder(
+  tx: Parameters<typeof releasePromo>[0],
+  order: repo.LockedOrder,
+  now: Date,
+  how: { by: "customer" | "system"; actorId: string | null; note?: string },
+): Promise<void> {
+  const unpaidCard = order.paymentMethod === "CARD" && order.paymentStatus === "AWAITING";
+  await giveBackStockAndPromo(tx, order.id, now, { stockTaken: !unpaidCard });
+  if (unpaidCard) await paymentRepo.expireOpenAttempts(tx, order.id, null, now);
+  await repo.markCancelled(tx, order.id, now, unpaidCard ? "ABANDONED" : undefined);
+  await repo.insertStatusEvent(
+    tx,
+    {
+      orderId: order.id,
+      from: order.status,
+      to: "CANCELLED",
+      actorId: how.actorId,
+      note: how.note ?? how.by,
+    },
+    now,
+  );
+}
+
+/**
+ * Shared by every way an order closes: units back per component (ONLY when the order had taken them), held stock
+ * released, the promo use given back.
+ */
+export async function giveBackStockAndPromo(
   tx: Parameters<typeof releasePromo>[0],
   orderId: string,
   now: Date,
+  opts: { stockTaken: boolean },
 ): Promise<void> {
-  const parts = await repo.partsOfOrder(tx, orderId);
-  const entries = restockEntries(parts);
-  const unlinked = parts.filter((p) => p.productId === null).length;
-  if (unlinked > 0) logger.warn("order_restock_unlinked_parts", { orderId, unlinked });
-  if (entries.length > 0)
-    await restockUnits(entries, { reason: "CANCEL_RESTOCK", orderId }, { tx, now });
+  if (opts.stockTaken) {
+    const parts = await repo.partsOfOrder(tx, orderId);
+    const entries = restockEntries(parts);
+    const unlinked = parts.filter((p) => p.productId === null).length;
+    if (unlinked > 0) logger.warn("order_restock_unlinked_parts", { orderId, unlinked });
+    if (entries.length > 0)
+      await restockUnits(entries, { reason: "CANCEL_RESTOCK", orderId }, { tx, now });
+  }
   await releaseReservations(orderId, { tx, now });
   await releasePromo(tx, orderId, { now: () => now });
+}
+
+/**
+ * The expiry sweep (job `expire-unpaid-card-orders`): closes card orders that were never paid, once the payment window
+ * AND a grace period for payments in flight have passed. Idempotent; each order is its own transaction, so one
+ * failure never blocks the rest. Returns how many were closed.
+ */
+export async function expireUnpaidCardOrders(deps: Deps = {}, limit = 100): Promise<number> {
+  const now = clock(deps);
+  const ids = await repo.listStaleAwaitingOrderIds(sweepCutoff(now), limit);
+  let closed = 0;
+  for (const id of ids) {
+    try {
+      const done = await getDb().$transaction(async (tx) => {
+        const order = await repo.lockOrderById(tx, id);
+        // Re-checked under the lock: a payment may have landed, or the shopper cancelled, since the list was read.
+        if (!order || order.status !== "PENDING" || order.paymentStatus !== "AWAITING")
+          return false;
+        await closeOrder(tx, order, now, { by: "system", actorId: null, note: "payment_expired" });
+        return true;
+      }, TX_OPTIONS);
+      if (done) {
+        closed += 1;
+        logger.info("order_closed_unpaid", { orderId: id });
+      }
+    } catch (error) {
+      logger.error("order_expiry_failed", { orderId: id, error });
+    }
+  }
+  return closed;
 }
 
 // --- Reading -----------------------------------------------------------------------------------------------------

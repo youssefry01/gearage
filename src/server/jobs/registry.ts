@@ -5,6 +5,7 @@ import { pruneAuthData } from "@/server/repositories/auth.repository";
 import { pruneCounters } from "@/server/repositories/rate-limit.repository";
 import { dispatchDueEmails, pruneEmailOutbox } from "@/server/services/email.service";
 import { expireReservations } from "@/server/services/inventory.service";
+import { expireUnpaidCardOrders } from "@/server/services/order.service";
 import { pruneOldZeroResults, runSearchIndexRebuild } from "@/server/services/search.service";
 
 export type JobCadence = "tick" | "daily";
@@ -21,6 +22,15 @@ const jobs: Job[] = [
     cadence: "tick",
     run: async () => {
       await expireReservations();
+    },
+  },
+  {
+    // Closes card orders that were never paid, once the payment window and a grace period have passed: releases the held
+    // stock and the promo use and cancels the order (M7a-1, ADR 0036). Idempotent; a payment that lands later is owed back.
+    name: "expire-unpaid-card-orders",
+    cadence: "tick",
+    run: async () => {
+      await expireUnpaidCardOrders();
     },
   },
   {

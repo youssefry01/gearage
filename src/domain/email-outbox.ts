@@ -105,7 +105,8 @@ export const emailPayloads = {
   "email-change-taken": z.object({}),
   // The order confirmation (M6b-2, ADR 0034). Built INSIDE the order transaction from the order's own snapshot, so it
   // can never disagree with what was stored. Titles are already in the order's language; money is integer piastres.
-  // No card data exists (Cash on Delivery only) and no phone number: the address is the delivery place the shopper chose.
+  // No card data exists (the shopper pays on the gateway's page) and no phone number: the address is the delivery place
+  // the shopper chose. A Cash on Delivery order is emailed when placed; a card order when the gateway confirms payment.
   "order-placed": z.object({
     number: z.number().int().min(1),
     orderUrl: httpUrl,
@@ -124,7 +125,7 @@ export const emailPayloads = {
     shippingFee: z.number().int().min(0),
     shippingWaived: z.boolean(),
     total: z.number().int().min(0),
-    paymentMethod: z.literal("COD"),
+    paymentMethod: z.enum(["COD", "CARD"]),
     recipient: z.string().min(1).max(200),
     address: z.object({
       governorate: z.string().min(1).max(40),

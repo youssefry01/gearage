@@ -119,7 +119,7 @@ export default async function OrderDetailPage({ params }: Props) {
         </div>
         <CancelOrder
           orderId={order.id}
-          canCancel={customerCanCancel(order.status)}
+          canCancel={customerCanCancel(order.status, order.paymentStatus)}
           locked={order.status === "CONFIRMED" || order.status === "PACKED"}
         />
       </section>

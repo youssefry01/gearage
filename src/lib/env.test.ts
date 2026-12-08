@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { getEnv, isTestMode, loadPeppers, resolveEmailProvider, upstashConfig } from "@/lib/env";
+import {
+  getEnv,
+  isTestMode,
+  loadPeppers,
+  resolveEmailProvider,
+  resolvePaymentProvider,
+  upstashConfig,
+} from "@/lib/env";
 
 const valid = {
   NODE_ENV: "development",
@@ -141,5 +148,59 @@ describe("pepper versions", () => {
     expect(() => getEnv(withEnv({ PASSWORD_PEPPER_V2: "short" }))).toThrowError(
       /PASSWORD_PEPPER_V2/,
     );
+  });
+});
+
+describe("card payment environment (M7a-1)", () => {
+  const base = {
+    NODE_ENV: "development",
+    DATABASE_URL: "postgresql://x",
+    CRON_SECRET: "c".repeat(32),
+    AUTH_SECRET: "a".repeat(32),
+    PASSWORD_PEPPER: "p".repeat(32),
+  } as NodeJS.ProcessEnv;
+  it("turns card payment off by default", () => {
+    expect(
+      resolvePaymentProvider({
+        NODE_ENV: "development",
+        TEST_MODE: "0",
+        PAYMENT_PROVIDER: undefined,
+      }),
+    ).toBe("none");
+  });
+  it("always selects the mock in test mode, whatever .env says", () => {
+    expect(
+      resolvePaymentProvider({
+        NODE_ENV: "development",
+        TEST_MODE: "1",
+        PAYMENT_PROVIDER: "paymob",
+      }),
+    ).toBe("mock");
+    expect(
+      resolvePaymentProvider({ NODE_ENV: "test", TEST_MODE: "0", PAYMENT_PROVIDER: "paymob" }),
+    ).toBe("mock");
+  });
+  it("requires every Paymob key when Paymob is selected", () => {
+    expect(() => getEnv({ ...base, PAYMENT_PROVIDER: "paymob" })).toThrow(
+      /PAYMOB_SECRET_KEY.*required when PAYMENT_PROVIDER=paymob/s,
+    );
+    expect(() =>
+      getEnv({
+        ...base,
+        PAYMENT_PROVIDER: "paymob",
+        PAYMOB_SECRET_KEY: "s".repeat(12),
+        PAYMOB_PUBLIC_KEY: "p".repeat(12),
+        PAYMOB_HMAC_SECRET: "h".repeat(12),
+        PAYMOB_INTEGRATION_ID: "4097558",
+      }),
+    ).not.toThrow();
+  });
+  it("refuses the mock gateway in a production run that is not a test run", () => {
+    expect(() => getEnv({ ...base, NODE_ENV: "production", PAYMENT_PROVIDER: "mock" })).toThrow(
+      /mock is not allowed in production/,
+    );
+    expect(() =>
+      getEnv({ ...base, NODE_ENV: "production", TEST_MODE: "1", PAYMENT_PROVIDER: "mock" }),
+    ).not.toThrow();
   });
 });

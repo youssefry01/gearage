@@ -29,10 +29,15 @@ enum PaymentMethod {
   CARD
 }
 
-/// COD orders are UNPAID until the cash is collected. M7 (online payments) adds states by extending this enum.
+/// COD orders are UNPAID until the cash is collected. A card order is AWAITING until the gateway confirms (PAID), is
+/// ABANDONED when it expires or the shopper cancels before paying, and is REFUND_DUE when money arrived for an order that
+/// can no longer be fulfilled (M7a-1, ADR 0036). The values are listed in the order the migration added them.
 enum PaymentStatus {
   UNPAID
   PAID
+  AWAITING
+  ABANDONED
+  REFUND_DUE
 }
 
 model Order {
@@ -105,6 +110,7 @@ model Order {
   promoRedemption PromoRedemption?
   reservations    StockReservation[]
   adjustments     InventoryAdjustment[]
+  payments        Payment[]
 
   @@unique([userId, idempotencyKey])
   @@index([userId, placedAt])
