@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-1404 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
+1459 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 The owner plans one native-review pass once more copy exists.
 
@@ -705,6 +705,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.orders.status.DELIVERED | Delivered | تم التسليم |
 | messages: Account.orders.status.CANCELLED | Cancelled | ملغي |
 | messages: Account.orders.status.RETURNED | Returned | تم الإرجاع |
+| messages: Account.orders.status.AWAITING_PAYMENT | Waiting for payment | بانتظار الدفع |
+| messages: Account.orders.paymentCard | Card | بطاقة |
 | messages: Account.orderDetail.title | Order details | تفاصيل الطلب |
 | messages: Account.orderDetail.metaDescription | Items, delivery details and progress of your order. | منتجات طلبك وتفاصيل التوصيل وتقدّم الطلب. |
 | messages: Account.orderDetail.heading | Order {number} | الطلب {number} |
@@ -738,6 +740,16 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.orderDetail.cancel.unavailable | Temporarily unavailable. Please try again shortly. | الخدمة غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل. |
 | messages: Account.orderDetail.cancel.signedOut | Your session ended. Please sign in again. | انتهت جلستك. سجّل الدخول مرة أخرى. |
 | messages: Account.orderDetail.cancel.generic | That didn't work. Please try again. | لم تنجح العملية. حاول مرة أخرى. |
+| messages: Account.orderDetail.cancel.explainUnpaid | Your held items are released and nothing has been charged. This can't be undone. | سنفرج عن المنتجات المحجوزة ولم يُخصم أي مبلغ. لا يمكن التراجع عن هذا. |
+| messages: Account.orderDetail.cancel.paidByCardHint | You've paid by card, so this order can't be cancelled here. Contact us and we'll help. | دفعت بالبطاقة، لذلك لا يمكن إلغاء هذا الطلب من هنا. تواصل معنا وسنساعدك. |
+| messages: Account.orderDetail.awaitingTitle | Waiting for your card payment | بانتظار الدفع بالبطاقة |
+| messages: Account.orderDetail.awaitingBody | Your order is saved and your items are held for you for a short time. Press Pay now to finish paying. | طلبك محفوظ ومنتجاتك محجوزة لك لفترة قصيرة. اضغط «ادفع الآن» لإكمال الدفع. |
+| messages: Account.orderDetail.awaitingClosing | The payment time is almost over and a new payment page can't be opened. If you've just paid, the order updates once the payment is confirmed. Otherwise it closes by itself. | اقتربت مهلة الدفع من نهايتها ولا يمكن فتح صفحة دفع جديدة. إذا دفعت للتو فسيتحدّث الطلب بعد تأكيد الدفع، وإلا فسيُغلق الطلب تلقائياً. |
+| messages: Account.orderDetail.cardState.waiting | Waiting for your card payment | بانتظار الدفع بالبطاقة |
+| messages: Account.orderDetail.cardState.window_closed | The payment time is almost over | مهلة الدفع على وشك الانتهاء |
+| messages: Account.orderDetail.cardState.closed | We have not received a payment for this order | لم نستلم دفعة لهذا الطلب |
+| messages: Account.orderDetail.cardState.refund_due | A payment arrived after the order closed and is owed back to you | وصلت دفعة بعد إغلاق الطلب والمبلغ مستحق الرد لك |
+| messages: Account.orderDetail.cardState.paid | Paid by card | تم الدفع بالبطاقة |
 | messages: Account.overview.profileTitle | Profile | الملف الشخصي |
 | messages: Account.overview.profileBody | Your name, mobile number, date of birth and gender. | اسمك ورقم موبايلك وتاريخ ميلادك ونوعك. |
 | messages: Account.overview.profileLink | Edit profile | تعديل الملف الشخصي |
@@ -895,7 +907,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.revertEmailChange.resetLink | Reset your password | إعادة تعيين كلمة المرور |
 | messages: Account.revertEmailChange.signInLink | Go to sign in | الذهاب إلى تسجيل الدخول |
 | messages: Checkout.title | Checkout | إتمام الطلب |
-| messages: Checkout.metaDescription | Review your order and place it. Pay in cash when it arrives. | راجع طلبك ثم أكّده. الدفع نقدًا عند الاستلام. |
+| messages: Checkout.metaDescription | Review your order and place it. Pay in cash on delivery or by card. | راجع طلبك ثم أتمّه. ادفع نقداً عند الاستلام أو بالبطاقة. |
 | messages: Checkout.loading | Loading your order… | جارٍ تحميل طلبك… |
 | messages: Checkout.emptyTitle | Your cart is empty | سلتك فارغة |
 | messages: Checkout.emptyBody | Add something to your cart before you check out. | أضف منتجًا إلى السلة قبل إتمام الطلب. |
@@ -946,6 +958,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Checkout.errors.unavailable | The service is temporarily unavailable. Try again shortly. | الخدمة غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل. |
 | messages: Checkout.errors.signedOut | Your session ended. Sign in to continue. | انتهت جلستك. سجّل الدخول للمتابعة. |
 | messages: Checkout.errors.generic | Something went wrong and your order was not placed. Try again. | حدث خطأ ولم يُنشأ طلبك. حاول مرة أخرى. |
+| messages: Checkout.errors.cardUnavailable | Card payment isn't available right now. Choose Cash on Delivery or try again later. | الدفع بالبطاقة غير متاح الآن. اختر الدفع عند الاستلام أو حاول لاحقاً. |
 | messages: Checkout.confirmation.title | Order placed | تم استلام طلبك |
 | messages: Checkout.confirmation.heading | Thank you, your order is placed | شكرًا لك، تم استلام طلبك |
 | messages: Checkout.confirmation.number | Order number | رقم الطلب |
@@ -965,6 +978,48 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Checkout.confirmation.deliveryFree | Free | مجاني |
 | messages: Checkout.confirmation.continueShopping | Continue shopping | متابعة التسوق |
 | messages: Checkout.confirmation.myOrders | My orders | طلباتي |
+| messages: Checkout.confirmation.paidNote | We've received your payment. Thank you. | استلمنا دفعتك. شكراً لك. |
+| messages: Checkout.confirmation.paymentValueCard | Paid by card | تم الدفع بالبطاقة |
+| messages: Checkout.paymentLegend | Payment method | طريقة الدفع |
+| messages: Checkout.paymentCard | Pay by card | الدفع بالبطاقة |
+| messages: Checkout.paymentCardBody | You pay on our payment partner's page. We never see or store your card number. Your items are held for {minutes} minutes while you pay. | تدفع على صفحة شريك الدفع الخاص بنا. لا نرى رقم بطاقتك ولا نحفظه. نحجز لك المنتجات لمدة {minutes} دقيقة أثناء الدفع. |
+| messages: Checkout.placeOrderCard | Continue to payment | المتابعة إلى الدفع |
+| messages: Checkout.placingCard | Opening the payment page… | جارٍ فتح صفحة الدفع… |
+| messages: Checkout.placeOrderNoteCard | Your order is placed when you press this button. You then go to the payment page. | يُسجَّل طلبك عند الضغط على هذا الزر، ثم تنتقل إلى صفحة الدفع. |
+| messages: Payment.opening | Opening the payment page… | جارٍ فتح صفحة الدفع… |
+| messages: Payment.payNow | Pay now | ادفع الآن |
+| messages: Payment.errors.closed | The payment time has run out for this order. | انتهت مهلة الدفع لهذا الطلب. |
+| messages: Payment.errors.notPayable | This order can't be paid any more. | لم يعد بالإمكان دفع هذا الطلب. |
+| messages: Payment.errors.rateLimited | Too many attempts. Wait a little and try again. | محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى. |
+| messages: Payment.errors.unavailable | The payment page couldn't be opened. Try again in a moment. | تعذّر فتح صفحة الدفع. حاول بعد قليل. |
+| messages: Payment.errors.signedOut | Your session ended. Sign in to continue. | انتهت جلستك. سجّل الدخول للمتابعة. |
+| messages: Payment.errors.generic | Something went wrong and the payment page didn't open. Try again. | حدث خطأ ولم تُفتح صفحة الدفع. حاول مرة أخرى. |
+| messages: Payment.return.title | Payment | الدفع |
+| messages: Payment.return.number | Order number | رقم الطلب |
+| messages: Payment.return.checking | Checking your payment… | نتحقق من دفعتك… |
+| messages: Payment.return.slow | Confirming is taking longer than usual. You can leave this page: we'll email you once the payment is confirmed. Your order is also under My orders. | يستغرق التأكيد وقتاً أطول من المعتاد. يمكنك مغادرة الصفحة، وسنرسل لك رسالة بريد عند تأكيد الدفع. وطلبك موجود أيضاً في «طلباتي». |
+| messages: Payment.return.viewOrder | View order | عرض الطلب |
+| messages: Payment.return.continueShopping | Continue shopping | متابعة التسوق |
+| messages: Payment.return.waiting.heading | Waiting for your payment | بانتظار دفعتك |
+| messages: Payment.return.waiting.body | Your order is saved and your items are held for you. If you've just paid, this page updates by itself in a moment. If you haven't finished paying, press Pay now. | طلبك محفوظ ومنتجاتك محجوزة لك. إذا دفعت للتو فستتحدّث هذه الصفحة تلقائياً بعد لحظات. وإن لم تكمل الدفع فاضغط «ادفع الآن». |
+| messages: Payment.return.window_closed.heading | The payment time is almost over | مهلة الدفع على وشك الانتهاء |
+| messages: Payment.return.window_closed.body | There isn't enough time left to open a new payment page and your items can't be held any longer. If you've just paid, your order updates once the payment is confirmed. Otherwise the order closes by itself. | لم يعد هناك وقت كافٍ لفتح صفحة دفع جديدة ولا يمكن إبقاء المنتجات محجوزة أكثر. إذا دفعت للتو فسيتحدّث طلبك بعد تأكيد الدفع، وإلا فسيُغلق الطلب تلقائياً. |
+| messages: Payment.return.closed.heading | This order was not paid | لم يتم دفع هذا الطلب |
+| messages: Payment.return.closed.body | The payment time ran out or the order was cancelled. We have not received a payment for it and your items are no longer held. You can add them to your cart again. | انتهت مهلة الدفع أو أُلغي الطلب. لم نستلم دفعة له ولم تعد المنتجات محجوزة. يمكنك إضافتها إلى السلة من جديد. |
+| messages: Payment.return.refund_due.heading | Your payment arrived after the order closed | وصلت دفعتك بعد إغلاق الطلب |
+| messages: Payment.return.refund_due.body | We received your payment after this order was closed, so it can't go ahead. The amount is owed back to you. If you don't hear from us, quote the order number when you contact us. | استلمنا دفعتك بعد إغلاق هذا الطلب، لذلك لا يمكن إكماله. المبلغ مستحق الرد إليك. إذا لم نتواصل معك فاذكر رقم الطلب عند التواصل معنا. |
+| messages: Payment.mock.title | Test payment page | صفحة دفع تجريبية |
+| messages: Payment.mock.heading | Test payment page | صفحة دفع تجريبية |
+| messages: Payment.mock.intro | This page stands in for the card gateway during development and testing. No real card is used and no money moves. | هذه الصفحة بديل لبوابة البطاقات أثناء التطوير والاختبار. لا تُستخدم أي بطاقة حقيقية ولا يتحرك أي مال. |
+| messages: Payment.mock.orderLabel | Order number | رقم الطلب |
+| messages: Payment.mock.amountLabel | Amount | المبلغ |
+| messages: Payment.mock.pay | Pay (test) | ادفع (تجريبي) |
+| messages: Payment.mock.decline | Decline (test) | ارفض (تجريبي) |
+| messages: Payment.mock.working | One moment… | لحظة… |
+| messages: Payment.mock.declined | The test payment was declined. Nothing was charged. You can try again. | رُفضت الدفعة التجريبية ولم يُخصم أي مبلغ. يمكنك المحاولة مرة أخرى. |
+| messages: Payment.mock.failed | The test payment could not be completed. Try again. | تعذّر إكمال الدفعة التجريبية. حاول مرة أخرى. |
+| messages: Payment.mock.closed | This payment attempt is no longer open. | لم تعد محاولة الدفع هذه مفتوحة. |
+| messages: Payment.mock.back | Back to the order | العودة إلى الطلب |
 
 ## Brand copy
 

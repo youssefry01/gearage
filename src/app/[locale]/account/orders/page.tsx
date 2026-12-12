@@ -1,3 +1,4 @@
+import { displayStatus } from "@/domain/payment-view";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -90,7 +91,10 @@ export default async function OrdersPage({ params, searchParams }: Props) {
                         {t("orderLabel", { number: o.number })}
                       </Link>
                     </h3>
-                    <OrderStatusBadge status={o.status} label={t(`status.${o.status}`)} />
+                    <OrderStatusBadge
+                      status={displayStatus(o)}
+                      label={t(`status.${displayStatus(o)}`)}
+                    />
                   </div>
                   <p className="text-small text-muted-foreground">
                     {t("placedOn", { date: formatDate(o.placedAt, locale) })}
@@ -105,11 +109,9 @@ export default async function OrdersPage({ params, searchParams }: Props) {
                   </p>
                   <p className="font-semibold">
                     {t("total")}: <bdi className="tabular-nums">{money(o.total)}</bdi>
-                    {o.paymentMethod === "COD" ? (
-                      <span className="text-small text-muted-foreground font-normal">
-                        {` · ${t("paymentCod")}`}
-                      </span>
-                    ) : null}
+                    <span className="text-small text-muted-foreground font-normal">
+                      {` · ${o.paymentMethod === "COD" ? t("paymentCod") : t("paymentCard")}`}
+                    </span>
                   </p>
                 </li>
               );

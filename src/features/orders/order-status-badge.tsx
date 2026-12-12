@@ -1,11 +1,12 @@
-import type { OrderStatus } from "@/domain/order";
+import type { DisplayStatus } from "@/domain/payment-view";
 
 /**
  * The order's status as a small pill. The colour is a second cue only: the word is always there (never colour alone).
  * In-progress states are neutral, delivered is green, cancelled is red, returned is amber; each uses a text-on-card
  * contrast pair that `npm run contrast` checks.
  */
-const TONE: Record<OrderStatus, string> = {
+const TONE: Record<DisplayStatus, string> = {
+  AWAITING_PAYMENT: "border-warning text-warning",
   PENDING: "border-input bg-secondary text-secondary-foreground",
   CONFIRMED: "border-input bg-secondary text-secondary-foreground",
   PACKED: "border-input bg-secondary text-secondary-foreground",
@@ -15,7 +16,7 @@ const TONE: Record<OrderStatus, string> = {
   RETURNED: "border-warning text-warning",
 };
 
-export function OrderStatusBadge({ status, label }: { status: OrderStatus; label: string }) {
+export function OrderStatusBadge({ status, label }: { status: DisplayStatus; label: string }) {
   return (
     <span
       data-testid="order-status"

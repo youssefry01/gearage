@@ -123,8 +123,27 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
   const orderId = /confirmation\/([0-9a-f-]{36})$/.exec(page.url())![1]!;
   const orderNumber = Number((await page.getByTestId("order-number").innerText()).trim());
 
+  // A second order, paid by card and left WAITING on the stand-in gateway page (M7a-2), so the payment pages and the
+  // order page of an unpaid card order have something real to show in the matrices.
+  await restockForE2E(KEYBOARD_SLUG);
+  await page.goto("/en/cart");
+  await setStoredCart(page, await guestCartJson(baseURL, [{ slug: KEYBOARD_SLUG, quantity: 1 }]));
+  await page.goto("/en/checkout");
+  await expect(page.getByTestId("checkout-items").locator("li")).toHaveCount(1);
+  await expect(page.getByTestId("checkout-address-option")).toBeChecked();
+  await page.getByTestId("checkout-method-card").check();
+  await page.getByTestId("checkout-terms").check();
+  await page.getByTestId("checkout-place-order").click();
+  await page.waitForURL(/\/en\/checkout\/mock-gateway\/[0-9a-f-]{36}$/);
+  const cardPaymentId = /mock-gateway\/([0-9a-f-]{36})$/.exec(page.url())![1]!;
+  const cardBack = await page.getByTestId("mock-back").getAttribute("href");
+  const cardOrderId = /payment-return\/([0-9a-f-]{36})$/.exec(cardBack ?? "")![1]!;
+
   await mkdir("tests/.auth", { recursive: true });
-  await writeFile(MATRIX_ORDER_FILE, JSON.stringify({ orderId, number: orderNumber }));
+  await writeFile(
+    MATRIX_ORDER_FILE,
+    JSON.stringify({ orderId, number: orderNumber, cardOrderId, cardPaymentId }),
+  );
   await context.storageState({ path: AUTH_STATE_FILE });
   await writeFile(
     "tests/.auth/warmup.json",

@@ -9,12 +9,14 @@ import { toLocalMobile } from "@/domain/auth";
 import { formatPrice } from "@/domain/money";
 import { customerCanCancel } from "@/domain/order";
 import { buildTimeline } from "@/domain/order-view";
+import { canPayNow, displayStatus, returnState } from "@/domain/payment-view";
 import { accountMetadata } from "@/features/account/account-metadata";
 import { AccountShell } from "@/features/account/account-shell";
 import { requireSession } from "@/features/account/require-session";
 import { CancelOrder, ORDER_HEADING_ID } from "@/features/orders/cancel-order";
 import { OrderStatusBadge } from "@/features/orders/order-status-badge";
 import { OrderTimeline } from "@/features/orders/order-timeline";
+import { PayNowButton } from "@/features/payments/pay-now-button";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { isAppError } from "@/lib/errors";
@@ -81,6 +83,11 @@ export default async function OrderDetailPage({ params }: Props) {
     iso: step.at ? step.at.toISOString() : null,
   }));
 
+  const now = new Date();
+  const card = order.paymentMethod === "CARD";
+  const pay = returnState(order, now);
+  const awaiting = card && (pay === "waiting" || pay === "window_closed");
+  const shown = displayStatus(order);
   const open = order.status !== "CANCELLED" && order.status !== "RETURNED";
   const showEta = open && order.status !== "DELIVERED";
   const hasTracking = order.trackingNumber !== null;
@@ -107,7 +114,7 @@ export default async function OrderDetailPage({ params }: Props) {
         data-testid="order-summary"
       >
         <div className="flex flex-wrap items-center gap-3">
-          <OrderStatusBadge status={order.status} label={to(`status.${order.status}`)} />
+          <OrderStatusBadge status={shown} label={to(`status.${shown}`)} />
           <p className="text-small text-muted-foreground">
             {t("placedOn", { date: formatDate(order.placedAt, locale) })}
           </p>
@@ -121,51 +128,69 @@ export default async function OrderDetailPage({ params }: Props) {
           orderId={order.id}
           canCancel={customerCanCancel(order.status, order.paymentStatus)}
           locked={order.status === "CONFIRMED" || order.status === "PACKED"}
+          unpaidCard={awaiting}
+          paidByCard={card && order.paymentStatus === "PAID" && order.status === "PENDING"}
         />
+        {canPayNow(order, now) ? <PayNowButton orderId={order.id} /> : null}
       </section>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
         <div className="flex min-w-0 flex-col gap-6">
-          <section
-            aria-labelledby="order-progress"
-            className="border-border bg-card rounded-card flex flex-col gap-4 border p-4 sm:p-6"
-          >
-            <h2 id="order-progress" className="text-heading font-bold">
-              {t("timelineTitle")}
-            </h2>
-            <OrderTimeline
-              items={timeline}
-              stateLabels={{
-                done: t("stepDone"),
-                current: t("stepCurrent"),
-                upcoming: t("stepUpcoming"),
-                stopped: t("stepStopped"),
-              }}
-            />
-            {hasTracking ? (
-              <dl
-                className="border-border flex flex-col gap-1 border-t pt-4"
-                data-testid="order-tracking"
-              >
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <dt className="text-muted-foreground">{t("trackingNumber")}</dt>
-                  <dd className="font-semibold">
-                    <bdi dir="ltr" translate="no" className="break-all">
-                      {order.trackingNumber}
-                    </bdi>
-                  </dd>
-                </div>
-                {order.trackingCarrier ? (
+          {awaiting ? (
+            <section
+              aria-labelledby="order-pay-heading"
+              className="border-border bg-card rounded-card flex flex-col gap-2 border p-4 sm:p-6"
+              data-testid="order-awaiting"
+            >
+              <h2 id="order-pay-heading" className="text-heading font-bold">
+                {t("awaitingTitle")}
+              </h2>
+              <p className="text-muted-foreground">
+                {pay === "waiting" ? t("awaitingBody") : t("awaitingClosing")}
+              </p>
+            </section>
+          ) : (
+            <section
+              aria-labelledby="order-progress"
+              className="border-border bg-card rounded-card flex flex-col gap-4 border p-4 sm:p-6"
+            >
+              <h2 id="order-progress" className="text-heading font-bold">
+                {t("timelineTitle")}
+              </h2>
+              <OrderTimeline
+                items={timeline}
+                stateLabels={{
+                  done: t("stepDone"),
+                  current: t("stepCurrent"),
+                  upcoming: t("stepUpcoming"),
+                  stopped: t("stepStopped"),
+                }}
+              />
+              {hasTracking ? (
+                <dl
+                  className="border-border flex flex-col gap-1 border-t pt-4"
+                  data-testid="order-tracking"
+                >
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <dt className="text-muted-foreground">{t("trackingCarrier")}</dt>
+                    <dt className="text-muted-foreground">{t("trackingNumber")}</dt>
                     <dd className="font-semibold">
-                      <bdi>{order.trackingCarrier}</bdi>
+                      <bdi dir="ltr" translate="no" className="break-all">
+                        {order.trackingNumber}
+                      </bdi>
                     </dd>
                   </div>
-                ) : null}
-              </dl>
-            ) : null}
-          </section>
+                  {order.trackingCarrier ? (
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                      <dt className="text-muted-foreground">{t("trackingCarrier")}</dt>
+                      <dd className="font-semibold">
+                        <bdi>{order.trackingCarrier}</bdi>
+                      </dd>
+                    </div>
+                  ) : null}
+                </dl>
+              ) : null}
+            </section>
+          )}
 
           <section
             aria-labelledby="order-items"
@@ -270,10 +295,16 @@ export default async function OrderDetailPage({ params }: Props) {
 
           <section className="border-border bg-card rounded-card flex flex-col gap-1 border p-4">
             <h2 className="font-bold">{tc("paymentTitle")}</h2>
-            <p>{order.paymentMethod === "COD" ? tc("paymentValue") : null}</p>
-            {order.paymentStatus === "PAID" ? (
+            <p data-testid="order-payment-method">
+              {card ? tc("paymentValueCard") : tc("paymentValue")}
+            </p>
+            {card ? (
+              <p className="text-small text-muted-foreground" data-testid="order-payment-state">
+                {t(`cardState.${pay}` as never)}
+              </p>
+            ) : order.paymentStatus === "PAID" ? (
               <p className="text-small text-muted-foreground">{t("paid")}</p>
-            ) : open && order.paymentMethod === "COD" ? (
+            ) : open ? (
               <p className="text-small text-muted-foreground">{tc("payNote")}</p>
             ) : null}
           </section>

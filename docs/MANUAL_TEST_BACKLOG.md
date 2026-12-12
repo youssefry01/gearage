@@ -42,3 +42,9 @@ orders, permissions or data deletion is never deferred. Tick an item when it has
 
 - [ ] Paymob sandbox account, keys, card integration id and the callback URL set in the dashboard (step 5). The first REAL
       sandbox payment, including the HMAC check against a real Paymob payload, is the first test of M7a-2.
+
+## From M7a-2 (docs/AUTH_MANUAL_TESTS.md section 27)
+
+- [ ] Arabic wording of the card pages, right to left (step 8).
+- [ ] Card pages at 320px, phone landscape, light and dark, 44px targets (step 9).
+- [ ] Screen reader on the payment-return page (step 10).

@@ -332,3 +332,31 @@ development database and `npm run dev` (or a production build with `E2E_PROD`-st
    `https://<your tunnel>/api/webhooks/payments/paymob`. **[can wait: the real sandbox payment is the first test of M7a-2]**
 6. `npm run dev`, then in Prisma Studio check the new tables `payment` and `payment_event` exist and that editing a
    payment's `amount` is refused by the database. **[required now]**
+
+## 27. Card payment screens (M7a-2, ADR 0037)
+
+Use `npm run dev` with `PAYMENT_PROVIDER=mock` (or any value: test mode is not needed, the mock is allowed outside production).
+Items marked **[real Paymob]** need `docs/PAYMOB_SANDBOX.md`.
+
+1. Checkout shows two payment choices, Cash on Delivery selected. Choose card: the button reads "Continue to payment" and the
+   note mentions the payment page. With `PAYMENT_PROVIDER` blank and not in test mode: only the cash text, no choice.
+   **[required now]**
+2. Pay by card with the mock: you land on "Test payment page" showing the order number and the exact total. Press Pay (test):
+   after a moment the confirmation page says "Paid by card"; the email arrives saying "Paid by card"; stock fell by the
+   quantity. **[required now]**
+3. Decline (test): the page says nothing was charged and the buttons stay. "Back to the order" shows "Waiting for your
+   payment" with Pay now; Pay now opens a new test page; Pay (test) completes it. **[required now]**
+4. Order page of the paid card order: no Cancel button, a note says to contact us; the list says "Card". **[required now]**
+5. Place a card order and do NOT pay: the order list shows "Waiting for payment", the order page has a payment panel and Pay now,
+   no timeline. Cancel it: "Cancelled", stock unchanged. **[required now]**
+6. In the address bar add `?success=true` to the payment-return page of an unpaid order: it still says waiting. **[required now]**
+7. Sign in as someone else and open the payment-return, mock-gateway and confirmation addresses of another person's order:
+   404 for each. **[required now]**
+8. Arabic: every card page right to left, wording natural (machine-written, listed in docs/I18N_REVIEW.md). **[can wait for the
+   pre-launch pass]**
+9. Phone width 320 and landscape, light and dark: checkout radios, payment-return and order pages without sideways scroll,
+   44px targets. **[can wait for the pre-launch pass]**
+10. Screen reader: "Checking your payment" is announced politely once, the poller does not repeat every 3 seconds.
+    **[can wait for the pre-launch pass]**
+11. **[real Paymob]** The first real sandbox payment (docs/PAYMOB_SANDBOX.md) end to end, including a declined card and Pay now.
+    **[required now]** (it is the point of this milestone)

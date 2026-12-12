@@ -487,6 +487,7 @@ export async function listOrdersOfUser(
       number: true,
       status: true,
       paymentMethod: true,
+      paymentStatus: true,
       total: true,
       placedAt: true,
       items: {

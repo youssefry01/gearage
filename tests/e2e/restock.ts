@@ -169,3 +169,29 @@ export async function cloneOrderForE2E(orderId: string, copies: number): Promise
   });
   return ids ?? [];
 }
+
+/**
+ * Puts a card order in the state a late payment leaves it in (cancelled, money owed back), so the payment-return page
+ * can be looked at in that state (M7a-2). The real path to it (a signed callback after the order closed) is covered by
+ * the database tests; the guard allows exactly these three columns to change. Touches no stock and no promo use.
+ */
+export async function markRefundDueForE2E(orderId: string): Promise<void> {
+  await withLocalDb(async (client) => {
+    const row = await client.query<{ status: string }>(
+      `SELECT "status" FROM "customer_order" WHERE "id" = $1 FOR UPDATE`,
+      [orderId],
+    );
+    const from = row.rows[0]?.status;
+    if (!from) throw new Error(`markRefundDueForE2E: no order ${orderId}`);
+    await client.query(
+      `UPDATE "customer_order" SET "status" = 'CANCELLED', "paymentStatus" = 'REFUND_DUE',
+         "cancelledAt" = timezone('UTC', now()), "updatedAt" = timezone('UTC', now()) WHERE "id" = $1`,
+      [orderId],
+    );
+    await client.query(
+      `INSERT INTO "order_status_event" ("id", "orderId", "fromStatus", "toStatus", "createdAt")
+       VALUES (gen_random_uuid(), $1, $2::"OrderStatus", 'CANCELLED', timezone('UTC', now()))`,
+      [orderId, from],
+    );
+  });
+}

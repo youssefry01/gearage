@@ -8,8 +8,9 @@ import { accountRoutes, checkoutRoutes, routes } from "@/config/routes";
 import { formatAddressLines } from "@/domain/address";
 import { toLocalMobile } from "@/domain/auth";
 import { formatPrice } from "@/domain/money";
+import { returnState } from "@/domain/payment-view";
 import { requireSession } from "@/features/account/require-session";
-import { Link } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { isAppError } from "@/lib/errors";
 import { pageMetadata } from "@/lib/seo";
@@ -49,6 +50,10 @@ export default async function ConfirmationPage({ params }: Props) {
     throw e;
   });
   if (!order) notFound();
+  // A card order that is not paid is not "placed" yet: the payment page says where it stands (M7a-2).
+  const card = order.paymentMethod === "CARD";
+  if (card && returnState(order, new Date()) !== "paid")
+    redirect({ href: checkoutRoutes.paymentReturn(order.id), locale });
 
   const t = await getTranslations({ locale, namespace: "Checkout.confirmation" });
   const ta = await getTranslations({ locale, namespace: "Account.addresses" });
@@ -85,7 +90,7 @@ export default async function ConfirmationPage({ params }: Props) {
           {t("number")}: <bdi data-testid="order-number">{order.number}</bdi>
         </p>
         <p className="text-muted-foreground">{t("intro", { email: order.customerEmail })}</p>
-        <p>{order.paymentMethod === "COD" ? t("payNote") : null}</p>
+        <p>{card ? t("paidNote") : t("payNote")}</p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
@@ -168,7 +173,9 @@ export default async function ConfirmationPage({ params }: Props) {
 
           <section className="border-border bg-card rounded-card flex flex-col gap-1 border p-4">
             <h2 className="font-bold">{t("paymentTitle")}</h2>
-            <p>{t("paymentValue")}</p>
+            <p data-testid="order-payment-method">
+              {card ? t("paymentValueCard") : t("paymentValue")}
+            </p>
             <p className="text-small text-muted-foreground">
               {t("statusTitle")}: {t("statusPending")}
             </p>

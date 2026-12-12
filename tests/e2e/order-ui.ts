@@ -58,3 +58,50 @@ export async function placeOrderAsNewAccount(
   const number = Number((await page.getByTestId("order-number").innerText()).trim());
   return { number, orderId };
 }
+
+/**
+ * Registers, fills the cart, saves the Cairo address and leaves the page ON the checkout of `locale` with the address
+ * selected and the terms ticked, ready to choose a payment method and place (M7a-2). The address is added on the English
+ * page (the form's labels are the same helper everywhere) and the checkout is then opened in the wanted language.
+ */
+export async function reachCheckoutReady(
+  page: Page,
+  baseURL: string,
+  email: string,
+  locale: "en" | "ar" = "en",
+  lines: readonly SeedLine[] = [{ slug: KEYBOARD, quantity: 1 }],
+): Promise<void> {
+  await seedGuestCart(page.context(), baseURL, lines);
+  await registerAndVerify(page, email);
+  await page.goto("/en/cart");
+  await expect(page.getByTestId("cart-line")).toHaveCount(lines.length);
+  await page.goto("/en/checkout");
+  const add = page.getByTestId("checkout-add-address");
+  await whenHydrated(add);
+  await add.click();
+  await expect(page.getByTestId("address-form")).toBeVisible();
+  await fillAndSaveAddress(page);
+  await expect(page.getByTestId("checkout-address-option")).toBeChecked();
+  if (locale !== "en") {
+    await page.goto(`/${locale}/checkout`);
+    await expect(page.getByTestId("checkout-items").locator("li")).toHaveCount(lines.length);
+    await expect(page.getByTestId("checkout-address-option")).toBeChecked();
+  }
+  await page.getByTestId("checkout-terms").check();
+  await expect(page.getByTestId("checkout-place-order")).toBeEnabled();
+}
+
+/** Chooses card, places the order and returns the ids from the stand-in gateway page it lands on. */
+export async function placeCardOrderReady(
+  page: Page,
+  locale: "en" | "ar" = "en",
+): Promise<{ orderId: string; paymentId: string; number: number }> {
+  await page.getByTestId("checkout-method-card").check();
+  await page.getByTestId("checkout-place-order").click();
+  await expect(page).toHaveURL(new RegExp(`/${locale}/checkout/mock-gateway/[0-9a-f-]{36}$`));
+  const paymentId = /mock-gateway\/([0-9a-f-]{36})$/.exec(page.url())![1]!;
+  const back = await page.getByTestId("mock-back").getAttribute("href");
+  const orderId = /payment-return\/([0-9a-f-]{36})$/.exec(back ?? "")![1]!;
+  const number = Number((await page.getByTestId("mock-order-number").innerText()).trim());
+  return { orderId, paymentId, number };
+}

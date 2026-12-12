@@ -131,6 +131,9 @@ export const orderAwaitsPayment = (o: {
 export const sweepCutoff = (now: Date): Date =>
   new Date(now.getTime() - (PAYMENT_WINDOW_SECONDS + PAYMENT_GRACE_SECONDS) * 1000);
 
+/** Fewer seconds than this left in the window is too late to open a gateway page. */
+export const PAYMENT_MIN_SESSION_SECONDS = 120;
+
 /** Seconds a NEW gateway session may stay open for an order placed at `placedAt`, never past the stock hold. */
 export function sessionSeconds(placedAt: Date, now: Date): number {
   const end = placedAt.getTime() + PAYMENT_WINDOW_SECONDS * 1000;

@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   decideCallback,
   orderAwaitsPayment,
+  PAYMENT_MIN_SESSION_SECONDS,
   sessionSeconds,
   type Decision,
   type GatewayEvent,
@@ -50,9 +51,6 @@ const conflict = (issue: string) =>
 
 export type StartedPayment = { paymentId: string; redirectUrl: string };
 
-/** Fewer seconds than this left in the window is too late to open a gateway page. */
-const MIN_SESSION_SECONDS = 120;
-
 export async function startCardPayment(
   userId: string,
   orderId: string,
@@ -71,7 +69,7 @@ export async function startCardPayment(
   const seconds = sessionSeconds(order.placedAt, now);
   // The stock hold is what makes paying safe: without it the units may already belong to someone else.
   if (
-    seconds < MIN_SESSION_SECONDS ||
+    seconds < PAYMENT_MIN_SESSION_SECONDS ||
     (await paymentRepo.activeReservationCount(getDb(), order.id, now)) === 0
   )
     throw conflict("payment_window_closed");

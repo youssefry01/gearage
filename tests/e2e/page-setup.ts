@@ -4,7 +4,10 @@ import { AUTH_STATE_FILE, MATRIX_ORDER_FILE } from "./e2e-env";
 import { seedGuestCart } from "./cart-fixtures";
 import { addPendingVerification } from "./pending-cookie";
 import {
+  CARD_ORDER_DETAIL_PAGE,
   FILLED_CART_PAGES,
+  MOCK_GATEWAY_PAGE,
+  PAYMENT_RETURN_PAGE,
   FILLED_CART_PROMO_BAD_PAGE,
   FILLED_CART_PROMO_PAGE,
   FILLED_CHECKOUT_PAGE,
@@ -15,9 +18,22 @@ import {
 
 /** The path to open for a matrix entry: the order detail placeholder becomes the matrix account's real order. */
 export async function resolvePagePath(path: string): Promise<string> {
-  if (path !== ORDER_DETAIL_PAGE) return path;
-  const { orderId } = JSON.parse(await readFile(MATRIX_ORDER_FILE, "utf8")) as { orderId: string };
-  return `/account/orders/${orderId}`;
+  if (
+    path !== ORDER_DETAIL_PAGE &&
+    path !== CARD_ORDER_DETAIL_PAGE &&
+    path !== PAYMENT_RETURN_PAGE &&
+    path !== MOCK_GATEWAY_PAGE
+  )
+    return path;
+  const ids = JSON.parse(await readFile(MATRIX_ORDER_FILE, "utf8")) as {
+    orderId: string;
+    cardOrderId: string;
+    cardPaymentId: string;
+  };
+  if (path === ORDER_DETAIL_PAGE) return `/account/orders/${ids.orderId}`;
+  if (path === CARD_ORDER_DETAIL_PAGE) return `/account/orders/${ids.cardOrderId}`;
+  if (path === PAYMENT_RETURN_PAGE) return `/checkout/payment-return/${ids.cardOrderId}`;
+  return `/checkout/mock-gateway/${ids.cardPaymentId}`;
 }
 
 /** Gives a context what a page in the matrices needs: the pending-verification cookie, or a signed-in session. */
@@ -81,6 +97,22 @@ export async function waitForPageContent(page: Page, path: string): Promise<void
     // Server-rendered, but the heading is the cheap proof the real order (not a 404) is on screen before measuring.
     await expect(page.getByTestId("order-timeline")).toBeVisible();
     await expect(page.getByTestId("order-item").first()).toBeVisible();
+    return;
+  }
+  if (path === CARD_ORDER_DETAIL_PAGE) {
+    // Server-rendered. The order is waiting for payment (or, late in a long run, still waiting inside its grace).
+    await expect(page.getByTestId("order-awaiting")).toBeVisible();
+    await expect(page.getByTestId("order-item").first()).toBeVisible();
+    return;
+  }
+  if (path === PAYMENT_RETURN_PAGE) {
+    await expect(page.getByTestId("payment-return")).toBeVisible();
+    await expect(page.getByTestId("payment-return-body")).toBeVisible();
+    return;
+  }
+  if (path === MOCK_GATEWAY_PAGE) {
+    await expect(page.getByTestId("mock-gateway")).toBeVisible();
+    await expect(page.getByTestId("mock-amount")).toBeVisible();
     return;
   }
   if (path === FILLED_CHECKOUT_PAGE) {

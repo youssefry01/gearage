@@ -59,6 +59,10 @@ export const accountRoutes = {
 export const checkoutRoutes = {
   checkout: "/checkout",
   confirmation: (orderId: string) => `/checkout/confirmation/${orderId}`,
+  /** Where the browser comes back from the card gateway (M7a-2). Re-reads the order; the query string is never trusted. */
+  paymentReturn: (orderId: string) => `/checkout/payment-return/${orderId}`,
+  /** The stand-in gateway page for development and tests only (404 anywhere else). */
+  mockGateway: (paymentId: string) => `/checkout/mock-gateway/${paymentId}`,
 } as const;
 
 export type RouteKey = keyof typeof routes;

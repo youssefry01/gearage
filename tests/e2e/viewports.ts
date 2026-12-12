@@ -49,6 +49,15 @@ export const FILLED_CHECKOUT_PAGE = "/checkout?filled=1";
  * carries this placeholder and `resolvePagePath` (page-setup.ts) swaps in the real id before navigating.
  */
 export const ORDER_DETAIL_PAGE = "/account/orders/matrix-order";
+/**
+ * The matrix account's second order: a CARD order left waiting for payment (global setup places it through the real
+ * checkout and stops on the stand-in gateway page). Its id and payment id exist only after global setup, so these paths
+ * carry placeholders that `resolvePagePath` swaps. Whatever the clock does to the 30-minute hold during a long run, each
+ * page renders in a valid state, so the specs wait on test ids present in every state.
+ */
+export const CARD_ORDER_DETAIL_PAGE = "/account/orders/matrix-card-order";
+export const PAYMENT_RETURN_PAGE = "/checkout/payment-return/matrix-card-order";
+export const MOCK_GATEWAY_PAGE = "/checkout/mock-gateway/matrix-card-payment";
 export const SIGNED_IN_PAGES = [
   "/account",
   "/account/profile",
@@ -57,6 +66,9 @@ export const SIGNED_IN_PAGES = [
   "/account/email",
   "/account/orders",
   ORDER_DETAIL_PAGE,
+  CARD_ORDER_DETAIL_PAGE,
+  PAYMENT_RETURN_PAGE,
+  MOCK_GATEWAY_PAGE,
   "/checkout",
 ] as const;
 /** Pages covered by the responsive/a11y specs ("" = home). The style guide is enabled by ENABLE_STYLEGUIDE=1. */
@@ -98,6 +110,10 @@ export const PAGES = [
   // Order history (M6b-2b): the list (one order) and that order's page (a bundle with parts, a part, the timeline).
   "/account/orders",
   ORDER_DETAIL_PAGE,
+  // Card payment (M7a-2): the order waiting for payment, where the shopper returns to, and the stand-in gateway page.
+  CARD_ORDER_DETAIL_PAGE,
+  PAYMENT_RETURN_PAGE,
+  MOCK_GATEWAY_PAGE,
   // Checkout (M6b-2a): signed in, one saved address, two purchasable lines.
   FILLED_CHECKOUT_PAGE,
   // Email change (M5b-2a): the public cancel page opened from the notice, with a token-shaped fragment.

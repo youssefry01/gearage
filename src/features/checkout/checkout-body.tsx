@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { checkoutRoutes, accountRoutes, routes } from "@/config/routes";
 import { checkoutOutcome } from "@/domain/checkout";
+import { isSafeGatewayUrl, PAYMENT_WINDOW_MINUTES } from "@/domain/payment-view";
 import { formatPrice, add } from "@/domain/money";
 import {
   AddressForm,
@@ -43,7 +44,11 @@ type Props = {
   addresses: CheckoutAddress[];
   max: number;
   defaults: Pick<AddressFormValues, "recipientName" | "phone">;
+  /** Card payment is offered only when a gateway is configured (M7a-2). Cash on Delivery is always offered. */
+  cardEnabled: boolean;
 };
+
+type Method = "COD" | "CARD";
 
 /**
  * The checkout page body (M6b-2, ADR 0034): address, payment (Cash on Delivery only), the items as the server priced
@@ -53,7 +58,7 @@ type Props = {
  * double click or a retry one order. A refusal that changes the figures sends the shopper back to the cart with one
  * calm message (decision 31f); nothing is ever charged at a price they did not see.
  */
-export function CheckoutBody({ addresses, max, defaults }: Props) {
+export function CheckoutBody({ addresses, max, defaults, cardEnabled }: Props) {
   const t = useTranslations("Checkout");
   const tc = useTranslations("Cart");
   const locale = useLocale() as Locale;
@@ -71,6 +76,7 @@ export function CheckoutBody({ addresses, max, defaults }: Props) {
   const [notice, setNotice] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [placing, setPlacing] = useState(false);
+  const [method, setMethod] = useState<Method>("COD");
   const [errorKey, setErrorKey] = useState<string | null>(null);
   // One key per page load: a retry or a double click with the same key is ONE order (ADR 0033 item 9).
   const [idempotencyKey] = useState(() => crypto.randomUUID());
@@ -133,12 +139,24 @@ export function CheckoutBody({ addresses, max, defaults }: Props) {
         idempotencyKey,
         acceptedTerms: true,
         locale,
+        paymentMethod: method,
       });
       if (res?.data) {
         // The code is used up with the order; the server cart is already empty. Keep `placing` on while we leave.
         clearPromo();
         await queryClient.invalidateQueries({ queryKey: cartKeys.all });
-        router.push(checkoutRoutes.confirmation(res.data.orderId));
+        const { orderId, redirectUrl } = res.data;
+        if (res.data.method === "CARD") {
+          // The order exists and its stock is held. Leave for the gateway's page; if it could not be opened, the
+          // payment page offers "Pay now" (the order is never lost to a slow gateway).
+          if (redirectUrl && isSafeGatewayUrl(redirectUrl, window.location.origin)) {
+            window.location.assign(redirectUrl);
+            return;
+          }
+          router.push(checkoutRoutes.paymentReturn(orderId));
+          return;
+        }
+        router.push(checkoutRoutes.confirmation(orderId));
         return;
       }
       const err: ActionError | undefined = res?.serverError;
@@ -294,8 +312,30 @@ export function CheckoutBody({ addresses, max, defaults }: Props) {
             <h2 id="checkout-payment-heading" className="text-heading font-bold">
               {t("stepPayment")}
             </h2>
-            <p className="font-semibold">{t("paymentCod")}</p>
-            <p className="text-small text-muted-foreground">{t("paymentCodBody")}</p>
+            {cardEnabled ? (
+              <fieldset className="flex flex-col gap-3">
+                <legend className="sr-only">{t("paymentLegend")}</legend>
+                <PaymentChoice
+                  value="COD"
+                  checked={method === "COD"}
+                  onSelect={() => setMethod("COD")}
+                  title={t("paymentCod")}
+                  body={t("paymentCodBody")}
+                />
+                <PaymentChoice
+                  value="CARD"
+                  checked={method === "CARD"}
+                  onSelect={() => setMethod("CARD")}
+                  title={t("paymentCard")}
+                  body={t("paymentCardBody", { minutes: PAYMENT_WINDOW_MINUTES })}
+                />
+              </fieldset>
+            ) : (
+              <>
+                <p className="font-semibold">{t("paymentCod")}</p>
+                <p className="text-small text-muted-foreground">{t("paymentCodBody")}</p>
+              </>
+            )}
           </section>
 
           <section
@@ -411,10 +451,20 @@ export function CheckoutBody({ addresses, max, defaults }: Props) {
               className="w-full"
               data-testid="checkout-place-order"
             >
-              {placing ? t("placing") : t("placeOrder")}
+              {placing
+                ? method === "CARD"
+                  ? t("placingCard")
+                  : t("placing")
+                : method === "CARD"
+                  ? t("placeOrderCard")
+                  : t("placeOrder")}
             </Button>
             <p className="text-small text-muted-foreground">
-              {!accepted ? t("termsHint") : t("placeOrderNote")}
+              {!accepted
+                ? t("termsHint")
+                : method === "CARD"
+                  ? t("placeOrderNoteCard")
+                  : t("placeOrderNote")}
             </p>
           </div>
         </aside>
@@ -423,6 +473,51 @@ export function CheckoutBody({ addresses, max, defaults }: Props) {
   }
 
   return <div data-testid="checkout-body">{body}</div>;
+}
+
+/** One payment method as a large radio row (44px+ target, the real input covers the row's marker). */
+function PaymentChoice({
+  value,
+  checked,
+  onSelect,
+  title,
+  body,
+}: {
+  value: Method;
+  checked: boolean;
+  onSelect: () => void;
+  title: string;
+  body: string;
+}) {
+  return (
+    <label
+      className={`rounded-control flex min-h-11 cursor-pointer items-start gap-3 border p-3 ${
+        checked ? "border-primary bg-accent" : "border-border hover:border-primary"
+      }`}
+    >
+      <span className="relative -ms-2 -mt-2 size-11 shrink-0">
+        <input
+          type="radio"
+          name="payment-method"
+          value={value}
+          checked={checked}
+          onChange={onSelect}
+          className="peer absolute inset-0 size-full cursor-pointer opacity-0"
+          data-testid={`checkout-method-${value.toLowerCase()}`}
+        />
+        <span
+          aria-hidden
+          className="border-input bg-background peer-checked:border-primary peer-focus-visible:ring-ring pointer-events-none absolute start-3 top-3 flex size-5 items-center justify-center rounded-full border peer-focus-visible:ring-2 [&>span]:hidden peer-checked:[&>span]:block"
+        >
+          <span className="bg-primary size-2.5 rounded-full" />
+        </span>
+      </span>
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="font-semibold">{title}</span>
+        <span className="text-small text-muted-foreground">{body}</span>
+      </span>
+    </label>
+  );
 }
 
 /** The delivery fee row (inside the summary's list). Nothing is drawn until the address has a priced zone. */

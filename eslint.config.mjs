@@ -41,6 +41,7 @@ export default defineConfig([
     "test-results/**",
     "src/generated/**",
     ".emails/**",
+    ".github/modernize/**",
   ]),
   {
     rules: {

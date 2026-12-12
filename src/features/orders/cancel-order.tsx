@@ -25,12 +25,18 @@ export function CancelOrder({
   orderId,
   canCancel,
   locked,
+  unpaidCard = false,
+  paidByCard = false,
 }: {
   orderId: string;
   /** The order is PENDING: the button is offered. */
   canCancel: boolean;
   /** The order is being prepared (confirmed or packed): say why there is no button. */
   locked: boolean;
+  /** A card order still waiting for its payment: nothing was charged, so the explanation says so. */
+  unpaidCard?: boolean;
+  /** A card order that is paid: it cannot be cancelled here (refunds arrive with M8b), so say who to ask. */
+  paidByCard?: boolean;
 }) {
   const t = useTranslations("Account.orderDetail.cancel");
   const router = useRouter();
@@ -103,7 +109,9 @@ export function CancelOrder({
       {canCancel && confirming ? (
         <div role="group" aria-label={t("question")} className="flex flex-col gap-2">
           <p className="font-semibold">{t("question")}</p>
-          <p className="text-small text-muted-foreground">{t("explain")}</p>
+          <p className="text-small text-muted-foreground">
+            {unpaidCard ? t("explainUnpaid") : t("explain")}
+          </p>
           <div className="flex flex-wrap gap-2">
             <Button
               variant="secondary"
@@ -122,6 +130,12 @@ export function CancelOrder({
             </Button>
           </div>
         </div>
+      ) : null}
+
+      {paidByCard && !outcome ? (
+        <p className="text-small text-muted-foreground" data-testid="order-cancel-paid">
+          {t("paidByCardHint")}
+        </p>
       ) : null}
 
       {locked && !outcome ? (

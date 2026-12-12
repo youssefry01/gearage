@@ -12,7 +12,7 @@ import {
   type OrderStatus,
 } from "@/domain/order";
 import { ORDERS_PAGE_SIZE, pageCount } from "@/domain/order-view";
-import { PAYMENT_WINDOW_SECONDS, sweepCutoff } from "@/domain/payment";
+import { PAYMENT_WINDOW_SECONDS, sweepCutoff, type OrderPaymentStatus } from "@/domain/payment";
 import { evaluatePromo, normalizePromoCode, type PromoLine } from "@/domain/promo";
 import { policies } from "@/domain/rate-limit";
 import { AppError } from "@/lib/errors";
@@ -522,6 +522,7 @@ export type OrderSummary = {
   number: number;
   status: OrderStatus;
   paymentMethod: "COD" | "CARD";
+  paymentStatus: OrderPaymentStatus;
   total: number;
   placedAt: Date;
   /** Units in the order (a bundle counts as its quantity, not its parts). */
@@ -561,6 +562,7 @@ export async function listMyOrders(userId: string, page = 1): Promise<OrderPage>
       number: r.number,
       status: r.status,
       paymentMethod: r.paymentMethod,
+      paymentStatus: r.paymentStatus,
       total: r.total,
       placedAt: r.placedAt,
       itemCount: r.items.reduce((n, i) => n + i.quantity, 0),

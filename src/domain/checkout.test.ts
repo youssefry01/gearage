@@ -67,3 +67,26 @@ describe("checkoutOutcome", () => {
       expect(checkoutOutcome({ code }).toCart).toBe(false);
   });
 });
+
+describe("card payment at checkout (M7a-2)", () => {
+  const base = {
+    addressId: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b",
+    promoCode: null,
+    expectedTotal: 1000,
+    idempotencyKey: "abcdefgh12345678",
+    acceptedTerms: true as const,
+    locale: "en" as const,
+  };
+  it("defaults to Cash on Delivery and accepts CARD", () => {
+    expect(placeOrderSchema.parse(base).paymentMethod).toBe("COD");
+    expect(placeOrderSchema.parse({ ...base, paymentMethod: "CARD" }).paymentMethod).toBe("CARD");
+  });
+  it("refuses any other method", () => {
+    expect(placeOrderSchema.safeParse({ ...base, paymentMethod: "PAYPAL" }).success).toBe(false);
+  });
+  it("shows card_unavailable on the page without leaving it", () => {
+    const out = checkoutOutcome({ issue: "card_unavailable" });
+    expect(out.messageKey).toBe("cardUnavailable");
+    expect(out.toCart).toBe(false);
+  });
+});

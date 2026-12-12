@@ -74,6 +74,34 @@ export async function readPayment(db: Db, paymentId: string): Promise<PaymentRow
   return row as PaymentRow | null;
 }
 
+export type PaymentWithOrder = PaymentRow & {
+  order: {
+    number: number;
+    status: string;
+    paymentStatus: string;
+    locale: string;
+    userId: string | null;
+  };
+};
+
+/** One attempt with its order's headline, only when the order belongs to `userId` (anyone else's is null). */
+export async function readPaymentOfUser(
+  userId: string,
+  paymentId: string,
+  db: Db = getDb(),
+): Promise<PaymentWithOrder | null> {
+  const row = await db.payment.findFirst({
+    where: { id: paymentId, order: { userId } },
+    select: {
+      ...select,
+      order: {
+        select: { number: true, status: true, paymentStatus: true, locale: true, userId: true },
+      },
+    },
+  });
+  return row as PaymentWithOrder | null;
+}
+
 /** Marks an attempt that never opened (the gateway refused to create a session) so it is not left looking alive. */
 export async function markAttempt(
   db: Db,

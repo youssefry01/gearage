@@ -1,3 +1,4 @@
+import { cardPaymentsEnabled } from "@/server/payments";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -86,6 +87,7 @@ export default async function CheckoutPage({ params }: Props) {
       <CheckoutBody
         addresses={cards}
         max={MAX_ADDRESSES}
+        cardEnabled={cardPaymentsEnabled()}
         defaults={{
           recipientName: `${profile.firstName} ${profile.lastName}`,
           phone: toLocalMobile(profile.phone),

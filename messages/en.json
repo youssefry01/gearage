@@ -791,8 +791,10 @@
         "SHIPPED": "Shipped",
         "DELIVERED": "Delivered",
         "CANCELLED": "Cancelled",
-        "RETURNED": "Returned"
-      }
+        "RETURNED": "Returned",
+        "AWAITING_PAYMENT": "Waiting for payment"
+      },
+      "paymentCard": "Card"
     },
     "orderDetail": {
       "title": "Order details",
@@ -828,7 +830,19 @@
         "rateLimited": "Too many attempts. Please try again later.",
         "unavailable": "Temporarily unavailable. Please try again shortly.",
         "signedOut": "Your session ended. Please sign in again.",
-        "generic": "That didn't work. Please try again."
+        "generic": "That didn't work. Please try again.",
+        "explainUnpaid": "Your held items are released and nothing has been charged. This can't be undone.",
+        "paidByCardHint": "You've paid by card, so this order can't be cancelled here. Contact us and we'll help."
+      },
+      "awaitingTitle": "Waiting for your card payment",
+      "awaitingBody": "Your order is saved and your items are held for you for a short time. Press Pay now to finish paying.",
+      "awaitingClosing": "The payment time is almost over and a new payment page can't be opened. If you've just paid, the order updates once the payment is confirmed. Otherwise it closes by itself.",
+      "cardState": {
+        "waiting": "Waiting for your card payment",
+        "window_closed": "The payment time is almost over",
+        "closed": "We have not received a payment for this order",
+        "refund_due": "A payment arrived after the order closed and is owed back to you",
+        "paid": "Paid by card"
       }
     },
     "overview": {
@@ -1016,7 +1030,7 @@
   },
   "Checkout": {
     "title": "Checkout",
-    "metaDescription": "Review your order and place it. Pay in cash when it arrives.",
+    "metaDescription": "Review your order and place it. Pay in cash on delivery or by card.",
     "loading": "Loading your order…",
     "emptyTitle": "Your cart is empty",
     "emptyBody": "Add something to your cart before you check out.",
@@ -1067,7 +1081,8 @@
       "rateLimited": "Too many attempts. Wait a little and try again.",
       "unavailable": "The service is temporarily unavailable. Try again shortly.",
       "signedOut": "Your session ended. Sign in to continue.",
-      "generic": "Something went wrong and your order was not placed. Try again."
+      "generic": "Something went wrong and your order was not placed. Try again.",
+      "cardUnavailable": "Card payment isn't available right now. Choose Cash on Delivery or try again later."
     },
     "confirmation": {
       "title": "Order placed",
@@ -1088,7 +1103,65 @@
       "delivery": "Delivery",
       "deliveryFree": "Free",
       "continueShopping": "Continue shopping",
-      "myOrders": "My orders"
+      "myOrders": "My orders",
+      "paidNote": "We've received your payment. Thank you.",
+      "paymentValueCard": "Paid by card"
+    },
+    "paymentLegend": "Payment method",
+    "paymentCard": "Pay by card",
+    "paymentCardBody": "You pay on our payment partner's page. We never see or store your card number. Your items are held for {minutes} minutes while you pay.",
+    "placeOrderCard": "Continue to payment",
+    "placingCard": "Opening the payment page…",
+    "placeOrderNoteCard": "Your order is placed when you press this button. You then go to the payment page."
+  },
+  "Payment": {
+    "opening": "Opening the payment page…",
+    "payNow": "Pay now",
+    "errors": {
+      "closed": "The payment time has run out for this order.",
+      "notPayable": "This order can't be paid any more.",
+      "rateLimited": "Too many attempts. Wait a little and try again.",
+      "unavailable": "The payment page couldn't be opened. Try again in a moment.",
+      "signedOut": "Your session ended. Sign in to continue.",
+      "generic": "Something went wrong and the payment page didn't open. Try again."
+    },
+    "return": {
+      "title": "Payment",
+      "number": "Order number",
+      "checking": "Checking your payment…",
+      "slow": "Confirming is taking longer than usual. You can leave this page: we'll email you once the payment is confirmed. Your order is also under My orders.",
+      "viewOrder": "View order",
+      "continueShopping": "Continue shopping",
+      "waiting": {
+        "heading": "Waiting for your payment",
+        "body": "Your order is saved and your items are held for you. If you've just paid, this page updates by itself in a moment. If you haven't finished paying, press Pay now."
+      },
+      "window_closed": {
+        "heading": "The payment time is almost over",
+        "body": "There isn't enough time left to open a new payment page and your items can't be held any longer. If you've just paid, your order updates once the payment is confirmed. Otherwise the order closes by itself."
+      },
+      "closed": {
+        "heading": "This order was not paid",
+        "body": "The payment time ran out or the order was cancelled. We have not received a payment for it and your items are no longer held. You can add them to your cart again."
+      },
+      "refund_due": {
+        "heading": "Your payment arrived after the order closed",
+        "body": "We received your payment after this order was closed, so it can't go ahead. The amount is owed back to you. If you don't hear from us, quote the order number when you contact us."
+      }
+    },
+    "mock": {
+      "title": "Test payment page",
+      "heading": "Test payment page",
+      "intro": "This page stands in for the card gateway during development and testing. No real card is used and no money moves.",
+      "orderLabel": "Order number",
+      "amountLabel": "Amount",
+      "pay": "Pay (test)",
+      "decline": "Decline (test)",
+      "working": "One moment…",
+      "declined": "The test payment was declined. Nothing was charged. You can try again.",
+      "failed": "The test payment could not be completed. Try again.",
+      "closed": "This payment attempt is no longer open.",
+      "back": "Back to the order"
     }
   }
 }

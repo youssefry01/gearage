@@ -22,9 +22,12 @@ export const placeOrderSchema = z
       .regex(/^[A-Za-z0-9_-]+$/),
     acceptedTerms: z.literal(true),
     locale: z.enum(["en", "ar"]),
+    /** How the shopper pays. Card is refused by the server when no gateway is configured. */
+    paymentMethod: z.enum(["COD", "CARD"]).default("COD"),
   })
   .strict();
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
+export type PlaceOrderFormInput = z.input<typeof placeOrderSchema>;
 
 /** Message keys under `Checkout.errors`. */
 export type CheckoutMessageKey =
@@ -34,6 +37,7 @@ export type CheckoutMessageKey =
   | "cartEmpty"
   | "cartChanged"
   | "unsupportedProduct"
+  | "cardUnavailable"
   | "promoUnavailable"
   | "deliveryUnavailable"
   | "totalChanged"
@@ -78,6 +82,8 @@ export function checkoutOutcome(
       return stay("addressUnavailable");
     case "delivery_unavailable":
       return stay("deliveryUnavailable");
+    case "card_unavailable":
+      return stay("cardUnavailable");
     case "cart_empty":
       return cart("cartEmpty");
     case "cart_changed":
