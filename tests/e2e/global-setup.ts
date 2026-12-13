@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { chromium, expect, type FullConfig } from "@playwright/test";
 import { codeFrom, waitForEmail } from "./emails";
 import { AUTH_STATE_FILE, MATRIX_ORDER_FILE } from "./e2e-env";
+import { seedMatrixReviews } from "./reviews-seed";
 import { fillAndSaveAddress } from "./address-ui";
 import { guestCartJson, setStoredCart } from "./cart-fixtures";
 import { signOut, whenHydrated } from "./helpers";
@@ -138,6 +139,9 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
   const cardPaymentId = /mock-gateway\/([0-9a-f-]{36})$/.exec(page.url())![1]!;
   const cardBack = await page.getByTestId("mock-back").getAttribute("href");
   const cardOrderId = /payment-return\/([0-9a-f-]{36})$/.exec(cardBack ?? "")![1]!;
+
+  // Sample reviews for the product pages and "My reviews" in the matrices (M8a-1). Plain SQL, local database only.
+  await seedMatrixReviews(email);
 
   await mkdir("tests/.auth", { recursive: true });
   await writeFile(

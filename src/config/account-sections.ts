@@ -11,6 +11,7 @@ export const ACCOUNT_SECTIONS = [
   { key: "profile", href: accountRoutes.profile },
   { key: "security", href: accountRoutes.security },
   { key: "addresses", href: accountRoutes.addresses },
+  { key: "reviews", href: accountRoutes.reviews },
 ] as const;
 
 export type AccountSection = (typeof ACCOUNT_SECTIONS)[number]["key"];

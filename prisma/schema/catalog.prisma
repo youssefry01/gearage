@@ -177,6 +177,9 @@ model Product {
   seoDescriptionAr     String?
   viewCount            Int                @default(0)
   unitsSold            Int                @default(0)
+  /// Published reviews and the sum of their stars (kept by a trigger on `review`, ADR 0039). Average = sum / count.
+  reviewCount          Int                @default(0)
+  ratingSum            Int                @default(0)
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
   deletedAt            DateTime?
@@ -200,6 +203,7 @@ model Product {
   /// Order lines and parts that came from this product (M6b-1); SET NULL on a hard delete, the snapshot stays.
   orderItems      OrderItem[]
   orderComponents OrderItemComponent[]
+  reviews         Review[]
 
   @@index([categoryId, status])
   @@index([brandId])
@@ -207,6 +211,7 @@ model Product {
   @@index([type])
   @@index([unitsSold])
   @@index([viewCount])
+  @@index([reviewCount])
   @@index([specs], type: Gin)
   @@map("product")
 }

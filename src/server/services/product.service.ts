@@ -115,6 +115,9 @@ export type ProductPage = {
   savings: ReturnType<typeof cardSavings>;
   available: number | null;
   lowStockThreshold: number;
+  /** Published reviews and the sum of their stars; the average is sum / count (domain/review). */
+  reviewCount: number;
+  ratingSum: number;
   categoryPath: string;
   /** What the product may be compared with ("bundle", or its spec family); null = cannot be compared. */
   compareGroup: string | null;
@@ -295,6 +298,8 @@ export async function getProductPage(slug: string): Promise<ProductPage | null> 
     }),
     available: row.available,
     lowStockThreshold: row.lowStockThreshold,
+    reviewCount: row.reviewCount,
+    ratingSum: row.ratingSum,
     categoryPath: row.categoryPath,
     compareGroup: compareGroup(row.type, owner(row.categoryPath)),
     trail: (found?.chain ?? []).map((n) => ({

@@ -55,3 +55,9 @@ orders, permissions or data deletion is never deferred. Tick an item when it has
 - [ ] Status page at 320px, phone landscape, light and dark, Arabic (step 7).
 - [ ] Screen reader on the status banner (step 8).
 - [ ] Arabic wording of the status page (step 9).
+
+## From M8a-1 (docs/AUTH_MANUAL_TESTS.md section 29)
+
+- [ ] Arabic wording and right-to-left layout of the reviews block and My reviews (step 8).
+- [ ] Reviews block at 320px, phone landscape, light and dark, 44px targets (step 9).
+- [ ] Screen reader on the star group, the helpful toggle and the status line (step 10).

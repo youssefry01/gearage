@@ -60,6 +60,8 @@ export const PAYMENT_RETURN_PAGE = "/checkout/payment-return/matrix-card-order";
 export const MOCK_GATEWAY_PAGE = "/checkout/mock-gateway/matrix-card-payment";
 /** The public status page (M7b). Its board is drawn after a client fetch of `/api/status`. */
 export const STATUS_PAGE = "/status";
+/** The reviews the matrix account wrote (M8a-1); the list or the empty note, depending on whether the local database could be seeded. */
+export const MY_REVIEWS_PAGE = "/account/reviews";
 export const SIGNED_IN_PAGES = [
   "/account",
   "/account/profile",
@@ -67,6 +69,7 @@ export const SIGNED_IN_PAGES = [
   "/account/addresses",
   "/account/email",
   "/account/orders",
+  MY_REVIEWS_PAGE,
   ORDER_DETAIL_PAGE,
   CARD_ORDER_DETAIL_PAGE,
   PAYMENT_RETURN_PAGE,
@@ -112,6 +115,8 @@ export const PAGES = [
   // Order history (M6b-2b): the list (one order) and that order's page (a bundle with parts, a part, the timeline).
   "/account/orders",
   ORDER_DETAIL_PAGE,
+  // My reviews (M8a-1): the matrix account's own review of the bundle (or the empty note without a seeded database).
+  MY_REVIEWS_PAGE,
   // Card payment (M7a-2): the order waiting for payment, where the shopper returns to, and the stand-in gateway page.
   CARD_ORDER_DETAIL_PAGE,
   PAYMENT_RETURN_PAGE,

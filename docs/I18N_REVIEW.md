@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-1482 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
+1557 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 The owner plans one native-review pass once more copy exists.
 
@@ -707,6 +707,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.nav.profile | Profile | الملف الشخصي |
 | messages: Account.nav.security | Security | الأمان |
 | messages: Account.nav.addresses | Addresses | العناوين |
+| messages: Account.nav.reviews | Reviews | تقييماتي |
 | messages: Account.orders.title | My orders | طلباتي |
 | messages: Account.orders.metaDescription | See your orders and where each one is. | اطّلع على طلباتك وعلى مكان كل طلب. |
 | messages: Account.orders.intro | Everything you've ordered, newest first. | كل ما طلبته، من الأحدث إلى الأقدم. |
@@ -929,6 +930,15 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.revertEmailChange.advice | The old password no longer works. We emailed this address a link to choose a new one; it can take a few minutes to arrive. | لم تعد كلمة المرور القديمة تعمل. أرسلنا إلى هذا العنوان رابطًا لاختيار كلمة مرور جديدة؛ قد يستغرق وصوله بضع دقائق. |
 | messages: Account.revertEmailChange.resetLink | Reset your password | إعادة تعيين كلمة المرور |
 | messages: Account.revertEmailChange.signInLink | Go to sign in | الذهاب إلى تسجيل الدخول |
+| messages: Account.reviews.title | My reviews | تقييماتي |
+| messages: Account.reviews.intro | The reviews you wrote. Open a product to edit or delete one. | التقييمات التي كتبتها. افتح المنتج لتعديل تقييم أو حذفه. |
+| messages: Account.reviews.empty | You haven't written a review yet. Reviews you write on product pages appear here. | لم تكتب أي تقييم بعد. التقييمات التي تكتبها في صفحات المنتجات تظهر هنا. |
+| messages: Account.reviews.hidden | Hidden by a moderator | أخفاه أحد المشرفين |
+| messages: Account.reviews.viewProduct | Open product | فتح المنتج |
+| messages: Account.reviews.unavailable | This product is no longer sold. | هذا المنتج لم يعد معروضًا للبيع. |
+| messages: Account.reviews.posted | Posted {date} | نُشر في {date} |
+| messages: Account.reviews.pageOf | Page {page} of {pages} | الصفحة {page} من {pages} |
+| messages: Account.reviews.metaDescription | Reviews you wrote on {brand} products. | التقييمات التي كتبتها على منتجات {brand}. |
 | messages: Checkout.title | Checkout | إتمام الطلب |
 | messages: Checkout.metaDescription | Review your order and place it. Pay in cash on delivery or by card. | راجع طلبك ثم أتمّه. ادفع نقداً عند الاستلام أو بالبطاقة. |
 | messages: Checkout.loading | Loading your order… | جارٍ تحميل طلبك… |
@@ -1043,6 +1053,71 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Payment.mock.failed | The test payment could not be completed. Try again. | تعذّر إكمال الدفعة التجريبية. حاول مرة أخرى. |
 | messages: Payment.mock.closed | This payment attempt is no longer open. | لم تعد محاولة الدفع هذه مفتوحة. |
 | messages: Payment.mock.back | Back to the order | العودة إلى الطلب |
+| messages: Reviews.title | Customer reviews | تقييمات العملاء |
+| messages: Reviews.writeTitle | Write a review | اكتب تقييمًا |
+| messages: Reviews.yourReviewTitle | Your review | تقييمك |
+| messages: Reviews.outOf | {rating} out of 5 | {rating} من 5 |
+| messages: Reviews.count | {count, plural, one {# review} other {# reviews}} | {count, plural, zero {لا توجد تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}} |
+| messages: Reviews.none | No reviews yet. Be the first to review this product. | لا توجد تقييمات بعد. كن أول من يقيّم هذا المنتج. |
+| messages: Reviews.summaryLabel | Rating summary | ملخص التقييم |
+| messages: Reviews.starsLabel | {count, plural, one {# star} other {# stars}} | {count, plural, zero {بدون نجوم} one {نجمة واحدة} two {نجمتان} few {# نجوم} many {# نجمة} other {# نجمة}} |
+| messages: Reviews.distRow | {stars} stars: {count, plural, one {# review} other {# reviews}} | {stars} نجوم: {count, plural, zero {لا تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}} |
+| messages: Reviews.jumpToReviews | {rating} out of 5, {count, plural, one {# review} other {# reviews}}. Go to the reviews. | {rating} من 5، {count, plural, zero {لا توجد تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}. انتقل إلى التقييمات. |
+| messages: Reviews.sortLabel | Sort reviews | ترتيب التقييمات |
+| messages: Reviews.sortHelpful | Most helpful | الأكثر فائدة |
+| messages: Reviews.sortNewest | Newest | الأحدث |
+| messages: Reviews.sortHighest | Highest rated | الأعلى تقييمًا |
+| messages: Reviews.sortLowest | Lowest rated | الأقل تقييمًا |
+| messages: Reviews.verified | Verified purchase | عملية شراء موثّقة |
+| messages: Reviews.edited | Edited | تم التعديل |
+| messages: Reviews.by | By {name} | بواسطة {name} |
+| messages: Reviews.ratedLabel | Rated {rating} out of 5 | التقييم {rating} من 5 |
+| messages: Reviews.helpful | Helpful | مفيد |
+| messages: Reviews.helpfulAria | Mark this review as helpful | وضع علامة «مفيد» على هذا التقييم |
+| messages: Reviews.helpfulOnAria | You found this review helpful. Press to undo. | وجدت هذا التقييم مفيدًا. اضغط للتراجع. |
+| messages: Reviews.helpfulCount | {count, plural, =0 {No one has found this helpful yet} one {# person found this helpful} other {# people found this helpful}} | {count, plural, =0 {لم يجد أحد هذا التقييم مفيدًا بعد} one {وجد شخص واحد هذا التقييم مفيدًا} two {وجد شخصان هذا التقييم مفيدًا} few {وجد # أشخاص هذا التقييم مفيدًا} many {وجد # شخصًا هذا التقييم مفيدًا} other {وجد # شخص هذا التقييم مفيدًا}} |
+| messages: Reviews.helpfulSignIn | Sign in to mark reviews as helpful | سجّل الدخول لتحديد التقييمات المفيدة |
+| messages: Reviews.ratingLegend | Your rating | تقييمك |
+| messages: Reviews.ratingOption | {count, plural, one {# star} other {# stars}} | {count, plural, zero {بدون نجوم} one {نجمة واحدة} two {نجمتان} few {# نجوم} many {# نجمة} other {# نجمة}} |
+| messages: Reviews.titleLabel | Headline (optional) | العنوان (اختياري) |
+| messages: Reviews.bodyLabel | Your review | تقييمك |
+| messages: Reviews.bodyHint | {min} to {max} characters. Be honest and specific: other shoppers rely on it. | من {min} إلى {max} حرفًا. كن صادقًا ومحددًا فغيرك يعتمد عليه. |
+| messages: Reviews.counter | {count} of {max} characters | {count} من {max} حرفًا |
+| messages: Reviews.post | Post review | نشر التقييم |
+| messages: Reviews.saveChanges | Save changes | حفظ التغييرات |
+| messages: Reviews.cancelEdit | Cancel | إلغاء |
+| messages: Reviews.edit | Edit your review | عدّل تقييمك |
+| messages: Reviews.delete | Delete review | حذف التقييم |
+| messages: Reviews.confirmDeleteTitle | Delete your review? | هل تريد حذف تقييمك؟ |
+| messages: Reviews.confirmDeleteBody | This cannot be undone. You can write a new review afterwards. | لا يمكن التراجع عن هذا. يمكنك كتابة تقييم جديد بعد ذلك. |
+| messages: Reviews.confirmDelete | Delete | حذف |
+| messages: Reviews.keep | Keep it | إبقاؤه |
+| messages: Reviews.posted | Thank you. Your review is live. | شكرًا لك. تقييمك منشور الآن. |
+| messages: Reviews.saved | Your changes are saved. | تم حفظ تغييراتك. |
+| messages: Reviews.deleted | Your review was deleted. | تم حذف تقييمك. |
+| messages: Reviews.hiddenNote | A moderator has hidden your review, so only you can see it. | أخفى أحد المشرفين تقييمك، لذلك لا يراه غيرك. |
+| messages: Reviews.signInPrompt | Sign in to write a review. | سجّل الدخول لكتابة تقييم. |
+| messages: Reviews.signIn | Sign in | تسجيل الدخول |
+| messages: Reviews.verifyPrompt | Verify your email address to write a review. | أكّد بريدك الإلكتروني لكتابة تقييم. |
+| messages: Reviews.listLabel | Reviews | التقييمات |
+| messages: Reviews.pagesLabel | Review pages | صفحات التقييمات |
+| messages: Reviews.previous | Previous | السابق |
+| messages: Reviews.next | Next | التالي |
+| messages: Reviews.pageOf | Page {page} of {pages} | الصفحة {page} من {pages} |
+| messages: Reviews.yourPublished | Your review is published below. | تقييمك منشور أدناه. |
+| messages: Reviews.errors.rating_required | Choose a star rating. | اختر عدد النجوم. |
+| messages: Reviews.errors.body_required | Write your review. | اكتب تقييمك. |
+| messages: Reviews.errors.body_too_short | Write at least {min} characters. | اكتب {min} أحرف على الأقل. |
+| messages: Reviews.errors.body_too_long | Keep your review under {max} characters. | اجعل تقييمك أقل من {max} حرف. |
+| messages: Reviews.errors.title_too_long | Keep the headline under {max} characters. | اجعل العنوان أقل من {max} حرف. |
+| messages: Reviews.errors.invalid_text | This contains characters that are not allowed. | يحتوي هذا على أحرف غير مسموح بها. |
+| messages: Reviews.errors.rateLimited | Too many attempts. Wait a little and try again. | محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى. |
+| messages: Reviews.errors.unavailable | The service is temporarily unavailable. Try again shortly. | الخدمة غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل. |
+| messages: Reviews.errors.product_not_found | This product can no longer be reviewed. | لم يعد بالإمكان تقييم هذا المنتج. |
+| messages: Reviews.errors.review_not_found | That review no longer exists. | هذا التقييم لم يعد موجودًا. |
+| messages: Reviews.errors.own_review | You cannot mark your own review as helpful. | لا يمكنك وضع علامة «مفيد» على تقييمك. |
+| messages: Reviews.errors.email_unverified | Verify your email address first. | أكّد بريدك الإلكتروني أولًا. |
+| messages: Reviews.errors.generic | Something went wrong. Please try again. | حدث خطأ ما. حاول مرة أخرى. |
 
 ## Brand copy
 

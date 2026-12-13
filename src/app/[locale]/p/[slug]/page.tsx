@@ -3,13 +3,18 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { productHref } from "@/domain/catalog";
+import { parsePageParam } from "@/domain/order-view";
+import { parseReviewSort } from "@/domain/review";
 import { ProductView } from "@/features/product/product-view";
 import type { Locale } from "@/i18n/locales";
 import { routing } from "@/i18n/routing";
 import { pageMetadata } from "@/lib/seo";
 import { getProductPage } from "@/server/services/product.service";
 
-type Props = { params: Promise<{ locale: string; slug: string }> };
+type Props = {
+  params: Promise<{ locale: string; slug: string }>;
+  searchParams: Promise<{ rsort?: string | string[]; rpage?: string | string[] }>;
+};
 
 // Dynamic like the listings: stock and price are read per request (a handful of indexed statements, ADR 0017).
 // `cache` lets generateMetadata and the page share ONE load per request.
@@ -43,10 +48,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ProductRoute({ params }: Props) {
+export default async function ProductRoute({ params, searchParams }: Props) {
   const { locale, slug } = await params;
+  const query = await searchParams;
+  const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   if (!hasLocale(routing.locales, locale)) notFound();
   const product = await loadProduct(slug);
   if (!product) notFound();
-  return <ProductView product={product} />;
+  return (
+    <ProductView
+      product={product}
+      reviewsQuery={{
+        sort: parseReviewSort(first(query.rsort)),
+        page: parsePageParam(first(query.rpage)),
+      }}
+    />
+  );
 }

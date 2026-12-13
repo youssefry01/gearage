@@ -40,6 +40,8 @@ export type ProductJsonLdInput = {
   condition: "NEW" | "REFURBISHED";
   /** null = leave the Offer out (demo catalog: illustrative prices must not be published as structured data). */
   offer: { price: number; available: number | null } | null;
+  /** Published reviews, from the product's counters; null/absent = no AggregateRating (never an empty or zero one). */
+  aggregateRating?: { ratingValue: number; reviewCount: number } | null;
   /** Stable language tag of the page, e.g. "en". */
   inLanguage: string;
 };
@@ -63,6 +65,17 @@ export function productJsonLd(p: ProductJsonLdInput) {
     ...(p.brandName ? { brand: { "@type": "Brand", name: p.brandName } } : {}),
     itemCondition: CONDITION[p.condition],
     inLanguage: p.inLanguage,
+    ...(p.aggregateRating
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: p.aggregateRating.ratingValue,
+            bestRating: 5,
+            worstRating: 1,
+            reviewCount: p.aggregateRating.reviewCount,
+          },
+        }
+      : {}),
     ...(p.offer
       ? {
           offers: {

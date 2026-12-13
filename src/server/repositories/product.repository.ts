@@ -20,6 +20,9 @@ export type ProductRow = {
   condition: "NEW" | "REFURBISHED";
   compareAtPrice: number | null;
   lowStockThreshold: number;
+  /** Published reviews and their star total (trigger-maintained, ADR 0039). */
+  reviewCount: number;
+  ratingSum: number;
   warrantyMonths: number;
   weightGrams: number | null;
   lengthMm: number | null;
@@ -48,7 +51,7 @@ export async function fetchProductBySlug(
   const rows = await db.$queryRaw<ProductRow[]>`
     SELECT p."id", p."type", p."slug", p."sku", p."mpn", p."modelName",
            p."titleEn", p."titleAr", p."shortDescriptionEn", p."shortDescriptionAr",
-           p."descriptionEn", p."descriptionAr", p."condition", p."compareAtPrice", p."lowStockThreshold",
+           p."descriptionEn", p."descriptionAr", p."condition", p."compareAtPrice", p."lowStockThreshold", p."reviewCount", p."ratingSum",
            p."warrantyMonths", p."weightGrams", p."lengthMm", p."widthMm", p."heightMm", p."specs",
            p."seoTitleEn", p."seoTitleAr", p."seoDescriptionEn", p."seoDescriptionAr",
            cat."path" AS "categoryPath",
@@ -222,7 +225,7 @@ export async function fetchCompareRows(
   return db.$queryRaw<CompareRow[]>`
     SELECT p."id", p."type", p."slug", p."sku", p."mpn", p."modelName",
            p."titleEn", p."titleAr", p."shortDescriptionEn", p."shortDescriptionAr",
-           p."descriptionEn", p."descriptionAr", p."condition", p."compareAtPrice", p."lowStockThreshold",
+           p."descriptionEn", p."descriptionAr", p."condition", p."compareAtPrice", p."lowStockThreshold", p."reviewCount", p."ratingSum",
            p."warrantyMonths", p."weightGrams", p."lengthMm", p."widthMm", p."heightMm", p."specs",
            p."seoTitleEn", p."seoTitleAr", p."seoDescriptionEn", p."seoDescriptionAr",
            cat."path" AS "categoryPath",

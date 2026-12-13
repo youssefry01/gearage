@@ -1,0 +1,49 @@
+/// Reviews and ratings (M8a-1, ADR 0039). One review per product per account; a published review counts toward the
+/// product's `reviewCount` / `ratingSum` (kept by a trigger, never by application code). "Verified purchase" is NOT
+/// stored: it is read from the account's orders each time, so it cannot drift.
+enum ReviewStatus {
+  PUBLISHED
+  /// Hidden by staff (moderation UI arrives in M11). A hidden review is invisible to everyone but its author.
+  HIDDEN
+}
+
+model Review {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  productId   String       @db.Uuid
+  product     Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// Deleting an account deletes its reviews (erasure, M8b).
+  userId      String       @db.Uuid
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// 1 to 5 whole stars.
+  rating      Int
+  title       String?
+  body        String
+  /// The language the text is written in (`en` or `ar`), detected from its letters; sets lang/dir when shown.
+  language    String
+  status      ReviewStatus @default(PUBLISHED)
+  moderatedAt DateTime?
+  createdAt   DateTime
+  updatedAt   DateTime
+  /// Set when the author changes the review after posting; shown as "edited".
+  editedAt    DateTime?
+
+  votes ReviewVote[]
+
+  @@unique([productId, userId])
+  @@index([productId, status, createdAt])
+  @@index([userId, createdAt])
+  @@map("review")
+}
+
+/// A "helpful" vote: one per account per review, never on one's own review (trigger).
+model ReviewVote {
+  reviewId  String   @db.Uuid
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime
+
+  @@id([reviewId, userId])
+  @@index([userId])
+  @@map("review_vote")
+}

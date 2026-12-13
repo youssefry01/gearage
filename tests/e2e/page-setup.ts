@@ -7,6 +7,7 @@ import {
   CARD_ORDER_DETAIL_PAGE,
   FILLED_CART_PAGES,
   MOCK_GATEWAY_PAGE,
+  MY_REVIEWS_PAGE,
   PAYMENT_RETURN_PAGE,
   FILLED_CART_PROMO_BAD_PAGE,
   FILLED_CART_PROMO_PAGE,
@@ -114,6 +115,13 @@ export async function waitForPageContent(page: Page, path: string): Promise<void
   if (path === MOCK_GATEWAY_PAGE) {
     await expect(page.getByTestId("mock-gateway")).toBeVisible();
     await expect(page.getByTestId("mock-amount")).toBeVisible();
+    return;
+  }
+  if (path === MY_REVIEWS_PAGE) {
+    // Server-rendered; either the list or the empty note proves the signed-in page (not a redirect to sign-in) is on screen.
+    await expect(
+      page.getByTestId("my-reviews-list").or(page.getByTestId("my-reviews-empty")),
+    ).toBeVisible();
     return;
   }
   if (path === STATUS_PAGE) {

@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
+import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { categoryHref } from "@/domain/category-tree";
 import { productHref } from "@/domain/catalog";
@@ -11,9 +12,12 @@ import { RecentlyViewed } from "@/features/recently-viewed/recently-viewed";
 import { RecordView } from "@/features/recently-viewed/record-view";
 import type { Locale } from "@/i18n/locales";
 import { isDemoCatalog } from "@/lib/demo-catalog";
+import { aggregateRatingForJsonLd, type ReviewSort } from "@/domain/review";
 import { productJsonLd, serializeJsonLd } from "@/lib/json-ld";
 import { siteUrl } from "@/lib/site-url";
 import type { ProductPage } from "@/server/services/product.service";
+import { RatingLine } from "@/features/reviews/rating-summary";
+import { ReviewsSection } from "@/features/reviews/reviews-section";
 import { AddToCart } from "./add-to-cart";
 import { BundleSection } from "./bundle-section";
 import { ProductGallery } from "./gallery";
@@ -24,7 +28,13 @@ import { StockStatus } from "./stock-status";
 const absolute = (origin: string, url: string) =>
   /^https?:\/\//.test(url) ? url : `${origin}${url}`;
 
-export function ProductView({ product }: { product: ProductPage }) {
+export function ProductView({
+  product,
+  reviewsQuery,
+}: {
+  product: ProductPage;
+  reviewsQuery: { sort: ReviewSort; page: number };
+}) {
   const t = useTranslations("Product");
   const card = useTranslations("ProductCard");
   const crumbsT = useTranslations("Breadcrumb");
@@ -54,6 +64,7 @@ export function ProductView({ product }: { product: ProductPage }) {
     brandName: product.brand?.name[locale] ?? null,
     condition: product.condition,
     offer: isDemoCatalog() ? null : { price: product.price, available: product.available },
+    aggregateRating: aggregateRatingForJsonLd(product.reviewCount, product.ratingSum),
     inLanguage: locale,
   });
 
@@ -96,6 +107,7 @@ export function ProductView({ product }: { product: ProductPage }) {
                 {card("bundle")} · {card("parts", { count: product.bundle?.parts.length ?? 0 })}
               </p>
             ) : null}
+            <RatingLine count={product.reviewCount} sum={product.ratingSum} />
             {short ? <p className="text-muted-foreground max-w-prose">{short}</p> : null}
           </header>
 
@@ -197,6 +209,25 @@ export function ProductView({ product }: { product: ProductPage }) {
       </section>
 
       <Showcase blocks={product.showcase} title={title} />
+
+      <Suspense
+        fallback={
+          <div
+            id="reviews"
+            aria-busy="true"
+            className="bg-secondary rounded-panel min-h-48 motion-safe:animate-pulse"
+          />
+        }
+      >
+        <ReviewsSection
+          productId={product.id}
+          slug={product.slug}
+          count={product.reviewCount}
+          sum={product.ratingSum}
+          sort={reviewsQuery.sort}
+          page={reviewsQuery.page}
+        />
+      </Suspense>
 
       {product.includedIn.length > 0 ? (
         <section aria-labelledby="included-heading" className="flex flex-col gap-4">

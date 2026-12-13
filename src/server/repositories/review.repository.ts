@@ -1,0 +1,187 @@
+import { Prisma } from "@/generated/prisma/client";
+import type { RatingDistribution, ReviewSort } from "@/domain/review";
+import { getDb } from "@/server/db";
+
+/**
+ * Review reads and writes (M8a-1, ADR 0039). The list is ONE statement (author, helpful count, the viewer's own vote
+ * and the verified-purchase flag are computed in it), so a page of reviews never costs a query per row.
+ */
+
+export type ReviewRow = {
+  id: string;
+  rating: number;
+  title: string | null;
+  body: string;
+  language: string;
+  createdAt: Date;
+  editedAt: Date | null;
+  firstName: string;
+  lastName: string;
+  mine: boolean;
+  helpfulCount: number;
+  votedHelpful: boolean;
+  verifiedPurchase: boolean;
+  total: number;
+};
+
+const ORDER: Record<ReviewSort, Prisma.Sql> = {
+  helpful: Prisma.sql`"helpfulCount" DESC, r."createdAt" DESC, r."id" DESC`,
+  newest: Prisma.sql`r."createdAt" DESC, r."id" DESC`,
+  highest: Prisma.sql`r."rating" DESC, "helpfulCount" DESC, r."createdAt" DESC, r."id" DESC`,
+  lowest: Prisma.sql`r."rating" ASC, "helpfulCount" DESC, r."createdAt" DESC, r."id" DESC`,
+};
+
+export async function listPublished(input: {
+  productId: string;
+  viewerId: string | null;
+  sort: ReviewSort;
+  limit: number;
+  offset: number;
+}): Promise<ReviewRow[]> {
+  const viewer = input.viewerId;
+  const rows = await getDb().$queryRaw<ReviewRow[]>(Prisma.sql`
+    SELECT r."id", r."rating", r."title", r."body", r."language", r."createdAt", r."editedAt",
+           u."firstName", u."lastName",
+           COALESCE(r."userId" = ${viewer}::uuid, false) AS "mine",
+           COALESCE(v."c", 0)::int AS "helpfulCount",
+           EXISTS (SELECT 1 FROM "review_vote" rv WHERE rv."reviewId" = r."id" AND rv."userId" = ${viewer}::uuid) AS "votedHelpful",
+           (EXISTS (SELECT 1 FROM "customer_order" o JOIN "order_item" oi ON oi."orderId" = o."id"
+                     WHERE o."userId" = r."userId" AND o."status" = 'DELIVERED' AND oi."productId" = r."productId")
+            OR EXISTS (SELECT 1 FROM "customer_order" o JOIN "order_item" oi ON oi."orderId" = o."id"
+                         JOIN "order_item_component" oc ON oc."orderItemId" = oi."id"
+                        WHERE o."userId" = r."userId" AND o."status" = 'DELIVERED' AND oc."productId" = r."productId")
+           ) AS "verifiedPurchase",
+           count(*) OVER ()::int AS "total"
+      FROM "review" r
+      JOIN "user" u ON u."id" = r."userId"
+      LEFT JOIN (SELECT rv."reviewId", count(*) AS "c" FROM "review_vote" rv
+                   JOIN "review" r2 ON r2."id" = rv."reviewId" WHERE r2."productId" = ${input.productId}::uuid
+                  GROUP BY rv."reviewId") v ON v."reviewId" = r."id"
+     WHERE r."productId" = ${input.productId}::uuid AND r."status" = 'PUBLISHED'
+     ORDER BY ${ORDER[input.sort]}
+     LIMIT ${input.limit} OFFSET ${input.offset}`);
+  return rows;
+}
+
+/** Stars -> number of PUBLISHED reviews, for the rating summary bars. */
+export async function distribution(productId: string): Promise<RatingDistribution> {
+  const rows = await getDb().$queryRaw<{ rating: number; n: number }[]>`
+    SELECT "rating", count(*)::int AS "n" FROM "review"
+     WHERE "productId" = ${productId}::uuid AND "status" = 'PUBLISHED' GROUP BY "rating"`;
+  const out = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  for (const r of rows)
+    if (r.rating >= 1 && r.rating <= 5) out[r.rating as 1 | 2 | 3 | 4 | 5] = r.n;
+  return out;
+}
+
+export type OwnReviewRow = {
+  id: string;
+  rating: number;
+  title: string | null;
+  body: string;
+  status: "PUBLISHED" | "HIDDEN";
+  createdAt: Date;
+  editedAt: Date | null;
+};
+
+const ownSelect = {
+  id: true,
+  rating: true,
+  title: true,
+  body: true,
+  status: true,
+  createdAt: true,
+  editedAt: true,
+} as const;
+
+export const findOwn = (productId: string, userId: string): Promise<OwnReviewRow | null> =>
+  getDb().review.findUnique({
+    where: { productId_userId: { productId, userId } },
+    select: ownSelect,
+  });
+
+/** A product that can take reviews: active and not deleted. */
+export const findReviewableProduct = (productId: string) =>
+  getDb().product.findFirst({
+    where: { id: productId, status: "ACTIVE", deletedAt: null },
+    select: { id: true, slug: true },
+  });
+
+export async function create(input: {
+  productId: string;
+  userId: string;
+  rating: number;
+  title: string | null;
+  body: string;
+  language: "en" | "ar";
+  now: Date;
+}): Promise<OwnReviewRow> {
+  const { now, ...data } = input;
+  return getDb().review.create({
+    data: { ...data, createdAt: now, updatedAt: now },
+    select: ownSelect,
+  });
+}
+
+export const update = (
+  id: string,
+  userId: string,
+  data: { rating: number; title: string | null; body: string; language: "en" | "ar"; now: Date },
+) =>
+  getDb().review.updateMany({
+    where: { id, userId },
+    data: {
+      rating: data.rating,
+      title: data.title,
+      body: data.body,
+      language: data.language,
+      updatedAt: data.now,
+      editedAt: data.now,
+    },
+  });
+
+export const removeOwn = (id: string, userId: string) =>
+  getDb().review.deleteMany({ where: { id, userId } });
+
+export const findForVote = (reviewId: string) =>
+  getDb().review.findUnique({
+    where: { id: reviewId },
+    select: { id: true, userId: true, status: true, productId: true },
+  });
+
+export const addVote = (reviewId: string, userId: string, now: Date) =>
+  getDb().reviewVote.createMany({
+    data: [{ reviewId, userId, createdAt: now }],
+    skipDuplicates: true,
+  });
+
+export const removeVote = (reviewId: string, userId: string) =>
+  getDb().reviewVote.deleteMany({ where: { reviewId, userId } });
+
+export const countVotes = (reviewId: string) => getDb().reviewVote.count({ where: { reviewId } });
+
+export type MyReviewRow = OwnReviewRow & {
+  product: {
+    slug: string;
+    titleEn: string;
+    titleAr: string;
+    status: string;
+    deletedAt: Date | null;
+  };
+};
+
+export const listByUser = (userId: string, limit: number, offset: number): Promise<MyReviewRow[]> =>
+  getDb().review.findMany({
+    where: { userId },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: limit,
+    skip: offset,
+    select: {
+      ...ownSelect,
+      product: {
+        select: { slug: true, titleEn: true, titleAr: true, status: true, deletedAt: true },
+      },
+    },
+  });
+
+export const countByUser = (userId: string) => getDb().review.count({ where: { userId } });

@@ -56,9 +56,29 @@ test.describe("product page", () => {
     const product = blocks.find((b) => b["@type"] === "Product");
     const crumbs = blocks.find((b) => b["@type"] === "BreadcrumbList");
     expect(product).toMatchObject({ "@context": "https://schema.org", sku: expect.any(String) });
-    // Illustrative prices are never published as structured data, and no rating is ever invented.
+    // Illustrative prices are never published as structured data.
     expect(product).not.toHaveProperty("offers");
-    expect(JSON.stringify(blocks)).not.toMatch(/aggregateRating/);
+    // A rating is published only when real reviews exist (M8a-1), and then it must match what the page shows: the
+    // matrix seeds reviews on this product on a local database, a fresh CI database has none.
+    const summary = page.getByTestId("rating-summary");
+    if ((await summary.count()) === 0) {
+      expect(JSON.stringify(blocks)).not.toMatch(/aggregateRating/);
+    } else {
+      const rating = product?.aggregateRating as
+        | {
+            "@type": string;
+            ratingValue: number;
+            reviewCount: number;
+            bestRating: number;
+            worstRating: number;
+          }
+        | undefined;
+      expect(rating).toMatchObject({ "@type": "AggregateRating", bestRating: 5, worstRating: 1 });
+      expect(rating!.ratingValue).toBeGreaterThanOrEqual(1);
+      expect(rating!.ratingValue).toBeLessThanOrEqual(5);
+      expect(rating!.reviewCount).toBeGreaterThanOrEqual(1);
+      await expect(summary).toContainText(String(rating!.reviewCount));
+    }
     const items = (crumbs?.itemListElement ?? []) as {
       position: number;
       name: string;

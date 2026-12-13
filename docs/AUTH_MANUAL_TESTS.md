@@ -379,3 +379,32 @@ Use `npm run dev` (or a production build). Nothing here needs a real Brevo or Pa
 7. Phone width 320 and landscape, light and dark, Arabic: no sideways scroll, rows readable. **[can wait for the pre-launch pass]**
 8. Screen reader: the banner change is announced once, politely. **[can wait for the pre-launch pass]**
 9. Arabic wording of the page (machine-written, listed in docs/I18N_REVIEW.md). **[can wait for the pre-launch pass]**
+
+## 29. Reviews and ratings (M8a-1, ADR 0039)
+
+Use `npm run dev` (or a production build) with the seeded catalog. Nothing here needs a real Brevo or Paymob key; the
+sign-up code comes from the dev outbox as usual. Use a product that has no review of yours yet.
+
+1. Signed out, open any product page, scroll to "Customer reviews": no form, a "Sign in" link. Follow it, sign in: you
+   come back to the same product at the reviews. **[required now]**
+2. Signed in with a verified email, write a review: pick 4 stars with the arrow keys, type 9 characters, press "Post
+   review": "Write at least 10 characters." Fix it and post: "Thank you. Your review is live.", your review appears in
+   the list as "First L.", a rating line appears under the product title, and the page source contains
+   `"AggregateRating"`. **[required now]**
+3. Press "Edit your review", change the stars and text, save: the list shows "Edited". Press "Delete review", then "Keep
+   it": nothing changes. Delete again and confirm: the review is gone and the form is back. **[required now]**
+4. With a second account, press "Helpful" on the first account's review: the button stays pressed and the count says "1
+   person found this helpful"; reload: still pressed; press again: back to none. On your own review there is no button.
+   **[required now]**
+5. In `/account/reviews` the review is listed with its product; "Open product" goes to the reviews. **[required now]**
+6. Permissions: while signed out, `POST` to the review action is refused (sign-in redirect); a second account cannot edit
+   or delete the first account's review (no such control, and the action answers "not found"). **[required now]**
+7. Hide one review with SQL (`UPDATE review SET status='HIDDEN', "moderatedAt"=now() WHERE ...`): it disappears from the
+   list and the counters drop for others; its author sees the "hidden" note in the panel and in My reviews. Set it back to
+   `PUBLISHED` afterwards. **[required now]**
+8. Arabic: `/ar/p/...` is right to left, labels and errors are Arabic, an Arabic review is marked `lang="ar"` (DevTools).
+   **[can wait for the pre-launch pass]**
+9. Reviews block at 320px, phone landscape, light and dark, English and Arabic: no sideways scroll, stars and buttons at
+   least 44px, bars readable. **[can wait for the pre-launch pass]**
+10. Screen reader on the star group ("N stars, k of 5"), the helpful toggle and the status line. **[can wait for the
+    pre-launch pass]**

@@ -50,6 +50,9 @@ model User {
   orders             Order[]
 
   @@map("user")
+
+  reviews     Review[]
+  reviewVotes ReviewVote[]
 }
 
 model Session {

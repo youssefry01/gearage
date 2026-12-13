@@ -84,6 +84,12 @@ export const policies = {
   // its protection is the signature, not this limit, so it fails OPEN: a counter outage must never drop a real payment.
   paymentStartUser: policy("payment.start.user", 20, 60 * 60, "open"),
   paymentWebhookIp: policy("payment.webhook.ip", 600, 60, "open"),
+  // Reviews (M8a-1, ADR 0039). Writing costs a row and moves a product's rating, so it is limited per account: far above
+  // a real shopper (a handful of reviews a day) and far below a script. Votes are cheaper, with a bigger budget. Like every
+  // non-auth policy they fail OPEN: a counter outage must not take reviews down, and the one-review-per-account unique
+  // index, the length CHECKs and the verified-email requirement bound what a script could do meanwhile.
+  reviewWriteUser: policy("review.write.user", 20, 60 * 60, "open"),
+  reviewVoteUser: policy("review.vote.user", 120, 60 * 60, "open"),
 } as const;
 
 export type LimitResult = {
