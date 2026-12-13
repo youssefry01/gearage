@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cardPaymentsEnabled } from "@/server/payments";
+import { readEmailCounts, readPaymentCounts } from "@/server/repositories/status.repository";
 import { checkReadiness } from "@/server/services/health.service";
 import {
   getSystemStatus,
@@ -8,13 +10,24 @@ import {
 } from "./status.service";
 
 vi.mock("@/server/services/health.service", () => ({ checkReadiness: vi.fn() }));
+vi.mock("@/server/repositories/status.repository", () => ({
+  readEmailCounts: vi.fn(),
+  readPaymentCounts: vi.fn(),
+}));
+vi.mock("@/server/payments", () => ({ cardPaymentsEnabled: vi.fn() }));
 const readiness = vi.mocked(checkReadiness);
+const emailCounts = vi.mocked(readEmailCounts);
+const paymentCounts = vi.mocked(readPaymentCounts);
+const cardOn = vi.mocked(cardPaymentsEnabled);
 
 describe("getSystemStatus", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     resetStatusCacheForTests();
     readiness.mockReset();
+    emailCounts.mockReset().mockResolvedValue({ sent: 0, failed: 0, oldestOverdueAt: null });
+    paymentCounts.mockReset().mockResolvedValue({ attempts: 0, sessionFailures: 0, anomalies: 0 });
+    cardOn.mockReset().mockReturnValue(true);
   });
   afterEach(() => vi.useRealTimers());
 
@@ -26,6 +39,8 @@ describe("getSystemStatus", () => {
       website: "operational",
       api: "operational",
       database: "operational",
+      email: "operational",
+      payments: "operational",
     });
   });
 
@@ -78,5 +93,52 @@ describe("getSystemStatus", () => {
       "components",
       "overall",
     ]);
+  });
+
+  it("derives email and payments from our own records (no third-party call is even importable here)", async () => {
+    readiness.mockResolvedValue({ db: "up", latencyMs: 1 });
+    emailCounts.mockResolvedValue({ sent: 2, failed: 8, oldestOverdueAt: null });
+    paymentCounts.mockResolvedValue({ attempts: 10, sessionFailures: 4, anomalies: 0 });
+    const s = await getSystemStatus();
+    expect(s.components.email).toBe("down");
+    expect(s.components.payments).toBe("degraded");
+    expect(s.overall).toBe("down");
+  });
+
+  it("measures how long the oldest queued email has waited", async () => {
+    vi.setSystemTime(new Date("2026-12-12T12:00:00Z"));
+    readiness.mockResolvedValue({ db: "up", latencyMs: 1 });
+    emailCounts.mockResolvedValue({
+      sent: 0,
+      failed: 0,
+      oldestOverdueAt: new Date("2026-12-12T11:30:00Z"),
+    });
+    expect((await getSystemStatus()).components.email).toBe("degraded");
+  });
+
+  it("keeps payments operational when card payment is off", async () => {
+    readiness.mockResolvedValue({ db: "up", latencyMs: 1 });
+    cardOn.mockReturnValue(false);
+    paymentCounts.mockResolvedValue({ attempts: 10, sessionFailures: 10, anomalies: 3 });
+    expect((await getSystemStatus()).components.payments).toBe("operational");
+  });
+
+  it("marks email and payments down when the database is down, without querying it", async () => {
+    readiness.mockResolvedValue({ db: "down", latencyMs: 1 });
+    const s = await getSystemStatus();
+    expect(s.components.email).toBe("down");
+    expect(s.components.payments).toBe("down");
+    expect(emailCounts).not.toHaveBeenCalled();
+    expect(paymentCounts).not.toHaveBeenCalled();
+  });
+
+  it("says degraded, not down, when the counts fail while the probe passed, and leaks no text", async () => {
+    readiness.mockResolvedValue({ db: "up", latencyMs: 1 });
+    emailCounts.mockRejectedValue(new Error("relation email_outbox: password=hunter2"));
+    paymentCounts.mockRejectedValue(new Error("boom"));
+    const s = await getSystemStatus();
+    expect(s.components.email).toBe("degraded");
+    expect(s.components.payments).toBe("degraded");
+    expect(JSON.stringify(s)).not.toContain("hunter2");
   });
 });

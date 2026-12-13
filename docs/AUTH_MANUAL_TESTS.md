@@ -360,3 +360,22 @@ Items marked **[real Paymob]** need `docs/PAYMOB_SANDBOX.md`.
     **[can wait for the pre-launch pass]**
 11. **[real Paymob]** The first real sandbox payment (docs/PAYMOB_SANDBOX.md) end to end, including a declined card and Pay now.
     **[required now]** (it is the point of this milestone)
+
+## 28. The status page (M7b, ADR 0038)
+
+Use `npm run dev` (or a production build). Nothing here needs a real Brevo or Paymob key.
+
+1. Open `/en/status` and `/ar/status`: five rows, each with an icon and a word, "All systems operational" at the top, and a
+   "Last checked at ... (Cairo time)" line. Arabic is right to left. **[required now]**
+2. Click the footer dot on any page: it opens the status page. **[required now]**
+3. Open `http://localhost:3000/api/status` in the browser: exactly `overall`, `components` (five names) and `checkedAt`; no
+   host, version, error text or address. **[required now]**
+4. Stop PostgreSQL, wait about a minute, reload the status page: Store data, Email and Payments say Down and the banner says
+   "Service disruption". Start it again, wait about a minute: everything recovers. **[required now]**
+5. With the dev tools network tab open on the status page: one `/api/status` request from the board on load and one more
+   after about a minute (the footer dot adds its own, every five minutes), none while the tab is hidden. **[required now]**
+6. Stop the dev server and reload an open status page after a minute: "Status unavailable" with "Try again". **[can wait for
+   the pre-launch pass]**
+7. Phone width 320 and landscape, light and dark, Arabic: no sideways scroll, rows readable. **[can wait for the pre-launch pass]**
+8. Screen reader: the banner change is announced once, politely. **[can wait for the pre-launch pass]**
+9. Arabic wording of the page (machine-written, listed in docs/I18N_REVIEW.md). **[can wait for the pre-launch pass]**

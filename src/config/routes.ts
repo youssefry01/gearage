@@ -82,6 +82,7 @@ const REAL_PAGES: ReadonlySet<RouteKey> = new Set<RouteKey>([
   "verifyEmail",
   "forgotPassword",
   "resetPassword",
+  "status",
 ]);
 
 /** Routes without a real page yet. Add a key to REAL_PAGES when its page ships. */

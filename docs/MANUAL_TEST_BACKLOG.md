@@ -48,3 +48,10 @@ orders, permissions or data deletion is never deferred. Tick an item when it has
 - [ ] Arabic wording of the card pages, right to left (step 8).
 - [ ] Card pages at 320px, phone landscape, light and dark, 44px targets (step 9).
 - [ ] Screen reader on the payment-return page (step 10).
+
+## From M7b (docs/AUTH_MANUAL_TESTS.md section 28)
+
+- [ ] "Status unavailable" and Try again with the server stopped (step 6).
+- [ ] Status page at 320px, phone landscape, light and dark, Arabic (step 7).
+- [ ] Screen reader on the status banner (step 8).
+- [ ] Arabic wording of the status page (step 9).

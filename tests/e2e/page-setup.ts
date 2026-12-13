@@ -13,6 +13,7 @@ import {
   FILLED_CHECKOUT_PAGE,
   ORDER_DETAIL_PAGE,
   SIGNED_IN_PAGES,
+  STATUS_PAGE,
   VERIFY_PAGE,
 } from "./viewports";
 
@@ -113,6 +114,12 @@ export async function waitForPageContent(page: Page, path: string): Promise<void
   if (path === MOCK_GATEWAY_PAGE) {
     await expect(page.getByTestId("mock-gateway")).toBeVisible();
     await expect(page.getByTestId("mock-amount")).toBeVisible();
+    return;
+  }
+  if (path === STATUS_PAGE) {
+    // The shell is static; the board is drawn after a client fetch. Measuring the skeleton would test nothing.
+    await expect(page.getByTestId("status-board")).toHaveAttribute("data-view", "ready");
+    await expect(page.getByTestId("status-row")).toHaveCount(5);
     return;
   }
   if (path === FILLED_CHECKOUT_PAGE) {

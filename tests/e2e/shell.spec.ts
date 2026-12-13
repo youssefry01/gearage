@@ -6,7 +6,13 @@ const SECRET_FREE_STATUS = (overall: string, database = overall) => ({
   ok: true,
   data: {
     overall,
-    components: { website: "operational", api: "operational", database },
+    components: {
+      website: "operational",
+      api: "operational",
+      database,
+      email: "operational",
+      payments: "operational",
+    },
     checkedAt: "2026-10-11T10:00:00.000Z",
   },
 });
@@ -325,6 +331,8 @@ test.describe("footer", () => {
     expect(Object.keys(body.data["components"] as object).sort()).toEqual([
       "api",
       "database",
+      "email",
+      "payments",
       "website",
     ]);
     expect(["operational", "degraded", "down"]).toContain(body.data["overall"]);

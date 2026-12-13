@@ -142,6 +142,45 @@
     "down": "Service disruption",
     "unavailable": "Status unavailable"
   },
+  "StatusPage": {
+    "title": "System status",
+    "intro": "How our services are running right now. This page refreshes by itself about once a minute.",
+    "metaDescription": "The current state of the website, checkout, email and payments.",
+    "checkedAt": "Last checked at {time} (Cairo time)",
+    "loading": "Checking status…",
+    "unavailable": "We couldn't load the status just now. Please try again in a minute.",
+    "retry": "Try again",
+    "noscript": "Turn on JavaScript to see the live status.",
+    "listLabel": "Services",
+    "note": "Only the current state is shown. If something looks wrong for you, try again in a few minutes.",
+    "states": {
+      "operational": "Operational",
+      "degraded": "Degraded",
+      "down": "Down"
+    },
+    "components": {
+      "website": {
+        "name": "Website",
+        "description": "Browsing the store and its pages"
+      },
+      "api": {
+        "name": "Ordering and search",
+        "description": "Cart, search and account actions"
+      },
+      "database": {
+        "name": "Store data",
+        "description": "Products, accounts and orders"
+      },
+      "email": {
+        "name": "Email",
+        "description": "Order and account emails"
+      },
+      "payments": {
+        "name": "Payments",
+        "description": "Placing orders and paying by card"
+      }
+    }
+  },
   "Cookies": {
     "title": "Your privacy choices",
     "body": "We use essential cookies and storage to run the store (language, theme, cart). With your permission we also use analytics to improve it. Read our <link>cookie policy</link>.",

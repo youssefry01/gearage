@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-1459 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
+1482 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 The owner plans one native-review pass once more copy exists.
 
@@ -134,6 +134,29 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Status.degraded | Some systems are degraded | بعض الأنظمة تعمل بأداء منخفض |
 | messages: Status.down | Service disruption | انقطاع في الخدمة |
 | messages: Status.unavailable | Status unavailable | الحالة غير متاحة |
+| messages: StatusPage.title | System status | حالة النظام |
+| messages: StatusPage.intro | How our services are running right now. This page refreshes by itself about once a minute. | كيف تعمل خدماتنا الآن. تتحدّث هذه الصفحة تلقائيًا مرة كل دقيقة تقريبًا. |
+| messages: StatusPage.metaDescription | The current state of the website, checkout, email and payments. | الحالة الحالية للموقع وإتمام الطلب والبريد الإلكتروني والمدفوعات. |
+| messages: StatusPage.checkedAt | Last checked at {time} (Cairo time) | آخر فحص الساعة {time} (بتوقيت القاهرة) |
+| messages: StatusPage.loading | Checking status… | جارٍ فحص الحالة… |
+| messages: StatusPage.unavailable | We couldn't load the status just now. Please try again in a minute. | تعذّر تحميل الحالة الآن. يُرجى المحاولة بعد دقيقة. |
+| messages: StatusPage.retry | Try again | حاول مرة أخرى |
+| messages: StatusPage.noscript | Turn on JavaScript to see the live status. | فعّل JavaScript لعرض الحالة المباشرة. |
+| messages: StatusPage.listLabel | Services | الخدمات |
+| messages: StatusPage.note | Only the current state is shown. If something looks wrong for you, try again in a few minutes. | تُعرض الحالة الحالية فقط. إذا بدا لك أن هناك مشكلة، حاول مرة أخرى بعد بضع دقائق. |
+| messages: StatusPage.states.operational | Operational | تعمل |
+| messages: StatusPage.states.degraded | Degraded | أداء متراجع |
+| messages: StatusPage.states.down | Down | متوقفة |
+| messages: StatusPage.components.website.name | Website | الموقع |
+| messages: StatusPage.components.website.description | Browsing the store and its pages | تصفّح المتجر وصفحاته |
+| messages: StatusPage.components.api.name | Ordering and search | الطلب والبحث |
+| messages: StatusPage.components.api.description | Cart, search and account actions | السلة والبحث وإجراءات الحساب |
+| messages: StatusPage.components.database.name | Store data | بيانات المتجر |
+| messages: StatusPage.components.database.description | Products, accounts and orders | المنتجات والحسابات والطلبات |
+| messages: StatusPage.components.email.name | Email | البريد الإلكتروني |
+| messages: StatusPage.components.email.description | Order and account emails | رسائل الطلبات والحساب |
+| messages: StatusPage.components.payments.name | Payments | المدفوعات |
+| messages: StatusPage.components.payments.description | Placing orders and paying by card | إتمام الطلبات والدفع بالبطاقة |
 | messages: Cookies.title | Your privacy choices | خياراتك للخصوصية |
 | messages: Cookies.body | We use essential cookies and storage to run the store (language, theme, cart). With your permission we also use analytics to improve it. Read our <link>cookie policy</link>. | نستخدم ملفات ارتباط وتخزينًا أساسيًا لتشغيل المتجر (اللغة والمظهر والسلة). وبموافقتك نستخدم أيضًا التحليلات لتحسينه. اقرأ <link>سياسة ملفات الارتباط</link>. |
 | messages: Cookies.acceptAll | Accept all | قبول الكل |

@@ -58,6 +58,8 @@ export const ORDER_DETAIL_PAGE = "/account/orders/matrix-order";
 export const CARD_ORDER_DETAIL_PAGE = "/account/orders/matrix-card-order";
 export const PAYMENT_RETURN_PAGE = "/checkout/payment-return/matrix-card-order";
 export const MOCK_GATEWAY_PAGE = "/checkout/mock-gateway/matrix-card-payment";
+/** The public status page (M7b). Its board is drawn after a client fetch of `/api/status`. */
+export const STATUS_PAGE = "/status";
 export const SIGNED_IN_PAGES = [
   "/account",
   "/account/profile",
@@ -116,6 +118,8 @@ export const PAGES = [
   MOCK_GATEWAY_PAGE,
   // Checkout (M6b-2a): signed in, one saved address, two purchasable lines.
   FILLED_CHECKOUT_PAGE,
+  // The status page (M7b): a static shell whose board fills after a client fetch (waitForPageContent waits for it).
+  STATUS_PAGE,
   // Email change (M5b-2a): the public cancel page opened from the notice, with a token-shaped fragment.
   "/email-change/cancel#token=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
   // The undo link after a completed change (ADR 0027): the public revert page.
