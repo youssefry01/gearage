@@ -63,6 +63,19 @@ export const useCartNotice = create<{
 let merging: Promise<void> | null = null;
 
 /**
+ * Whether the guest-cart merge of THIS sign-in has finished (it also counts as finished when there was nothing to merge
+ * or the merge failed, which leaves the browser's list for the next page load). A signed-in person's priced cart and
+ * badge count are not fetched before that: a request sent while the merge was still running came back with the
+ * pre-merge (empty) cart, and the invalidation that followed the merge landed on that in-flight request without
+ * starting a new one, so the page kept showing an empty cart until a reload (found in M8a-1b; it also reproduced on
+ * M8a-1). Guests never wait.
+ */
+const useMergeSettled = create<{ settled: boolean; set: (settled: boolean) => void }>((set) => ({
+  settled: false,
+  set: (settled) => set({ settled }),
+}));
+
+/**
  * Merges the browser's cart into the account's as soon as the header learns a session exists (larger quantity per
  * product, capped by stock and 10; the server does the work and is safe to call twice). The browser's list is emptied
  * only after the server says it merged; on any failure it stays, and the next page load tries again.
@@ -70,8 +83,13 @@ let merging: Promise<void> | null = null;
 function CartSync() {
   const status = useAccountStateStore((s) => s.status);
   const queryClient = useQueryClient();
+  const setSettled = useMergeSettled((s) => s.set);
   useEffect(() => {
-    if (status !== "signed-in" || merging) return;
+    if (status !== "signed-in") {
+      setSettled(false); // the next sign-in merges again, and its cart waits for that
+      return;
+    }
+    if (merging) return;
     merging = (async () => {
       await Promise.resolve(useCartStore.persist.rehydrate());
       const lines = guestLines(useCartStore.getState());
@@ -89,8 +107,9 @@ function CartSync() {
       .catch(() => undefined)
       .finally(() => {
         merging = null;
+        setSettled(true);
       });
-  }, [status, queryClient]);
+  }, [status, queryClient, setSettled]);
   return null;
 }
 
@@ -136,6 +155,7 @@ export function useCartView(hydrated: boolean, governorateOverride?: string | nu
   const setPromoNotice = usePromoNotice((s) => s.set);
   const prune = useCartStore((s) => s.prune);
   const signedIn = status === "signed-in";
+  const mergeSettled = useMergeSettled((s) => s.settled);
   const linesParam = signedIn ? "" : serializeLines(guestLines({ lines, seen }));
 
   useEffect(() => {
@@ -144,7 +164,7 @@ export function useCartView(hydrated: boolean, governorateOverride?: string | nu
 
   const query = useQuery({
     queryKey: cartKeys.view(signedIn ? "user" : "guest", linesParam, gov, promo),
-    enabled: hydrated && status !== "unknown",
+    enabled: hydrated && status !== "unknown" && (!signedIn || mergeSettled),
     placeholderData: keepPreviousData,
     queryFn: ({ signal }) => {
       const params = new URLSearchParams();
@@ -186,9 +206,10 @@ export function useCartView(hydrated: boolean, governorateOverride?: string | nu
 export function useCartBadgeCount(): number {
   const status = useAccountStateStore((s) => s.status);
   const local = useCartStore((s) => selectCartCount(s));
+  const mergeSettled = useMergeSettled((s) => s.settled);
   const { data } = useQuery({
     queryKey: cartKeys.count,
-    enabled: status === "signed-in",
+    enabled: status === "signed-in" && mergeSettled,
     queryFn: ({ signal }) => fetchJson<{ units: number | null }>("/api/cart/count", signal),
   });
   if (status === "signed-in") return data?.units ?? local;

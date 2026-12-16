@@ -10,8 +10,6 @@ import { restockForE2E } from "./restock";
 
 const KEYBOARD_SLUG = "redragon-k552-kumara-mechanical-gaming-keyboard-tkl";
 const BUNDLE_SLUG = "budget-gaming-pc-ryzen-5-5600-rtx-4060";
-/** A part of the budget bundle that is often scarce on a long-lived development database. */
-const BUNDLE_COMPONENT_SLUGS = ["asus-dual-geforce-rtx-4060-oc-edition-8gb"] as const;
 
 /**
  * Runs once, after the web server is up and before any test.
@@ -106,7 +104,10 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
   // One placed order (a bundle and a part), so the order list and the order page have something real to show in the
   // matrices (M6b-2b). Stock first: a long-lived development database runs out of keyboards after enough runs.
   await restockForE2E(KEYBOARD_SLUG);
-  await restockForE2E(BUNDLE_COMPONENT_SLUGS[0]);
+  // The bundle itself: tops up EVERY part (board, CPU, case, PSU, RAM, SSD, GPU). Each run buys one bundle and the seed
+  // keeps only a handful of some parts, so restocking just the GPU left the bundle unavailable after a few runs and
+  // the checkout button disabled (found in M8a-1b).
+  await restockForE2E(BUNDLE_SLUG);
   await page.goto("/en/cart");
   await setStoredCart(
     page,
