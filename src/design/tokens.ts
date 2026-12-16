@@ -129,6 +129,8 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { fg: "primary", bg: "background", kind: "ui", use: "primary button vs page" },
   { fg: "ring", bg: "background", kind: "ui", use: "focus ring vs page" },
   { fg: "ring", bg: "card", kind: "ui", use: "focus ring vs card" },
+  { fg: "link", bg: "card", kind: "ui", use: "rating stars on cards (link tone)" },
+  { fg: "link", bg: "background", kind: "ui", use: "rating stars in filter rows (link tone)" },
   { fg: "input", bg: "background", kind: "ui", use: "form control border vs page" },
   { fg: "input", bg: "card", kind: "ui", use: "form control border vs card" },
   { fg: "destructive", bg: "background", kind: "ui", use: "destructive button vs page" },

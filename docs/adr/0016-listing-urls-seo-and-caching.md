@@ -34,7 +34,7 @@ Only `filterable` definitions with a `facet` are honoured; ENUM values must be r
 
 ### Sorting
 
-`popular` (default; in-stock first, then views, then units sold), `best-selling`, `newest`, `price-asc`, `price-desc`, `discount`. Rating sort and filter wait for reviews (M8a). Every sort ends with the product id so pagination is stable. Bundle prices come from the `product_pricing` view, never `product.price`.
+`popular` (default; in-stock first, then views, then units sold), `best-selling`, `newest`, `price-asc`, `price-desc`, `discount`. `rating` ("Top rated", M8a-1b, see ADR 0040). Every sort ends with the product id so pagination is stable. Bundle prices come from the `product_pricing` view, never `product.price`.
 
 ### Caching
 
@@ -52,3 +52,9 @@ While the catalog is the illustrative seed, every listing shows a demo-catalog n
 ## Consequences
 
 Filters, URL grammar and policy are unit-tested without a browser; SQL is tested on real PostgreSQL. The `jsonb ->>` comparisons do not use the GIN index on `specs`; fine at this scale, revisit with thousands of products (the `@>` form is index-friendly).
+
+## Amendment (M8a-1b)
+
+One filter and one sort were added: `rating=4` ("4 stars and up", only the values in `RATING_FILTER_OPTIONS`) and `sort=rating`.
+Both fall under the existing index policy (filter or non-default sort: `noindex, follow`, self canonical, no hreflang, not in
+the sitemap). The sort control lists `sortsFor(filters)`, so "Most relevant" appears only on search pages. Details: ADR 0040.

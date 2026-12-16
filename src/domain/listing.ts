@@ -1,6 +1,7 @@
 import { SLUG_PATTERN } from "@/domain/catalog";
 import { cleanQueryInput, normalizeSearchText } from "@/domain/search-normalize";
 import { fromPounds } from "@/domain/money";
+import { RATING_FILTER_OPTIONS } from "@/domain/review";
 import type { SpecDef } from "@/domain/specs";
 
 /**
@@ -10,6 +11,7 @@ import type { SpecDef } from "@/domain/specs";
  * URL grammar (all optional; unknown or invalid parameters are ignored, never an error):
  *   brand=<slug>            repeatable      tag=<slug>              repeatable
  *   price_min / price_max   whole EGP       in_stock=1              sale=1
+ *   rating=<n>              "n stars and up", n from RATING_FILTER_OPTIONS (4 today)
  *   spec.<key>=<value>      repeatable, for CHECKBOX specs (ENUM / STRING / STRING_LIST)
  *   spec.<key>=<lo>..<hi>   either side optional, for RANGE specs
  *   spec.<key>=1            for TOGGLE specs
@@ -19,6 +21,7 @@ export const SORTS = [
   "relevance",
   "popular",
   "best-selling",
+  "rating",
   "newest",
   "price-asc",
   "price-desc",
@@ -63,6 +66,8 @@ export type ListingFilters = {
   priceMax?: number;
   inStock: boolean;
   onSale: boolean;
+  /** "N stars and up" (displayed average, see meetsMinRating). One of RATING_FILTER_OPTIONS. */
+  minRating?: number;
   /** Keyed by SpecDef.key. */
   specs: Record<string, SpecSelection>;
   sort: Sort;
@@ -92,6 +97,14 @@ function poundsParam(value: string | undefined): number | undefined {
   const pounds = Number(value);
   if (pounds > MAX_PRICE_POUNDS) return undefined;
   return fromPounds(pounds);
+}
+
+/** The rating threshold from a URL value: only the offered ones count (`rating=4`), anything else is dropped. */
+function ratingParam(value: string | undefined): number | undefined {
+  const n = value !== undefined && /^\d$/.test(value) ? Number(value) : undefined;
+  return n !== undefined && (RATING_FILTER_OPTIONS as readonly number[]).includes(n)
+    ? n
+    : undefined;
 }
 
 const NUMBER = /^-?\d+(\.\d+)?$/;
@@ -181,6 +194,7 @@ export function parseListingParams(
 
   // q and category belong to the search results page only; on a category page they are ignored like any unknown
   // parameter (a category page must never turn into a search page because of a query string).
+  const minRating = ratingParam(first(raw, "rating"));
   const q = options.search ? searchTerm(first(raw, "q")) : undefined;
   const category = options.search ? categoryParam(first(raw, "category")) : undefined;
   const sortRaw = first(raw, "sort");
@@ -202,6 +216,7 @@ export function parseListingParams(
     ...(priceMax === undefined ? {} : { priceMax }),
     inStock: first(raw, "in_stock") === "1",
     onSale: first(raw, "sale") === "1",
+    ...(minRating === undefined ? {} : { minRating }),
     specs,
     sort,
     page,
@@ -226,6 +241,7 @@ export function listingQuery(filters: ListingFilters, options: { page?: boolean 
   if (filters.priceMax !== undefined) p.set("price_max", String(filters.priceMax / POUND));
   if (filters.inStock) p.set("in_stock", "1");
   if (filters.onSale) p.set("sale", "1");
+  if (filters.minRating !== undefined) p.set("rating", String(filters.minRating));
   for (const key of Object.keys(filters.specs).sort()) {
     const s = filters.specs[key] as SpecSelection;
     if (s.values) for (const v of s.values) p.append(`spec.${key}`, v);
@@ -247,6 +263,7 @@ export function activeFilterCount(filters: ListingFilters): number {
     (filters.priceMin !== undefined || filters.priceMax !== undefined ? 1 : 0) +
     (filters.inStock ? 1 : 0) +
     (filters.onSale ? 1 : 0) +
+    (filters.minRating !== undefined ? 1 : 0) +
     Object.values(filters.specs).reduce((n, s) => n + (s.values ? s.values.length : 1), 0)
   );
 }
@@ -343,7 +360,7 @@ export function cardSavings(p: {
 /** One removable selection (a chip above the results). */
 export type Selection =
   | { type: "brand" | "tag"; value: string }
-  | { type: "price" | "in_stock" | "sale" | "category" }
+  | { type: "price" | "in_stock" | "sale" | "rating" | "category" }
   | { type: "spec"; key: string; value?: string };
 
 /** Filters with one selection removed. Any change of filters returns to page 1. */
@@ -368,6 +385,9 @@ export function withoutSelection(f: ListingFilters, s: Selection): ListingFilter
       break;
     case "sale":
       next.onSale = false;
+      break;
+    case "rating":
+      delete next.minRating;
       break;
     case "spec": {
       const current = f.specs[s.key];

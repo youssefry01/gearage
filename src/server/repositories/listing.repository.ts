@@ -1,5 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
 import { type ListingFilters, type Sort, listingFacets } from "@/domain/listing";
+import { RATING_FILTER_OPTIONS, RATING_SORT_PRIOR } from "@/domain/review";
 import type { SpecDef } from "@/domain/specs";
 import { getDb } from "@/server/db";
 import { VISIBLE_PRODUCT } from "./visibility";
@@ -27,6 +28,9 @@ export type ListingRow = {
   imageAltAr: string | null;
   /** Bundles only; 0 otherwise. */
   componentCount: number;
+  /** Published reviews and the sum of their ratings (trigger-kept counters on the product). */
+  reviewCount: number;
+  ratingSum: number;
 };
 
 /** Counts of products per option, each computed with every OTHER filter applied (disjunctive faceting). */
@@ -38,6 +42,8 @@ export type FacetCounts = {
   price: { min: number; max: number } | null;
   inStock: number;
   onSale: number;
+  /** Products with at least N stars (displayed average), by N, each with every OTHER filter applied. */
+  ratings: Record<number, number>;
   specs: Record<
     string,
     { counts: Record<string, number> } | { min: number; max: number } | { count: number }
@@ -106,12 +112,26 @@ const SAVINGS_BASE = Prisma.sql`(CASE WHEN p."type" = 'BUNDLE' THEN pr."listTota
 
 const IN_STOCK = Prisma.sql`(av."available" IS NULL OR av."available" > 0)`;
 
+/**
+ * "N stars and up": the displayed average (one decimal, half up) is at least N. SQL twin of `meetsMinRating` in
+ * domain/review (20 * sum >= (20 * N - 1) * count, integers only); a DB test compares them on every count and sum.
+ */
+const ratedAtLeast = (min: number): Prisma.Sql =>
+  Prisma.sql`(p."reviewCount" > 0 AND 20 * p."ratingSum" >= ${20 * min - 1}::int * p."reviewCount")`;
+
+/**
+ * "Top rated": the average pulled towards a prior so one 5-star review does not beat 4.8 over 200 reviews. SQL twin
+ * of `ratingSortScore`; unrated products (count 0) sort after every rated one.
+ */
+const RATING_SCORE = Prisma.sql`((p."ratingSum" + ${RATING_SORT_PRIOR.weight * RATING_SORT_PRIOR.mean}::int)::numeric / (p."reviewCount" + ${RATING_SORT_PRIOR.weight}::int))`;
+
 const ORDER_BY: Record<Sort, Prisma.Sql> = {
   // Only reachable without a search term, where parsing never produces it; the safe fallback is "popular".
   relevance: Prisma.sql`(av."available" IS NOT NULL AND av."available" <= 0), p."viewCount" DESC, p."unitsSold" DESC, p."id"`,
   // In-stock first, then what shoppers look at, then what sells.
   popular: Prisma.sql`(av."available" IS NOT NULL AND av."available" <= 0), p."viewCount" DESC, p."unitsSold" DESC, p."id"`,
   "best-selling": Prisma.sql`p."unitsSold" DESC, p."viewCount" DESC, p."id"`,
+  rating: Prisma.sql`(p."reviewCount" = 0), ${RATING_SCORE} DESC, p."reviewCount" DESC, p."viewCount" DESC, p."id"`,
   newest: Prisma.sql`p."createdAt" DESC, p."id"`,
   "price-asc": Prisma.sql`pr."effectivePrice" ASC, p."id"`,
   "price-desc": Prisma.sql`pr."effectivePrice" DESC, p."id"`,
@@ -144,7 +164,7 @@ function orderBy(q: ListingQuery): Prisma.Sql {
 
 const likePrefix = (path: string): string => `${path.replace(/[\\%_]/g, "\\$&")}/%`;
 
-type FacetId = "brand" | "tag" | "price" | "in_stock" | "sale" | `spec:${string}`;
+type FacetId = "brand" | "tag" | "price" | "in_stock" | "sale" | "rating" | `spec:${string}`;
 
 function specCondition(
   def: SpecDef,
@@ -190,6 +210,7 @@ function conditions(q: ListingQuery, skip?: FacetId): Prisma.Sql {
   }
   if (skip !== "in_stock" && f.inStock) c.push(IN_STOCK);
   if (skip !== "sale" && f.onSale) c.push(Prisma.sql`${SAVINGS} > 0`);
+  if (skip !== "rating" && f.minRating !== undefined) c.push(ratedAtLeast(f.minRating));
   const defs = new Map(listingFacets(q.specDefs).map((d) => [d.key, d]));
   for (const [key, sel] of Object.entries(f.specs)) {
     const def = defs.get(key);
@@ -237,6 +258,20 @@ function facetQuery(q: ListingQuery): Prisma.Sql {
       cols(Prisma.sql`'sale'`, nul, Prisma.sql`COUNT(*) FILTER (WHERE ${SAVINGS} > 0)`, nul, nul),
       from(q),
       conditions(q, "sale"),
+    ),
+    // One count per offered threshold, as the same UNION ALL (still three statements per request).
+    ...RATING_FILTER_OPTIONS.map((min) =>
+      part(
+        cols(
+          Prisma.sql`'rating'`,
+          Prisma.sql`${String(min)}`,
+          Prisma.sql`COUNT(*) FILTER (WHERE ${ratedAtLeast(min)})`,
+          nul,
+          nul,
+        ),
+        from(q),
+        conditions(q, "rating"),
+      ),
     ),
   ];
 
@@ -324,6 +359,7 @@ function foldFacets(rows: readonly FacetRow[], defs: readonly SpecDef[]): FacetC
     price: null,
     inStock: 0,
     onSale: 0,
+    ratings: {},
     specs: {},
   };
   const kinds = new Map(defs.map((d) => [d.key, d.facet]));
@@ -336,6 +372,7 @@ function foldFacets(rows: readonly FacetRow[], defs: readonly SpecDef[]): FacetC
         out.price = { min: Number(r.lo), max: Number(r.hi) };
     } else if (r.g === "in_stock") out.inStock = r.n;
     else if (r.g === "sale") out.onSale = r.n;
+    else if (r.g === "rating" && r.k) out.ratings[Number(r.k)] = r.n;
     else if (r.g.startsWith("spec:")) {
       const key = r.g.slice(5);
       const kind = kinds.get(key);
@@ -366,7 +403,8 @@ export async function queryListing(q: ListingQuery, db: Db = getDb()): Promise<L
            p."compareAtPrice", av."available"::int AS "available", p."lowStockThreshold",
            img."storageKey" AS "imageKey", img."altEn" AS "imageAltEn", img."altAr" AS "imageAltAr",
            (CASE WHEN p."type" = 'BUNDLE'
-              THEN (SELECT COUNT(*)::int FROM "bundle_item" bi WHERE bi."bundleId" = p."id") ELSE 0 END) AS "componentCount"
+              THEN (SELECT COUNT(*)::int FROM "bundle_item" bi WHERE bi."bundleId" = p."id") ELSE 0 END) AS "componentCount",
+           p."reviewCount", p."ratingSum"
     ${from(q)}
     LEFT JOIN LATERAL (
       SELECT i."storageKey", i."altEn", i."altAr" FROM "product_image" i

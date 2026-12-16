@@ -200,6 +200,7 @@
     "sort": {
       "popular": "Most popular",
       "best-selling": "Best selling",
+      "rating": "Top rated",
       "newest": "Newest",
       "price-asc": "Price: low to high",
       "price-desc": "Price: high to low",
@@ -236,6 +237,8 @@
     "availability": "Availability",
     "inStock": "In stock only",
     "onSale": "On sale",
+    "rating": "Customer rating",
+    "ratingUp": "{stars, plural, one {# star and up} other {# stars and up}}",
     "rangeFrom": "From",
     "rangeTo": "To",
     "rangeBetween": "Available range: {min} to {max}",
@@ -252,7 +255,8 @@
     "inStock": "In stock",
     "lowStock": "Only {count} left",
     "outOfStock": "Out of stock",
-    "noImage": "No image available"
+    "noImage": "No image available",
+    "ratingLabel": "Rated {rating} out of 5 from {count, plural, one {# review} other {# reviews}}"
   },
   "Pagination": {
     "label": "Pagination",

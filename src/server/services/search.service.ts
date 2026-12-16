@@ -147,6 +147,7 @@ const emptyResult = (): ListingResult => ({
     price: null,
     inStock: 0,
     onSale: 0,
+    ratings: {},
     specs: {},
   },
 });

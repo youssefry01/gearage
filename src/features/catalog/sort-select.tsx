@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
-import { type ListingFilters, SORTS, type Sort, listingQuery, withSort } from "@/domain/listing";
+import { type ListingFilters, type Sort, listingQuery, sortsFor, withSort } from "@/domain/listing";
 import { usePathname, useRouter } from "@/i18n/navigation";
 
 /** Native <select>: fully accessible and keyboard friendly everywhere. Changing it returns to page 1. */
@@ -27,7 +27,7 @@ export function SortSelect({ filters }: { filters: ListingFilters }) {
         }}
         className="rounded-control border-input bg-background text-foreground min-h-11 min-w-0 border px-3"
       >
-        {SORTS.map((s) => (
+        {sortsFor(filters).map((s) => (
           <option key={s} value={s}>
             {t(`sort.${s}`)}
           </option>

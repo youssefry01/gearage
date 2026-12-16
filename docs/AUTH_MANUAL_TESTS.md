@@ -408,3 +408,27 @@ sign-up code comes from the dev outbox as usual. Use a product that has no revie
    least 44px, bars readable. **[can wait for the pre-launch pass]**
 10. Screen reader on the star group ("N stars, k of 5"), the helpful toggle and the status line. **[can wait for the
     pre-launch pass]**
+
+## 30. Rating in listings and search (M8a-1b, ADR 0040)
+
+Use the seeded catalog and the sample reviews that the e2e global setup writes (budget bundle, RTX 5080), or write a
+review or two yourself (section 29). Nothing here needs a real Brevo or Paymob key.
+
+1. Open `/en/c/pc-bundles`: a rated card shows stars, an average and a count in brackets, on one line under its title; an
+   unrated card shows no rating line. Cards in `/en/c/components/cpus` (no reviews) show none. **[required now]**
+2. In the sidebar tick "4 stars and up": the URL becomes `?rating=4`, only products that show 4.0 or more remain, a chip
+   "4 stars and up" appears; the chip removes it. Page source: `noindex, follow`, canonical to the filtered URL, no
+   `hreflang`. **[required now]**
+3. Sort by "Top rated" on `/en/c/components/graphics-cards`: rated products come first, unrated last; the URL has
+   `sort=rating` and is `noindex`. On a category page the sort list has no "Most relevant"; on `/en/search?q=rtx` it does,
+   first. **[required now]**
+4. On a phone width the Filters drawer has the same checkbox and "Show results" applies it. **[can wait for the
+   pre-launch pass]**
+5. Sign in with a guest cart in the browser (add something while signed out, then sign in and open the cart): the cart
+   shows the items without a reload. **[required now]**
+6. Arabic: `/ar/c/pc-bundles?rating=4`: chip, checkbox label and sort option read correctly (plural "4 نجوم فأكثر"),
+   digits in the rating line are Arabic-Indic, layout right to left. **[can wait for the pre-launch pass]**
+7. Cards at 320px, phone landscape, light and dark, English and Arabic: the rating line fits (wraps, never sideways
+   scroll), stars readable. **[can wait for the pre-launch pass]**
+8. Screen reader on a rated card: one sentence ("Rated 4.5 out of 5 from 2 reviews"), no repeated figures. **[can wait for
+   the pre-launch pass]**

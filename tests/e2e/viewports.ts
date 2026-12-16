@@ -87,6 +87,9 @@ export const PAGES = [
   "/c/components/graphics-cards",
   "/c/components/graphics-cards?in_stock=1&sort=price-asc",
   "/c/pc-bundles",
+  // Rating in listings (M8a-1b): the "4 stars and up" filter with its chip, and the rating sort (rated cards first).
+  "/c/pc-bundles?rating=4",
+  "/c/components/graphics-cards?sort=rating",
   "/c/components/cpus?brand=nvidia",
   // Product pages: a part (low stock, showcase with video) and a bundle (parts table, compatibility badge).
   "/p/nvidia-geforce-rtx-5080-founders-edition-16gb",

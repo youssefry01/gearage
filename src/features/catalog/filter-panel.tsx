@@ -11,6 +11,8 @@ import {
   parseListingParams,
 } from "@/domain/listing";
 import { formatPrice, fromPounds } from "@/domain/money";
+import { RATING_FILTER_OPTIONS } from "@/domain/review";
+import { Stars } from "@/features/reviews/stars";
 import type { SpecDef } from "@/domain/specs";
 import type { Locale } from "@/i18n/locales";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -38,6 +40,7 @@ export type FilterPanelData = {
   priceBounds: { min: number; max: number } | null;
   inStockCount: number;
   onSaleCount: number;
+  ratingCounts: Readonly<Record<number, number>>;
 };
 
 const categoryLink =
@@ -86,7 +89,7 @@ function Checkbox({
 }: {
   name: string;
   value: string;
-  label: string;
+  label: ReactNode;
   count?: number;
   checked: boolean;
   id: string;
@@ -272,6 +275,34 @@ export function FilterPanel({
           ) : null}
         </ul>
       </Group>
+
+      {RATING_FILTER_OPTIONS.some(
+        (min) => (data.ratingCounts[min] ?? 0) > 0 || filters.minRating === min,
+      ) ? (
+        <Group title={t("rating")} defaultOpen>
+          <ul>
+            {RATING_FILTER_OPTIONS.filter(
+              (min) => (data.ratingCounts[min] ?? 0) > 0 || filters.minRating === min,
+            ).map((min) => (
+              <li key={min}>
+                <Checkbox
+                  id={id("rating", min)}
+                  name="rating"
+                  value={String(min)}
+                  label={
+                    <span className="flex flex-wrap items-center gap-2">
+                      <Stars value={min} tone="link" />
+                      <span>{t("ratingUp", { stars: min })}</span>
+                    </span>
+                  }
+                  count={data.ratingCounts[min] ?? 0}
+                  checked={filters.minRating === min}
+                />
+              </li>
+            ))}
+          </ul>
+        </Group>
+      ) : null}
 
       {data.priceBounds || filters.priceMin !== undefined || filters.priceMax !== undefined ? (
         <Group title={t("price")} defaultOpen>

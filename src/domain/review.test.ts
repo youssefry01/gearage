@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   aggregateRatingForJsonLd,
   averageRating,
+  averageTenths,
+  meetsMinRating,
+  ratingSortScore,
+  RATING_FILTER_OPTIONS,
   canVoteHelpful,
   detectReviewLanguage,
   distributionPercents,
@@ -120,5 +124,39 @@ describe("helpers", () => {
     expect(canVoteHelpful({ mine: true, status: "PUBLISHED" }, true)).toBe(false);
     expect(canVoteHelpful({ mine: false, status: "HIDDEN" }, true)).toBe(false);
     expect(canVoteHelpful({ mine: false, status: "PUBLISHED" }, false)).toBe(false);
+  });
+});
+
+describe("rating in listings (M8a-1b)", () => {
+  it("rounds the average half up in integers, so exact halves never go the wrong way", () => {
+    expect(averageTenths(20, 87)).toBe(44); // 4.35 -> 4.4
+    expect(averageTenths(20, 79)).toBe(40); // 3.95 -> 4.0
+    expect(averageTenths(20, 78)).toBe(39); // 3.90
+    expect(averageTenths(0, 0)).toBeNull();
+    expect(averageRating(20, 87)).toBe(4.4);
+  });
+
+  it("'4 stars and up' is exactly 'the displayed average is at least 4.0'", () => {
+    expect(meetsMinRating(20, 79, 4)).toBe(true); // shows 4.0
+    expect(meetsMinRating(20, 78, 4)).toBe(false); // shows 3.9
+    expect(meetsMinRating(1, 5, 4)).toBe(true);
+    expect(meetsMinRating(1, 3, 4)).toBe(false);
+    expect(meetsMinRating(0, 0, 4)).toBe(false);
+    // Every count and sum a product can have: the filter and the displayed number never disagree.
+    for (const min of RATING_FILTER_OPTIONS)
+      for (let count = 1; count <= 80; count++)
+        for (let sum = count; sum <= 5 * count; sum++)
+          expect(meetsMinRating(count, sum, min), `${sum}/${count}`).toBe(
+            (averageRating(count, sum) ?? 0) >= min,
+          );
+  });
+
+  it("scores for the sort: a long record beats a single 5-star review, unrated is not scored", () => {
+    const one = ratingSortScore(1, 5) ?? 0;
+    const many = ratingSortScore(200, 960) ?? 0; // 4.8 over 200
+    expect(many).toBeGreaterThan(one);
+    expect(ratingSortScore(0, 0)).toBeNull();
+    expect(ratingSortScore(10, 50) ?? 0).toBeGreaterThan(ratingSortScore(10, 45) ?? 0);
+    expect(RATING_FILTER_OPTIONS).toEqual([4]);
   });
 });

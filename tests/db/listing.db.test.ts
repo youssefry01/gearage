@@ -12,6 +12,7 @@ import {
   parseListingParams,
   specsMatch,
 } from "@/domain/listing";
+import { meetsMinRating } from "@/domain/review";
 import type { SpecDef } from "@/domain/specs";
 import {
   fetchActiveCategories,
@@ -55,6 +56,8 @@ function reference_(path: string | undefined, f: ListingFilters): RefProduct[] {
     if (f.priceMax !== undefined && row.effectivePrice > f.priceMax) return false;
     if (f.inStock && !(row.available === null || row.available > 0)) return false;
     if (f.onSale && cardSavings(row) === null) return false;
+    if (f.minRating !== undefined && !meetsMinRating(row.reviewCount, row.ratingSum, f.minRating))
+      return false;
     return specsMatch(specs, f.specs);
   });
 }
@@ -411,6 +414,7 @@ describe("listing: sorting and pagination", () => {
     for (const sort of [
       "popular",
       "best-selling",
+      "rating",
       "newest",
       "price-asc",
       "price-desc",

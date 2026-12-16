@@ -7,12 +7,20 @@ import { stockLevel } from "@/domain/stock";
 import type { Locale } from "@/i18n/locales";
 import { productHref } from "@/domain/catalog";
 import { Link } from "@/i18n/navigation";
+import { Stars } from "@/features/reviews/stars";
 import { CompareToggle } from "@/features/compare/compare-toggle";
 import { toCompareItem } from "@/features/compare/item";
 import type { ProductCardData } from "@/server/services/listing.service";
 
 /** Storefront URL of a product. The page itself ships in M3b; the shape is decided there (HANDOFF). */
 export { productHref };
+
+/** Western digits in English, Arabic-Indic in Arabic: the same formatting the product page's rating line uses. */
+const ratingNumber = (n: number, locale: Locale) =>
+  new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+  }).format(n);
 
 const IMAGE_SIZES =
   "(min-width: 1280px) 22vw, (min-width: 1024px) 24vw, (min-width: 768px) 30vw, 48vw";
@@ -95,6 +103,23 @@ export function ProductCard({
         {isBundle ? (
           <p className="text-small text-muted-foreground">
             {t("parts", { count: product.componentCount })}
+          </p>
+        ) : null}
+        {product.rating ? (
+          <p className="text-small flex items-center gap-2" data-testid="card-rating">
+            <span className="sr-only">
+              {t("ratingLabel", {
+                rating: ratingNumber(product.rating.average, locale),
+                count: product.rating.count,
+              })}
+            </span>
+            <span aria-hidden="true" className="flex items-center gap-2">
+              <Stars value={product.rating.average} tone="link" className="size-3.5" />
+              <span className="font-semibold">{ratingNumber(product.rating.average, locale)}</span>
+              <span className="text-muted-foreground">
+                ({ratingNumber(product.rating.count, locale)})
+              </span>
+            </span>
           </p>
         ) : null}
 

@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-1557 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
+1561 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 The owner plans one native-review pass once more copy exists.
 
@@ -172,6 +172,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Listing.sortLabel | Sort by | ترتيب حسب |
 | messages: Listing.sort.popular | Most popular | الأكثر رواجًا |
 | messages: Listing.sort.best-selling | Best selling | الأكثر مبيعًا |
+| messages: Listing.sort.rating | Top rated | الأعلى تقييمًا |
 | messages: Listing.sort.newest | Newest | الأحدث |
 | messages: Listing.sort.price-asc | Price: low to high | السعر: من الأقل إلى الأعلى |
 | messages: Listing.sort.price-desc | Price: high to low | السعر: من الأعلى إلى الأقل |
@@ -205,6 +206,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Filters.availability | Availability | التوفر |
 | messages: Filters.inStock | In stock only | المتوفر فقط |
 | messages: Filters.onSale | On sale | عليه خصم |
+| messages: Filters.rating | Customer rating | تقييم العملاء |
+| messages: Filters.ratingUp | {stars, plural, one {# star and up} other {# stars and up}} | {stars, plural, one {نجمة فأكثر} two {نجمتان فأكثر} few {# نجوم فأكثر} many {# نجمة فأكثر} other {# نجمة فأكثر}} |
 | messages: Filters.rangeFrom | From | من |
 | messages: Filters.rangeTo | To | إلى |
 | messages: Filters.rangeBetween | Available range: {min} to {max} | النطاق المتاح: من {min} إلى {max} |
@@ -220,6 +223,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: ProductCard.lowStock | Only {count} left | متبقي {count} فقط |
 | messages: ProductCard.outOfStock | Out of stock | غير متوفر |
 | messages: ProductCard.noImage | No image available | لا توجد صورة |
+| messages: ProductCard.ratingLabel | Rated {rating} out of 5 from {count, plural, one {# review} other {# reviews}} | تقييمه {rating} من 5 بناءً على {count, plural, zero {لا توجد تقييمات} one {تقييم واحد} two {تقييمين} few {# تقييمات} many {# تقييمًا} other {# تقييم}} |
 | messages: Pagination.label | Pagination | ترقيم الصفحات |
 | messages: Pagination.previous | Previous | السابق |
 | messages: Pagination.next | Next | التالي |

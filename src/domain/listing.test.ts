@@ -472,3 +472,51 @@ describe("search URL grammar (q, category, relevance)", () => {
     }
   });
 });
+
+describe("rating filter and sort (M8a-1b)", () => {
+  const parse = (raw: RawParams) => parseListingParams(raw, []);
+
+  it("reads rating=4 and drops every other value", () => {
+    expect(parse({ rating: "4" }).minRating).toBe(4);
+    for (const bad of ["3", "5", "0", "44", "4.5", "x", "", "-4", "4 "])
+      expect(parse({ rating: bad }), bad).not.toHaveProperty("minRating");
+  });
+
+  it("serializes in a fixed place and round-trips", () => {
+    const f = parse({ sale: "1", rating: "4", in_stock: "1" });
+    expect(listingQuery(f)).toBe("?in_stock=1&sale=1&rating=4");
+    expect(parse(Object.fromEntries(new URLSearchParams(listingQuery(f))))).toEqual(f);
+    expect(listingQuery(parse({ rating: "9" }))).toBe("");
+  });
+
+  it("counts as a filter, and its chip removes just it", () => {
+    const f = parse({ rating: "4", sale: "1", page: "3" });
+    expect(activeFilterCount(f)).toBe(2);
+    const next = withoutSelection(f, { type: "rating" });
+    expect(next).not.toHaveProperty("minRating");
+    expect(next.onSale).toBe(true);
+    expect(next.page).toBe(1);
+    expect(clearedFilters(f)).not.toHaveProperty("minRating");
+  });
+
+  it("offers the rating sort for category pages and searches alike", () => {
+    expect(sortsFor({})).toContain("rating");
+    expect(sortsFor({ q: "x" })).toContain("rating");
+    expect(parse({ sort: "rating" }).sort).toBe("rating");
+    expect(listingQuery(parse({ sort: "rating" }))).toBe("?sort=rating");
+    expect(parseListingParams({ q: "gpu", sort: "rating" }, [], { search: true }).sort).toBe(
+      "rating",
+    );
+  });
+
+  it("keeps rating pages out of the index (noindex, own canonical, no hreflang)", () => {
+    for (const raw of [{ rating: "4" }, { sort: "rating" }, { rating: "4", page: "2" }]) {
+      const seo = listingSeo(parse(raw));
+      expect(seo.indexable, JSON.stringify(raw)).toBe(false);
+      expect(seo.hreflang).toBe(false);
+      expect(seo.nofollowPagination).toBe(true);
+    }
+    expect(listingSeo(parse({ rating: "9", sort: "nope" })).indexable).toBe(true);
+    expect(searchSeo(parse({ rating: "4" })).indexable).toBe(false);
+  });
+});

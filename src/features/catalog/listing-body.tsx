@@ -49,6 +49,7 @@ export function ListingBody({
     priceBounds: view.priceBounds,
     inStockCount: view.inStockCount,
     onSaleCount: view.onSaleCount,
+    ratingCounts: view.ratingCounts,
   };
 
   return (

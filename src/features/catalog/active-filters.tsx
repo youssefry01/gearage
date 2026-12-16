@@ -46,6 +46,12 @@ export function ActiveFilters({
   if (filters.inStock)
     chips.push({ key: "in_stock", label: f("inStock"), selection: { type: "in_stock" } });
   if (filters.onSale) chips.push({ key: "sale", label: f("onSale"), selection: { type: "sale" } });
+  if (filters.minRating !== undefined)
+    chips.push({
+      key: "rating",
+      label: f("ratingUp", { stars: filters.minRating }),
+      selection: { type: "rating" },
+    });
   if (filters.priceMin !== undefined || filters.priceMax !== undefined) {
     const { priceMin: min, priceMax: max } = filters;
     chips.push({

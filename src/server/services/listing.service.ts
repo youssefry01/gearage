@@ -17,6 +17,7 @@ import {
 } from "@/server/repositories/listing.repository";
 import { publicImageUrl } from "@/server/storage/public-url";
 import { compareGroup } from "@/domain/compare";
+import { averageRating } from "@/domain/review";
 import {
   getSpecDefinitions,
   getSpecOwnerResolver,
@@ -42,6 +43,8 @@ export type ProductCardData = {
   lowStockThreshold: number;
   image: { url: string; alt: Bilingual } | null;
   componentCount: number;
+  /** The published reviews' average (one decimal) and how many there are; null when nobody has rated it. */
+  rating: { average: number; count: number } | null;
 };
 
 export function toCardData(row: ListingRow, owner: SpecOwnerResolver): ProductCardData {
@@ -73,7 +76,13 @@ export function toCardData(row: ListingRow, owner: SpecOwnerResolver): ProductCa
         }
       : null,
     componentCount: row.componentCount,
+    rating: cardRating(row.reviewCount, row.ratingSum),
   };
+}
+
+function cardRating(count: number, sum: number): ProductCardData["rating"] {
+  const average = averageRating(count, sum);
+  return average === null ? null : { average, count };
 }
 
 export type FacetOption = { value: string; label: Bilingual; count: number; selected: boolean };
@@ -103,6 +112,8 @@ export type ListingView = {
   priceBounds: { min: number; max: number } | null;
   inStockCount: number;
   onSaleCount: number;
+  /** Products with at least N stars, by N (the rating filter's counts). */
+  ratingCounts: Readonly<Record<number, number>>;
 };
 
 /** Options with a count (or already selected, so the user can always un-pick), most products first. */
@@ -192,6 +203,7 @@ export async function assembleListingView(
     priceBounds: result.facets.price,
     inStockCount: result.facets.inStock,
     onSaleCount: result.facets.onSale,
+    ratingCounts: result.facets.ratings,
   };
 }
 

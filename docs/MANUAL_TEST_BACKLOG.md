@@ -61,3 +61,10 @@ orders, permissions or data deletion is never deferred. Tick an item when it has
 - [ ] Arabic wording and right-to-left layout of the reviews block and My reviews (step 8).
 - [ ] Reviews block at 320px, phone landscape, light and dark, 44px targets (step 9).
 - [ ] Screen reader on the star group, the helpful toggle and the status line (step 10).
+
+## From M8a-1b (docs/AUTH_MANUAL_TESTS.md section 30)
+
+- [ ] The drawer's "4 stars and up" on a real phone (step 4).
+- [ ] Arabic wording, digits and right-to-left layout of the rating line, chip and sort (step 6).
+- [ ] Rating line on cards at 320px, phone landscape, light and dark, both languages (step 7).
+- [ ] Screen reader on a rated card (step 8).
