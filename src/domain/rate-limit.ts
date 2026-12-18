@@ -90,6 +90,9 @@ export const policies = {
   // index, the length CHECKs and the verified-email requirement bound what a script could do meanwhile.
   reviewWriteUser: policy("review.write.user", 20, 60 * 60, "open"),
   reviewVoteUser: policy("review.vote.user", 120, 60 * 60, "open"),
+  // Changing a notification choice (M8a-2a, ADR 0041): a person flips a switch a few times; each real change is one
+  // history row, so the budget is small. Fails OPEN like every non-auth policy; the trigger only records real changes.
+  consentWriteUser: policy("consent.write.user", 20, 60 * 60, "open"),
 } as const;
 
 export type LimitResult = {

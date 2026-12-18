@@ -326,6 +326,31 @@ export async function renderEmail<T extends EmailTemplate>(
       ];
       break;
     }
+    case "order-cancelled": {
+      const p = payload as EmailPayload<"order-cancelled">;
+      subject = fill(m.orderCancelled.subject, { number: p.number });
+      title = m.orderCancelled.heading;
+      blocks = [
+        heading(m.orderCancelled.heading),
+        paragraph(
+          fill(p.reason === "customer" ? m.orderCancelled.byYou : m.orderCancelled.unpaid, {
+            number: p.number,
+          }),
+        ),
+        paragraph(
+          p.reason === "unpaid"
+            ? m.orderCancelled.unpaidNote
+            : p.paymentMethod === "CARD"
+              ? m.orderCancelled.cardNote
+              : m.orderCancelled.codNote,
+        ),
+        button(m.orderCancelled.button, p.orderUrl),
+        muted(m.orderCancelled.fallback),
+        linkLine(p.orderUrl),
+        muted(m.orderCancelled.help),
+      ];
+      break;
+    }
     case "test": {
       subject = m.test.subject;
       title = m.test.heading;

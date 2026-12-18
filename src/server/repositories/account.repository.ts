@@ -145,3 +145,49 @@ export async function listSecurityEvents(
     take: limit,
   });
 }
+
+// --- Notification choices (M8a-2a, ADR 0041) -----------------------------------------------------------------------
+
+export async function readMarketingConsent(
+  userId: string,
+  db: Db = getDb(),
+): Promise<boolean | null> {
+  const row = await db.user.findUnique({
+    where: { id: userId },
+    select: { marketingConsent: true },
+  });
+  return row ? row.marketingConsent : null;
+}
+
+/**
+ * Sets the marketing consent. Writes ONLY when the value changes (`marketingConsent: { not: granted }`), so saving the
+ * same choice twice changes nothing and records nothing: the history row is written by a trigger on this very update.
+ * `marketingConsentAt` is "when consent was last granted" (a CHECK keeps it in step with the flag). True when it changed.
+ */
+export async function writeMarketingConsent(
+  userId: string,
+  granted: boolean,
+  now: Date,
+  db: Db = getDb(),
+): Promise<boolean> {
+  const result = await db.user.updateMany({
+    where: { id: userId, marketingConsent: { not: granted } },
+    data: { marketingConsent: granted, marketingConsentAt: granted ? now : null, updatedAt: now },
+  });
+  return result.count === 1;
+}
+
+export type ConsentRow = { granted: boolean; source: "REGISTER" | "ACCOUNT"; createdAt: Date };
+
+export async function listConsentEvents(
+  userId: string,
+  take: number,
+  db: Db = getDb(),
+): Promise<ConsentRow[]> {
+  return db.consentEvent.findMany({
+    where: { userId, kind: "MARKETING" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take,
+    select: { granted: true, source: true, createdAt: true },
+  });
+}

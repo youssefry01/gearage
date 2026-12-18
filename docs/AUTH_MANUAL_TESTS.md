@@ -432,3 +432,36 @@ review or two yourself (section 29). Nothing here needs a real Brevo or Paymob k
    scroll), stars readable. **[can wait for the pre-launch pass]**
 8. Screen reader on a rated card: one sentence ("Rated 4.5 out of 5 from 2 reviews"), no repeated figures. **[can wait for
    the pre-launch pass]**
+
+## 31. Notification choices and the cancellation email (M8a-2a, ADR 0041)
+
+Use the real Brevo key for steps 1 and 2 (`EMAIL_PROVIDER=brevo`), or the log transport and the `.emails` folder. Sign in as
+an account you can lose; place a COD order first (budget bundle or a keyboard).
+
+1. Open the order's page and press Cancel, then confirm. Within a minute an email "Your {brand} order N was cancelled"
+   arrives at the address you ordered with: it names the order, says "As you asked", says nothing was charged and the items
+   are back in stock, and its button opens that order page. Pressing Cancel again changes nothing and sends no second email.
+   **[required now]**
+2. Place a CARD order (mock gateway or Paymob sandbox) and do not pay it; cancel it from the order page. The email says the
+   payment was not received and to contact us if you paid; it does NOT say "nothing was charged". **[required now]**
+3. Open `/en/account/notifications`. Under "Emails we always send" two lines, no control. Under "Emails you can choose" one
+   checkbox, unchecked, and Save is disabled. "Your choices over time" has one row ("Stopped news and offers ... when you
+   created your account"). **[required now]**
+4. Tick the box: Save enables. Press Save: a green status line says you will get news and offers, Save disables again, a
+   new top row "Agreed to news and offers ... on this page" appears with today's date and Cairo time. Reload: still ticked.
+   **[required now]**
+5. Untick and Save: the status says you won't get them; a third row "Stopped ...". Press Save twice quickly or save an
+   unchanged form: no extra row. **[required now]**
+6. Consent is per account: sign in as a second account in another browser; its page shows its own single row. Signed out,
+   `/en/account/notifications` sends you to sign in. **[required now]**
+7. Register a new account with the "news and offers" box ticked: its first history row says "Agreed ... when you created
+   your account". **[required now]**
+8. Arabic: `/ar/account/notifications` is right to left, labels read correctly, times use Arabic-Indic digits.
+   **[can wait for the pre-launch pass]**
+9. 320px, phone landscape, light and dark, both languages: no sideways scroll, checkbox row and Save at least 44px, the
+   history rows wrap. **[can wait for the pre-launch pass]**
+10. Screen reader: the status line is announced after Save; the hint is read with the checkbox. **[can wait for the
+    pre-launch pass]**
+11. Status page: with the app running, open `/en/status` a few times. If the overall state ever shows "Down" while the
+    site works, copy the `status_not_operational` line from the server log (reason per row) into the chat.
+    **[required now]**

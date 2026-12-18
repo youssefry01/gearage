@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import { waitForEmail } from "./emails";
 import { expect, test } from "./fixtures";
 import {
   BUNDLE,
@@ -48,15 +49,11 @@ test.describe("order history", () => {
     page,
     baseURL,
   }) => {
-    const { number, orderId } = await placeOrderAsNewAccount(
-      page,
-      baseURL!,
-      uniqueEmail("history"),
-      [
-        { slug: KEYBOARD, quantity: 1 },
-        { slug: BUNDLE, quantity: 1 },
-      ],
-    );
+    const email = uniqueEmail("history");
+    const { number, orderId } = await placeOrderAsNewAccount(page, baseURL!, email, [
+      { slug: KEYBOARD, quantity: 1 },
+      { slug: BUNDLE, quantity: 1 },
+    ]);
     const confirmedTotal = (await page.getByTestId("order-total").innerText()).trim();
 
     // The confirmation page now links to the history.
@@ -106,6 +103,12 @@ test.describe("order history", () => {
     await expect(page.getByTestId("order-cancel-notice")).toHaveText("Your order was cancelled.");
     await expect(page.getByTestId("order-cancel-open")).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+    // The shopper is told by email (M8a-2a): the newest message is the cancellation, with the number and a link to the order.
+    const mail = await waitForEmail(email, 3); // verification code, order placed, order cancelled
+    expect(mail.subject).toContain(String(number));
+    expect(mail.subject).toMatch(/cancelled/i);
+    expect(mail.text).toContain("As you asked");
+    expect(mail.text).toContain(`/account/orders/${orderId}`);
     // The timeline stops at the cancellation instead of promising a delivery.
     await expect(page.getByTestId("order-timeline").locator("li")).toHaveCount(2);
     await expect(page.getByTestId("order-timeline").locator("li").last()).toHaveAttribute(

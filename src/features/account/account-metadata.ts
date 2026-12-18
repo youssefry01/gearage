@@ -13,6 +13,7 @@ export async function accountMetadata(
     | "addresses"
     | "orders"
     | "reviews"
+    | "notifications"
     | "orderDetail"
     | "email"
     | "cancelEmailChange"

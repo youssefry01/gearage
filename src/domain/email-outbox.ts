@@ -13,6 +13,7 @@ export const EMAIL_TEMPLATES = [
   "email-reverted",
   "email-revert-released",
   "order-placed",
+  "order-cancelled",
   "test",
 ] as const;
 export type EmailTemplate = (typeof EMAIL_TEMPLATES)[number];
@@ -35,6 +36,7 @@ export const EMAIL_CATEGORIES = {
   "email-reverted": "transactional",
   "email-revert-released": "transactional",
   "order-placed": "transactional",
+  "order-cancelled": "transactional",
   test: "transactional",
 } as const satisfies Record<EmailTemplate, "transactional" | "marketing">;
 
@@ -140,6 +142,15 @@ export const emailPayloads = {
     etaMinDays: z.number().int().min(0).max(60),
     etaMaxDays: z.number().int().min(0).max(60),
   }),
+  // An order was closed without being fulfilled (M8a-2a, ADR 0041). `customer`: the shopper cancelled it. `unpaid`: a card
+  // order whose payment window ran out. Built from the order's own snapshot inside the closing transaction; no money
+  // figure, no address: nothing was taken, and the page behind the link says the rest.
+  "order-cancelled": z.object({
+    number: z.number().int().min(1),
+    orderUrl: httpUrl,
+    reason: z.enum(["customer", "unpaid"]),
+    paymentMethod: z.enum(["COD", "CARD"]),
+  }),
   test: z.object({}),
 } as const satisfies Record<EmailTemplate, z.ZodType>;
 
@@ -155,7 +166,7 @@ export function outboxExpiry(template: EmailTemplate, payload: unknown, now: Dat
     template === "email-reverted" ||
     template === "email-revert-released"
       ? 24 * 60
-      : template === "order-placed"
+      : template === "order-placed" || template === "order-cancelled"
         ? 48 * 60
         : template === "test" || template === "account-exists" || template === "email-change-taken"
           ? 60

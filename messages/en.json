@@ -643,6 +643,18 @@
       "intro": "The owner of a {brand} account restored an earlier email address, so this address is no longer used for that account.",
       "ignore": "No action is needed."
     },
+    "orderCancelled": {
+      "subject": "Your {brand} order {number} was cancelled",
+      "heading": "Your order was cancelled",
+      "byYou": "As you asked, order {number} has been cancelled.",
+      "unpaid": "Order {number} was cancelled because its card payment was not completed in time.",
+      "codNote": "Nothing was charged and the items are back in stock.",
+      "cardNote": "We had not received a payment for this order. If you paid in the last few minutes, contact us and quote your order number.",
+      "unpaidNote": "We had not received a payment for this order. If you did pay, contact us and quote your order number. Otherwise you can place a new order whenever you like.",
+      "button": "View your order",
+      "fallback": "If the button doesn't work, copy this link into your browser:",
+      "help": "If this isn't what you expected, contact us and quote your order number."
+    },
     "orderPlaced": {
       "subject": "Your {brand} order {number} is placed",
       "heading": "Your order is placed",
@@ -811,7 +823,8 @@
       "profile": "Profile",
       "security": "Security",
       "addresses": "Addresses",
-      "reviews": "Reviews"
+      "reviews": "Reviews",
+      "notifications": "Notifications"
     },
     "orders": {
       "title": "My orders",
@@ -1081,6 +1094,28 @@
       "posted": "Posted {date}",
       "pageOf": "Page {page} of {pages}",
       "metaDescription": "Reviews you wrote on {brand} products."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "metaDescription": "Choose which emails you get from us.",
+      "intro": "Choose which emails you get from us.",
+      "alwaysHeading": "Emails we always send",
+      "alwaysBody": "These are part of running your account and your orders, so they can't be switched off.",
+      "alwaysOrders": "Order confirmations and updates about your orders",
+      "alwaysSecurity": "Sign-in codes, password and email changes, and security notices",
+      "optionalHeading": "Emails you can choose",
+      "marketingLabel": "Send me news and offers by email",
+      "marketingHint": "Off unless you turn it on. You can change your mind here at any time.",
+      "submit": "Save",
+      "submitting": "Saving…",
+      "savedOn": "Saved. You'll get news and offers by email.",
+      "savedOff": "Saved. You won't get news and offers by email.",
+      "historyHeading": "Your choices over time",
+      "historyIntro": "Each time this choice changed, with the date and where it was made.",
+      "historyGranted": "Agreed to news and offers",
+      "historyWithdrawn": "Stopped news and offers",
+      "sourceRegister": "when you created your account",
+      "sourceAccount": "on this page"
     }
   },
   "Checkout": {

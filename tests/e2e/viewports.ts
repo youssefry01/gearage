@@ -62,6 +62,8 @@ export const MOCK_GATEWAY_PAGE = "/checkout/mock-gateway/matrix-card-payment";
 export const STATUS_PAGE = "/status";
 /** The reviews the matrix account wrote (M8a-1); the list or the empty note, depending on whether the local database could be seeded. */
 export const MY_REVIEWS_PAGE = "/account/reviews";
+/** The notification choices (M8a-2a): two cards and the consent history (the matrix account has its registration row). */
+export const NOTIFICATIONS_PAGE = "/account/notifications";
 export const SIGNED_IN_PAGES = [
   "/account",
   "/account/profile",
@@ -70,6 +72,7 @@ export const SIGNED_IN_PAGES = [
   "/account/email",
   "/account/orders",
   MY_REVIEWS_PAGE,
+  NOTIFICATIONS_PAGE,
   ORDER_DETAIL_PAGE,
   CARD_ORDER_DETAIL_PAGE,
   PAYMENT_RETURN_PAGE,
@@ -120,6 +123,8 @@ export const PAGES = [
   ORDER_DETAIL_PAGE,
   // My reviews (M8a-1): the matrix account's own review of the bundle (or the empty note without a seeded database).
   MY_REVIEWS_PAGE,
+  // Notifications (M8a-2a): always-sent list, the one choice, its history.
+  NOTIFICATIONS_PAGE,
   // Card payment (M7a-2): the order waiting for payment, where the shopper returns to, and the stand-in gateway page.
   CARD_ORDER_DETAIL_PAGE,
   PAYMENT_RETURN_PAGE,

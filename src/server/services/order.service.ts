@@ -418,10 +418,11 @@ export async function cancelOrderByCustomer(
 ): Promise<CancelResult> {
   await enforceLimit(policies.orderCancelUser, userId);
   const now = clock(deps);
-  return getDb().$transaction(async (tx) => {
+  const result = await getDb().$transaction(async (tx) => {
     const order = await repo.lockOrderOfUser(tx, orderId, userId);
     if (!order) throw new AppError("NOT_FOUND", "Order not found");
-    if (order.status === "CANCELLED") return { status: "already_cancelled" } as const;
+    if (order.status === "CANCELLED")
+      return { status: "already_cancelled", emailId: null } as const;
     if (
       !customerCanCancel(order.status, order.paymentStatus) ||
       !canTransition(order.status, "CANCELLED")
@@ -429,10 +430,13 @@ export async function cancelOrderByCustomer(
       throw new AppError("CONFLICT", "This order can no longer be cancelled", {
         details: { issue: "not_cancellable" },
       });
-    await closeOrder(tx, order, now, { by: "customer", actorId: userId });
+    const emailId = await closeOrder(tx, order, now, { by: "customer", actorId: userId });
     logger.info("order_cancelled", { orderId, by: "customer" });
-    return { status: "cancelled" } as const;
+    return { status: "cancelled", emailId } as const;
   }, TX_OPTIONS);
+  // Best effort after the commit; the outbox job retries anything this misses.
+  if (result.status === "cancelled" && result.emailId) dispatchAfterResponse([result.emailId]);
+  return { status: result.status };
 }
 
 /**
@@ -445,7 +449,7 @@ async function closeOrder(
   order: repo.LockedOrder,
   now: Date,
   how: { by: "customer" | "system"; actorId: string | null; note?: string },
-): Promise<void> {
+): Promise<string | null> {
   const unpaidCard = order.paymentMethod === "CARD" && order.paymentStatus === "AWAITING";
   await giveBackStockAndPromo(tx, order.id, now, { stockTaken: !unpaidCard });
   if (unpaidCard) await paymentRepo.expireOpenAttempts(tx, order.id, null, now);
@@ -460,6 +464,37 @@ async function closeOrder(
       note: how.note ?? how.by,
     },
     now,
+  );
+  return queueCancellationNotice(tx, order.id, how.by === "customer" ? "customer" : "unpaid", now);
+}
+
+/**
+ * The "order cancelled" email (M8a-2a, ADR 0041), queued in the SAME transaction that closes the order, so it exists if and
+ * only if the cancellation committed. It goes to the address the order was placed with, in the order's language, and
+ * carries only the number, the reason and the link: no money figure and no address.
+ */
+async function queueCancellationNotice(
+  tx: Parameters<typeof releasePromo>[0],
+  orderId: string,
+  reason: "customer" | "unpaid",
+  now: Date,
+): Promise<string | null> {
+  const o = await repo.findOrderById(orderId, tx);
+  if (!o) return null;
+  const locale = o.locale === "ar" ? "ar" : "en";
+  return enqueueEmail(
+    {
+      template: "order-cancelled",
+      to: o.customerEmail,
+      locale,
+      payload: {
+        number: o.number,
+        orderUrl: `${getEnv().APP_URL.replace(/\/+$/, "")}/${locale}/account/orders/${o.id}`,
+        reason,
+        paymentMethod: o.paymentMethod,
+      },
+    },
+    { db: tx, now },
   );
 }
 
@@ -500,11 +535,16 @@ export async function expireUnpaidCardOrders(deps: Deps = {}, limit = 100): Prom
         const order = await repo.lockOrderById(tx, id);
         // Re-checked under the lock: a payment may have landed, or the shopper cancelled, since the list was read.
         if (!order || order.status !== "PENDING" || order.paymentStatus !== "AWAITING")
-          return false;
-        await closeOrder(tx, order, now, { by: "system", actorId: null, note: "payment_expired" });
-        return true;
+          return { closed: false, emailId: null } as const;
+        const emailId = await closeOrder(tx, order, now, {
+          by: "system",
+          actorId: null,
+          note: "payment_expired",
+        });
+        return { closed: true, emailId } as const;
       }, TX_OPTIONS);
-      if (done) {
+      if (done.emailId) dispatchAfterResponse([done.emailId]);
+      if (done.closed) {
         closed += 1;
         logger.info("order_closed_unpaid", { orderId: id });
       }

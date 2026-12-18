@@ -68,3 +68,9 @@ orders, permissions or data deletion is never deferred. Tick an item when it has
 - [ ] Arabic wording, digits and right-to-left layout of the rating line, chip and sort (step 6).
 - [ ] Rating line on cards at 320px, phone landscape, light and dark, both languages (step 7).
 - [ ] Screen reader on a rated card (step 8).
+
+## From M8a-2a (section 31 of AUTH_MANUAL_TESTS.md)
+
+- Step 8: Arabic notifications page, digits and direction.
+- Step 9: notifications page at 320px, phone landscape, light and dark, both languages.
+- Step 10: screen reader on the status line and the checkbox hint.

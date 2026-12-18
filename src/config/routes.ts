@@ -39,6 +39,8 @@ export const accountRoutes = {
   addresses: "/account/addresses",
   /** The reviews the person wrote (M8a-1); `?page=N` for the numbered pages. */
   reviews: "/account/reviews",
+  /** Which emails the person gets (M8a-2a): marketing consent on or off, and its history. */
+  notifications: "/account/notifications",
   /** The order list (M6b-2b); `?page=N` for the numbered pages. */
   orders: "/account/orders",
   /** One order, addressed by its uuid and only ever shown to its owner. */

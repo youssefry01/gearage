@@ -528,6 +528,34 @@ describe("cancelling an order", () => {
     expect(await db().promoRedemption.count({ where: { releasedAt: null } })).toBe(1);
   });
 
+  it("queues one cancellation email in the same transaction, to the order's address and language, once", async () => {
+    const p = await makeProduct({ onHand: 5, price: 1_000_00 });
+    const s = await shopper([{ id: p.id, qty: 1 }]);
+    const placed = await place(s, { locale: "ar" });
+    const before = await db().emailOutbox.count({ where: { template: "order-cancelled" } });
+    expect(before).toBe(0);
+    await orders.cancelOrderByCustomer(s.user.id, placed.orderId, { now: () => NOW });
+    const rows = await db().emailOutbox.findMany({ where: { template: "order-cancelled" } });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ toEmail: s.user.email, locale: "ar", status: "PENDING" });
+    expect(rows[0]?.payload).toMatchObject({ reason: "customer", paymentMethod: "COD" });
+    expect(JSON.stringify(rows[0]?.payload)).toContain(`/ar/account/orders/${placed.orderId}`);
+    // A second cancel is a no-op: no second email.
+    await orders.cancelOrderByCustomer(s.user.id, placed.orderId);
+    expect(await db().emailOutbox.count({ where: { template: "order-cancelled" } })).toBe(1);
+  });
+
+  it("queues no cancellation email when the cancel is refused or the order is not the caller's", async () => {
+    const p = await makeProduct({ onHand: 5 });
+    const s = await shopper([{ id: p.id, qty: 1 }]);
+    const placed = await place(s);
+    const stranger = await makeUser();
+    await orders.cancelOrderByCustomer(stranger.id, placed.orderId).catch(() => undefined);
+    await db().order.update({ where: { id: placed.orderId }, data: { status: "CONFIRMED" } });
+    await orders.cancelOrderByCustomer(s.user.id, placed.orderId).catch(() => undefined);
+    expect(await db().emailOutbox.count({ where: { template: "order-cancelled" } })).toBe(0);
+  });
+
   it("is NOT_FOUND for another person's order and for an unknown id (nothing is learned)", async () => {
     const p = await makeProduct({ onHand: 5 });
     const mine = await shopper([{ id: p.id, qty: 1 }]);

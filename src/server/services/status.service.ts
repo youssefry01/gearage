@@ -27,15 +27,26 @@ export function resetStatusCacheForTests(): void {
   inflight = null;
 }
 
-async function probeDatabase(): Promise<ComponentState> {
+/** Why a component is not operational, for the SERVER log only (never sent to a visitor). Counts and codes, no content. */
+type Reasons = Partial<Record<"database" | "email" | "payments", string>>;
+
+async function probeDatabase(reasons: Reasons): Promise<ComponentState> {
   const timeout = new Promise<"timeout">((resolve) =>
     setTimeout(() => resolve("timeout"), PROBE_TIMEOUT_MS).unref?.(),
   );
   try {
     const result = await Promise.race([checkReadiness(), timeout]);
-    if (result === "timeout") return "down";
-    return stateFromProbe({ up: result.db === "up", latencyMs: result.latencyMs });
+    if (result === "timeout") {
+      reasons.database = `probe timeout after ${PROBE_TIMEOUT_MS} ms`;
+      return "down";
+    }
+    const state = stateFromProbe({ up: result.db === "up", latencyMs: result.latencyMs });
+    if (state !== "operational")
+      reasons.database =
+        result.db === "up" ? `slow probe ${result.latencyMs} ms` : "probe reported down";
+    return state;
   } catch {
+    reasons.database = "probe threw";
     return "down";
   }
 }
@@ -58,30 +69,41 @@ function withTimeout<T>(work: Promise<T>): Promise<T> {
 async function deriveFromRecords(
   database: ComponentState,
   now: Date,
+  reasons: Reasons,
 ): Promise<{ email: ComponentState; payments: ComponentState }> {
-  if (database === "down") return { email: "down", payments: "down" };
+  if (database === "down") {
+    reasons.email = reasons.payments = "database down, records unreadable";
+    return { email: "down", payments: "down" };
+  }
   const since = new Date(now.getTime() - SIGNAL_WINDOW_MINUTES * 60_000);
   const overdueBefore = new Date(now.getTime() - EMAIL_OVERDUE_DEGRADED_MIN * 60_000);
   const startedBefore = new Date(now.getTime() - PAYMENT_START_GRACE_SECONDS * 1000);
   const [email, payments] = await Promise.all([
     withTimeout(readEmailCounts(since, overdueBefore))
-      .then((c): ComponentState =>
-        emailState({
-          sent: c.sent,
-          failed: c.failed,
-          oldestOverdueMinutes: c.oldestOverdueAt
-            ? Math.floor((now.getTime() - c.oldestOverdueAt.getTime()) / 60_000)
-            : null,
-        }),
-      )
+      .then((c): ComponentState => {
+        const oldestOverdueMinutes = c.oldestOverdueAt
+          ? Math.floor((now.getTime() - c.oldestOverdueAt.getTime()) / 60_000)
+          : null;
+        const state = emailState({ sent: c.sent, failed: c.failed, oldestOverdueMinutes });
+        if (state !== "operational")
+          reasons.email = `sent ${c.sent}, failed or expired ${c.failed}, oldest overdue ${oldestOverdueMinutes ?? "none"} min`;
+        return state;
+      })
       .catch((): ComponentState => {
         logger.warn("status_signal_failed", { component: "email" });
+        reasons.email = "count query failed or timed out";
         return "degraded";
       }),
     withTimeout(readPaymentCounts(since, startedBefore))
-      .then((c): ComponentState => paymentsState({ configured: cardPaymentsEnabled(), ...c }))
+      .then((c): ComponentState => {
+        const state = paymentsState({ configured: cardPaymentsEnabled(), ...c });
+        if (state !== "operational")
+          reasons.payments = `attempts ${c.attempts}, without a gateway session ${c.sessionFailures}, anomalies ${c.anomalies}`;
+        return state;
+      })
       .catch((): ComponentState => {
         logger.warn("status_signal_failed", { component: "payments" });
+        reasons.payments = "count query failed or timed out";
         return "degraded";
       }),
   ]);
@@ -89,8 +111,9 @@ async function deriveFromRecords(
 }
 
 async function compute(): Promise<SystemStatus> {
-  const database = await probeDatabase();
-  const derived = await deriveFromRecords(database, new Date());
+  const reasons: Reasons = {};
+  const database = await probeDatabase(reasons);
+  const derived = await deriveFromRecords(database, new Date(), reasons);
   const components = {
     // If this code is running, the website and API are serving requests.
     website: "operational",
@@ -103,6 +126,13 @@ async function compute(): Promise<SystemStatus> {
     components,
     checkedAt: new Date().toISOString(),
   };
+  if (value.overall !== "operational")
+    logger.warn("status_not_operational", {
+      overall: value.overall,
+      components,
+      reasons,
+      cachedForMs: STATUS_TTL_MS,
+    });
   cache = { value, expiresAt: Date.now() + STATUS_TTL_MS };
   return value;
 }

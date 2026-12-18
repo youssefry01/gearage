@@ -621,6 +621,10 @@ describe("the expiry sweep", () => {
     const sweepAt = at(PAYMENT_WINDOW_SECONDS + PAYMENT_GRACE_SECONDS + 1);
     expect(await orders.expireUnpaidCardOrders({ now: sweepAt })).toBe(1);
     expect(await orders.expireUnpaidCardOrders({ now: sweepAt })).toBe(0);
+    // The sweep tells the shopper (reason "unpaid"), once, and only for the order it closed.
+    const notices = await db().emailOutbox.findMany({ where: { template: "order-cancelled" } });
+    expect(notices).toHaveLength(1);
+    expect(notices[0]?.payload).toMatchObject({ reason: "unpaid", paymentMethod: "CARD" });
 
     expect(await orderOf(staleOrder.orderId)).toMatchObject({
       status: "CANCELLED",

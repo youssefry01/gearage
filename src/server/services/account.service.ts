@@ -1,6 +1,7 @@
 import { routes } from "@/config/routes";
 import { SECURITY_EVENTS_SHOWN, SESSIONS_SHOWN, type ProfileData } from "@/domain/account";
 import { parseDateOfBirth } from "@/domain/auth";
+import { CONSENT_HISTORY_LIMIT, type NotificationSettings } from "@/domain/notifications";
 import { normalizePassword } from "@/domain/password";
 import { policies } from "@/domain/rate-limit";
 import type { Gender, SecurityEventType } from "@/generated/prisma/client";
@@ -242,4 +243,42 @@ export async function revokeOtherSessions(
     return removed;
   });
   return { status: "revoked", count };
+}
+
+// --- Notification choices (M8a-2a, ADR 0041) -----------------------------------------------------------------------
+
+export async function getNotificationSettings(userId: string): Promise<NotificationSettings> {
+  const [marketing, events] = await Promise.all([
+    repo.readMarketingConsent(userId),
+    repo.listConsentEvents(userId, CONSENT_HISTORY_LIMIT),
+  ]);
+  if (marketing === null) throw new AppError("NOT_FOUND", "Account not found");
+  return {
+    marketing,
+    history: events.map((e) => ({
+      granted: e.granted,
+      source: e.source === "REGISTER" ? "register" : "account",
+      at: e.createdAt,
+    })),
+  };
+}
+
+/**
+ * Gives or withdraws the person's consent to marketing email. Only the signed-in account's own flag is ever written (the
+ * id comes from the session). Idempotent: the same choice twice changes nothing and adds no history row.
+ */
+export async function setMarketingConsent(
+  userId: string,
+  granted: boolean,
+  deps: Deps = {},
+): Promise<{ status: "saved"; marketing: boolean; changed: boolean }> {
+  await enforceLimit(policies.consentWriteUser, userId);
+  const changed = await repo.writeMarketingConsent(userId, granted, clock(deps));
+  if (!changed) {
+    // Either nothing to change, or the account is gone: tell the two apart without a second write.
+    if ((await repo.readMarketingConsent(userId)) === null)
+      throw new AppError("NOT_FOUND", "Account not found");
+  }
+  logger.info("marketing_consent_set", { granted, changed });
+  return { status: "saved", marketing: granted, changed };
 }

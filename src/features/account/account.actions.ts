@@ -5,6 +5,7 @@ import { z } from "zod";
 import { changePasswordSchema, profileSchema, sessionIdSchema } from "@/domain/account";
 import { confirmEmailChangeSchema, requestEmailChangeSchema } from "@/domain/email-change";
 import { deviceFromUserAgent } from "@/domain/device";
+import { marketingChoiceSchema } from "@/domain/notifications";
 import { policies } from "@/domain/rate-limit";
 import { locales } from "@/i18n/locales";
 import { authedAction } from "@/server/actions/client";
@@ -91,3 +92,12 @@ export const discardEmailChangeAction = authedAction
   .metadata({ policy: policies.authSession.name })
   .inputSchema(z.object({}))
   .action(async ({ ctx }) => emailChange.discardEmailChange(ctx.session.user.id));
+
+// --- Notification choices (M8a-2a, ADR 0041) -----------------------------------------------------------------------
+
+export const setMarketingConsentAction = authedAction
+  .metadata({ policy: policies.authSession.name })
+  .inputSchema(marketingChoiceSchema)
+  .action(async ({ parsedInput, ctx }) =>
+    account.setMarketingConsent(ctx.session.user.id, parsedInput.marketing),
+  );

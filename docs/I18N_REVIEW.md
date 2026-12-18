@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-1561 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
+1592 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 The owner plans one native-review pass once more copy exists.
 
@@ -568,6 +568,16 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Email.emailRevertReleased.heading | This address is no longer used for the account | لم يعد هذا العنوان مستخدمًا للحساب |
 | messages: Email.emailRevertReleased.intro | The owner of a {brand} account restored an earlier email address, so this address is no longer used for that account. | استعاد صاحب حساب في {brand} بريدًا إلكترونيًا سابقًا، لذلك لم يعد هذا العنوان مستخدمًا لذلك الحساب. |
 | messages: Email.emailRevertReleased.ignore | No action is needed. | لا يلزم أي إجراء. |
+| messages: Email.orderCancelled.subject | Your {brand} order {number} was cancelled | تم إلغاء طلبك رقم {number} من {brand} |
+| messages: Email.orderCancelled.heading | Your order was cancelled | تم إلغاء طلبك |
+| messages: Email.orderCancelled.byYou | As you asked, order {number} has been cancelled. | بناءً على طلبك، تم إلغاء الطلب رقم {number}. |
+| messages: Email.orderCancelled.unpaid | Order {number} was cancelled because its card payment was not completed in time. | تم إلغاء الطلب رقم {number} لأن الدفع بالبطاقة لم يكتمل في الوقت المحدد. |
+| messages: Email.orderCancelled.codNote | Nothing was charged and the items are back in stock. | لم يتم خصم أي مبلغ، وعادت المنتجات إلى المخزون. |
+| messages: Email.orderCancelled.cardNote | We had not received a payment for this order. If you paid in the last few minutes, contact us and quote your order number. | لم نستلم أي دفعة مقابل هذا الطلب. إذا دفعت خلال الدقائق الماضية، تواصل معنا واذكر رقم طلبك. |
+| messages: Email.orderCancelled.unpaidNote | We had not received a payment for this order. If you did pay, contact us and quote your order number. Otherwise you can place a new order whenever you like. | لم نستلم أي دفعة مقابل هذا الطلب. إذا كنت قد دفعت، تواصل معنا واذكر رقم طلبك. وإلا يمكنك تقديم طلب جديد في أي وقت. |
+| messages: Email.orderCancelled.button | View your order | عرض طلبك |
+| messages: Email.orderCancelled.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك: |
+| messages: Email.orderCancelled.help | If this isn't what you expected, contact us and quote your order number. | إذا لم يكن هذا ما توقعته، تواصل معنا واذكر رقم طلبك. |
 | messages: Email.orderPlaced.subject | Your {brand} order {number} is placed | تم استلام طلبك رقم {number} من {brand} |
 | messages: Email.orderPlaced.heading | Your order is placed | تم استلام طلبك |
 | messages: Email.orderPlaced.intro | Thank you for ordering from {brand}. Your order number is {number}. | شكرًا لطلبك من {brand}. رقم طلبك {number}. |
@@ -712,6 +722,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.nav.security | Security | الأمان |
 | messages: Account.nav.addresses | Addresses | العناوين |
 | messages: Account.nav.reviews | Reviews | تقييماتي |
+| messages: Account.nav.notifications | Notifications | الإشعارات |
 | messages: Account.orders.title | My orders | طلباتي |
 | messages: Account.orders.metaDescription | See your orders and where each one is. | اطّلع على طلباتك وعلى مكان كل طلب. |
 | messages: Account.orders.intro | Everything you've ordered, newest first. | كل ما طلبته، من الأحدث إلى الأقدم. |
@@ -943,6 +954,26 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.reviews.posted | Posted {date} | نُشر في {date} |
 | messages: Account.reviews.pageOf | Page {page} of {pages} | الصفحة {page} من {pages} |
 | messages: Account.reviews.metaDescription | Reviews you wrote on {brand} products. | التقييمات التي كتبتها على منتجات {brand}. |
+| messages: Account.notifications.title | Notifications | الإشعارات |
+| messages: Account.notifications.metaDescription | Choose which emails you get from us. | اختر رسائل البريد الإلكتروني التي تصلك منا. |
+| messages: Account.notifications.intro | Choose which emails you get from us. | اختر رسائل البريد الإلكتروني التي تصلك منا. |
+| messages: Account.notifications.alwaysHeading | Emails we always send | رسائل نرسلها دائمًا |
+| messages: Account.notifications.alwaysBody | These are part of running your account and your orders, so they can't be switched off. | هذه الرسائل جزء من تشغيل حسابك وطلباتك، لذلك لا يمكن إيقافها. |
+| messages: Account.notifications.alwaysOrders | Order confirmations and updates about your orders | تأكيدات الطلبات والتحديثات المتعلقة بطلباتك |
+| messages: Account.notifications.alwaysSecurity | Sign-in codes, password and email changes, and security notices | رموز تسجيل الدخول وتغييرات كلمة المرور والبريد الإلكتروني وإشعارات الأمان |
+| messages: Account.notifications.optionalHeading | Emails you can choose | رسائل يمكنك اختيارها |
+| messages: Account.notifications.marketingLabel | Send me news and offers by email | أرسلوا لي الأخبار والعروض بالبريد الإلكتروني |
+| messages: Account.notifications.marketingHint | Off unless you turn it on. You can change your mind here at any time. | متوقفة ما لم تفعّلها. يمكنك تغيير رأيك هنا في أي وقت. |
+| messages: Account.notifications.submit | Save | حفظ |
+| messages: Account.notifications.submitting | Saving… | جارٍ الحفظ… |
+| messages: Account.notifications.savedOn | Saved. You'll get news and offers by email. | تم الحفظ. ستصلك الأخبار والعروض بالبريد الإلكتروني. |
+| messages: Account.notifications.savedOff | Saved. You won't get news and offers by email. | تم الحفظ. لن تصلك الأخبار والعروض بالبريد الإلكتروني. |
+| messages: Account.notifications.historyHeading | Your choices over time | اختياراتك عبر الوقت |
+| messages: Account.notifications.historyIntro | Each time this choice changed, with the date and where it was made. | في كل مرة تغيّر فيها هذا الاختيار، مع التاريخ ومكان اتخاذه. |
+| messages: Account.notifications.historyGranted | Agreed to news and offers | وافقت على الأخبار والعروض |
+| messages: Account.notifications.historyWithdrawn | Stopped news and offers | أوقفت الأخبار والعروض |
+| messages: Account.notifications.sourceRegister | when you created your account | عند إنشاء حسابك |
+| messages: Account.notifications.sourceAccount | on this page | في هذه الصفحة |
 | messages: Checkout.title | Checkout | إتمام الطلب |
 | messages: Checkout.metaDescription | Review your order and place it. Pay in cash on delivery or by card. | راجع طلبك ثم أتمّه. ادفع نقداً عند الاستلام أو بالبطاقة. |
 | messages: Checkout.loading | Loading your order… | جارٍ تحميل طلبك… |

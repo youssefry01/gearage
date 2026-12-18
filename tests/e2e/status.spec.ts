@@ -1,4 +1,5 @@
 import { expect, test } from "./fixtures";
+import { explainStatus } from "./status-diagnostics";
 
 type States = Record<"website" | "api" | "database" | "email" | "payments", string>;
 const UP: States = {
@@ -50,7 +51,10 @@ for (const locale of ["en", "ar"] as const) {
         await rows.evaluateAll((els) => els.map((e) => e.getAttribute("data-component"))),
       ).toEqual(["website", "api", "database", "email", "payments"]);
       // A fresh seeded database has no failures, so every service is operational and every row says so in words.
-      await expect(page.getByTestId("status-overall")).toHaveAttribute("data-state", "operational");
+      // The assertion itself is unchanged. When it fails, the message names every row and the data behind email and
+      // payments, so a "down" says which service and why (HANDOFF issue 216).
+      const overall = await page.getByTestId("status-overall").getAttribute("data-state");
+      expect(overall, await explainStatus(page)).toBe("operational");
       await expect(page.getByTestId("status-row-label")).toHaveText(
         Array<string>(5).fill(TEXT[locale].rows.operational),
       );
