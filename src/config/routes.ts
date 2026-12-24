@@ -39,6 +39,8 @@ export const accountRoutes = {
   addresses: "/account/addresses",
   /** The reviews the person wrote (M8a-1); `?page=N` for the numbered pages. */
   reviews: "/account/reviews",
+  /** The saved products (M8a-2b); `?page=N` for the numbered pages. `/wishlist` (the header icon) leads here. */
+  wishlist: "/account/wishlist",
   /** Which emails the person gets (M8a-2a): marketing consent on or off, and its history. */
   notifications: "/account/notifications",
   /** The order list (M6b-2b); `?page=N` for the numbered pages. */
@@ -87,6 +89,7 @@ const REAL_PAGES: ReadonlySet<RouteKey> = new Set<RouteKey>([
   "forgotPassword",
   "resetPassword",
   "status",
+  "wishlist",
 ]);
 
 /** Routes without a real page yet. Add a key to REAL_PAGES when its page ships. */

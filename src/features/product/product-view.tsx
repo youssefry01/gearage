@@ -7,6 +7,8 @@ import { formatPrice } from "@/domain/money";
 import { DemoNotice } from "@/features/catalog/demo-notice";
 import { ProductGrid } from "@/features/catalog/product-card";
 import { CompareToggle } from "@/features/compare/compare-toggle";
+import { StockAlertButton } from "@/features/wishlist/stock-alert-button";
+import { WishlistButton } from "@/features/wishlist/wishlist-button";
 import { toCompareItem } from "@/features/compare/item";
 import { RecentlyViewed } from "@/features/recently-viewed/recently-viewed";
 import { RecordView } from "@/features/recently-viewed/record-view";
@@ -150,6 +152,8 @@ export function ProductView({
               lowStockThreshold={product.lowStockThreshold}
             />
             <AddToCart productId={product.id} available={product.available} price={product.price} />
+            {product.available === 0 ? <StockAlertButton productId={product.id} /> : null}
+            <WishlistButton productId={product.id} title={title} variant="full" />
             {compareItem ? <CompareToggle item={compareItem} /> : null}
 
             <div className="border-border text-small flex flex-col gap-2 border-t pt-4">

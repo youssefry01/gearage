@@ -675,6 +675,17 @@
       "button": "View your order",
       "fallback": "If the button doesn't work, copy this link into your browser:",
       "help": "If something looks wrong, contact us and quote your order number."
+    },
+    "backInStock": {
+      "subject": "{title} is back in stock at {brand}",
+      "heading": "Back in stock",
+      "intro": "You asked us to tell you when this was available again, and it is:",
+      "product": "{title}",
+      "note": "Stock can sell out quickly, so we can't promise how long it will last.",
+      "button": "View the product",
+      "fallback": "If the button doesn't work, copy this link into your browser:",
+      "once": "This is the only email we'll send about it. The alert is now finished.",
+      "manage": "You can see and cancel your alerts under Notifications in your account:"
     }
   },
   "Auth": {
@@ -820,6 +831,7 @@
       "label": "Account sections",
       "overview": "Overview",
       "orders": "Orders",
+      "wishlist": "Wishlist",
       "profile": "Profile",
       "security": "Security",
       "addresses": "Addresses",
@@ -1115,7 +1127,18 @@
       "historyGranted": "Agreed to news and offers",
       "historyWithdrawn": "Stopped news and offers",
       "sourceRegister": "when you created your account",
-      "sourceAccount": "on this page"
+      "sourceAccount": "on this page",
+      "alertsHeading": "Stock alerts",
+      "alertsIntro": "When a product you asked about is back in stock, we email you once and the alert ends. These emails aren't news or offers.",
+      "alertsEmpty": "No alerts. On an out-of-stock product, choose “Email me when it's back in stock”.",
+      "alertWaiting": "Waiting for stock",
+      "alertSent": "Emailed {date}",
+      "alertCancel": "Cancel alert",
+      "alertCancelLabel": "Cancel alert: {title}",
+      "alertCancelled": "Alert cancelled.",
+      "alertError": "We couldn't cancel that alert. Try again.",
+      "alertsRetention": "Sent alerts are listed for {days} days.",
+      "alertsListLabel": "Your stock alerts"
     }
   },
   "Checkout": {
@@ -1322,5 +1345,38 @@
       "email_unverified": "Verify your email address first.",
       "generic": "Something went wrong. Please try again."
     }
+  },
+  "Wishlist": {
+    "title": "Wishlist",
+    "metaDescription": "Products you saved to come back to.",
+    "intro": "Products you saved to come back to. Only you can see this list.",
+    "count": "{count, plural, one {# product} other {# products}} saved. You can keep up to {max}.",
+    "emptyTitle": "Nothing saved yet",
+    "emptyBody": "Use the heart on a product to keep it here.",
+    "browse": "Browse products",
+    "saveLabel": "Save {title} to your wishlist",
+    "saveText": "Save to wishlist",
+    "savedText": "Saved to wishlist",
+    "added": "Added to your wishlist.",
+    "removed": "Removed from your wishlist.",
+    "full": "Your wishlist is full ({max} products). Remove one to save another.",
+    "unavailable": "This product can't be saved right now.",
+    "error": "We couldn't update your wishlist. Try again.",
+    "remove": "Remove",
+    "removeLabel": "Remove {title} from your wishlist",
+    "gone": "No longer available",
+    "goneBody": "This product isn't sold any more. You can remove it from your list.",
+    "listLabel": "Saved products",
+    "alertAsk": "Email me when it's back in stock",
+    "alertSet": "You'll get one email when this is back in stock.",
+    "alertCancel": "Cancel alert",
+    "alertAdded": "Alert set. We'll email you once when it's back in stock.",
+    "alertRemoved": "Alert cancelled.",
+    "alertLimit": "You already have {max} alerts waiting. Cancel one to add another.",
+    "alertInStock": "This product is in stock now.",
+    "alertUnavailable": "An alert can't be set for this product.",
+    "alertError": "We couldn't update your alert. Try again.",
+    "signInHint": "Sign in to save products.",
+    "signIn": "Sign in"
   }
 }

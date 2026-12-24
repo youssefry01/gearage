@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-1592 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
+1644 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 The owner plans one native-review pass once more copy exists.
 
@@ -597,6 +597,15 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Email.orderPlaced.button | View your order | عرض طلبك |
 | messages: Email.orderPlaced.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك: |
 | messages: Email.orderPlaced.help | If something looks wrong, contact us and quote your order number. | إن بدا أي شيء غير صحيح، تواصل معنا واذكر رقم طلبك. |
+| messages: Email.backInStock.subject | {title} is back in stock at {brand} | {title} عاد إلى المخزون في {brand} |
+| messages: Email.backInStock.heading | Back in stock | عاد إلى المخزون |
+| messages: Email.backInStock.intro | You asked us to tell you when this was available again, and it is: | طلبت أن نخبرك عندما يتوفر هذا المنتج مرة أخرى، وقد توفر الآن: |
+| messages: Email.backInStock.product | {title} | {title} |
+| messages: Email.backInStock.note | Stock can sell out quickly, so we can't promise how long it will last. | قد تنفد الكمية بسرعة، لذلك لا يمكننا أن نعدك بمدة توفرها. |
+| messages: Email.backInStock.button | View the product | عرض المنتج |
+| messages: Email.backInStock.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك: |
+| messages: Email.backInStock.once | This is the only email we'll send about it. The alert is now finished. | هذه هي الرسالة الوحيدة التي سنرسلها بخصوصه. وبهذا انتهى التنبيه. |
+| messages: Email.backInStock.manage | You can see and cancel your alerts under Notifications in your account: | يمكنك عرض تنبيهاتك وإلغاءها من الإشعارات في حسابك: |
 | messages: Auth.login.title | Sign in | تسجيل الدخول |
 | messages: Auth.login.metaDescription | Sign in to your {brand} account. | سجّل الدخول إلى حسابك في {brand}. |
 | messages: Auth.login.intro | Welcome back. Sign in to see your orders and saved items. | مرحبًا بعودتك. سجّل الدخول لمتابعة طلباتك وعناصرك المحفوظة. |
@@ -718,6 +727,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.nav.label | Account sections | أقسام الحساب |
 | messages: Account.nav.overview | Overview | نظرة عامة |
 | messages: Account.nav.orders | Orders | الطلبات |
+| messages: Account.nav.wishlist | Wishlist | المفضلة |
 | messages: Account.nav.profile | Profile | الملف الشخصي |
 | messages: Account.nav.security | Security | الأمان |
 | messages: Account.nav.addresses | Addresses | العناوين |
@@ -974,6 +984,17 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.notifications.historyWithdrawn | Stopped news and offers | أوقفت الأخبار والعروض |
 | messages: Account.notifications.sourceRegister | when you created your account | عند إنشاء حسابك |
 | messages: Account.notifications.sourceAccount | on this page | في هذه الصفحة |
+| messages: Account.notifications.alertsHeading | Stock alerts | تنبيهات توفر المنتجات |
+| messages: Account.notifications.alertsIntro | When a product you asked about is back in stock, we email you once and the alert ends. These emails aren't news or offers. | عندما يعود منتج سألت عنه إلى المخزون، نرسل لك رسالة واحدة وينتهي التنبيه. هذه الرسائل ليست أخبارًا أو عروضًا. |
+| messages: Account.notifications.alertsEmpty | No alerts. On an out-of-stock product, choose “Email me when it's back in stock”. | لا توجد تنبيهات. في صفحة منتج غير متوفر، اختر «أرسلوا لي رسالة عند عودته إلى المخزون». |
+| messages: Account.notifications.alertWaiting | Waiting for stock | في انتظار التوفر |
+| messages: Account.notifications.alertSent | Emailed {date} | أُرسلت الرسالة في {date} |
+| messages: Account.notifications.alertCancel | Cancel alert | إلغاء التنبيه |
+| messages: Account.notifications.alertCancelLabel | Cancel alert: {title} | إلغاء التنبيه: {title} |
+| messages: Account.notifications.alertCancelled | Alert cancelled. | تم إلغاء التنبيه. |
+| messages: Account.notifications.alertError | We couldn't cancel that alert. Try again. | تعذر إلغاء هذا التنبيه. حاول مرة أخرى. |
+| messages: Account.notifications.alertsRetention | Sent alerts are listed for {days} days. | تظهر التنبيهات المرسلة لمدة {days} يومًا. |
+| messages: Account.notifications.alertsListLabel | Your stock alerts | تنبيهات توفر المنتجات |
 | messages: Checkout.title | Checkout | إتمام الطلب |
 | messages: Checkout.metaDescription | Review your order and place it. Pay in cash on delivery or by card. | راجع طلبك ثم أتمّه. ادفع نقداً عند الاستلام أو بالبطاقة. |
 | messages: Checkout.loading | Loading your order… | جارٍ تحميل طلبك… |
@@ -1153,6 +1174,37 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Reviews.errors.own_review | You cannot mark your own review as helpful. | لا يمكنك وضع علامة «مفيد» على تقييمك. |
 | messages: Reviews.errors.email_unverified | Verify your email address first. | أكّد بريدك الإلكتروني أولًا. |
 | messages: Reviews.errors.generic | Something went wrong. Please try again. | حدث خطأ ما. حاول مرة أخرى. |
+| messages: Wishlist.title | Wishlist | المفضلة |
+| messages: Wishlist.metaDescription | Products you saved to come back to. | المنتجات التي حفظتها لتعود إليها. |
+| messages: Wishlist.intro | Products you saved to come back to. Only you can see this list. | المنتجات التي حفظتها لتعود إليها. أنت وحدك من يرى هذه القائمة. |
+| messages: Wishlist.count | {count, plural, one {# product} other {# products}} saved. You can keep up to {max}. | {count, plural, zero {لا منتجات محفوظة} one {منتج واحد محفوظ} two {منتجان محفوظان} few {# منتجات محفوظة} many {# منتجًا محفوظًا} other {# منتج محفوظ}}. يمكنك حفظ حتى {max} منتج. |
+| messages: Wishlist.emptyTitle | Nothing saved yet | لم تحفظ أي منتج بعد |
+| messages: Wishlist.emptyBody | Use the heart on a product to keep it here. | استخدم القلب على أي منتج لتحتفظ به هنا. |
+| messages: Wishlist.browse | Browse products | تصفح المنتجات |
+| messages: Wishlist.saveLabel | Save {title} to your wishlist | حفظ {title} في المفضلة |
+| messages: Wishlist.saveText | Save to wishlist | حفظ في المفضلة |
+| messages: Wishlist.savedText | Saved to wishlist | محفوظ في المفضلة |
+| messages: Wishlist.added | Added to your wishlist. | تمت الإضافة إلى المفضلة. |
+| messages: Wishlist.removed | Removed from your wishlist. | تمت الإزالة من المفضلة. |
+| messages: Wishlist.full | Your wishlist is full ({max} products). Remove one to save another. | قائمة المفضلة ممتلئة ({max} منتج). أزل منتجًا لتحفظ آخر. |
+| messages: Wishlist.unavailable | This product can't be saved right now. | لا يمكن حفظ هذا المنتج الآن. |
+| messages: Wishlist.error | We couldn't update your wishlist. Try again. | تعذر تحديث المفضلة. حاول مرة أخرى. |
+| messages: Wishlist.remove | Remove | إزالة |
+| messages: Wishlist.removeLabel | Remove {title} from your wishlist | إزالة {title} من المفضلة |
+| messages: Wishlist.gone | No longer available | لم يعد متاحًا |
+| messages: Wishlist.goneBody | This product isn't sold any more. You can remove it from your list. | هذا المنتج لم يعد معروضًا للبيع. يمكنك إزالته من قائمتك. |
+| messages: Wishlist.listLabel | Saved products | المنتجات المحفوظة |
+| messages: Wishlist.alertAsk | Email me when it's back in stock | أرسلوا لي رسالة عند عودته إلى المخزون |
+| messages: Wishlist.alertSet | You'll get one email when this is back in stock. | ستصلك رسالة واحدة عندما يعود هذا المنتج إلى المخزون. |
+| messages: Wishlist.alertCancel | Cancel alert | إلغاء التنبيه |
+| messages: Wishlist.alertAdded | Alert set. We'll email you once when it's back in stock. | تم ضبط التنبيه. سنرسل لك رسالة واحدة عند عودته إلى المخزون. |
+| messages: Wishlist.alertRemoved | Alert cancelled. | تم إلغاء التنبيه. |
+| messages: Wishlist.alertLimit | You already have {max} alerts waiting. Cancel one to add another. | لديك بالفعل {max} تنبيه قيد الانتظار. ألغِ تنبيهًا لتضيف آخر. |
+| messages: Wishlist.alertInStock | This product is in stock now. | هذا المنتج متوفر الآن. |
+| messages: Wishlist.alertUnavailable | An alert can't be set for this product. | لا يمكن ضبط تنبيه لهذا المنتج. |
+| messages: Wishlist.alertError | We couldn't update your alert. Try again. | تعذر تحديث التنبيه. حاول مرة أخرى. |
+| messages: Wishlist.signInHint | Sign in to save products. | سجّل الدخول لحفظ المنتجات. |
+| messages: Wishlist.signIn | Sign in | تسجيل الدخول |
 
 ## Brand copy
 

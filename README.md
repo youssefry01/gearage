@@ -72,6 +72,14 @@ words. `/search` is also the all-products, deals, best-sellers and new-arrivals 
 [ADR 0019](docs/adr/0019-search.md); measured quality and limits: [docs/SEARCH_QUALITY.md](docs/SEARCH_QUALITY.md).
 The migration is hand-written: run the drift check below after `prisma migrate dev`.
 
+## Wishlist and back-in-stock alerts
+
+Signed-in shoppers save products with the heart on a card or the button on a product page (up to 200; the list is at
+`/account/wishlist`, which `/wishlist` redirects to). On a sold-out product they can ask for **one** email when it is back
+in stock (up to 50 waiting alerts). Product and listing pages stay static: the hearts are marked after load from
+`/api/account/saved` (ids only, never cached). A job queues the alert emails, at most one batch a day per product; it is
+not marketing and needs no consent setting. Decisions: [ADR 0042](docs/adr/0042-wishlist-and-stock-alerts.md).
+
 ## Compare and recently viewed
 
 Up to four products side by side at `/compare?p=slug,slug` (a shareable, server-rendered page): products of the same

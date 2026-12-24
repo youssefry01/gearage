@@ -7,6 +7,7 @@ import { dispatchDueEmails, pruneEmailOutbox } from "@/server/services/email.ser
 import { expireReservations } from "@/server/services/inventory.service";
 import { expireUnpaidCardOrders } from "@/server/services/order.service";
 import { pruneOldZeroResults, runSearchIndexRebuild } from "@/server/services/search.service";
+import { pruneStockAlerts, sendStockAlerts } from "@/server/services/stock-alert.service";
 
 export type JobCadence = "tick" | "daily";
 export type Job = { name: string; cadence: JobCadence; run: () => Promise<void> };
@@ -83,6 +84,22 @@ const jobs: Job[] = [
         new Date(now.getTime() - SECURITY_EVENT_RETENTION_DAYS * 86_400_000),
       );
       logger.info("auth_pruned", result);
+    },
+  },
+  {
+    // Queues "back in stock" emails for waiting alerts whose product is available again; at most one batch a day per
+    // product (M8a-2b, ADR 0042). Idempotent: an alert is finished in the same transaction that queues its email.
+    name: "send-stock-alerts",
+    cadence: "tick",
+    run: async () => {
+      await sendStockAlerts();
+    },
+  },
+  {
+    name: "prune-stock-alerts",
+    cadence: "daily",
+    run: async () => {
+      await pruneStockAlerts();
     },
   },
   {

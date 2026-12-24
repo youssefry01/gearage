@@ -13,6 +13,7 @@ export async function accountMetadata(
     | "addresses"
     | "orders"
     | "reviews"
+    | "wishlist"
     | "notifications"
     | "orderDetail"
     | "email"
@@ -20,7 +21,10 @@ export async function accountMetadata(
     | "revertEmailChange",
   path: string,
 ): Promise<Metadata> {
-  const t = await getTranslations({ locale, namespace: `Account.${section}` });
+  const t = await getTranslations({
+    locale,
+    namespace: section === "wishlist" ? "Wishlist" : `Account.${section}`,
+  });
   const title = t("title");
   return {
     title,

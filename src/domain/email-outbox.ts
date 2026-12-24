@@ -14,6 +14,7 @@ export const EMAIL_TEMPLATES = [
   "email-revert-released",
   "order-placed",
   "order-cancelled",
+  "back-in-stock",
   "test",
 ] as const;
 export type EmailTemplate = (typeof EMAIL_TEMPLATES)[number];
@@ -37,6 +38,8 @@ export const EMAIL_CATEGORIES = {
   "email-revert-released": "transactional",
   "order-placed": "transactional",
   "order-cancelled": "transactional",
+  // Asked for by the person, sent once, never marketing (M8a-2b, ADR 0042).
+  "back-in-stock": "transactional",
   test: "transactional",
 } as const satisfies Record<EmailTemplate, "transactional" | "marketing">;
 
@@ -151,6 +154,12 @@ export const emailPayloads = {
     reason: z.enum(["customer", "unpaid"]),
     paymentMethod: z.enum(["COD", "CARD"]),
   }),
+  // The product's name in the language the alert was asked in, a link to its page, and a link to where alerts are managed.
+  "back-in-stock": z.object({
+    productTitle: z.string().min(1).max(300),
+    productUrl: httpUrl,
+    alertsUrl: httpUrl,
+  }),
   test: z.object({}),
 } as const satisfies Record<EmailTemplate, z.ZodType>;
 
@@ -168,9 +177,13 @@ export function outboxExpiry(template: EmailTemplate, payload: unknown, now: Dat
       ? 24 * 60
       : template === "order-placed" || template === "order-cancelled"
         ? 48 * 60
-        : template === "test" || template === "account-exists" || template === "email-change-taken"
-          ? 60
-          : ((payload as { expiresMinutes?: number }).expiresMinutes ?? 15);
+        : template === "back-in-stock"
+          ? 24 * 60
+          : template === "test" ||
+              template === "account-exists" ||
+              template === "email-change-taken"
+            ? 60
+            : ((payload as { expiresMinutes?: number }).expiresMinutes ?? 15);
   return new Date(now.getTime() + minutes * 60_000);
 }
 

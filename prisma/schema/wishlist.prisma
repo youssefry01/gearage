@@ -1,0 +1,44 @@
+/// A product the signed-in person saved (M8a-2b, ADR 0042). One row per person and product; at most MAX_WISHLIST per
+/// person (checked under the owner's row lock). The row stays when a product is archived or hidden, so the person can
+/// still see and remove it; it goes with the account (ON DELETE CASCADE).
+model WishlistItem {
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String   @db.Uuid
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime
+
+  @@id([userId, productId])
+  @@index([userId, createdAt])
+  @@index([productId])
+  @@map("wishlist_item")
+}
+
+/// "Tell me when this is back in stock" (M8a-2b, ADR 0042): one row per person and product, sent once. `notifiedAt` is
+/// empty while the alert waits; once the email is queued it is set and the alert is over (a later request for the same
+/// product reopens the same row). Not marketing: the person asked for exactly this one email.
+model StockAlert {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  userId     String    @db.Uuid
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId  String    @db.Uuid
+  product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// Language of the page the alert was asked from; the email goes out in it.
+  locale     String    @default("en")
+  createdAt  DateTime
+  notifiedAt DateTime?
+
+  @@unique([userId, productId])
+  @@index([productId])
+  @@map("stock_alert")
+}
+
+/// When alerts for a product last went out: the "at most one batch a day per product" rule (ADR 0042). Claimed with one
+/// atomic upsert, so two overlapping job runs cannot both send.
+model StockAlertDispatch {
+  productId  String   @id @db.Uuid
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  lastSentAt DateTime
+
+  @@map("stock_alert_dispatch")
+}

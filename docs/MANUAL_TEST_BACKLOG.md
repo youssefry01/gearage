@@ -74,3 +74,10 @@ orders, permissions or data deletion is never deferred. Tick an item when it has
 - Step 8: Arabic notifications page, digits and direction.
 - Step 9: notifications page at 320px, phone landscape, light and dark, both languages.
 - Step 10: screen reader on the status line and the checkbox hint.
+
+## From M8a-2b (section 32 of AUTH_MANUAL_TESTS.md)
+
+- Step 9: Arabic wishlist, alert button and notifications part, digits and direction.
+- Step 10: card heart and wishlist grid at 320px and phone landscape, light and dark, both languages.
+- Step 11: screen reader on the heart and the outcome lines.
+- Step 12: account removal cascade (the real flow is M8b).

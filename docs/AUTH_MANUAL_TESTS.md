@@ -465,3 +465,43 @@ an account you can lose; place a COD order first (budget bundle or a keyboard).
 11. Status page: with the app running, open `/en/status` a few times. If the overall state ever shows "Down" while the
     site works, copy the `status_not_operational` line from the server log (reason per row) into the chat.
     **[required now]**
+
+## 32. Wishlist and back-in-stock alerts (M8a-2b, ADR 0042)
+
+Use the real Brevo key for step 6 (`EMAIL_PROVIDER=brevo`), or the log transport and the `.emails` folder. Sign in as an
+account you can lose. The seed has sold-out products, for example `/en/p/gigabyte-radeon-rx-7600-gaming-oc-8gb`.
+
+1. Signed out, press the heart on any listing card: you land on the sign-in page, and after signing in you are back on the
+   same listing. Signed out, `/en/wishlist` shows a page with a Sign in button, which leads to sign in and then to `/en/account/wishlist`. **[required now]**
+2. Signed in, press the heart on a card: it fills (outline to solid) at once. Reload: still filled. On the product page the
+   button reads "Save to wishlist" and after pressing "Saved to wishlist", with a short confirmation line under it. Press it
+   again: it reverts. **[required now]**
+3. Header heart (desktop) and the account menu's "Wishlist" open `/en/account/wishlist`: the products you saved, newest
+   first, each with a "Remove" button, and no heart. "N products saved. You can keep up to 200." Remove one: it disappears,
+   focus lands on that count line, a screen reader says "Removed from your wishlist." Remove the last: "Nothing saved yet"
+   with a "Browse products" button. **[required now]**
+4. Two accounts, two browsers: save a product in A. In B the same product's heart is empty, B's wishlist and notifications
+   pages are empty, and B pressing "Save" does not change A's list. Sign out of A in a tab, then sign in as B in the same
+   tab: no heart of A's is filled. **[required now]**
+5. Archive a saved product in the database (`UPDATE product SET status = 'ARCHIVED' WHERE slug = '...'`, then restore it
+   after): the wishlist shows its name with "No longer available" and a Remove button; the heart on other pages is not
+   offered for it (it is not listed). **[required now]**
+6. Alerts. On a sold-out product press "Email me when it's back in stock": the button becomes "You'll get one email when this
+   is back in stock." with "Cancel alert". `/en/account/notifications` lists it under "Stock alerts" as "Waiting for stock".
+   Now put the product back in stock (`UPDATE inventory SET "onHand" = 5 WHERE "productId" = (SELECT id FROM product WHERE slug = '...')`)
+   and run the job: `curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/tick`. Within a minute one
+   email "... is back in stock at {brand}" arrives (in the language you asked from), with the product name and a button to
+   its page, and it says it is the only email about it. The notifications page now says "Emailed <date>". Run the tick again:
+   no second email. **[required now]**
+7. The daily slot: set the product's stock to 0, ask again, set it to 5, run the tick within the same day: NO email yet (it
+   waits). To see it go out without waiting, delete the product's row in `stock_alert_dispatch` and tick again. **[required now]**
+8. Cancel an alert from the product page and from the notifications page: both say "Alert cancelled." and the row goes.
+   An in-stock product page has no alert button. **[required now]**
+9. Arabic: `/ar/account/wishlist`, the alert button and the notifications part read correctly, right to left; digits and dates
+   are Arabic-Indic. **[can wait for the pre-launch pass]**
+10. Phone widths (320px, phone landscape), light and dark, both languages: the heart on a card is at least 44px and does not
+    cover the price or the Compare box; the wishlist cards stack without sideways scroll. **[can wait for the pre-launch pass]**
+11. Screen reader: the card heart is announced as a toggle button with the product name and "pressed" when saved; the
+    outcome lines are read out. **[can wait for the pre-launch pass]**
+12. Delete the account (SQL: `DELETE FROM "user" WHERE email = '...'`): its wishlist and alerts rows are gone too (the real
+    deletion flow comes in M8b). **[can wait for the pre-launch pass]**

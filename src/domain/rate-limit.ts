@@ -93,6 +93,13 @@ export const policies = {
   // Changing a notification choice (M8a-2a, ADR 0041): a person flips a switch a few times; each real change is one
   // history row, so the budget is small. Fails OPEN like every non-auth policy; the trigger only records real changes.
   consentWriteUser: policy("consent.write.user", 20, 60 * 60, "open"),
+  // Wishlist and stock alerts (M8a-2b, ADR 0042). Saving and removing are one cheap row each, so the wishlist budget is
+  // generous (a person tidying a list does dozens in a row); alerts are tighter because each can become an email. The
+  // saved-state read is per IP. All fail OPEN like every non-auth policy: the caps of 200 and 50 rows and the unique
+  // indexes bound what a script could do while the counter store is down.
+  wishlistWriteUser: policy("wishlist.write.user", 240, 60 * 60, "open"),
+  stockAlertWriteUser: policy("stock-alert.write.user", 60, 60 * 60, "open"),
+  savedRead: policy("saved.read.ip", 120, 60, "open"),
 } as const;
 
 export type LimitResult = {

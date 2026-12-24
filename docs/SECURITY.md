@@ -92,3 +92,17 @@ Report vulnerabilities privately to the repository owner; do not open public iss
 - Callbacks are idempotent (unique per provider and event id, checked under the order's row lock) and every outcome is recorded in the append-only `payment_event` table; payments cannot be deleted and a succeeded payment cannot change state (database triggers).
 - The callback route reveals nothing: 401 with an empty body for a bad signature, 404 for an unconfigured gateway, 200 for everything verified.
 - The mock gateway is selected by test mode and refused in production by the environment checks.
+
+## Wishlist and back-in-stock alerts (M8a-2b, ADR 0042)
+
+- Every wishlist and alert query is scoped by the signed-in session's user id; the Server Actions take a product id and an
+  on/off choice and never an owner. A product id alone reaches nothing of another account (DB-tested).
+- `GET /api/account/saved` answers with the caller's own product ids only, `Cache-Control: private, no-store`, `Vary: Cookie`;
+  a visitor without a session cookie costs no limiter hit and no query.
+- An alert can only ever email the account's own, verified address: the job reads the address from the account at send time,
+  there is no field to put another address in, so the feature cannot be used to send mail to a stranger.
+- Abuse bounds: 200 saved products and 50 waiting alerts per account (enforced under the owner's row lock, tested under
+  concurrency), per-account write budgets, one alert per account and product, and at most one batch of 200 alerts a day per
+  product. A product the shopper cannot see can neither be saved nor alerted.
+- Alert emails are queued in the same transaction that finishes the alert (never twice, never lost half-way) and carry no
+  token or link that grants access: the links are the public product page and the sign-in-protected notifications page.

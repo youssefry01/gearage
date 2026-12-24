@@ -9,6 +9,7 @@ import { productHref } from "@/domain/catalog";
 import { Link } from "@/i18n/navigation";
 import { Stars } from "@/features/reviews/stars";
 import { CompareToggle } from "@/features/compare/compare-toggle";
+import { WishlistButton } from "@/features/wishlist/wishlist-button";
 import { toCompareItem } from "@/features/compare/item";
 import type { ProductCardData } from "@/server/services/listing.service";
 
@@ -34,11 +35,14 @@ export function ProductCard({
   product,
   priority = false,
   showCompare = false,
+  showWishlist = true,
 }: {
   product: ProductCardData;
   priority?: boolean;
   /** Offer the "Compare" checkbox (listings, search and related products; not the home shelves). */
   showCompare?: boolean;
+  /** The heart that saves the product to the wishlist (hidden on the wishlist page itself, which has "Remove"). */
+  showWishlist?: boolean;
 }) {
   const t = useTranslations("ProductCard");
   const locale = useLocale() as Locale;
@@ -80,6 +84,7 @@ export function ProductCard({
             {t("percentOff", { percent: savings.percent })}
           </span>
         ) : null}
+        {showWishlist ? <WishlistButton productId={product.id} title={title} /> : null}
         {isBundle ? (
           <span className="rounded-control bg-secondary text-small text-secondary-foreground border-input absolute end-2 top-2 border px-2 py-1 font-semibold">
             {t("bundle")}

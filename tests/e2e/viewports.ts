@@ -64,6 +64,10 @@ export const STATUS_PAGE = "/status";
 export const MY_REVIEWS_PAGE = "/account/reviews";
 /** The notification choices (M8a-2a): two cards and the consent history (the matrix account has its registration row). */
 export const NOTIFICATIONS_PAGE = "/account/notifications";
+/** The saved products (M8a-2b): two cards from the seed (part and bundle) with Remove under each, or the empty state without a local database. */
+export const WISHLIST_PAGE = "/account/wishlist";
+/** A sold-out part: the page that offers "Email me when it's back in stock" (M8a-2b). */
+export const SOLD_OUT_PAGE = "/p/gigabyte-radeon-rx-7600-gaming-oc-8gb";
 export const SIGNED_IN_PAGES = [
   "/account",
   "/account/profile",
@@ -73,6 +77,7 @@ export const SIGNED_IN_PAGES = [
   "/account/orders",
   MY_REVIEWS_PAGE,
   NOTIFICATIONS_PAGE,
+  WISHLIST_PAGE,
   ORDER_DETAIL_PAGE,
   CARD_ORDER_DETAIL_PAGE,
   PAYMENT_RETURN_PAGE,
@@ -97,6 +102,10 @@ export const PAGES = [
   // Product pages: a part (low stock, showcase with video) and a bundle (parts table, compatibility badge).
   "/p/nvidia-geforce-rtx-5080-founders-edition-16gb",
   "/p/budget-gaming-pc-ryzen-5-5600-rtx-4060",
+  // A sold-out part (M8a-2b): the stock alert button and the wishlist button.
+  SOLD_OUT_PAGE,
+  // The header heart for a visitor (M8a-2b): a plain sign-in page.
+  "/wishlist",
   // Search results (M4a): matches, the all-products view (also deals / best sellers), a corrected search, no results.
   "/search?q=rtx%204060",
   "/search?in_stock=1&sale=1&sort=discount",
@@ -125,6 +134,8 @@ export const PAGES = [
   MY_REVIEWS_PAGE,
   // Notifications (M8a-2a): always-sent list, the one choice, its history.
   NOTIFICATIONS_PAGE,
+  // The wishlist (M8a-2b): saved part and bundle with Remove, signed in.
+  WISHLIST_PAGE,
   // Card payment (M7a-2): the order waiting for payment, where the shopper returns to, and the stand-in gateway page.
   CARD_ORDER_DETAIL_PAGE,
   PAYMENT_RETURN_PAGE,

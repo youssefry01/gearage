@@ -8,8 +8,12 @@ import { AccountShell } from "@/features/account/account-shell";
 import { NotificationsForm } from "@/features/account/notifications-form";
 import { requireSession } from "@/features/account/require-session";
 import { routing } from "@/i18n/routing";
-import { formatDateTime } from "@/lib/format-datetime";
+import { ALERT_RETENTION_DAYS } from "@/domain/wishlist";
+import { AlertsList } from "@/features/wishlist/alerts-list";
+import type { Locale } from "@/i18n/locales";
+import { formatDate, formatDateTime } from "@/lib/format-datetime";
 import { getNotificationSettings } from "@/server/services/account.service";
+import { listAlertsFor } from "@/server/services/stock-alert.service";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +30,10 @@ export default async function NotificationsPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const session = await requireSession(locale, accountRoutes.notifications);
-  const settings = await getNotificationSettings(session.user.id);
+  const [settings, alerts] = await Promise.all([
+    getNotificationSettings(session.user.id),
+    listAlertsFor(session.user.id),
+  ]);
   const t = await getTranslations({ locale, namespace: "Account.notifications" });
 
   return (
@@ -52,6 +59,28 @@ export default async function NotificationsPage({ params }: Props) {
           {t("optionalHeading")}
         </h2>
         <NotificationsForm initialMarketing={settings.marketing} />
+      </section>
+      <section
+        aria-labelledby="alerts-heading"
+        className="border-border bg-card rounded-panel flex flex-col gap-3 border p-5 sm:p-6"
+      >
+        <h2 id="alerts-heading" className="text-lg font-semibold">
+          {t("alertsHeading")}
+        </h2>
+        <p className="text-muted-foreground">{t("alertsIntro")}</p>
+        <AlertsList
+          items={alerts.map((a) => ({
+            productId: a.productId,
+            slug: a.slug,
+            title: a.title[locale as Locale],
+            sentLabel: a.notifiedAt ? formatDate(a.notifiedAt, locale as Locale) : null,
+          }))}
+        />
+        {alerts.length > 0 ? (
+          <p className="text-small text-muted-foreground">
+            {t("alertsRetention", { days: ALERT_RETENTION_DAYS })}
+          </p>
+        ) : null}
       </section>
       <section
         aria-labelledby="history-heading"

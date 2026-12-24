@@ -204,6 +204,10 @@ model Product {
   orderItems      OrderItem[]
   orderComponents OrderItemComponent[]
   reviews         Review[]
+  /// Saved by shoppers and waiting alerts (M8a-2b); both go with a hard delete of the product.
+  wishlistItems       WishlistItem[]
+  stockAlerts         StockAlert[]
+  stockAlertDispatch  StockAlertDispatch?
 
   @@index([categoryId, status])
   @@index([brandId])

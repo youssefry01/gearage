@@ -50,6 +50,9 @@ model User {
   consentEvents      ConsentEvent[]
   /// Orders placed (M6b-1). SET NULL on account deletion: the order keeps its own copy of the buyer.
   orders             Order[]
+  /// Saved products and back-in-stock alerts (M8a-2b).
+  wishlistItems      WishlistItem[]
+  stockAlerts        StockAlert[]
 
   @@map("user")
 

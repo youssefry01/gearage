@@ -17,9 +17,12 @@ describe("route registry", () => {
     expect(new Set(paths).size).toBe(paths.length);
     for (const p of paths) expect(p.startsWith("/")).toBe(true);
   });
+  it("no longer serves the wishlist as a placeholder (it has a real page since M8a-2b)", () => {
+    expect(routeKeyForPath("/wishlist")).toBeUndefined();
+  });
   it("resolves placeholder paths with or without slashes, never home", () => {
-    expect(routeKeyForPath("/wishlist")).toBe("wishlist");
-    expect(routeKeyForPath("wishlist/")).toBe("wishlist");
+    expect(routeKeyForPath("/contact")).toBe("contact");
+    expect(routeKeyForPath("contact/")).toBe("contact");
     expect(routeKeyForPath("/shipping-delivery")).toBe("shipping");
     expect(routeKeyForPath("/")).toBeUndefined();
     expect(routeKeyForPath("/nope")).toBeUndefined();

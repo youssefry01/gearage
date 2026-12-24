@@ -3,6 +3,7 @@ import { chromium, expect, type FullConfig } from "@playwright/test";
 import { codeFrom, waitForEmail } from "./emails";
 import { AUTH_STATE_FILE, MATRIX_ORDER_FILE } from "./e2e-env";
 import { seedMatrixReviews } from "./reviews-seed";
+import { seedMatrixWishlist } from "./wishlist-seed";
 import { fillAndSaveAddress } from "./address-ui";
 import { guestCartJson, setStoredCart } from "./cart-fixtures";
 import { signOut, whenHydrated } from "./helpers";
@@ -143,6 +144,8 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
 
   // Sample reviews for the product pages and "My reviews" in the matrices (M8a-1). Plain SQL, local database only.
   await seedMatrixReviews(email);
+  // A saved part and bundle and one waiting stock alert for the wishlist and notifications pages (M8a-2b).
+  await seedMatrixWishlist(email);
 
   await mkdir("tests/.auth", { recursive: true });
   await writeFile(

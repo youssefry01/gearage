@@ -351,6 +351,24 @@ export async function renderEmail<T extends EmailTemplate>(
       ];
       break;
     }
+    case "back-in-stock": {
+      const p = payload as EmailPayload<"back-in-stock">;
+      subject = fill(m.backInStock.subject, { title: p.productTitle });
+      title = m.backInStock.heading;
+      blocks = [
+        heading(m.backInStock.heading),
+        paragraph(m.backInStock.intro),
+        paragraph(fill(m.backInStock.product, { title: p.productTitle })),
+        muted(m.backInStock.note),
+        button(m.backInStock.button, p.productUrl),
+        muted(m.backInStock.fallback),
+        linkLine(p.productUrl),
+        muted(m.backInStock.once),
+        muted(m.backInStock.manage),
+        linkLine(p.alertsUrl),
+      ];
+      break;
+    }
     case "test": {
       subject = m.test.subject;
       title = m.test.heading;

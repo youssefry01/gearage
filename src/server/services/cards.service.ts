@@ -10,8 +10,11 @@ import { toCardData, type ProductCardData } from "./listing.service";
  * the visibility rule is the same as everywhere: a product that was hidden since the shopper saw it simply does not
  * come back (the caller drops it from the device list). Two statements (rows and total) however many slugs.
  */
-export async function getCardsBySlugs(slugs: readonly string[]): Promise<ProductCardData[]> {
-  const wanted = [...new Set(slugs.filter(isValidSlug))].slice(0, RECENT_MAX);
+export async function getCardsBySlugs(
+  slugs: readonly string[],
+  max: number = RECENT_MAX,
+): Promise<ProductCardData[]> {
+  const wanted = [...new Set(slugs.filter(isValidSlug))].slice(0, max);
   if (!process.env.DATABASE_URL || wanted.length === 0) return [];
   const owner = await getSpecOwnerResolver();
   const { rows } = await queryListing({
