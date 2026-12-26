@@ -66,6 +66,8 @@ export const MY_REVIEWS_PAGE = "/account/reviews";
 export const NOTIFICATIONS_PAGE = "/account/notifications";
 /** The saved products (M8a-2b): two cards from the seed (part and bundle) with Remove under each, or the empty state without a local database. */
 export const WISHLIST_PAGE = "/account/wishlist";
+/** Export and deletion (M8b-1): two password forms, or the blocked list (the matrix account has open orders). */
+export const DATA_PAGE = "/account/data";
 /** A sold-out part: the page that offers "Email me when it's back in stock" (M8a-2b). */
 export const SOLD_OUT_PAGE = "/p/gigabyte-radeon-rx-7600-gaming-oc-8gb";
 export const SIGNED_IN_PAGES = [
@@ -78,6 +80,7 @@ export const SIGNED_IN_PAGES = [
   MY_REVIEWS_PAGE,
   NOTIFICATIONS_PAGE,
   WISHLIST_PAGE,
+  DATA_PAGE,
   ORDER_DETAIL_PAGE,
   CARD_ORDER_DETAIL_PAGE,
   PAYMENT_RETURN_PAGE,
@@ -136,6 +139,8 @@ export const PAGES = [
   NOTIFICATIONS_PAGE,
   // The wishlist (M8a-2b): saved part and bundle with Remove, signed in.
   WISHLIST_PAGE,
+  // Your data (M8b-1).
+  DATA_PAGE,
   // Card payment (M7a-2): the order waiting for payment, where the shopper returns to, and the stand-in gateway page.
   CARD_ORDER_DETAIL_PAGE,
   PAYMENT_RETURN_PAGE,

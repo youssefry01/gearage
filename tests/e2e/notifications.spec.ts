@@ -105,6 +105,8 @@ test.describe("notifications", () => {
     await expect(page.getByTestId("consent-history")).toContainText(TEXT.en.historyGranted);
     await expect(page.getByTestId("consent-history")).toContainText(TEXT.en.sourceRegister);
     // The header menu lists it too.
+    // Wait for the signed-in header (see addresses.spec.ts).
+    await expect(page.getByTestId("account-menu-trigger")).toContainText("Hello,");
     await page.getByTestId("account-menu-trigger").click();
     await expect(
       page.getByTestId("account-menu-panel").getByRole("link", { name: TEXT.en.nav }),

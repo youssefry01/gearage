@@ -81,3 +81,7 @@ orders, permissions or data deletion is never deferred. Tick an item when it has
 - Step 10: card heart and wishlist grid at 320px and phone landscape, light and dark, both languages.
 - Step 11: screen reader on the heart and the outcome lines.
 - Step 12: account removal cascade (the real flow is M8b).
+
+## M8b-1
+
+- Section 33 step 7: Arabic wording, phone widths, both themes.

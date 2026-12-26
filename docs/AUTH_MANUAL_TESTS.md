@@ -505,3 +505,15 @@ account you can lose. The seed has sold-out products, for example `/en/p/gigabyt
     outcome lines are read out. **[can wait for the pre-launch pass]**
 12. Delete the account (SQL: `DELETE FROM "user" WHERE email = '...'`): its wishlist and alerts rows are gone too (the real
     deletion flow comes in M8b). **[can wait for the pre-launch pass]**
+
+## 33. Your data: export and account deletion (M8b-1, ADR 0043)
+
+Use a throw-away account on real Brevo.
+
+1. [required] Account menu, "Your data". A wrong password is refused under the field; the right one downloads a JSON file.
+2. [required] Open the file: your addresses and orders are there; search for `password`, `token`, `cost`: nothing.
+3. [required] With an order not yet delivered, the delete part shows why and has no form. Cancel the order; reload.
+4. [required] Delete the account. You land on the sign-in page with a confirmation; the email arrives (check the language).
+5. [required] Sign in with the old details: refused. A second signed-in browser is signed out on its next page.
+6. [required] In `npx prisma studio`, the cancelled order still exists with an empty `userId`.
+7. [can wait] Arabic page and email read naturally; 320px and phone landscape, light and dark.

@@ -174,7 +174,10 @@ test.describe("4 stars and up", () => {
     expect(await sort.locator("option").allTextContents()).toContain("الأعلى تقييمًا");
     if (!isMobile) {
       await page.goto(`/en${BUNDLES}?rating=4`);
-      await page.getByRole("link", { name: "العربية" }).first().click();
+      const arabic = page.getByRole("link", { name: "العربية" }).first();
+      // The server-rendered link has no query yet; it gains the filters when the page hydrates.
+      await expect(arabic).toHaveAttribute("href", /rating=4/);
+      await arabic.click();
       await expect(page).toHaveURL(/\/ar\/c\/pc-bundles\?rating=4$/);
     }
   });

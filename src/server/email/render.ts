@@ -369,6 +369,17 @@ export async function renderEmail<T extends EmailTemplate>(
       ];
       break;
     }
+    case "account-deleted": {
+      subject = m.accountDeleted.subject;
+      title = m.accountDeleted.heading;
+      blocks = [
+        heading(m.accountDeleted.heading),
+        paragraph(m.accountDeleted.body),
+        paragraph(m.accountDeleted.kept),
+        muted(m.accountDeleted.notYou),
+      ];
+      break;
+    }
     case "test": {
       subject = m.test.subject;
       title = m.test.heading;

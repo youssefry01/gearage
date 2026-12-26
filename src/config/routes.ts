@@ -43,6 +43,8 @@ export const accountRoutes = {
   wishlist: "/account/wishlist",
   /** Which emails the person gets (M8a-2a): marketing consent on or off, and its history. */
   notifications: "/account/notifications",
+  /** Export the account's data, or delete the account (M8b-1). */
+  data: "/account/data",
   /** The order list (M6b-2b); `?page=N` for the numbered pages. */
   orders: "/account/orders",
   /** One order, addressed by its uuid and only ever shown to its owner. */

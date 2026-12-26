@@ -31,6 +31,7 @@ export default async function LoginPage({ params, searchParams }: Props) {
   const raw = Array.isArray(sp["next"]) ? sp["next"][0] : sp["next"];
   const next = safeNextPath(raw, routes.account);
   const resetDone = sp["reset"] === "1";
+  const deleted = sp["deleted"] === "1";
   if (await getSession()) redirect({ href: next, locale });
   const t = await getTranslations({ locale, namespace: "Auth.login" });
   return (
@@ -49,6 +50,11 @@ export default async function LoginPage({ params, searchParams }: Props) {
       {resetDone ? (
         <p role="status" className="text-small text-success" data-testid="reset-done">
           {t("resetDone")}
+        </p>
+      ) : null}
+      {deleted ? (
+        <p role="status" className="text-small text-success" data-testid="account-deleted">
+          {t("accountDeleted")}
         </p>
       ) : null}
       <LoginForm next={next} />

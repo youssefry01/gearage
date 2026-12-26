@@ -113,6 +113,8 @@ test.describe("address book", () => {
     await page.goto("/en/account/addresses");
     await expect(page).toHaveURL(/\/en\/login\?next=%2Faccount%2Faddresses/);
     await registerAndVerify(page, unique("sections"));
+    // Wait for the signed-in header: a menu opened before the answer arrives is closed again when it does.
+    await expect(page.getByTestId("account-menu-trigger")).toContainText("Hello,");
     await page.getByTestId("account-menu-trigger").click();
     await page.getByTestId("account-menu-panel").getByRole("link", { name: "Addresses" }).click();
     await expect(page).toHaveURL(/\/en\/account\/addresses$/);

@@ -45,6 +45,10 @@ export const policies = {
   // session: few tries per account (counted on every attempt, right or wrong) and per IP (M5b-1, ADR 0025).
   passwordChangeUser: policy("auth.password.change.user", 6, 15 * 60, "closed"),
   passwordChangeIp: policy("auth.password.change.ip", 20, 15 * 60, "closed"),
+  // Export and deletion (M8b-1, ADR 0043) ask for the password again: the same guessing budget as a password change.
+  accountDataUser: policy("auth.account.data.user", 6, 15 * 60, "closed"),
+  accountDataIp: policy("auth.account.data.ip", 20, 15 * 60, "closed"),
+  dataExportUser: policy("auth.account.export.user", 3, 24 * 60 * 60, "closed"),
   // Email change (M5b-2a, ADR 0026). Starting one asks for the current password, so, like a password change, it is a
   // guessing oracle for a stolen session: few tries per account (counted on every attempt, right or wrong).
   emailChangeUser: policy("auth.email.change.user", 6, 15 * 60, "closed"),

@@ -2,7 +2,9 @@
 
 > Resume rule: a new chat must be able to continue from this file alone. Update it every milestone.
 
-## 1. Status (2026-12-20)
+## 1. Status (2026-12-25)
+
+- **M8b-1 (data export and account deletion) is DELIVERED (sandbox-verified, ADR 0043, section 18 below), awaiting owner verification.** The owner reported M8a-2b verified, with counts, CI, hand tests and the Paymob run left blank; treat those figures as not given. M8b was split: **M8b-2 returns, refunds, paid-order cancellation and its email; M8b-3 invoices.**
 
 - **M8a-2b (wishlist, back-in-stock alerts, a "stock alerts" part on the notifications page) is DELIVERED (sandbox-verified, see section 11u and [ADR 0042](docs/adr/0042-wishlist-and-stock-alerts.md)), awaiting owner verification. This completes M8a** (reviews, rating in listings, notifications and consent, wishlist and alerts). The owner reported **M8a-2a verified locally**: migrate dev applied `20261216000000_consent_history`, drift check exit 0, test:db 662, gates clean, unit 1061, audit clean (after `npm audit fix`, committed separately), no-env build fine, full e2e on a production build 1372 of 1372 in one run (`status.spec.ts` passed), CI verify, unit-windows and e2e green, manual sections 28 to 31 all passed. **The first real Paymob sandbox payment (M7a) has still NOT been run: M7a stays open.** The owner approved all defaults of the M8a-2a choices (split 2a/2b; unpaid-expiry email on; card wording never says nothing was charged; paid-order cancellation email in M8b; no unsubscribe link until M11; status made explainable only; wishlist signed-in only up to 200; alert one per account and product, sent once, at most one a day per product, not marketing; `npm audit fix` in its own commit). **One hand-written migration `20261218000000_wishlist_stock_alerts` (the owner runs `migrate dev` and the drift check).** Sandbox-verified: typecheck, lint, contrast (66/66), brand check, Arabic-review check clean; unit 1082; test:db 692; `npm audit --omit=dev` 0 vulnerabilities; production build fine. **The full e2e suite was NOT run in one go in the sandbox** (details in item 229); the owner's full run is the real check.
 
@@ -842,3 +844,21 @@ The owner will do one native-review pass later, once more copy exists. Until the
 37. (Answered 2026-12-13: **approved all defaults**) **M7b choices (ADR 0038):** (a) the email row comes from the outbox (failure share and an unworked queue), never a live Brevo call; (b) the payments row comes from attempts that never opened a gateway session and from verified callbacks that did not add up, never a live gateway call; (c) with card payment off the Payments row stays operational and does not mention a gateway; (d) the expiry job is not tied to the page (launch blocker 14 stays the reminder); (e) current status only, cached about 60 seconds, no uptime history; (f) M7b is built while M7a stays open until the real Paymob run passes.
 
 38. **Open, M8a-1b choices to confirm (ADR 0040; all built with my recommendation):** (a) the rating filter offers only "4 stars and up" (more thresholds are a one-number change); (b) "Top rated" is a smoothed score, prior weight 5 and mean 4.0, never shown, unrated products last; (c) the filter means the displayed average is at least 4.0, so the average is now rounded half up in integer arithmetic; (d) cards use the product page's digit style (Arabic-Indic in Arabic, prices keep Western digits); (e) the sort control no longer offers "Most relevant" outside search; (f) the cart-merge fix and the e2e restock fix ship in this milestone because they blocked verification and the first affects real shoppers; (g) no minimum number of reviews for the filter yet.
+
+## 18. M8b-1: data export and account deletion (2026-12-25)
+
+**Approved M8b defaults (all):** (1) deletion: password, immediate, notice email; (2) blocked by open order, refund owed, open return; (3) orders, payments, stock history kept; (4) reviews and votes deleted; (5) JSON export after password, 3 a day; (6) returns: 14 days, 30 for defects; (7) store pays return shipping for now; (8) delivery fee refunded only on whole-order return; (9) a defective bundle part returns alone, change of mind returns the whole bundle; (10) returns approved by CLI script until M9; (11) refunds paid outside the app, reference recorded, no bank details, within 7 days; (12) a PENDING paid order can be cancelled (REFUND_DUE, restock, email); (13) bilingual invoice after delivery, not a tax e-invoice. Items 6-9 need legal review.
+
+**Added during the build, to confirm:** deletion is also blocked while an email-change undo link is live.
+
+**Built:** see ADR 0043. New: `domain/account-data.ts`, repository and service `account-data.*`, `/account/data`, email `account-deleted`, rate policies `auth.account.*`. No migration, no dependency change.
+
+**Sandbox verification:** unit 1090; database 700; e2e 1479 on a production build in 26 shards: 1478 passed first time, 1 failed (listing-rating language switch, clicked before hydration; test now waits, passed on rerun). Lint, typecheck, format, brand, Arabic review, token and seed-doc checks, `npm audit --omit=dev` and the build without `.env` passed. Not run here: Windows, CI, real Brevo, real devices.
+
+**Known issues:** before hydration the language links carry no query string, so a very fast switch drops listing filters. A double-charged order blocks deletion until M8b-2.
+
+**Launch blockers added:** (a) ask a lawyer about the Personal Data Protection Centre licence (the law is enforceable since 2026-11-01); (b) data requests are reported to need an answer within 6 working days; (c) retention period for kept orders; (d) the privacy policy (M12) must describe export, deletion, what is kept, wishlist and alerts.
+
+**Next:** M8b-2 (add returns to the export, `USER_LINKED_TABLES` and blockers).
+
+**M8b-1 fix1 (test only):** the owner's full run gave 1478 of 1479. `addresses.spec.ts` opened the header account menu before the signed-in answer arrived; the answer then closed it. Reproduced by delaying `/api/account/state`. That test and the same step in `notifications.spec.ts` now wait for the greeting. No app code changed.

@@ -5,11 +5,14 @@ import { z } from "zod";
 import { changePasswordSchema, profileSchema, sessionIdSchema } from "@/domain/account";
 import { confirmEmailChangeSchema, requestEmailChangeSchema } from "@/domain/email-change";
 import { deviceFromUserAgent } from "@/domain/device";
+import { deleteAccountSchema, exportDataSchema } from "@/domain/account-data";
 import { marketingChoiceSchema } from "@/domain/notifications";
 import { policies } from "@/domain/rate-limit";
 import { locales } from "@/i18n/locales";
 import { authedAction } from "@/server/actions/client";
+import * as accountData from "@/server/services/account-data.service";
 import * as account from "@/server/services/account.service";
+import * as auth from "@/server/services/auth.service";
 import * as emailChange from "@/server/services/email-change.service";
 
 /**
@@ -101,3 +104,26 @@ export const setMarketingConsentAction = authedAction
   .action(async ({ parsedInput, ctx }) =>
     account.setMarketingConsent(ctx.session.user.id, parsedInput.marketing),
   );
+
+// --- Data export and account deletion (M8b-1, ADR 0043) -------------------------------------------------------------
+
+export const exportDataAction = authedAction
+  .metadata({ policy: policies.accountDataIp.name })
+  .inputSchema(exportDataSchema)
+  .action(async ({ parsedInput, ctx }) =>
+    accountData.exportAccountData(ctx.session.user.id, parsedInput.password),
+  );
+
+export const deleteAccountAction = authedAction
+  .metadata({ policy: policies.accountDataIp.name })
+  .inputSchema(deleteAccountSchema.extend({ locale: z.enum(locales) }))
+  .action(async ({ parsedInput, ctx }) => {
+    const result = await accountData.deleteAccount({
+      userId: ctx.session.user.id,
+      password: parsedInput.password,
+      locale: parsedInput.locale,
+    });
+    // The session row is already gone; this clears the cookie in the browser.
+    await auth.logout(await headers());
+    return result;
+  });

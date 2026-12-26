@@ -15,6 +15,7 @@ export const EMAIL_TEMPLATES = [
   "order-placed",
   "order-cancelled",
   "back-in-stock",
+  "account-deleted",
   "test",
 ] as const;
 export type EmailTemplate = (typeof EMAIL_TEMPLATES)[number];
@@ -40,6 +41,7 @@ export const EMAIL_CATEGORIES = {
   "order-cancelled": "transactional",
   // Asked for by the person, sent once, never marketing (M8a-2b, ADR 0042).
   "back-in-stock": "transactional",
+  "account-deleted": "transactional",
   test: "transactional",
 } as const satisfies Record<EmailTemplate, "transactional" | "marketing">;
 
@@ -160,6 +162,8 @@ export const emailPayloads = {
     productUrl: httpUrl,
     alertsUrl: httpUrl,
   }),
+  // Confirms that an account was deleted (M8b-1). Nothing personal in it: the address is the row's recipient.
+  "account-deleted": z.object({}),
   test: z.object({}),
 } as const satisfies Record<EmailTemplate, z.ZodType>;
 
@@ -171,6 +175,7 @@ export function outboxExpiry(template: EmailTemplate, payload: unknown, now: Dat
   // link is useless after it expires.
   const minutes =
     template === "password-changed" ||
+    template === "account-deleted" ||
     template === "email-changed" ||
     template === "email-reverted" ||
     template === "email-revert-released"

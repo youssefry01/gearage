@@ -15,6 +15,7 @@ export async function accountMetadata(
     | "reviews"
     | "wishlist"
     | "notifications"
+    | "data"
     | "orderDetail"
     | "email"
     | "cancelEmailChange"

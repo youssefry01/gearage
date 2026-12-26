@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-1644 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
+1673 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 The owner plans one native-review pass once more copy exists.
 
@@ -606,6 +606,11 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Email.backInStock.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك: |
 | messages: Email.backInStock.once | This is the only email we'll send about it. The alert is now finished. | هذه هي الرسالة الوحيدة التي سنرسلها بخصوصه. وبهذا انتهى التنبيه. |
 | messages: Email.backInStock.manage | You can see and cancel your alerts under Notifications in your account: | يمكنك عرض تنبيهاتك وإلغاءها من الإشعارات في حسابك: |
+| messages: Email.accountDeleted.subject | Your account was deleted | تم حذف حسابك |
+| messages: Email.accountDeleted.heading | Your account was deleted | تم حذف حسابك |
+| messages: Email.accountDeleted.body | Your profile, saved addresses, wishlist, stock alerts and reviews have been removed. | تمت إزالة ملفك الشخصي وعناوينك المحفوظة وقائمة المفضلة وتنبيهات التوفر وتقييماتك. |
+| messages: Email.accountDeleted.kept | Records of past orders are kept for accounting, including the delivery details you gave for them. | نحتفظ بسجلات الطلبات السابقة للأغراض المحاسبية، وتشمل بيانات التوصيل التي قدمتها لها. |
+| messages: Email.accountDeleted.notYou | If you did not do this, contact us as soon as you can. | إذا لم تقم بذلك، تواصل معنا في أقرب وقت. |
 | messages: Auth.login.title | Sign in | تسجيل الدخول |
 | messages: Auth.login.metaDescription | Sign in to your {brand} account. | سجّل الدخول إلى حسابك في {brand}. |
 | messages: Auth.login.intro | Welcome back. Sign in to see your orders and saved items. | مرحبًا بعودتك. سجّل الدخول لمتابعة طلباتك وعناصرك المحفوظة. |
@@ -615,6 +620,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Auth.login.noAccount | New here? | جديد هنا؟ |
 | messages: Auth.login.registerLink | Create an account | أنشئ حسابًا |
 | messages: Auth.login.resetDone | Your password was changed. Sign in with your new password. | تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة. |
+| messages: Auth.login.accountDeleted | Your account has been deleted. | تم حذف حسابك. |
 | messages: Auth.register.title | Create your account | أنشئ حسابك |
 | messages: Auth.register.metaDescription | Create a {brand} account to order, track deliveries and save items. | أنشئ حسابًا في {brand} لتطلب وتتابع الشحنات وتحفظ المنتجات. |
 | messages: Auth.register.intro | It takes a minute. We'll email you a 6-digit code to confirm your address. | يستغرق دقيقة. سنرسل إليك رمزًا من 6 أرقام لتأكيد بريدك. |
@@ -708,6 +714,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Auth.errors.address_limit | You have reached the limit of saved addresses. Delete one first. | وصلت إلى الحد الأقصى للعناوين المحفوظة. احذف عنوانًا أولًا. |
 | messages: Auth.errors.address_not_found | That address could not be found. It may have been deleted. | تعذّر العثور على هذا العنوان. ربما تم حذفه. |
 | messages: Auth.errors.invalid_address | That address could not be found. | تعذّر العثور على هذا العنوان. |
+| messages: Auth.errors.deletion_blocked | Your account can’t be deleted yet. Reload the page to see why. | لا يمكن حذف حسابك الآن. أعد تحميل الصفحة لمعرفة السبب. |
 | messages: Auth.forgot.title | Reset your password | إعادة تعيين كلمة المرور |
 | messages: Auth.forgot.metaDescription | Request a link to reset your password. | اطلب رابطًا لإعادة تعيين كلمة المرور. |
 | messages: Auth.forgot.intro | Enter your email and we'll send a link to choose a new password, if an account exists. | أدخل بريدك الإلكتروني وسنرسل رابطًا لاختيار كلمة مرور جديدة، إذا كان الحساب موجودًا. |
@@ -733,6 +740,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.nav.addresses | Addresses | العناوين |
 | messages: Account.nav.reviews | Reviews | تقييماتي |
 | messages: Account.nav.notifications | Notifications | الإشعارات |
+| messages: Account.nav.data | Your data | بياناتك |
 | messages: Account.orders.title | My orders | طلباتي |
 | messages: Account.orders.metaDescription | See your orders and where each one is. | اطّلع على طلباتك وعلى مكان كل طلب. |
 | messages: Account.orders.intro | Everything you've ordered, newest first. | كل ما طلبته، من الأحدث إلى الأقدم. |
@@ -995,6 +1003,27 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.notifications.alertError | We couldn't cancel that alert. Try again. | تعذر إلغاء هذا التنبيه. حاول مرة أخرى. |
 | messages: Account.notifications.alertsRetention | Sent alerts are listed for {days} days. | تظهر التنبيهات المرسلة لمدة {days} يومًا. |
 | messages: Account.notifications.alertsListLabel | Your stock alerts | تنبيهات توفر المنتجات |
+| messages: Account.data.title | Your data | بياناتك |
+| messages: Account.data.metaDescription | Download your data or delete your account. | نزّل بياناتك أو احذف حسابك. |
+| messages: Account.data.intro | Download a copy of your data, or delete your account. | نزّل نسخة من بياناتك، أو احذف حسابك. |
+| messages: Account.data.exportHeading | Download your data | تنزيل بياناتك |
+| messages: Account.data.exportBody | A JSON file with your profile, addresses, orders, reviews, wishlist, stock alerts and account activity. You can download it 3 times a day. | ملف JSON يحتوي على ملفك الشخصي وعناوينك وطلباتك وتقييماتك وقائمة المفضلة وتنبيهات التوفر ونشاط حسابك. يمكنك تنزيله ٣ مرات في اليوم. |
+| messages: Account.data.exportSubmit | Download my data | تنزيل بياناتي |
+| messages: Account.data.exportWorking | Preparing your file… | جارٍ تجهيز الملف… |
+| messages: Account.data.exportDone | Your file has been downloaded. | تم تنزيل الملف. |
+| messages: Account.data.deleteHeading | Delete your account | حذف حسابك |
+| messages: Account.data.deleteBody | This removes your profile, saved addresses, cart, wishlist, stock alerts, reviews and votes. It can’t be undone. | يؤدي هذا إلى إزالة ملفك الشخصي وعناوينك المحفوظة وعربة التسوق وقائمة المفضلة وتنبيهات التوفر وتقييماتك وتصويتاتك. لا يمكن التراجع عن ذلك. |
+| messages: Account.data.deleteKept | We keep records of past orders for accounting, including the name, phone number and address on each one. | نحتفظ بسجلات الطلبات السابقة للأغراض المحاسبية، وتشمل الاسم ورقم الهاتف والعنوان في كل طلب. |
+| messages: Account.data.deleteReturns | After deletion you can’t see past orders here. Download your data first if you want a copy. | بعد الحذف لن تتمكن من رؤية طلباتك السابقة هنا. نزّل بياناتك أولًا إذا أردت الاحتفاظ بنسخة. |
+| messages: Account.data.blockedHeading | You can’t delete your account yet | لا يمكنك حذف حسابك الآن |
+| messages: Account.data.open_order | You have an order that isn’t finished. Cancel it or wait until it is delivered. | لديك طلب لم يكتمل بعد. ألغه أو انتظر حتى يتم توصيله. |
+| messages: Account.data.refund_owed | We owe you a refund on an order. Contact us to settle it first. | لك مبلغ مسترد عن أحد الطلبات. تواصل معنا لتسويته أولًا. |
+| messages: Account.data.recent_email_change | Your email address changed recently. You can delete the account when the undo link sent to your old address has expired. | تغيّر بريدك الإلكتروني مؤخرًا. يمكنك حذف الحساب بعد انتهاء صلاحية رابط التراجع المرسل إلى بريدك القديم. |
+| messages: Account.data.password | Your password | كلمة المرور |
+| messages: Account.data.confirm | I understand that deleting my account can’t be undone | أدرك أن حذف حسابي لا يمكن التراجع عنه |
+| messages: Account.data.confirmRequired | Tick the box to confirm | ضع علامة في المربع للتأكيد |
+| messages: Account.data.deleteSubmit | Delete my account | حذف حسابي |
+| messages: Account.data.deleteWorking | Deleting… | جارٍ الحذف… |
 | messages: Checkout.title | Checkout | إتمام الطلب |
 | messages: Checkout.metaDescription | Review your order and place it. Pay in cash on delivery or by card. | راجع طلبك ثم أتمّه. ادفع نقداً عند الاستلام أو بالبطاقة. |
 | messages: Checkout.loading | Loading your order… | جارٍ تحميل طلبك… |

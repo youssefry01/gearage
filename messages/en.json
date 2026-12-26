@@ -686,6 +686,13 @@
       "fallback": "If the button doesn't work, copy this link into your browser:",
       "once": "This is the only email we'll send about it. The alert is now finished.",
       "manage": "You can see and cancel your alerts under Notifications in your account:"
+    },
+    "accountDeleted": {
+      "subject": "Your account was deleted",
+      "heading": "Your account was deleted",
+      "body": "Your profile, saved addresses, wishlist, stock alerts and reviews have been removed.",
+      "kept": "Records of past orders are kept for accounting, including the delivery details you gave for them.",
+      "notYou": "If you did not do this, contact us as soon as you can."
     }
   },
   "Auth": {
@@ -698,7 +705,8 @@
       "forgot": "Forgot your password?",
       "noAccount": "New here?",
       "registerLink": "Create an account",
-      "resetDone": "Your password was changed. Sign in with your new password."
+      "resetDone": "Your password was changed. Sign in with your new password.",
+      "accountDeleted": "Your account has been deleted."
     },
     "register": {
       "title": "Create your account",
@@ -803,7 +811,8 @@
       "invalid_text": "This contains characters that are not allowed.",
       "address_limit": "You have reached the limit of saved addresses. Delete one first.",
       "address_not_found": "That address could not be found. It may have been deleted.",
-      "invalid_address": "That address could not be found."
+      "invalid_address": "That address could not be found.",
+      "deletion_blocked": "Your account can’t be deleted yet. Reload the page to see why."
     },
     "forgot": {
       "title": "Reset your password",
@@ -836,7 +845,8 @@
       "security": "Security",
       "addresses": "Addresses",
       "reviews": "Reviews",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "data": "Your data"
     },
     "orders": {
       "title": "My orders",
@@ -1139,6 +1149,29 @@
       "alertError": "We couldn't cancel that alert. Try again.",
       "alertsRetention": "Sent alerts are listed for {days} days.",
       "alertsListLabel": "Your stock alerts"
+    },
+    "data": {
+      "title": "Your data",
+      "metaDescription": "Download your data or delete your account.",
+      "intro": "Download a copy of your data, or delete your account.",
+      "exportHeading": "Download your data",
+      "exportBody": "A JSON file with your profile, addresses, orders, reviews, wishlist, stock alerts and account activity. You can download it 3 times a day.",
+      "exportSubmit": "Download my data",
+      "exportWorking": "Preparing your file…",
+      "exportDone": "Your file has been downloaded.",
+      "deleteHeading": "Delete your account",
+      "deleteBody": "This removes your profile, saved addresses, cart, wishlist, stock alerts, reviews and votes. It can’t be undone.",
+      "deleteKept": "We keep records of past orders for accounting, including the name, phone number and address on each one.",
+      "deleteReturns": "After deletion you can’t see past orders here. Download your data first if you want a copy.",
+      "blockedHeading": "You can’t delete your account yet",
+      "open_order": "You have an order that isn’t finished. Cancel it or wait until it is delivered.",
+      "refund_owed": "We owe you a refund on an order. Contact us to settle it first.",
+      "recent_email_change": "Your email address changed recently. You can delete the account when the undo link sent to your old address has expired.",
+      "password": "Your password",
+      "confirm": "I understand that deleting my account can’t be undone",
+      "confirmRequired": "Tick the box to confirm",
+      "deleteSubmit": "Delete my account",
+      "deleteWorking": "Deleting…"
     }
   },
   "Checkout": {
