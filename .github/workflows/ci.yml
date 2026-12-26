@@ -64,7 +64,7 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     needs: verify
     env:
       DATABASE_URL: postgresql://gearage:gearage@localhost:5432/gearage

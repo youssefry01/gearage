@@ -862,3 +862,5 @@ The owner will do one native-review pass later, once more copy exists. Until the
 **Next:** M8b-2 (add returns to the export, `USER_LINKED_TABLES` and blockers).
 
 **M8b-1 fix1 (test only):** the owner's full run gave 1478 of 1479. `addresses.spec.ts` opened the header account menu before the signed-in answer arrived; the answer then closed it. Reproduced by delaying `/api/account/state`. That test and the same step in `notifications.spec.ts` now wait for the greeting. No app code changed.
+
+**CI:** the e2e job limit is 45 minutes (20 cancelled a passing run of 1479 tests).
