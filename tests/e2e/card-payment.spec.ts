@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { waitForEmail } from "./emails";
 import { expect, test } from "./fixtures";
+import { whenHydrated } from "./helpers";
 import { signOut } from "./helpers";
 import {
   placeCardOrderReady,
@@ -52,10 +53,11 @@ test.describe("card payment", () => {
     await noViolations(page);
   });
 
-  test("pays by card: gateway page, confirmation, email, order page without a cancel button", async ({
+  test("pays by card: gateway page, confirmation, email, order page, then cancel for a refund", async ({
     page,
     baseURL,
   }) => {
+    test.slow(); // Pays and then cancels: two full flows with their emails and axe runs.
     const email = uniqueEmail("cardpaid");
     await reachCheckoutReady(page, baseURL!, email);
     const totalShown = (await page.getByTestId("checkout-total").innerText()).trim();
@@ -84,12 +86,11 @@ test.describe("card payment", () => {
     expect(mail.subject).toContain(String(number));
     expect(mail.text).toContain("Paid by card");
 
-    // The order page: received, paid by card, no cancel button, a "contact us" note instead.
+    // The order page: received, paid by card, and still cancellable (the money is then owed back).
     await page.goto(`/en/account/orders/${orderId}`);
     await expect(page.getByTestId("order-status")).toHaveAttribute("data-status", "PENDING");
     await expect(page.getByTestId("order-payment-method")).toHaveText("Paid by card");
-    await expect(page.getByTestId("order-cancel-open")).toHaveCount(0);
-    await expect(page.getByTestId("order-cancel-paid")).toBeVisible();
+    await expect(page.getByTestId("order-cancel-open")).toBeVisible();
     await expect(page.getByTestId("pay-now")).toHaveCount(0);
     await noViolations(page);
 
@@ -104,6 +105,19 @@ test.describe("card payment", () => {
     // The stand-in page of a paid attempt is closed: no second payment from it.
     await page.goto(`/en/checkout/payment-return/${orderId}`);
     await expect(page).toHaveURL(new RegExp(`/en/checkout/confirmation/${orderId}$`));
+
+    // Cancelling a paid order says a refund follows, restocks, and emails once.
+    await page.goto(`/en/account/orders/${orderId}`);
+    const cancel = page.getByTestId("order-cancel-open");
+    await whenHydrated(cancel);
+    await cancel.click();
+    await expect(page.getByTestId("order-cancel")).toContainText("refund your card payment");
+    await noViolations(page);
+    await page.getByTestId("order-cancel-confirm").click();
+    await expect(page.getByTestId("order-status")).toHaveAttribute("data-status", "CANCELLED");
+    await expect(page.getByTestId("order-payment-state")).toContainText("owed back to you");
+    await expect(page.getByTestId("order-refund-owed")).toBeVisible();
+    expect((await waitForEmail(email, 3)).text).toContain("send your money back");
   });
 
   test("a declined card keeps the order waiting; Pay now opens a new attempt that can be paid", async ({

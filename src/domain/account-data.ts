@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { refundBalance, type RefundFacts } from "./refund";
 
 /**
  * The person's data rights (M8b-1, ADR 0043): export and account deletion. Pure: no I/O, no framework.
@@ -10,16 +11,16 @@ export const deleteAccountSchema = exportDataSchema.extend({ confirm: z.literal(
 export type ExportDataInput = z.infer<typeof exportDataSchema>;
 export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
 
-export const DELETION_BLOCKERS = ["open_order", "refund_owed", "recent_email_change"] as const;
+export const DELETION_BLOCKERS = [
+  "open_order",
+  "open_return",
+  "refund_owed",
+  "recent_email_change",
+] as const;
 export type DeletionBlocker = (typeof DELETION_BLOCKERS)[number];
 
 export type DeletionFacts = {
-  orders: readonly {
-    status: string;
-    paymentStatus: string;
-    paymentMethod: "COD" | "CARD";
-    succeededPayments: number;
-  }[];
+  orders: readonly (RefundFacts & { openReturns: number })[];
   /** An email change can still be undone from the old mailbox. */
   liveEmailRevert: boolean;
 };
@@ -28,19 +29,15 @@ const OPEN = new Set(["PENDING", "CONFIRMED", "PACKED", "SHIPPED"]);
 
 /**
  * Why an account cannot be deleted yet (empty = it can): the store must still be able to reach the person about an open
- * order or money it owes them, and a hijacker must not be able to destroy the real owner's undo link (ADR 0027).
- * M8b-2 adds open returns and recorded refunds.
+ * order, an open return or money it owes them, and a hijacker must not be able to destroy the real owner's undo link
+ * (ADR 0027). What is owed is decided by `refundBalance`, so a recorded refund clears its blocker (ADR 0044).
  */
 export function deletionBlockers(facts: DeletionFacts): DeletionBlocker[] {
   const found = new Set<DeletionBlocker>();
   for (const o of facts.orders) {
     if (OPEN.has(o.status)) found.add("open_order");
-    if (
-      o.paymentStatus === "REFUND_DUE" ||
-      o.succeededPayments > 1 ||
-      (o.status === "RETURNED" && o.paymentMethod === "CARD" && o.paymentStatus === "PAID")
-    )
-      found.add("refund_owed");
+    if (o.openReturns > 0) found.add("open_return");
+    if (refundBalance(o).owed > 0) found.add("refund_owed");
   }
   if (facts.liveEmailRevert) found.add("recent_email_change");
   return DELETION_BLOCKERS.filter((b) => found.has(b));
@@ -65,5 +62,6 @@ export const USER_LINKED_TABLES = {
   wishlist_item: { onDelete: "delete", export: "wishlist" },
   stock_alert: { onDelete: "delete", export: "stockAlerts" },
   customer_order: { onDelete: "detach", export: "orders" },
+  return_request: { onDelete: "detach", export: "returns" },
   promo_redemption: { onDelete: "detach", export: "promoCodesUsed" },
 } as const satisfies Record<string, { onDelete: "delete" | "detach"; export: string }>;

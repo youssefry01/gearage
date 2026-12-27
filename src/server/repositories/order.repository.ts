@@ -346,6 +346,17 @@ export async function markCancelled(
     WHERE "id" = ${orderId}::uuid`;
 }
 
+export async function setOrderStatus(
+  tx: Tx,
+  orderId: string,
+  status: OrderStatus,
+  now: Date,
+): Promise<void> {
+  await tx.$executeRaw`
+    UPDATE "customer_order" SET "status" = ${status}::"OrderStatus", "updatedAt" = ${utc(now)}
+    WHERE "id" = ${orderId}::uuid`;
+}
+
 export async function setOrderPaymentStatus(
   tx: Tx,
   orderId: string,

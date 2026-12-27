@@ -14,6 +14,8 @@ export const EMAIL_TEMPLATES = [
   "email-revert-released",
   "order-placed",
   "order-cancelled",
+  "return-update",
+  "refund-sent",
   "back-in-stock",
   "account-deleted",
   "test",
@@ -39,6 +41,8 @@ export const EMAIL_CATEGORIES = {
   "email-revert-released": "transactional",
   "order-placed": "transactional",
   "order-cancelled": "transactional",
+  "return-update": "transactional",
+  "refund-sent": "transactional",
   // Asked for by the person, sent once, never marketing (M8a-2b, ADR 0042).
   "back-in-stock": "transactional",
   "account-deleted": "transactional",
@@ -153,8 +157,24 @@ export const emailPayloads = {
   "order-cancelled": z.object({
     number: z.number().int().min(1),
     orderUrl: httpUrl,
-    reason: z.enum(["customer", "unpaid"]),
+    reason: z.enum(["customer", "unpaid", "unavailable", "late_payment"]),
     paymentMethod: z.enum(["COD", "CARD"]),
+    // Money is held and will be sent back. No figure here: the refund email carries it.
+    refundDue: z.boolean().optional(),
+  }),
+  "return-update": z.object({
+    status: z.enum(["requested", "approved", "rejected", "received"]),
+    orderNumber: z.number().int().min(1),
+    returnNumber: z.number().int().min(1),
+    orderUrl: httpUrl,
+    note: z.string().min(1).max(300).optional(),
+  }),
+  "refund-sent": z.object({
+    orderNumber: z.number().int().min(1),
+    orderUrl: httpUrl,
+    amount: z.number().int().min(1),
+    method: z.enum(["CARD_REVERSAL", "BANK_TRANSFER", "MOBILE_WALLET", "CASH"]),
+    reference: z.string().min(1).max(100),
   }),
   // The product's name in the language the alert was asked in, a link to its page, and a link to where alerts are managed.
   "back-in-stock": z.object({
@@ -180,7 +200,10 @@ export function outboxExpiry(template: EmailTemplate, payload: unknown, now: Dat
     template === "email-reverted" ||
     template === "email-revert-released"
       ? 24 * 60
-      : template === "order-placed" || template === "order-cancelled"
+      : template === "order-placed" ||
+          template === "order-cancelled" ||
+          template === "return-update" ||
+          template === "refund-sent"
         ? 48 * 60
         : template === "back-in-stock"
           ? 24 * 60

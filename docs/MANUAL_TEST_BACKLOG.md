@@ -85,3 +85,7 @@ orders, permissions or data deletion is never deferred. Tick an item when it has
 ## M8b-1
 
 - Section 33 step 7: Arabic wording, phone widths, both themes.
+
+## M8b-2
+
+- Section 34 step 8: Arabic wording, phone widths, both themes.

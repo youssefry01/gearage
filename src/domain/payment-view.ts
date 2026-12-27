@@ -33,15 +33,17 @@ export function displayStatus(o: OrderPaymentFacts): DisplayStatus {
  *  - `waiting`: still unpaid and the stock hold lives: the callback may be a moment away, and "Pay now" is offered.
  *  - `window_closed`: unpaid and too late to open a new payment page, but the order is not closed yet.
  *  - `closed`: the order was cancelled or expired without a payment.
- *  - `refund_due`: money arrived after the order was closed; the shop owes it back.
+ *  - `refund_due`: the order is closed and the money it took is owed back.
+ *  - `refunded`: that money has been sent back.
  */
 export type ReturnState =
-  "not_card" | "paid" | "waiting" | "window_closed" | "closed" | "refund_due";
+  "not_card" | "paid" | "waiting" | "window_closed" | "closed" | "refund_due" | "refunded";
 
 export function returnState(o: OrderPaymentFacts & { placedAt: Date }, now: Date): ReturnState {
   if (o.paymentMethod !== "CARD") return "not_card";
   if (o.paymentStatus === "PAID") return "paid";
   if (o.paymentStatus === "REFUND_DUE") return "refund_due";
+  if (o.paymentStatus === "REFUNDED") return "refunded";
   if (orderAwaitsPayment(o))
     return sessionSeconds(o.placedAt, now) >= PAYMENT_MIN_SESSION_SECONDS
       ? "waiting"

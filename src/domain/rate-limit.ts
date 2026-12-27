@@ -83,6 +83,9 @@ export const policies = {
   checkoutIp: policy("checkout.ip", 30, 60 * 60, "open"),
   checkoutUser: policy("checkout.user", 10, 60 * 60, "open"),
   orderCancelUser: policy("order.cancel.user", 20, 60 * 60, "open"),
+  // Returns (M8b-2, ADR 0044): each request writes rows and sends an email. Open like the rest of the shop.
+  returnRequestUser: policy("return.request.user", 10, 60 * 60, "open"),
+  returnCancelUser: policy("return.cancel.user", 20, 60 * 60, "open"),
   // Card payments (M7a-1, ADR 0036). Starting a payment costs a call to the gateway, so it is limited per account. The
   // gateway callback is limited per IP generously (a real gateway retries, and several callbacks can arrive together);
   // its protection is the signature, not this limit, so it fails OPEN: a counter outage must never drop a real payment.

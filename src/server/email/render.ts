@@ -2,6 +2,7 @@ import { brandVars } from "@/config/brand";
 import { describeDevice } from "@/domain/device";
 import { formatAddressLines } from "@/domain/address";
 import { formatPrice } from "@/domain/money";
+import { REFUND_DAYS } from "@/domain/refund";
 import { emailPayloads, type EmailPayload, type EmailTemplate } from "@/domain/email-outbox";
 import type { Locale } from "@/i18n/locales";
 import { colorTokens } from "@/design/tokens";
@@ -333,21 +334,64 @@ export async function renderEmail<T extends EmailTemplate>(
       blocks = [
         heading(m.orderCancelled.heading),
         paragraph(
-          fill(p.reason === "customer" ? m.orderCancelled.byYou : m.orderCancelled.unpaid, {
-            number: p.number,
-          }),
+          fill(
+            {
+              customer: m.orderCancelled.byYou,
+              unpaid: m.orderCancelled.unpaid,
+              unavailable: m.orderCancelled.unavailable,
+              late_payment: m.orderCancelled.latePayment,
+            }[p.reason],
+            { number: p.number },
+          ),
         ),
         paragraph(
-          p.reason === "unpaid"
-            ? m.orderCancelled.unpaidNote
-            : p.paymentMethod === "CARD"
-              ? m.orderCancelled.cardNote
-              : m.orderCancelled.codNote,
+          p.refundDue
+            ? fill(m.orderCancelled.refundNote, { days: REFUND_DAYS })
+            : p.reason === "unpaid"
+              ? m.orderCancelled.unpaidNote
+              : p.paymentMethod === "CARD"
+                ? m.orderCancelled.cardNote
+                : m.orderCancelled.codNote,
         ),
         button(m.orderCancelled.button, p.orderUrl),
         muted(m.orderCancelled.fallback),
         linkLine(p.orderUrl),
         muted(m.orderCancelled.help),
+      ];
+      break;
+    }
+    case "return-update": {
+      const p = payload as EmailPayload<"return-update">;
+      const values = { number: p.returnNumber, order: p.orderNumber };
+      const text = m.returnUpdate[p.status];
+      subject = fill(text.subject, values);
+      title = text.heading;
+      blocks = [
+        heading(text.heading),
+        paragraph(fill(text.body, values)),
+        ...(p.note ? [paragraph(fill(m.returnUpdate.note, { note: p.note }))] : []),
+        button(m.returnUpdate.button, p.orderUrl),
+        muted(m.returnUpdate.fallback),
+        linkLine(p.orderUrl),
+      ];
+      break;
+    }
+    case "refund-sent": {
+      const p = payload as EmailPayload<"refund-sent">;
+      subject = fill(m.refundSent.subject, { order: p.orderNumber });
+      title = m.refundSent.heading;
+      blocks = [
+        heading(m.refundSent.heading),
+        paragraph(fill(m.refundSent.body, { order: p.orderNumber })),
+        rowsTable([
+          { label: m.refundSent.amount, value: formatPrice(p.amount, locale), strong: true },
+          { label: m.refundSent.method, value: m.refundSent.methods[p.method] },
+          { label: m.refundSent.reference, value: p.reference },
+        ]),
+        muted(m.refundSent.timing),
+        button(m.refundSent.button, p.orderUrl),
+        muted(m.refundSent.fallback),
+        linkLine(p.orderUrl),
       ];
       break;
     }

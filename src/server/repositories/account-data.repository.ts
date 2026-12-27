@@ -1,22 +1,54 @@
+import { isOpenReturn } from "@/domain/returns";
 import { getDb } from "@/server/db";
 import type { Tx } from "@/server/repositories/inventory.repository";
 
 type Db = Tx | ReturnType<typeof getDb>;
 
 export async function deletionFacts(userId: string, now: Date, db: Db = getDb()) {
-  // One after the other: inside the deletion transaction both share one connection.
+  // One after the other: inside the deletion transaction all of them share one connection.
   const orders = await db.order.findMany({
     where: { userId },
     select: {
+      id: true,
       status: true,
       paymentStatus: true,
       paymentMethod: true,
-      payments: { where: { status: "SUCCEEDED" }, select: { id: true } },
+      total: true,
     },
   });
+  const ids = orders.map((o) => o.id);
+  const payments = await db.payment.findMany({
+    where: { orderId: { in: ids }, status: "SUCCEEDED" },
+    select: { orderId: true },
+  });
+  const delivered = await db.orderStatusEvent.findMany({
+    where: { orderId: { in: ids }, toStatus: "DELIVERED" },
+    select: { orderId: true },
+  });
+  const returns = await db.returnRequest.findMany({
+    where: { orderId: { in: ids } },
+    select: { orderId: true, status: true, itemsRefund: true, shippingRefund: true },
+  });
+  const refunds = await db.refund.findMany({
+    where: { orderId: { in: ids } },
+    select: { orderId: true, amount: true },
+  });
   const reverts = await db.emailChangeRevert.count({ where: { userId, expiresAt: { gt: now } } });
+  const wasDelivered = new Set(delivered.map((e) => e.orderId));
   return {
-    orders: orders.map(({ payments, ...o }) => ({ ...o, succeededPayments: payments.length })),
+    orders: orders.map(({ id, ...o }) => {
+      const mine = returns.filter((r) => r.orderId === id);
+      return {
+        ...o,
+        succeededPayments: payments.filter((p) => p.orderId === id).length,
+        wasDelivered: wasDelivered.has(id),
+        openReturns: mine.filter((r) => isOpenReturn(r.status)).length,
+        receivedReturns: mine
+          .filter((r) => r.status === "RECEIVED")
+          .map((r) => r.itemsRefund + r.shippingRefund),
+        refunds: refunds.filter((r) => r.orderId === id).map((r) => r.amount),
+      };
+    }),
     liveEmailRevert: reverts > 0,
   };
 }
@@ -42,6 +74,8 @@ export async function deleteAccountRows(userId: string, emails: string[], db: Tx
       ],
     },
   });
+  // Free text the person wrote; the return itself stays with its order for the accounts.
+  await db.returnRequest.updateMany({ where: { userId }, data: { note: null } });
   await db.user.delete({ where: { id: userId } });
 }
 
@@ -106,6 +140,7 @@ export async function readExport(userId: string, db: Db) {
       select: { items: { select: { quantity: true, product: productRef } } },
     }),
     orders: await readOrders(userId, db),
+    returns: await readReturns(userId, db),
     promoCodesUsed: await db.promoRedemption.findMany({
       where: { userId },
       select: {
@@ -189,6 +224,14 @@ async function readOrders(userId: string, db: Db) {
       },
     },
   });
+  const sent = await db.order.findMany({
+    where,
+    select: {
+      id: true,
+      refunds: { select: { amount: true, method: true, reference: true, createdAt: true } },
+    },
+  });
+  const refunds = new Map(sent.map((r) => [r.id, r.refunds]));
   const byId = <T extends { id: string }>(rows: T[]) => new Map(rows.map((r) => [r.id, r]));
   const [items, events, payments] = [byId(lines), byId(history), byId(money)];
   return orders.map(({ id, ...order }) => ({
@@ -196,5 +239,43 @@ async function readOrders(userId: string, db: Db) {
     items: items.get(id)?.items ?? [],
     events: events.get(id)?.events ?? [],
     payments: payments.get(id)?.payments ?? [],
+    refunds: refunds.get(id) ?? [],
+  }));
+}
+
+async function readReturns(userId: string, db: Db) {
+  const rows = await db.returnRequest.findMany({
+    where: { userId },
+    orderBy: { number: "asc" },
+    select: {
+      id: true,
+      number: true,
+      status: true,
+      reason: true,
+      note: true,
+      staffNote: true,
+      itemsRefund: true,
+      shippingRefund: true,
+      createdAt: true,
+      decidedAt: true,
+      receivedAt: true,
+      order: { select: { number: true } },
+    },
+  });
+  const items = await db.returnItem.findMany({
+    where: { returnId: { in: rows.map((r) => r.id) } },
+    select: { returnId: true, quantity: true, amount: true, componentId: true },
+  });
+  const parts = await db.orderItemComponent.findMany({
+    where: { id: { in: items.map((i) => i.componentId) } },
+    select: { id: true, sku: true, titleEn: true, titleAr: true },
+  });
+  const part = new Map(parts.map(({ id, ...p }) => [id, p]));
+  return rows.map(({ id, order, ...r }) => ({
+    ...r,
+    orderNumber: order.number,
+    items: items
+      .filter((i) => i.returnId === id)
+      .map((i) => ({ ...part.get(i.componentId), quantity: i.quantity, amount: i.amount })),
   }));
 }

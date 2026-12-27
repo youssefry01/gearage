@@ -61,6 +61,7 @@ Check: `curl localhost:3000/api/health` and `curl localhost:3000/api/health/read
 | `npm run search:try -- "query"`                    | Run the real search pipeline against `DATABASE_URL` (read-only): tier, matches, top results                                                                                              |
 | `npm run auth:bench`                               | Argon2id timing on THIS machine (hash and verify medians, p95) and which native binary loaded. `-- --runs 30 --memory 65536 --time 3` to try other parameters                            |
 | `npm run email:test -- you@example.com`            | Send one real test email through the configured provider (`--locale ar` for Arabic) and print Brevo's message id or the exact failure; with `EMAIL_PROVIDER=log` it writes to `.emails/` |
+| `npm run ops -- <command>`                         | Staff tasks until M9: approve and receive returns, record refunds, move orders along (see `scripts/ops.ts`; a non-local database needs `--production`)                                   |
 | `npm run seed:docs` / `seed:docs:check`            | Regenerate / verify the generated block of docs/SEEDING.md (specs to verify)                                                                                                             |
 
 ## Search
@@ -79,6 +80,12 @@ Signed-in shoppers save products with the heart on a card or the button on a pro
 in stock (up to 50 waiting alerts). Product and listing pages stay static: the hearts are marked after load from
 `/api/account/saved` (ids only, never cached). A job queues the alert emails, at most one batch a day per product; it is
 not marketing and needs no consent setting. Decisions: [ADR 0042](docs/adr/0042-wishlist-and-stock-alerts.md).
+
+## Returns and refunds
+
+Shoppers request returns from a delivered order and can cancel a paid order while it is pending. Money is sent back
+outside the app and recorded with `npm run ops`. Rules: [ADR 0044](docs/adr/0044-returns-and-refunds.md). The return
+windows and fee rules need legal review before launch.
 
 ## Compare and recently viewed
 

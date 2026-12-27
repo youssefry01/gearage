@@ -106,3 +106,11 @@ Report vulnerabilities privately to the repository owner; do not open public iss
   product. A product the shopper cannot see can neither be saved nor alerted.
 - Alert emails are queued in the same transaction that finishes the alert (never twice, never lost half-way) and carry no
   token or link that grants access: the links are the public product page and the sign-in-protected notifications page.
+
+## Returns and refunds (M8b-2, ADR 0044)
+
+- Every shopper operation is scoped to the session's account; another person's order or return is NOT_FOUND.
+- Amounts are never taken from the client. Quantities are checked under the order's row lock.
+- Staff operations are CLI only. Anyone holding `DATABASE_URL` can run them, so treat it as an admin credential; there
+  is no per-person audit of who ran a command until M9.
+- Refund references refuse long digit runs, so account and card numbers are not stored.

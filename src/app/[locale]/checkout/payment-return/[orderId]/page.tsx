@@ -59,7 +59,7 @@ export default async function PaymentReturnPage({ params }: Props) {
   const Icon =
     state === "waiting" || state === "window_closed"
       ? Clock
-      : state === "refund_due"
+      : state === "refund_due" || state === "refunded"
         ? Undo2
         : CircleAlert;
 

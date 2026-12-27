@@ -551,20 +551,18 @@ describe("cancelling a card order", () => {
     });
   });
 
-  it("after payment is refused, because money is held", async () => {
-    const s = await setup();
+  it("after payment restocks and owes the money back", async () => {
+    const s = await setup({ stock: 5, qty: 2 });
     const placed = await placeCard(s);
     const { payment } = await startAndGet(s, placed.orderId);
     await payments.applyGatewayEvent(event(payment), { now: at(60) });
-    await expect(
-      orders.cancelOrderByCustomer(s.user.id, placed.orderId, { now: at(90) }),
-    ).rejects.toMatchObject({
-      details: { issue: "not_cancellable" },
-    });
+    expect(await onHandOf(s.product.id)).toBe(3);
+    await orders.cancelOrderByCustomer(s.user.id, placed.orderId, { now: at(90) });
     expect(await orderOf(placed.orderId)).toMatchObject({
-      status: "PENDING",
-      paymentStatus: "PAID",
+      status: "CANCELLED",
+      paymentStatus: "REFUND_DUE",
     });
+    expect(await onHandOf(s.product.id)).toBe(5);
   });
 
   it("racing a payment ends in exactly one consistent state (20 simultaneous pairs)", async () => {
@@ -577,18 +575,14 @@ describe("cancelling a card order", () => {
         orders.cancelOrderByCustomer(s.user.id, placed.orderId, { now: at(30) }),
         payments.applyGatewayEvent(event(payment), { now: at(30) }),
       ]);
+      // Whoever wins the lock, the money is owed back and the units are on the shelf exactly once.
       expect(pay.status).toBe("fulfilled");
-      const order = await orderOf(placed.orderId);
-      const onHand = await onHandOf(s.product.id);
-      if (order.paymentStatus === "PAID") {
-        expect(cancel.status).toBe("rejected"); // the cancel saw a paid order
-        expect(order.status).toBe("PENDING");
-        expect(onHand).toBe(3);
-      } else {
-        expect(cancel.status).toBe("fulfilled"); // the payment saw a closed order
-        expect(order).toMatchObject({ status: "CANCELLED", paymentStatus: "REFUND_DUE" });
-        expect(onHand).toBe(5);
-      }
+      expect(cancel.status).toBe("fulfilled");
+      expect(await orderOf(placed.orderId)).toMatchObject({
+        status: "CANCELLED",
+        paymentStatus: "REFUND_DUE",
+      });
+      expect(await onHandOf(s.product.id)).toBe(5);
     }
   });
 });

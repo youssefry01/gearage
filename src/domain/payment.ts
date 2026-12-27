@@ -23,7 +23,8 @@ export const PAYMENT_WINDOW_SECONDS = 30 * 60;
 export const PAYMENT_GRACE_SECONDS = 10 * 60;
 
 export type PaymentAttemptStatus = "CREATED" | "SUCCEEDED" | "FAILED" | "EXPIRED";
-export type OrderPaymentStatus = "UNPAID" | "PAID" | "AWAITING" | "ABANDONED" | "REFUND_DUE";
+export type OrderPaymentStatus =
+  "UNPAID" | "PAID" | "AWAITING" | "ABANDONED" | "REFUND_DUE" | "REFUNDED";
 
 const ATTEMPT_NEXT: Readonly<Record<PaymentAttemptStatus, readonly PaymentAttemptStatus[]>> = {
   CREATED: ["SUCCEEDED", "FAILED", "EXPIRED"],
@@ -97,7 +98,7 @@ export function decideCallback({
       return { action: "record", outcome: "pending_recorded" };
     case "REFUNDED":
     case "VOIDED":
-      // Refund handling arrives with M8b; until then a refund made at the gateway is only recorded.
+      // Refunds are recorded by staff once sent (ADR 0044); a gateway message about one is only logged here.
       return { action: "record", outcome: "refund_recorded" };
     case "FAILED":
       return payment.status === "CREATED"

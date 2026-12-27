@@ -402,14 +402,14 @@ async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<Plac
 export type CancelResult = { status: "cancelled" | "already_cancelled" };
 
 /**
- * The shopper cancels their own order while it is still PENDING and holds no money. In one transaction: lock the order
+ * The shopper cancels their own order while it is still PENDING. In one transaction: lock the order
  * (the owner's only), check the state machine, give back what the order held, record the event. Idempotent: cancelling
  * a cancelled order changes nothing. Another person's order id, or an unknown one, is NOT_FOUND (no IDOR).
  *  - COD: the units taken at placement go back (`CANCEL_RESTOCK`, per component).
  *  - Card, not yet paid: only the HELD stock is released (nothing was taken), the order becomes ABANDONED, and any open
  *    gateway attempt stops being payable on our side. A payment that still arrives is caught by the callback handler
  *    and owed back (`paid_after_close`).
- *  - Card, paid: refused. Money is held, and refunds arrive with M8b, so the shopper contacts the store.
+ *  - Card, paid: the units go back, the order becomes REFUND_DUE and the email says the money will be sent back.
  */
 export async function cancelOrderByCustomer(
   userId: string,
@@ -453,7 +453,14 @@ async function closeOrder(
   const unpaidCard = order.paymentMethod === "CARD" && order.paymentStatus === "AWAITING";
   await giveBackStockAndPromo(tx, order.id, now, { stockTaken: !unpaidCard });
   if (unpaidCard) await paymentRepo.expireOpenAttempts(tx, order.id, null, now);
-  await repo.markCancelled(tx, order.id, now, unpaidCard ? "ABANDONED" : undefined);
+  // Money already taken is owed back from this moment (ADR 0044).
+  const refundDue = order.paymentStatus === "PAID";
+  await repo.markCancelled(
+    tx,
+    order.id,
+    now,
+    unpaidCard ? "ABANDONED" : refundDue ? "REFUND_DUE" : undefined,
+  );
   await repo.insertStatusEvent(
     tx,
     {
@@ -465,19 +472,26 @@ async function closeOrder(
     },
     now,
   );
-  return queueCancellationNotice(tx, order.id, how.by === "customer" ? "customer" : "unpaid", now);
+  return queueCancellationNotice(
+    tx,
+    order.id,
+    how.by === "customer" ? "customer" : "unpaid",
+    now,
+    refundDue,
+  );
 }
 
 /**
- * The "order cancelled" email (M8a-2a, ADR 0041), queued in the SAME transaction that closes the order, so it exists if and
+ * The "order cancelled" email (M8a-2a, ADR 0041; refunds M8b-2, ADR 0044), queued in the SAME transaction that closes the order, so it exists if and
  * only if the cancellation committed. It goes to the address the order was placed with, in the order's language, and
  * carries only the number, the reason and the link: no money figure and no address.
  */
-async function queueCancellationNotice(
+export async function queueCancellationNotice(
   tx: Parameters<typeof releasePromo>[0],
   orderId: string,
-  reason: "customer" | "unpaid",
+  reason: "customer" | "unpaid" | "unavailable" | "late_payment",
   now: Date,
+  refundDue = false,
 ): Promise<string | null> {
   const o = await repo.findOrderById(orderId, tx);
   if (!o) return null;
@@ -492,6 +506,7 @@ async function queueCancellationNotice(
         orderUrl: `${getEnv().APP_URL.replace(/\/+$/, "")}/${locale}/account/orders/${o.id}`,
         reason,
         paymentMethod: o.paymentMethod,
+        ...(refundDue ? { refundDue } : {}),
       },
     },
     { db: tx, now },

@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-1673 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
+1767 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 The owner plans one native-review pass once more copy exists.
 
@@ -578,6 +578,9 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Email.orderCancelled.button | View your order | عرض طلبك |
 | messages: Email.orderCancelled.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك: |
 | messages: Email.orderCancelled.help | If this isn't what you expected, contact us and quote your order number. | إذا لم يكن هذا ما توقعته، تواصل معنا واذكر رقم طلبك. |
+| messages: Email.orderCancelled.unavailable | Order {number} was cancelled because an item sold out before your payment arrived. | أُلغي الطلب {number} لنفاد أحد المنتجات قبل وصول دفعتك. |
+| messages: Email.orderCancelled.latePayment | Your payment for order {number} arrived after the order had closed. | وصلت دفعتك للطلب {number} بعد إغلاقه. |
+| messages: Email.orderCancelled.refundNote | We will send your money back within {days} days and email you when it’s on its way. | سنرد أموالك خلال {days} أيام ونراسلك عند إرسالها. |
 | messages: Email.orderPlaced.subject | Your {brand} order {number} is placed | تم استلام طلبك رقم {number} من {brand} |
 | messages: Email.orderPlaced.heading | Your order is placed | تم استلام طلبك |
 | messages: Email.orderPlaced.intro | Thank you for ordering from {brand}. Your order number is {number}. | شكرًا لطلبك من {brand}. رقم طلبك {number}. |
@@ -611,6 +614,34 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Email.accountDeleted.body | Your profile, saved addresses, wishlist, stock alerts and reviews have been removed. | تمت إزالة ملفك الشخصي وعناوينك المحفوظة وقائمة المفضلة وتنبيهات التوفر وتقييماتك. |
 | messages: Email.accountDeleted.kept | Records of past orders are kept for accounting, including the delivery details you gave for them. | نحتفظ بسجلات الطلبات السابقة للأغراض المحاسبية، وتشمل بيانات التوصيل التي قدمتها لها. |
 | messages: Email.accountDeleted.notYou | If you did not do this, contact us as soon as you can. | إذا لم تقم بذلك، تواصل معنا في أقرب وقت. |
+| messages: Email.returnUpdate.requested.subject | Return {number} received for order {order} | استلمنا طلب الإرجاع {number} للطلب {order} |
+| messages: Email.returnUpdate.requested.heading | We have your return request | وصلنا طلب الإرجاع |
+| messages: Email.returnUpdate.requested.body | We’re checking return {number} for order {order}. Don’t send anything yet. | نراجع طلب الإرجاع {number} للطلب {order}. لا ترسل شيئًا الآن. |
+| messages: Email.returnUpdate.approved.subject | Return {number} approved | تمت الموافقة على طلب الإرجاع {number} |
+| messages: Email.returnUpdate.approved.heading | Your return is approved | تمت الموافقة على الإرجاع |
+| messages: Email.returnUpdate.approved.body | Return {number} for order {order} is approved. We pay the return shipping and will arrange it with you. | تمت الموافقة على طلب الإرجاع {number} للطلب {order}. ندفع شحن الإرجاع وسننسقه معك. |
+| messages: Email.returnUpdate.rejected.subject | About your return {number} | بخصوص طلب الإرجاع {number} |
+| messages: Email.returnUpdate.rejected.heading | We couldn’t accept your return | تعذر قبول الإرجاع |
+| messages: Email.returnUpdate.rejected.body | We couldn’t accept return {number} for order {order}. | تعذر قبول طلب الإرجاع {number} للطلب {order}. |
+| messages: Email.returnUpdate.received.subject | We received return {number} | استلمنا منتجات الإرجاع {number} |
+| messages: Email.returnUpdate.received.heading | Your items arrived | وصلت المنتجات |
+| messages: Email.returnUpdate.received.body | The items of return {number} for order {order} have arrived. Your refund comes next. | وصلتنا منتجات طلب الإرجاع {number} للطلب {order}. الخطوة التالية رد المبلغ. |
+| messages: Email.returnUpdate.note | From us: {note} | من المتجر: {note} |
+| messages: Email.returnUpdate.button | View your order | عرض طلبك |
+| messages: Email.returnUpdate.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط في متصفحك: |
+| messages: Email.refundSent.subject | Your refund for order {order} is on its way | أرسلنا المبلغ المسترد للطلب {order} |
+| messages: Email.refundSent.heading | We sent your refund | أرسلنا المبلغ المسترد |
+| messages: Email.refundSent.body | This refund is for order {order}. | هذا المبلغ المسترد للطلب {order}. |
+| messages: Email.refundSent.amount | Amount | المبلغ |
+| messages: Email.refundSent.method | Method | الطريقة |
+| messages: Email.refundSent.reference | Reference | المرجع |
+| messages: Email.refundSent.methods.CARD_REVERSAL | Card refund | رد إلى البطاقة |
+| messages: Email.refundSent.methods.BANK_TRANSFER | Bank transfer | تحويل بنكي |
+| messages: Email.refundSent.methods.MOBILE_WALLET | Mobile wallet | محفظة إلكترونية |
+| messages: Email.refundSent.methods.CASH | Cash | نقدًا |
+| messages: Email.refundSent.timing | Your bank or wallet may take a few more days to show it. | قد يستغرق ظهوره في بنكك أو محفظتك عدة أيام. |
+| messages: Email.refundSent.button | View your order | عرض طلبك |
+| messages: Email.refundSent.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط في متصفحك: |
 | messages: Auth.login.title | Sign in | تسجيل الدخول |
 | messages: Auth.login.metaDescription | Sign in to your {brand} account. | سجّل الدخول إلى حسابك في {brand}. |
 | messages: Auth.login.intro | Welcome back. Sign in to see your orders and saved items. | مرحبًا بعودتك. سجّل الدخول لمتابعة طلباتك وعناصرك المحفوظة. |
@@ -798,15 +829,16 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.orderDetail.cancel.signedOut | Your session ended. Please sign in again. | انتهت جلستك. سجّل الدخول مرة أخرى. |
 | messages: Account.orderDetail.cancel.generic | That didn't work. Please try again. | لم تنجح العملية. حاول مرة أخرى. |
 | messages: Account.orderDetail.cancel.explainUnpaid | Your held items are released and nothing has been charged. This can't be undone. | سنفرج عن المنتجات المحجوزة ولم يُخصم أي مبلغ. لا يمكن التراجع عن هذا. |
-| messages: Account.orderDetail.cancel.paidByCardHint | You've paid by card, so this order can't be cancelled here. Contact us and we'll help. | دفعت بالبطاقة، لذلك لا يمكن إلغاء هذا الطلب من هنا. تواصل معنا وسنساعدك. |
+| messages: Account.orderDetail.cancel.explainPaid | The items go back into stock and we refund your card payment within {days} days. We can’t undo this. | ستعود المنتجات إلى المخزون ونرد مبلغ البطاقة خلال {days} أيام. لا يمكن التراجع عن ذلك. |
 | messages: Account.orderDetail.awaitingTitle | Waiting for your card payment | بانتظار الدفع بالبطاقة |
 | messages: Account.orderDetail.awaitingBody | Your order is saved and your items are held for you for a short time. Press Pay now to finish paying. | طلبك محفوظ ومنتجاتك محجوزة لك لفترة قصيرة. اضغط «ادفع الآن» لإكمال الدفع. |
 | messages: Account.orderDetail.awaitingClosing | The payment time is almost over and a new payment page can't be opened. If you've just paid, the order updates once the payment is confirmed. Otherwise it closes by itself. | اقتربت مهلة الدفع من نهايتها ولا يمكن فتح صفحة دفع جديدة. إذا دفعت للتو فسيتحدّث الطلب بعد تأكيد الدفع، وإلا فسيُغلق الطلب تلقائياً. |
 | messages: Account.orderDetail.cardState.waiting | Waiting for your card payment | بانتظار الدفع بالبطاقة |
 | messages: Account.orderDetail.cardState.window_closed | The payment time is almost over | مهلة الدفع على وشك الانتهاء |
 | messages: Account.orderDetail.cardState.closed | We have not received a payment for this order | لم نستلم دفعة لهذا الطلب |
-| messages: Account.orderDetail.cardState.refund_due | A payment arrived after the order closed and is owed back to you | وصلت دفعة بعد إغلاق الطلب والمبلغ مستحق الرد لك |
+| messages: Account.orderDetail.cardState.refund_due | A refund is owed back to you on this order | لك مبلغ مسترد على هذا الطلب |
 | messages: Account.orderDetail.cardState.paid | Paid by card | تم الدفع بالبطاقة |
+| messages: Account.orderDetail.cardState.refunded | Your payment has been refunded | تم رد المبلغ الذي دفعته |
 | messages: Account.overview.profileTitle | Profile | الملف الشخصي |
 | messages: Account.overview.profileBody | Your name, mobile number, date of birth and gender. | اسمك ورقم موبايلك وتاريخ ميلادك ونوعك. |
 | messages: Account.overview.profileLink | Edit profile | تعديل الملف الشخصي |
@@ -1017,13 +1049,73 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.data.deleteReturns | After deletion you can’t see past orders here. Download your data first if you want a copy. | بعد الحذف لن تتمكن من رؤية طلباتك السابقة هنا. نزّل بياناتك أولًا إذا أردت الاحتفاظ بنسخة. |
 | messages: Account.data.blockedHeading | You can’t delete your account yet | لا يمكنك حذف حسابك الآن |
 | messages: Account.data.open_order | You have an order that isn’t finished. Cancel it or wait until it is delivered. | لديك طلب لم يكتمل بعد. ألغه أو انتظر حتى يتم توصيله. |
-| messages: Account.data.refund_owed | We owe you a refund on an order. Contact us to settle it first. | لك مبلغ مسترد عن أحد الطلبات. تواصل معنا لتسويته أولًا. |
+| messages: Account.data.refund_owed | We owe you a refund on an order. You can delete the account once we have sent it. | لك عندنا مبلغ مسترد على أحد الطلبات. يمكنك حذف الحساب بعد إرساله. |
 | messages: Account.data.recent_email_change | Your email address changed recently. You can delete the account when the undo link sent to your old address has expired. | تغيّر بريدك الإلكتروني مؤخرًا. يمكنك حذف الحساب بعد انتهاء صلاحية رابط التراجع المرسل إلى بريدك القديم. |
 | messages: Account.data.password | Your password | كلمة المرور |
 | messages: Account.data.confirm | I understand that deleting my account can’t be undone | أدرك أن حذف حسابي لا يمكن التراجع عنه |
 | messages: Account.data.confirmRequired | Tick the box to confirm | ضع علامة في المربع للتأكيد |
 | messages: Account.data.deleteSubmit | Delete my account | حذف حسابي |
 | messages: Account.data.deleteWorking | Deleting… | جارٍ الحذف… |
+| messages: Account.data.open_return | You have a return that isn’t finished. Cancel it or wait until we receive the items. | لديك طلب إرجاع لم يكتمل. ألغه أو انتظر حتى نستلم المنتجات. |
+| messages: Account.returns.sectionTitle | Returns and refunds | الإرجاع ورد الأموال |
+| messages: Account.returns.request | Return items | إرجاع منتجات |
+| messages: Account.returns.deadline | You can return items until {date}. | يمكنك الإرجاع حتى {date}. |
+| messages: Account.returns.closed | The return period for this order has ended. | انتهت مدة الإرجاع لهذا الطلب. |
+| messages: Account.returns.title | Return items from order {number} | إرجاع منتجات من الطلب {number} |
+| messages: Account.returns.intro | Choose a reason and what you’re sending back. We check the request before you send anything. | اختر السبب وما ستعيده. نراجع الطلب قبل أن ترسل أي شيء. |
+| messages: Account.returns.back | Back to the order | العودة إلى الطلب |
+| messages: Account.returns.reasonLegend | Why are you returning? | لماذا تريد الإرجاع؟ |
+| messages: Account.returns.reasons.CHANGE_OF_MIND | I changed my mind | غيّرت رأيي |
+| messages: Account.returns.reasons.DEFECTIVE | It doesn’t work properly | لا يعمل بشكل صحيح |
+| messages: Account.returns.reasons.DAMAGED | It arrived damaged | وصل تالفًا |
+| messages: Account.returns.reasons.WRONG_ITEM | It isn’t what I ordered | ليس ما طلبته |
+| messages: Account.returns.reasonHints.CHANGE_OF_MIND | Within 14 days of delivery. A bundle comes back whole. | خلال 14 يومًا من الاستلام. تُعاد المجموعة كاملة. |
+| messages: Account.returns.reasonHints.DEFECTIVE | Within 30 days of delivery. | خلال 30 يومًا من الاستلام. |
+| messages: Account.returns.reasonHints.DAMAGED | Within 30 days of delivery. | خلال 30 يومًا من الاستلام. |
+| messages: Account.returns.reasonHints.WRONG_ITEM | Within 30 days of delivery. | خلال 30 يومًا من الاستلام. |
+| messages: Account.returns.itemsLegend | What are you returning? | ماذا ستعيد؟ |
+| messages: Account.returns.quantityFor | Quantity of {title} | كمية {title} |
+| messages: Account.returns.bundleQuantityFor | Number of complete “{title}” bundles | عدد مجموعات «{title}» الكاملة |
+| messages: Account.returns.noneLeft | Already in a return | موجود بالفعل في طلب إرجاع |
+| messages: Account.returns.noteLabel | Details (optional) | تفاصيل (اختياري) |
+| messages: Account.returns.noteHint | What is wrong, or anything we should know. Up to {max} characters. | ما المشكلة أو ما يجب أن نعرفه. حتى {max} حرف. |
+| messages: Account.returns.estimateTitle | Estimated refund | المبلغ المسترد التقديري |
+| messages: Account.returns.items | Items | المنتجات |
+| messages: Account.returns.delivery | Delivery fee | رسوم التوصيل |
+| messages: Account.returns.total | Total | الإجمالي |
+| messages: Account.returns.estimateNote | The delivery fee comes back only when you return the whole order at once. We pay the return shipping. | تُرد رسوم التوصيل فقط عند إرجاع الطلب كله مرة واحدة. نحن ندفع شحن الإرجاع. |
+| messages: Account.returns.submit | Request return | طلب الإرجاع |
+| messages: Account.returns.working | Sending… | جارٍ الإرسال… |
+| messages: Account.returns.sent | Your return request has been sent. We’ll email you when we’ve checked it. | أرسلنا طلب الإرجاع. سنراسلك بعد مراجعته. |
+| messages: Account.returns.number | Return {number} | طلب إرجاع {number} |
+| messages: Account.returns.refundValue | Refund for this return: {amount} | المبلغ المسترد لهذا الطلب: {amount} |
+| messages: Account.returns.staffNote | From us: {note} | من المتجر: {note} |
+| messages: Account.returns.status.REQUESTED | Waiting for our check | في انتظار المراجعة |
+| messages: Account.returns.status.APPROVED | Approved: send the items | تمت الموافقة: أرسل المنتجات |
+| messages: Account.returns.status.REJECTED | Not accepted | لم يُقبل |
+| messages: Account.returns.status.CANCELLED | Cancelled by you | ألغيته أنت |
+| messages: Account.returns.status.RECEIVED | Items received | استلمنا المنتجات |
+| messages: Account.returns.cancel | Cancel return {number} | إلغاء طلب الإرجاع {number} |
+| messages: Account.returns.cancelQuestion | Cancel this return request? | هل تريد إلغاء طلب الإرجاع هذا؟ |
+| messages: Account.returns.keep | Keep the request | الإبقاء على الطلب |
+| messages: Account.returns.confirm | Yes, cancel it | نعم، ألغه |
+| messages: Account.returns.cancelled | The return request was cancelled. | أُلغي طلب الإرجاع. |
+| messages: Account.returns.owed | We owe you {amount}. We send it within {days} days. | لك عندنا {amount}. نرسله خلال {days} أيام. |
+| messages: Account.returns.refundsTitle | Money sent back | المبالغ المردودة |
+| messages: Account.returns.refundLine | {amount} by {method} on {date} | {amount} عبر {method} بتاريخ {date} |
+| messages: Account.returns.reference | Reference: {reference} | المرجع: {reference} |
+| messages: Account.returns.methods.CARD_REVERSAL | card refund | رد إلى البطاقة |
+| messages: Account.returns.methods.BANK_TRANSFER | bank transfer | تحويل بنكي |
+| messages: Account.returns.methods.MOBILE_WALLET | mobile wallet | محفظة إلكترونية |
+| messages: Account.returns.methods.CASH | cash | نقدًا |
+| messages: Account.returns.errors.nothing_selected | Choose at least one item to return. | اختر منتجًا واحدًا على الأقل. |
+| messages: Account.returns.errors.quantity_unavailable | Some of those units are already in a return. Reload the page and try again. | بعض هذه القطع موجود في طلب إرجاع آخر. أعد تحميل الصفحة وحاول مجددًا. |
+| messages: Account.returns.errors.whole_bundle_required | A change of mind returns complete bundles. | عند تغيير الرأي تُعاد المجموعات كاملة. |
+| messages: Account.returns.errors.window_closed | The return period for that reason has ended. | انتهت مدة الإرجاع لهذا السبب. |
+| messages: Account.returns.errors.not_delivered | Only a delivered order can be returned. | يمكن إرجاع الطلب بعد تسليمه فقط. |
+| messages: Account.returns.errors.not_cancellable | This return can no longer be cancelled. | لم يعد من الممكن إلغاء طلب الإرجاع. |
+| messages: Account.returns.errors.rateLimited | Too many attempts. Try again in a little while. | محاولات كثيرة. حاول بعد قليل. |
+| messages: Account.returns.errors.generic | We couldn’t send that. Try again. | تعذر الإرسال. حاول مرة أخرى. |
 | messages: Checkout.title | Checkout | إتمام الطلب |
 | messages: Checkout.metaDescription | Review your order and place it. Pay in cash on delivery or by card. | راجع طلبك ثم أتمّه. ادفع نقداً عند الاستلام أو بالبطاقة. |
 | messages: Checkout.loading | Loading your order… | جارٍ تحميل طلبك… |
@@ -1126,6 +1218,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Payment.return.closed.body | The payment time ran out or the order was cancelled. We have not received a payment for it and your items are no longer held. You can add them to your cart again. | انتهت مهلة الدفع أو أُلغي الطلب. لم نستلم دفعة له ولم تعد المنتجات محجوزة. يمكنك إضافتها إلى السلة من جديد. |
 | messages: Payment.return.refund_due.heading | Your payment arrived after the order closed | وصلت دفعتك بعد إغلاق الطلب |
 | messages: Payment.return.refund_due.body | We received your payment after this order was closed, so it can't go ahead. The amount is owed back to you. If you don't hear from us, quote the order number when you contact us. | استلمنا دفعتك بعد إغلاق هذا الطلب، لذلك لا يمكن إكماله. المبلغ مستحق الرد إليك. إذا لم نتواصل معك فاذكر رقم الطلب عند التواصل معنا. |
+| messages: Payment.return.refunded.heading | Your payment has been refunded | تم رد المبلغ الذي دفعته |
+| messages: Payment.return.refunded.body | This order was closed and we have sent your money back. The order page shows the reference. | أُغلق هذا الطلب ورددنا أموالك. تجد المرجع في صفحة الطلب. |
 | messages: Payment.mock.title | Test payment page | صفحة دفع تجريبية |
 | messages: Payment.mock.heading | Test payment page | صفحة دفع تجريبية |
 | messages: Payment.mock.intro | This page stands in for the card gateway during development and testing. No real card is used and no money moves. | هذه الصفحة بديل لبوابة البطاقات أثناء التطوير والاختبار. لا تُستخدم أي بطاقة حقيقية ولا يتحرك أي مال. |

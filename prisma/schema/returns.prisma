@@ -1,0 +1,93 @@
+// Returns and refunds (M8b-2, ADR 0044). A `ReturnRequest` asks to send units of ORDER PARTS back; it never edits the
+// order's snapshot. A `Refund` records money the store has already sent back outside the app (no bank details are ever
+// stored), and is append-only. Money is integer piastres. Hand-written migration `20261226000000_returns_refunds`.
+
+enum ReturnStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  CANCELLED
+  RECEIVED
+}
+
+enum ReturnReason {
+  CHANGE_OF_MIND
+  DEFECTIVE
+  DAMAGED
+  WRONG_ITEM
+}
+
+enum RefundMethod {
+  CARD_REVERSAL
+  BANK_TRANSFER
+  MOBILE_WALLET
+  CASH
+}
+
+model ReturnRequest {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  number         Int          @unique @default(autoincrement())
+  orderId        String       @db.Uuid
+  order          Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  /// SET NULL when the account is deleted; the return stays with its order for the accounts.
+  userId         String?      @db.Uuid
+  user           User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status         ReturnStatus @default(REQUESTED)
+  reason         ReturnReason
+  /// What the shopper wrote. Cleared when the account is deleted.
+  note           String?
+  /// What staff told the shopper (why it was rejected).
+  staffNote      String?
+  /// The goods' share of the refund, snapshotted at request time.
+  itemsRefund    Int
+  /// The delivery fee given back (only when one request returns the whole order).
+  shippingRefund Int
+  /// A double click or a retry creates ONE request.
+  idempotencyKey String
+  /// Set when the goods arrive: whether the units went back on the shelf.
+  restocked      Boolean?
+  createdAt      DateTime
+  updatedAt      DateTime
+  decidedAt      DateTime?
+  receivedAt     DateTime?
+
+  items   ReturnItem[]
+  refunds Refund[]
+
+  @@unique([orderId, idempotencyKey])
+  @@index([userId])
+  @@index([status, createdAt])
+  @@map("return_request")
+}
+
+model ReturnItem {
+  id          String             @id @default(uuid(7)) @db.Uuid
+  returnId    String             @db.Uuid
+  request     ReturnRequest      @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  componentId String             @db.Uuid
+  component   OrderItemComponent @relation(fields: [componentId], references: [id], onDelete: Restrict)
+  quantity    Int
+  /// This line's share of the price actually paid for the part (after the promo).
+  amount      Int
+
+  @@unique([returnId, componentId])
+  @@index([componentId])
+  @@map("return_item")
+}
+
+model Refund {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  orderId   String         @db.Uuid
+  order     Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  returnId  String?        @db.Uuid
+  request   ReturnRequest? @relation(fields: [returnId], references: [id], onDelete: Restrict)
+  amount    Int
+  method    RefundMethod
+  /// The transfer or gateway reference. Never an account or card number.
+  reference String
+  createdAt DateTime
+
+  @@unique([orderId, reference])
+  @@index([returnId])
+  @@map("refund")
+}

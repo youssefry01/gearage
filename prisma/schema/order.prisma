@@ -38,6 +38,7 @@ enum PaymentStatus {
   AWAITING
   ABANDONED
   REFUND_DUE
+  REFUNDED
 }
 
 model Order {
@@ -111,6 +112,8 @@ model Order {
   reservations    StockReservation[]
   adjustments     InventoryAdjustment[]
   payments        Payment[]
+  returns         ReturnRequest[]
+  refunds         Refund[]
 
   @@unique([userId, idempotencyKey])
   @@index([userId, placedAt])
@@ -174,6 +177,8 @@ model OrderItemComponent {
   /// The part's own warranty in months (a bundle has no single warranty; each part keeps its own).
   warrantyMonths    Int
   sortOrder         Int
+
+  returnItems ReturnItem[]
 
   @@index([orderItemId])
   @@index([productId])

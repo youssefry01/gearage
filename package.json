@@ -37,7 +37,8 @@
     "seed:docs:check": "tsx scripts/seed-docs.ts --check",
     "search:try": "tsx scripts/search-try.ts",
     "auth:bench": "tsx scripts/argon2-bench.ts",
-    "email:test": "tsx scripts/email-test.ts"
+    "email:test": "tsx scripts/email-test.ts",
+    "ops": "tsx scripts/ops.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans": "5.3.0",

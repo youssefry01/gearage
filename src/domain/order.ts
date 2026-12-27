@@ -53,17 +53,20 @@ export const isCancellableStatus = (status: OrderStatus): boolean =>
   canTransition(status, "CANCELLED");
 
 /** The order's payment state (M7a-1: AWAITING, ABANDONED and REFUND_DUE belong to card orders). */
-export type PaymentStatus = "UNPAID" | "PAID" | "AWAITING" | "ABANDONED" | "REFUND_DUE";
+export type PaymentStatus =
+  "UNPAID" | "PAID" | "AWAITING" | "ABANDONED" | "REFUND_DUE" | "REFUNDED";
 
 /**
- * What the SHOPPER may cancel on their own: only an order nobody has started working on (PENDING) AND that holds no
- * money. A PAID card order needs a refund, which arrives with M8b, so for now the shopper contacts the store.
+ * What the SHOPPER may cancel on their own: only an order nobody has started working on (PENDING). A paid card order can
+ * be cancelled too: it becomes REFUND_DUE and the money is sent back (M8b-2, ADR 0044).
  * After PENDING, staff decide (M9), because a confirmed order may already be picked from a shelf or promised to a courier.
  */
 export const customerCanCancel = (
   status: OrderStatus,
   paymentStatus: PaymentStatus = "UNPAID",
-): boolean => status === "PENDING" && (paymentStatus === "UNPAID" || paymentStatus === "AWAITING");
+): boolean =>
+  status === "PENDING" &&
+  (paymentStatus === "UNPAID" || paymentStatus === "AWAITING" || paymentStatus === "PAID");
 
 // --- Snapshot builder --------------------------------------------------------------------------------------------
 

@@ -24,7 +24,7 @@ import {
   decrementStock,
   releaseReservations,
 } from "@/server/services/inventory.service";
-import { giveBackStockAndPromo } from "@/server/services/order.service";
+import { giveBackStockAndPromo, queueCancellationNotice } from "@/server/services/order.service";
 
 /**
  * Card payments (M7a-1, ADR 0036).
@@ -251,6 +251,10 @@ async function execute(tx: TxClient, decision: Decision, ctx: Ctx): Promise<stri
       await paymentRepo.markAttemptSucceeded(tx, paymentId, event.transactionId, now);
       await repo.setOrderPaymentStatus(tx, orderId, "REFUND_DUE", now);
       logger.error("payment_refund_due", { paymentId, orderId, reason: decision.outcome });
+      {
+        const emailId = await queueCancellationNotice(tx, orderId, "late_payment", now, true);
+        if (emailId) ctx.emailIds.push(emailId);
+      }
       return decision.outcome;
 
     case "pay_order": {
@@ -315,6 +319,8 @@ async function closeUnfulfillable(tx: TxClient, ctx: Ctx): Promise<string> {
     { orderId, from: "PENDING", to: "CANCELLED", actorId: null, note: "paid_unfulfillable" },
     now,
   );
+  const emailId = await queueCancellationNotice(tx, orderId, "unavailable", now, true);
+  if (emailId) ctx.emailIds.push(emailId);
   logger.error("payment_paid_unfulfillable", { paymentId, orderId });
   return "paid_unfulfillable";
 }

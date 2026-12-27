@@ -653,7 +653,10 @@
       "unpaidNote": "We had not received a payment for this order. If you did pay, contact us and quote your order number. Otherwise you can place a new order whenever you like.",
       "button": "View your order",
       "fallback": "If the button doesn't work, copy this link into your browser:",
-      "help": "If this isn't what you expected, contact us and quote your order number."
+      "help": "If this isn't what you expected, contact us and quote your order number.",
+      "unavailable": "Order {number} was cancelled because an item sold out before your payment arrived.",
+      "latePayment": "Your payment for order {number} arrived after the order had closed.",
+      "refundNote": "We will send your money back within {days} days and email you when it’s on its way."
     },
     "orderPlaced": {
       "subject": "Your {brand} order {number} is placed",
@@ -693,6 +696,48 @@
       "body": "Your profile, saved addresses, wishlist, stock alerts and reviews have been removed.",
       "kept": "Records of past orders are kept for accounting, including the delivery details you gave for them.",
       "notYou": "If you did not do this, contact us as soon as you can."
+    },
+    "returnUpdate": {
+      "requested": {
+        "subject": "Return {number} received for order {order}",
+        "heading": "We have your return request",
+        "body": "We’re checking return {number} for order {order}. Don’t send anything yet."
+      },
+      "approved": {
+        "subject": "Return {number} approved",
+        "heading": "Your return is approved",
+        "body": "Return {number} for order {order} is approved. We pay the return shipping and will arrange it with you."
+      },
+      "rejected": {
+        "subject": "About your return {number}",
+        "heading": "We couldn’t accept your return",
+        "body": "We couldn’t accept return {number} for order {order}."
+      },
+      "received": {
+        "subject": "We received return {number}",
+        "heading": "Your items arrived",
+        "body": "The items of return {number} for order {order} have arrived. Your refund comes next."
+      },
+      "note": "From us: {note}",
+      "button": "View your order",
+      "fallback": "If the button doesn't work, copy this link into your browser:"
+    },
+    "refundSent": {
+      "subject": "Your refund for order {order} is on its way",
+      "heading": "We sent your refund",
+      "body": "This refund is for order {order}.",
+      "amount": "Amount",
+      "method": "Method",
+      "reference": "Reference",
+      "methods": {
+        "CARD_REVERSAL": "Card refund",
+        "BANK_TRANSFER": "Bank transfer",
+        "MOBILE_WALLET": "Mobile wallet",
+        "CASH": "Cash"
+      },
+      "timing": "Your bank or wallet may take a few more days to show it.",
+      "button": "View your order",
+      "fallback": "If the button doesn't work, copy this link into your browser:"
     }
   },
   "Auth": {
@@ -911,7 +956,7 @@
         "signedOut": "Your session ended. Please sign in again.",
         "generic": "That didn't work. Please try again.",
         "explainUnpaid": "Your held items are released and nothing has been charged. This can't be undone.",
-        "paidByCardHint": "You've paid by card, so this order can't be cancelled here. Contact us and we'll help."
+        "explainPaid": "The items go back into stock and we refund your card payment within {days} days. We can’t undo this."
       },
       "awaitingTitle": "Waiting for your card payment",
       "awaitingBody": "Your order is saved and your items are held for you for a short time. Press Pay now to finish paying.",
@@ -920,8 +965,9 @@
         "waiting": "Waiting for your card payment",
         "window_closed": "The payment time is almost over",
         "closed": "We have not received a payment for this order",
-        "refund_due": "A payment arrived after the order closed and is owed back to you",
-        "paid": "Paid by card"
+        "refund_due": "A refund is owed back to you on this order",
+        "paid": "Paid by card",
+        "refunded": "Your payment has been refunded"
       }
     },
     "overview": {
@@ -1165,13 +1211,85 @@
       "deleteReturns": "After deletion you can’t see past orders here. Download your data first if you want a copy.",
       "blockedHeading": "You can’t delete your account yet",
       "open_order": "You have an order that isn’t finished. Cancel it or wait until it is delivered.",
-      "refund_owed": "We owe you a refund on an order. Contact us to settle it first.",
+      "refund_owed": "We owe you a refund on an order. You can delete the account once we have sent it.",
       "recent_email_change": "Your email address changed recently. You can delete the account when the undo link sent to your old address has expired.",
       "password": "Your password",
       "confirm": "I understand that deleting my account can’t be undone",
       "confirmRequired": "Tick the box to confirm",
       "deleteSubmit": "Delete my account",
-      "deleteWorking": "Deleting…"
+      "deleteWorking": "Deleting…",
+      "open_return": "You have a return that isn’t finished. Cancel it or wait until we receive the items."
+    },
+    "returns": {
+      "sectionTitle": "Returns and refunds",
+      "request": "Return items",
+      "deadline": "You can return items until {date}.",
+      "closed": "The return period for this order has ended.",
+      "title": "Return items from order {number}",
+      "intro": "Choose a reason and what you’re sending back. We check the request before you send anything.",
+      "back": "Back to the order",
+      "reasonLegend": "Why are you returning?",
+      "reasons": {
+        "CHANGE_OF_MIND": "I changed my mind",
+        "DEFECTIVE": "It doesn’t work properly",
+        "DAMAGED": "It arrived damaged",
+        "WRONG_ITEM": "It isn’t what I ordered"
+      },
+      "reasonHints": {
+        "CHANGE_OF_MIND": "Within 14 days of delivery. A bundle comes back whole.",
+        "DEFECTIVE": "Within 30 days of delivery.",
+        "DAMAGED": "Within 30 days of delivery.",
+        "WRONG_ITEM": "Within 30 days of delivery."
+      },
+      "itemsLegend": "What are you returning?",
+      "quantityFor": "Quantity of {title}",
+      "bundleQuantityFor": "Number of complete “{title}” bundles",
+      "noneLeft": "Already in a return",
+      "noteLabel": "Details (optional)",
+      "noteHint": "What is wrong, or anything we should know. Up to {max} characters.",
+      "estimateTitle": "Estimated refund",
+      "items": "Items",
+      "delivery": "Delivery fee",
+      "total": "Total",
+      "estimateNote": "The delivery fee comes back only when you return the whole order at once. We pay the return shipping.",
+      "submit": "Request return",
+      "working": "Sending…",
+      "sent": "Your return request has been sent. We’ll email you when we’ve checked it.",
+      "number": "Return {number}",
+      "refundValue": "Refund for this return: {amount}",
+      "staffNote": "From us: {note}",
+      "status": {
+        "REQUESTED": "Waiting for our check",
+        "APPROVED": "Approved: send the items",
+        "REJECTED": "Not accepted",
+        "CANCELLED": "Cancelled by you",
+        "RECEIVED": "Items received"
+      },
+      "cancel": "Cancel return {number}",
+      "cancelQuestion": "Cancel this return request?",
+      "keep": "Keep the request",
+      "confirm": "Yes, cancel it",
+      "cancelled": "The return request was cancelled.",
+      "owed": "We owe you {amount}. We send it within {days} days.",
+      "refundsTitle": "Money sent back",
+      "refundLine": "{amount} by {method} on {date}",
+      "reference": "Reference: {reference}",
+      "methods": {
+        "CARD_REVERSAL": "card refund",
+        "BANK_TRANSFER": "bank transfer",
+        "MOBILE_WALLET": "mobile wallet",
+        "CASH": "cash"
+      },
+      "errors": {
+        "nothing_selected": "Choose at least one item to return.",
+        "quantity_unavailable": "Some of those units are already in a return. Reload the page and try again.",
+        "whole_bundle_required": "A change of mind returns complete bundles.",
+        "window_closed": "The return period for that reason has ended.",
+        "not_delivered": "Only a delivered order can be returned.",
+        "not_cancellable": "This return can no longer be cancelled.",
+        "rateLimited": "Too many attempts. Try again in a little while.",
+        "generic": "We couldn’t send that. Try again."
+      }
     }
   },
   "Checkout": {
@@ -1293,6 +1411,10 @@
       "refund_due": {
         "heading": "Your payment arrived after the order closed",
         "body": "We received your payment after this order was closed, so it can't go ahead. The amount is owed back to you. If you don't hear from us, quote the order number when you contact us."
+      },
+      "refunded": {
+        "heading": "Your payment has been refunded",
+        "body": "This order was closed and we have sent your money back. The order page shows the reference."
       }
     },
     "mock": {

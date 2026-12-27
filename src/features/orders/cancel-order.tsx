@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cancelOutcome, type CancelOutcome } from "@/domain/order-view";
+import { REFUND_DAYS } from "@/domain/refund";
 import { FormAlert } from "@/features/auth/form-fields";
 import { useAccountActionError } from "@/features/account/use-account-action-error";
 import { useRouter } from "@/i18n/navigation";
@@ -35,7 +36,7 @@ export function CancelOrder({
   locked: boolean;
   /** A card order still waiting for its payment: nothing was charged, so the explanation says so. */
   unpaidCard?: boolean;
-  /** A card order that is paid: it cannot be cancelled here (refunds arrive with M8b), so say who to ask. */
+  /** A card order that is paid: cancelling it means a refund, and the question says so. */
   paidByCard?: boolean;
 }) {
   const t = useTranslations("Account.orderDetail.cancel");
@@ -110,7 +111,11 @@ export function CancelOrder({
         <div role="group" aria-label={t("question")} className="flex flex-col gap-2">
           <p className="font-semibold">{t("question")}</p>
           <p className="text-small text-muted-foreground">
-            {unpaidCard ? t("explainUnpaid") : t("explain")}
+            {unpaidCard
+              ? t("explainUnpaid")
+              : paidByCard
+                ? t("explainPaid", { days: REFUND_DAYS })
+                : t("explain")}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -130,12 +135,6 @@ export function CancelOrder({
             </Button>
           </div>
         </div>
-      ) : null}
-
-      {paidByCard && !outcome ? (
-        <p className="text-small text-muted-foreground" data-testid="order-cancel-paid">
-          {t("paidByCardHint")}
-        </p>
       ) : null}
 
       {locked && !outcome ? (

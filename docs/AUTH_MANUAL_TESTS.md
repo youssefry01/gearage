@@ -517,3 +517,20 @@ Use a throw-away account on real Brevo.
 5. [required] Sign in with the old details: refused. A second signed-in browser is signed out on its next page.
 6. [required] In `npx prisma studio`, the cancelled order still exists with an empty `userId`.
 7. [can wait] Arabic page and email read naturally; 320px and phone landscape, light and dark.
+
+## 34. Returns, refunds and cancelling a paid order (M8b-2, ADR 0044)
+
+Use a throw-away account. `ops` sends through the provider in `.env`; keep the dev server running so links open.
+
+1. [required] Place a COD order of 2 units. Run `npm run ops -- order <number> confirmed`, then `packed`, `shipped`,
+   `delivered`. The order page shows "Returns and refunds" with a last date.
+2. [required] Return 1 unit. The estimate has no delivery fee; the "request received" email arrives.
+3. [required] `npm run ops -- returns`, then `return approve <n>`, then `return receive <n>`. Stock rises by 1
+   (change of mind) and the page says what is owed. Both emails arrive.
+4. [required] `npm run ops -- refund <order> --amount <EGP> --method cash --ref TEST-1 --return <n>`. The page lists it,
+   the email shows the same amount. Running it again says "Already recorded". A larger amount is refused.
+5. [required] A second account opening the first one's `/account/orders/<id>/return` gets a 404.
+6. [required] With card payment set to `mock`: pay an order, cancel it from the order page. Stock returns, the page says
+   a refund is owed, one cancellation email promises the money. `npm run ops -- owed` lists it; record the refund.
+7. [required] "Your data": the file lists the return and refund; with a refund still owed, deletion is blocked.
+8. [can wait] Arabic form, page and emails read naturally; 320px and phone landscape, light and dark.

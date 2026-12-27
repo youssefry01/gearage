@@ -6,6 +6,11 @@ const order = (over: Partial<DeletionFacts["orders"][number]> = {}) => ({
   paymentStatus: "PAID",
   paymentMethod: "COD" as const,
   succeededPayments: 0,
+  total: 1000,
+  wasDelivered: true,
+  receivedReturns: [] as number[],
+  refunds: [] as number[],
+  openReturns: 0,
   ...over,
 });
 const blockers = (orders: DeletionFacts["orders"], liveEmailRevert = false) =>
@@ -14,9 +19,12 @@ const blockers = (orders: DeletionFacts["orders"], liveEmailRevert = false) =>
 describe("deletionBlockers", () => {
   it("lets an account with no orders, or only finished ones, be deleted", () => {
     expect(blockers([])).toEqual([]);
-    expect(blockers([order(), order({ status: "CANCELLED", paymentStatus: "UNPAID" })])).toEqual(
-      [],
-    );
+    expect(
+      blockers([
+        order(),
+        order({ status: "CANCELLED", paymentStatus: "UNPAID", wasDelivered: false }),
+      ]),
+    ).toEqual([]);
   });
 
   it.each(["PENDING", "CONFIRMED", "PACKED", "SHIPPED"])("blocks on a %s order", (status) => {
@@ -31,6 +39,17 @@ describe("deletionBlockers", () => {
     ]) {
       expect(blockers([o])).toEqual(["refund_owed"]);
     }
+  });
+
+  it("blocks on an open return, and on a received one until its refund is recorded", () => {
+    expect(blockers([order({ openReturns: 1 })])).toEqual(["open_return"]);
+    expect(blockers([order({ receivedReturns: [400] })])).toEqual(["refund_owed"]);
+    expect(blockers([order({ receivedReturns: [400], refunds: [400] })])).toEqual([]);
+  });
+
+  it("is cleared by a recorded refund, for a double charge too", () => {
+    const twice = { paymentMethod: "CARD" as const, succeededPayments: 2, refunds: [1000] };
+    expect(blockers([order(twice)])).toEqual([]);
   });
 
   it("blocks while an email change can be undone, and reports each reason once in a fixed order", () => {

@@ -14,6 +14,8 @@ import { accountMetadata } from "@/features/account/account-metadata";
 import { AccountShell } from "@/features/account/account-shell";
 import { requireSession } from "@/features/account/require-session";
 import { CancelOrder, ORDER_HEADING_ID } from "@/features/orders/cancel-order";
+import { FocusedNotice } from "@/features/orders/focused-notice";
+import { OrderReturns } from "@/features/orders/order-returns";
 import { OrderStatusBadge } from "@/features/orders/order-status-badge";
 import { OrderTimeline } from "@/features/orders/order-timeline";
 import { PayNowButton } from "@/features/payments/pay-now-button";
@@ -22,11 +24,15 @@ import { routing } from "@/i18n/routing";
 import { isAppError } from "@/lib/errors";
 import { formatDate, formatDateTime } from "@/lib/format-datetime";
 import { getMyOrder } from "@/server/services/order.service";
+import { getReturnView } from "@/server/services/return.service";
 
 /** Per-visitor page: it reads the session cookie, so it is never prerendered or cached (ADR 0024). */
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ locale: string; orderId: string }> };
+type Props = {
+  params: Promise<{ locale: string; orderId: string }>;
+  searchParams: Promise<{ return?: string }>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -41,8 +47,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * unknown one is the same 404. Everything shown is what the ORDER stored (its snapshot), never the live catalog, so
  * it reads the same after later price, title or address edits. A bundle is one line with its parts listed under it.
  */
-export default async function OrderDetailPage({ params }: Props) {
-  const { locale, orderId } = await params;
+export default async function OrderDetailPage({ params, searchParams }: Props) {
+  const [{ locale, orderId }, query] = await Promise.all([params, searchParams]);
   if (!hasLocale(routing.locales, locale)) notFound();
   const session = await requireSession(locale, accountRoutes.order(orderId));
   const order = await getMyOrder(session.user.id, orderId).catch((e: unknown) => {
@@ -50,6 +56,10 @@ export default async function OrderDetailPage({ params }: Props) {
     throw e;
   });
   if (!order) notFound();
+  const [returns, tr] = await Promise.all([
+    getReturnView(session.user.id, orderId),
+    getTranslations({ locale, namespace: "Account.returns" }),
+  ]);
 
   const t = await getTranslations({ locale, namespace: "Account.orderDetail" });
   const to = await getTranslations({ locale, namespace: "Account.orders" });
@@ -107,6 +117,10 @@ export default async function OrderDetailPage({ params }: Props) {
         <ArrowLeft aria-hidden="true" className="size-4" />
         {t("back")}
       </Link>
+
+      {query.return === "requested" && returns.ledger.returns.length > 0 ? (
+        <FocusedNotice testId="return-sent">{tr("sent")}</FocusedNotice>
+      ) : null}
 
       <section
         aria-label={t("heading", { number: order.number })}
@@ -239,6 +253,8 @@ export default async function OrderDetailPage({ params }: Props) {
               })}
             </ul>
           </section>
+
+          <OrderReturns view={returns} locale={locale} />
         </div>
 
         <aside className="flex flex-col gap-4 xl:sticky xl:top-[calc(var(--header-sticky-h)+1rem)]">
