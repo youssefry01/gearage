@@ -10,6 +10,7 @@ const block = (theme: ThemeName, indent: string): string =>
  * Renders src/styles/tokens.css.
  *  - dark (default, brand-native): :root and [data-theme="dark"]
  *  - light: [data-theme="light"]
+ *  - print: always the light values
  *  - system: follows prefers-color-scheme; dark when the OS asks for dark or expresses no preference
  */
 export function renderTokensCss(): string {
@@ -25,6 +26,14 @@ ${block("light", "  ")}
 
 @media (prefers-color-scheme: light) {
   [data-theme="system"] {
+${block("light", "    ")}
+  }
+}
+
+/* Paper is always light, whatever the screen's theme. */
+@media print {
+  :root,
+  [data-theme] {
 ${block("light", "    ")}
   }
 }

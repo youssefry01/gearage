@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-1767 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
+1812 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 The owner plans one native-review pass once more copy exists.
 
@@ -1328,6 +1328,51 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Wishlist.alertError | We couldn't update your alert. Try again. | تعذر تحديث التنبيه. حاول مرة أخرى. |
 | messages: Wishlist.signInHint | Sign in to save products. | سجّل الدخول لحفظ المنتجات. |
 | messages: Wishlist.signIn | Sign in | تسجيل الدخول |
+| messages: Invoice.print | Print or save as PDF | طباعة أو حفظ كملف PDF |
+| messages: Invoice.printHint | Choose “Save as PDF” in the print window to keep a copy. | اختر «حفظ بصيغة PDF» من نافذة الطباعة للاحتفاظ بنسخة. |
+| messages: Invoice.back | Back to the order | العودة إلى الطلب |
+| messages: Invoice.documentsTitle | Documents | المستندات |
+| messages: Invoice.view | View invoice | عرض الفاتورة |
+| messages: Invoice.viewCredit | Credit note for return #{number} | إشعار دائن للمرتجع رقم {number} |
+| messages: Invoice.title | Invoice | فاتورة |
+| messages: Invoice.creditTitle | Credit note | إشعار دائن |
+| messages: Invoice.metaTitle | Invoice | الفاتورة |
+| messages: Invoice.metaDescription | The invoice for your order. | فاتورة طلبك. |
+| messages: Invoice.creditMetaTitle | Credit note | إشعار دائن |
+| messages: Invoice.creditMetaDescription | The credit note for your return. | الإشعار الدائن الخاص بمرتجعك. |
+| messages: Invoice.notTax | This document is not a tax e-invoice. | هذا المستند ليس فاتورة ضريبية إلكترونية. |
+| messages: Invoice.number | Document number | رقم المستند |
+| messages: Invoice.issued | Issue date | تاريخ الإصدار |
+| messages: Invoice.orderNumber | Order number | رقم الطلب |
+| messages: Invoice.orderDate | Order date | تاريخ الطلب |
+| messages: Invoice.seller | Seller | البائع |
+| messages: Invoice.customer | Customer | العميل |
+| messages: Invoice.taxNumber | Tax registration number | رقم التسجيل الضريبي |
+| messages: Invoice.registerNumber | Commercial register number | رقم السجل التجاري |
+| messages: Invoice.item | Item | الصنف |
+| messages: Invoice.quantity | Qty | الكمية |
+| messages: Invoice.amount | Amount | المبلغ |
+| messages: Invoice.sku | SKU {sku} | رمز الصنف {sku} |
+| messages: Invoice.bundle | Bundle | تجميعة |
+| messages: Invoice.before | Before discount | قبل الخصم |
+| messages: Invoice.discount | Discount | الخصم |
+| messages: Invoice.vatIncluded | VAT included | شامل ضريبة القيمة المضافة |
+| messages: Invoice.subtotal | Subtotal | المجموع الفرعي |
+| messages: Invoice.promo | Discount code | كود الخصم |
+| messages: Invoice.delivery | Delivery | التوصيل |
+| messages: Invoice.total | Total | الإجمالي |
+| messages: Invoice.vatGoods | VAT included (goods only) | ضريبة القيمة المضافة المشمولة (على المنتجات فقط) |
+| messages: Invoice.payment | Payment method | طريقة الدفع |
+| messages: Invoice.cod | Cash on Delivery | الدفع عند الاستلام |
+| messages: Invoice.card | Card | بطاقة |
+| messages: Invoice.forInvoice | Against invoice | مقابل الفاتورة |
+| messages: Invoice.forReturn | Return number | رقم المرتجع |
+| messages: Invoice.totalCredited | Total credited | إجمالي المبلغ الدائن |
+| messages: Invoice.since | Returns and refunds since this invoice | المرتجعات والمبالغ المستردة منذ هذه الفاتورة |
+| messages: Invoice.asOf | As of | حتى تاريخ |
+| messages: Invoice.lessCredits | Invoice total less credit notes | إجمالي الفاتورة بعد خصم الإشعارات الدائنة |
+| messages: Invoice.refundSent | Refund sent | تم إرسال المبلغ المسترد |
+| messages: Invoice.reference | Reference | المرجع |
 
 ## Brand copy
 

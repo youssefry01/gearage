@@ -1,0 +1,34 @@
+// Invoices and credit notes (M8b-3, ADR 0045). A row is the ISSUE of a document: its number, date and the seller details
+// of that day. The lines are not copied: they are read from the order snapshot and the return items, which never change.
+// Neither document is an Egyptian tax e-invoice. Hand-written migration `20261227000000_invoices`.
+
+model Invoice {
+  id       String   @id @default(uuid(7)) @db.Uuid
+  /// Shown as INV-000001. A sequence: numbers only rise, but a rolled-back transaction leaves a gap.
+  number   Int      @unique @default(autoincrement())
+  orderId  String   @unique @db.Uuid
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  issuedAt DateTime
+  /// Seller details as configured on the day of issue; NULL when none were configured.
+  seller   Json?
+
+  creditNotes CreditNote[]
+
+  @@map("invoice")
+}
+
+/// One per received return.
+model CreditNote {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  /// Shown as CN-000001.
+  number    Int           @unique @default(autoincrement())
+  invoiceId String        @db.Uuid
+  invoice   Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  returnId  String        @unique @db.Uuid
+  request   ReturnRequest @relation(fields: [returnId], references: [id], onDelete: Restrict)
+  issuedAt  DateTime
+  seller    Json?
+
+  @@index([invoiceId])
+  @@map("credit_note")
+}

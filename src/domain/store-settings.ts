@@ -86,3 +86,23 @@ export function resolveTopBarLines(
     return text ? [{ icon: line.icon, text }] : [];
   });
 }
+
+/**
+ * Who the invoice is from (StoreSetting key "seller", set with `npm run ops -- seller set <file.json>`). Copied onto each
+ * document when it is issued, so a later change never rewrites an old one. Nothing is assumed: unset means the document
+ * carries only the store name.
+ */
+export const SELLER_SETTINGS_KEY = "seller";
+
+const bilingual = (max: number) =>
+  z.object({ en: z.string().trim().min(1).max(max), ar: z.string().trim().min(1).max(max) });
+
+export const sellerSettingsSchema = z.strictObject({
+  legalName: bilingual(120),
+  address: bilingual(250),
+  taxRegistrationNumber: z.string().trim().min(1).max(40).optional(),
+  commercialRegisterNumber: z.string().trim().min(1).max(40).optional(),
+  phone: z.string().trim().min(1).max(30).optional(),
+  email: z.email().max(120).optional(),
+});
+export type SellerSettings = z.infer<typeof sellerSettingsSchema>;

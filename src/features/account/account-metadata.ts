@@ -17,21 +17,25 @@ export async function accountMetadata(
     | "notifications"
     | "data"
     | "orderDetail"
+    | "invoice"
+    | "creditNote"
     | "email"
     | "cancelEmailChange"
     | "revertEmailChange",
   path: string,
 ): Promise<Metadata> {
+  const document = section === "invoice" || section === "creditNote";
   const t = await getTranslations({
     locale,
-    namespace: section === "wishlist" ? "Wishlist" : `Account.${section}`,
+    namespace: document ? "Invoice" : section === "wishlist" ? "Wishlist" : `Account.${section}`,
   });
-  const title = t("title");
+  const credit = section === "creditNote";
+  const title = t(credit ? "creditMetaTitle" : document ? "metaTitle" : "title");
   return {
     title,
     ...pageMetadata(locale, {
       title,
-      description: t("metaDescription", brandVars(locale)),
+      description: t(credit ? "creditMetaDescription" : "metaDescription", brandVars(locale)),
       path,
     }),
     alternates: { canonical: `/${locale}${path}` },

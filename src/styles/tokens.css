@@ -89,6 +89,39 @@
   }
 }
 
+/* Paper is always light, whatever the screen's theme. */
+@media print {
+  :root,
+  [data-theme] {
+    color-scheme: light;
+    --background: #FFFFFF;
+    --foreground: #0D1114;
+    --card: #F4F6F7;
+    --card-foreground: #0D1114;
+    --popover: #FFFFFF;
+    --popover-foreground: #0D1114;
+    --primary: #FF5A00;
+    --primary-hover: #E25A0D;
+    --primary-foreground: #0D1114;
+    --secondary: #E8ECEF;
+    --secondary-foreground: #0D1114;
+    --muted: #EDF0F2;
+    --muted-foreground: #55616B;
+    --accent: #E8ECEF;
+    --accent-foreground: #0D1114;
+    --border: #D5DADF;
+    --input: #68737D;
+    --ring: #C2410C;
+    --link: #C2410C;
+    --link-hover: #9A3412;
+    --destructive: #B42318;
+    --destructive-foreground: #FFFFFF;
+    --success: #16794A;
+    --warning: #8A5A00;
+    --danger: #B42318;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

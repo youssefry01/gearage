@@ -223,3 +223,31 @@
     display: block;
   }
 }
+
+/* A page holding a document (invoice, credit note) prints the document alone (M8b-3). */
+@media print {
+  /* Smaller root size on paper: the sheet is laid out in rem, so everything scales together. */
+  html:has([data-print-document]) {
+    font-size: 10px;
+  }
+
+  [data-print="hide"],
+  body:has([data-print-document]) > :not(main),
+  body:has([data-print-document]) main > :is(header, nav) {
+    display: none !important;
+  }
+
+  body:has([data-print-document]) {
+    min-height: 0;
+  }
+
+  body:has([data-print-document]) main {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  [data-print-document] :is(tr, dl, section) {
+    break-inside: avoid;
+  }
+}

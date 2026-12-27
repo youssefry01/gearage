@@ -84,7 +84,8 @@ not marketing and needs no consent setting. Decisions: [ADR 0042](docs/adr/0042-
 ## Returns and refunds
 
 Shoppers request returns from a delivered order and can cancel a paid order while it is pending. Money is sent back
-outside the app and recorded with `npm run ops`. Rules: [ADR 0044](docs/adr/0044-returns-and-refunds.md). The return
+outside the app and recorded with `npm run ops`. Rules: [ADR 0044](docs/adr/0044-returns-and-refunds.md). Delivered orders have a
+bilingual invoice and received returns a credit note ([ADR 0045](docs/adr/0045-invoices-and-credit-notes.md)). The return
 windows and fee rules need legal review before launch.
 
 ## Compare and recently viewed

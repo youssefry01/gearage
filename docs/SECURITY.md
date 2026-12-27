@@ -114,3 +114,9 @@ Report vulnerabilities privately to the repository owner; do not open public iss
 - Staff operations are CLI only. Anyone holding `DATABASE_URL` can run them, so treat it as an admin credential; there
   is no per-person audit of who ran a command until M9.
 - Refund references refuse long digit runs, so account and card numbers are not stored.
+
+## Invoices and credit notes (M8b-3, ADR 0045)
+
+- Owner only; another account's order answers 404, as an unknown one does. Pages are per request and noindex.
+- Issued rows cannot be changed or deleted (database trigger). Seller details are validated and set by staff only.
+- Documents keep the name and delivery address from the order after account deletion, like the order itself.

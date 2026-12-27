@@ -9,15 +9,19 @@
  *   npm run ops -- owed
  *   npm run ops -- refund 100004 --amount 1234.50 --method bank_transfer --ref TRX-991 [--return 3]
  *   npm run ops -- order 100004 delivered          (confirmed | packed | shipped | delivered)
+ *   npm run ops -- seller show
+ *   npm run ops -- seller set seller.json          (who invoices are from; see docs/adr/0045)
  *
  * A database that is not on this machine needs --production as well.
  */
+import { readFileSync } from "node:fs";
 import { config as loadEnv } from "dotenv";
 import { hostOf, isLocalHost } from "../prisma/guard";
 import { formatPrice } from "@/domain/money";
 import { RETURN_STATUSES } from "@/domain/returns";
 import { dispatchEmail } from "@/server/services/email.service";
 import * as staff from "@/server/services/return-staff.service";
+import { readSeller, saveSeller } from "@/server/services/seller.service";
 import { parseArgs, parseEgp, parseNumber } from "./lib/ops-args";
 
 loadEnv({ quiet: true });
@@ -83,6 +87,17 @@ async function run(): Promise<string[]> {
     const n = parseNumber(a, "order");
     await staff.advanceOrder(n, (b ?? "").toUpperCase() as staff.OrderStep);
     console.log(`Order ${n} is now ${(b ?? "").toUpperCase()}.`);
+    return [];
+  }
+  if (command === "seller" && a === "show") {
+    const seller = await readSeller();
+    console.log(seller ? JSON.stringify(seller, null, 2) : "No seller details are set.");
+    return [];
+  }
+  if (command === "seller" && a === "set") {
+    if (!b) throw new Error("Give the path of a JSON file.");
+    await saveSeller(JSON.parse(readFileSync(b, "utf8").replace(/^\uFEFF/, "")));
+    console.log("Seller details saved. Documents issued from now on carry them.");
     return [];
   }
   throw new Error("Unknown command. See the top of scripts/ops.ts.");

@@ -195,3 +195,19 @@ export async function markRefundDueForE2E(orderId: string): Promise<void> {
     );
   });
 }
+
+/**
+ * Marks an open return as received, as `npm run ops -- return receive` would (status only: no restock, no email). The
+ * credit note is then issued when the documents are first opened.
+ */
+export async function receiveReturnForE2E(orderId: string): Promise<void> {
+  await withLocalDb(async (client) => {
+    await client.query(
+      `UPDATE "return_request" SET "status" = 'RECEIVED', "restocked" = false,
+         "decidedAt" = timezone('UTC', now()), "receivedAt" = timezone('UTC', now()),
+         "updatedAt" = timezone('UTC', now())
+       WHERE "orderId" = $1 AND "status" IN ('REQUESTED', 'APPROVED')`,
+      [orderId],
+    );
+  });
+}

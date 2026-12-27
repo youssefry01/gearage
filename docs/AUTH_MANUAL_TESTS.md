@@ -534,3 +534,16 @@ Use a throw-away account. `ops` sends through the provider in `.env`; keep the d
    a refund is owed, one cancellation email promises the money. `npm run ops -- owed` lists it; record the refund.
 7. [required] "Your data": the file lists the return and refund; with a refund still owed, deletion is blocked.
 8. [can wait] Arabic form, page and emails read naturally; 320px and phone landscape, light and dark.
+
+## 35. Invoices and credit notes (M8b-3, ADR 0045)
+
+Use a throw-away account. Save a `seller.json` OUTSIDE the repo with `legalName` and `address` (each `en` and `ar`).
+
+1. [required] `npm run ops -- seller set <path>/seller.json`, then `seller show`. Both print the details.
+2. [required] Place a COD order (with a bundle), mark it confirmed, packed, shipped, delivered. The order page shows
+   "Documents"; the invoice has your seller details and the order's total.
+3. [required] Return one unit, `return approve`, `return receive`. A credit note appears; the invoice lists it and the
+   amount matches what is owed.
+4. [required] A second account opening the first one's invoice URL gets a 404.
+5. [required] "Print or save as PDF" on the Arabic page: header and menus are absent, the text reads right to left.
+6. [can wait] Arabic wording, a phone, dark theme, a real printer, Firefox and Safari.

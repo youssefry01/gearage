@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FileText } from "lucide-react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -11,6 +11,7 @@ import { customerCanCancel } from "@/domain/order";
 import { buildTimeline } from "@/domain/order-view";
 import { canPayNow, displayStatus, returnState } from "@/domain/payment-view";
 import { accountMetadata } from "@/features/account/account-metadata";
+import { buttonStyles } from "@/components/ui/button";
 import { AccountShell } from "@/features/account/account-shell";
 import { requireSession } from "@/features/account/require-session";
 import { CancelOrder, ORDER_HEADING_ID } from "@/features/orders/cancel-order";
@@ -62,6 +63,7 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
   ]);
 
   const t = await getTranslations({ locale, namespace: "Account.orderDetail" });
+  const ti = await getTranslations({ locale, namespace: "Invoice" });
   const to = await getTranslations({ locale, namespace: "Account.orders" });
   const tc = await getTranslations({ locale, namespace: "Checkout.confirmation" });
   const tcart = await getTranslations({ locale, namespace: "Cart" });
@@ -324,6 +326,35 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
               <p className="text-small text-muted-foreground">{tc("payNote")}</p>
             ) : null}
           </section>
+
+          {returns.ledger.deliveredAt ? (
+            <section
+              className="border-border bg-card rounded-card flex flex-col items-start gap-2 border p-4"
+              data-testid="order-documents"
+            >
+              <h2 className="font-bold">{ti("documentsTitle")}</h2>
+              <Link
+                href={accountRoutes.invoice(order.id)}
+                className={buttonStyles({ variant: "secondary" })}
+                data-testid="order-invoice-link"
+              >
+                <FileText aria-hidden="true" className="size-4" />
+                {ti("view")}
+              </Link>
+              {returns.ledger.returns
+                .filter((r) => r.status === "RECEIVED")
+                .map((r) => (
+                  <Link
+                    key={r.id}
+                    href={accountRoutes.creditNote(order.id, r.number)}
+                    className="text-link hover:text-link-hover inline-flex min-h-11 min-w-11 items-center underline underline-offset-4"
+                    data-testid="order-credit-link"
+                  >
+                    {ti("viewCredit", { number: r.number })}
+                  </Link>
+                ))}
+            </section>
+          ) : null}
         </aside>
       </div>
     </AccountShell>

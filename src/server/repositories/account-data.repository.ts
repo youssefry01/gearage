@@ -141,6 +141,7 @@ export async function readExport(userId: string, db: Db) {
     }),
     orders: await readOrders(userId, db),
     returns: await readReturns(userId, db),
+    invoices: await readInvoices(userId, db),
     promoCodesUsed: await db.promoRedemption.findMany({
       where: { userId },
       select: {
@@ -277,5 +278,26 @@ async function readReturns(userId: string, db: Db) {
     items: items
       .filter((i) => i.returnId === id)
       .map((i) => ({ ...part.get(i.componentId), quantity: i.quantity, amount: i.amount })),
+  }));
+}
+
+/** The numbers and dates of the documents issued to the person; their content is the order and returns above. */
+async function readInvoices(userId: string, db: Db) {
+  const rows = await db.invoice.findMany({
+    where: { order: { userId } },
+    orderBy: { number: "asc" },
+    select: { id: true, number: true, issuedAt: true, order: { select: { number: true } } },
+  });
+  const notes = await db.creditNote.findMany({
+    where: { invoiceId: { in: rows.map((r) => r.id) } },
+    orderBy: { number: "asc" },
+    select: { invoiceId: true, number: true, issuedAt: true },
+  });
+  return rows.map(({ id, order, ...invoice }) => ({
+    ...invoice,
+    orderNumber: order.number,
+    creditNotes: notes
+      .filter((n) => n.invoiceId === id)
+      .map(({ number, issuedAt }) => ({ number, issuedAt })),
   }));
 }

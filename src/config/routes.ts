@@ -51,6 +51,10 @@ export const accountRoutes = {
   order: (orderId: string) => `/account/orders/${orderId}`,
   /** The return request form for a delivered order (M8b-2). */
   orderReturn: (orderId: string) => `/account/orders/${orderId}/return`,
+  /** The bilingual invoice of a delivered order, and the credit note of a received return (M8b-3). */
+  invoice: (orderId: string) => `/account/orders/${orderId}/invoice`,
+  creditNote: (orderId: string, returnNumber: number) =>
+    `/account/orders/${orderId}/credit-note/${returnNumber}`,
   /** Change the email address (M5b-2a). Needs a session. */
   email: "/account/email",
   /**

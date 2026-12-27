@@ -4,6 +4,7 @@ import {
   defaultContactSettings,
   defaultTopBarSettings,
   resolveTopBarLines,
+  sellerSettingsSchema,
   topBarSettingsSchema,
 } from "./store-settings";
 
@@ -73,5 +74,15 @@ describe("resolveTopBarLines", () => {
       resolveTopBarLines(topBarSettingsSchema.parse({ lines: [{ text: { ar: "ب" } }] }), "en"),
     ).toEqual([]);
     expect(resolveTopBarLines(defaultTopBarSettings, "en")).toEqual([]);
+  });
+});
+
+describe("seller settings", () => {
+  const ok = { legalName: { en: "A", ar: "أ" }, address: { en: "B", ar: "ب" } };
+
+  it("needs both languages and refuses unknown keys", () => {
+    expect(sellerSettingsSchema.safeParse(ok).success).toBe(true);
+    expect(sellerSettingsSchema.safeParse({ ...ok, legalName: { en: "A" } }).success).toBe(false);
+    expect(sellerSettingsSchema.safeParse({ ...ok, taxNumber: "1" }).success).toBe(false);
   });
 });

@@ -9,6 +9,7 @@ import * as orderRepo from "@/server/repositories/order.repository";
 import * as repo from "@/server/repositories/return.repository";
 import { enqueueEmail } from "@/server/services/email.service";
 import { restockUnits } from "@/server/services/inventory.service";
+import { ensureDocuments } from "@/server/services/invoice.service";
 import { balanceOf, refundFacts } from "@/server/services/return-ledger";
 import { orderUrl } from "@/server/services/return.service";
 
@@ -150,6 +151,8 @@ export async function receiveReturn(
         now,
       );
     }
+    // The invoice if an older order lacks it, and the credit note for these goods.
+    await ensureDocuments(tx, orderId, now);
     const locale = localeOf(ledger.order.locale);
     const emailId = await enqueueEmail(
       {
@@ -298,6 +301,7 @@ export async function advanceOrder(
     );
     if (step === "DELIVERED" && order.paymentMethod === "COD")
       await orderRepo.setOrderPaymentStatus(tx, orderId, "PAID", now);
+    if (step === "DELIVERED") await ensureDocuments(tx, orderId, now);
   }, TX_OPTIONS);
   logger.info("order_advanced", { orderId, to: step });
 }

@@ -52,7 +52,8 @@ model ReturnRequest {
   receivedAt     DateTime?
 
   items   ReturnItem[]
-  refunds Refund[]
+  refunds    Refund[]
+  creditNote CreditNote?
 
   @@unique([orderId, idempotencyKey])
   @@index([userId])

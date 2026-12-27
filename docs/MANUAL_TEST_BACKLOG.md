@@ -89,3 +89,7 @@ orders, permissions or data deletion is never deferred. Tick an item when it has
 ## M8b-2
 
 - Section 34 step 8: Arabic wording, phone widths, both themes.
+
+## M8b-3
+
+- Section 35 step 6: Arabic wording, phone, dark theme, a real printer, Firefox and Safari print dialogs.

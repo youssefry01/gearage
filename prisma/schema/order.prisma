@@ -114,6 +114,7 @@ model Order {
   payments        Payment[]
   returns         ReturnRequest[]
   refunds         Refund[]
+  invoice         Invoice?
 
   @@unique([userId, idempotencyKey])
   @@index([userId, placedAt])
