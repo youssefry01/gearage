@@ -149,6 +149,11 @@ export function MegaMenu({ categories }: { categories: MenuNode[] }) {
           );
         })}
         <li>
+          <Link href={routes.builder} className={`${triggerClass} font-semibold`}>
+            {t("builder")}
+          </Link>
+        </li>
+        <li>
           <Link
             href={routes.deals}
             className={`${triggerClass} text-link hover:text-link-hover font-semibold`}

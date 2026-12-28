@@ -1,8 +1,4 @@
-/**
- * Route registry (locale-less paths). Header, footer and mega-menu link through this, so a path lives in one place.
- * Routes whose real page does not exist yet are served by the "coming soon" catch-all until their milestone
- * lands; a real page at the same path simply takes precedence (specific routes beat the catch-all).
- */
+/** Route registry (locale-less paths). Header, footer and mega-menu link through this, so a path lives in one place. */
 export const routes = {
   home: "/",
   search: "/search",
@@ -16,6 +12,7 @@ export const routes = {
   resetPassword: "/reset-password",
   compare: "/compare",
   deals: "/deals",
+  builder: "/pc-builder",
   contact: "/contact",
   about: "/about",
   faq: "/faq",
@@ -29,10 +26,7 @@ export const routes = {
   status: "/status",
 } as const;
 
-/**
- * Pages inside the account area (M5b-1). They are real pages from the start, so they are not in `routes` (that registry
- * also drives the "coming soon" placeholders and requires a `Routes.*` title for every key).
- */
+/** Pages inside the account area. Their titles come from `Account.*`, so they are not in `routes` (which needs `Routes.*`). */
 export const accountRoutes = {
   profile: "/account/profile",
   security: "/account/security",
@@ -43,6 +37,8 @@ export const accountRoutes = {
   wishlist: "/account/wishlist",
   /** Which emails the person gets (M8a-2a): marketing consent on or off, and its history. */
   notifications: "/account/notifications",
+  /** Accept an important change to the terms or the privacy policy. */
+  termsUpdate: "/account/terms-update",
   /** Export the account's data, or delete the account (M8b-1). */
   data: "/account/data",
   /** The order list (M6b-2b); `?page=N` for the numbered pages. */
@@ -67,7 +63,7 @@ export const accountRoutes = {
 } as const;
 
 /**
- * Checkout pages (M6b-2). Real pages from the start, so (like the account pages) not in `routes`. The confirmation
+ * Checkout pages, titled from `Checkout.*`, so (like the account pages) not in `routes`. The confirmation
  * page is addressed by the order's uuid and is only ever shown to its owner.
  */
 export const checkoutRoutes = {
@@ -81,31 +77,4 @@ export const checkoutRoutes = {
 
 export type RouteKey = keyof typeof routes;
 /** Routes that have a title message (`Routes.*`): everything except home. */
-export type PlaceholderRouteKey = Exclude<RouteKey, "home">;
-
-/** Routes that have a real page, so the "coming soon" catch-all must not serve them. */
-const REAL_PAGES: ReadonlySet<RouteKey> = new Set<RouteKey>([
-  "home",
-  "search",
-  "deals",
-  "compare",
-  "cart",
-  "account",
-  "login",
-  "register",
-  "verifyEmail",
-  "forgotPassword",
-  "resetPassword",
-  "status",
-  "wishlist",
-]);
-
-/** Routes without a real page yet. Add a key to REAL_PAGES when its page ships. */
-export const PLACEHOLDER_ROUTES = (Object.keys(routes) as RouteKey[]).filter(
-  (k): k is PlaceholderRouteKey => !REAL_PAGES.has(k),
-);
-
-export function routeKeyForPath(path: string): PlaceholderRouteKey | undefined {
-  const normalized = `/${path.replace(/^\/+|\/+$/g, "")}`;
-  return PLACEHOLDER_ROUTES.find((k) => routes[k] === normalized);
-}
+export type TitledRouteKey = Exclude<RouteKey, "home">;

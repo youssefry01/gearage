@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PLACEHOLDER_ROUTES, routeKeyForPath, routes } from "@/config/routes";
+import { routes } from "@/config/routes";
 import en from "../../../messages/en.json";
 import ar from "../../../messages/ar.json";
 import { categoryPath } from "./href";
@@ -17,18 +17,8 @@ describe("route registry", () => {
     expect(new Set(paths).size).toBe(paths.length);
     for (const p of paths) expect(p.startsWith("/")).toBe(true);
   });
-  it("no longer serves the wishlist as a placeholder (it has a real page since M8a-2b)", () => {
-    expect(routeKeyForPath("/wishlist")).toBeUndefined();
-  });
-  it("resolves placeholder paths with or without slashes, never home", () => {
-    expect(routeKeyForPath("/contact")).toBe("contact");
-    expect(routeKeyForPath("contact/")).toBe("contact");
-    expect(routeKeyForPath("/shipping-delivery")).toBe("shipping");
-    expect(routeKeyForPath("/")).toBeUndefined();
-    expect(routeKeyForPath("/nope")).toBeUndefined();
-  });
-  it("has a title message in every locale for each placeholder route", () => {
-    for (const key of PLACEHOLDER_ROUTES) {
+  it("has a title message in every locale for each route", () => {
+    for (const key of Object.keys(routes).filter((k) => k !== "home")) {
       expect((en.Routes as Record<string, string>)[key], `en ${key}`).toBeTruthy();
       expect((ar.Routes as Record<string, string>)[key], `ar ${key}`).toBeTruthy();
     }

@@ -244,6 +244,28 @@ export async function fetchCompareRows(
     WHERE p."slug" = ANY(${[...slugs]}::text[]) AND ${VISIBLE_PRODUCT}`;
 }
 
+/** Visible single products under a category path, for the PC Builder's lists: buyable first, then by price. */
+export async function fetchPartsUnder(
+  path: string,
+  limit: number,
+  db: Db = getDb(),
+): Promise<CompareRow[]> {
+  const slugs = await db.$queryRaw<{ slug: string }[]>`
+    SELECT p."slug"
+    FROM "product" p
+    JOIN "category" cat ON cat."id" = p."categoryId"
+    JOIN "product_pricing" pr ON pr."productId" = p."id"
+    JOIN "product_availability" av ON av."productId" = p."id"
+    LEFT JOIN "brand" b ON b."id" = p."brandId"
+    WHERE (cat."path" = ${path} OR starts_with(cat."path", ${`${path}/`}))
+      AND p."type" = 'PHYSICAL' AND ${VISIBLE_PRODUCT}
+    ORDER BY (COALESCE(av."available", 1) > 0) DESC, pr."effectivePrice", p."id"
+    LIMIT ${limit}`;
+  const order = new Map(slugs.map((s, i) => [s.slug, i]));
+  const rows = await fetchCompareRows([...order.keys()], db);
+  return rows.sort((a, z) => order.get(a.slug)! - order.get(z.slug)!);
+}
+
 export type BundlePartsRow = BundlePartRow & { bundleId: string };
 
 /** Components of SEVERAL bundles in one statement (comparison of bundles): no query per bundle. */

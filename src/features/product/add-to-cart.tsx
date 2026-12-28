@@ -6,17 +6,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { routes } from "@/config/routes";
-import { clampQuantity, purchasableLimit } from "@/domain/stock";
-import { useAccountStateStore } from "@/features/account/account-state-store";
-import { addToCartAction } from "@/features/cart/cart.actions";
+import { purchasableLimit } from "@/domain/stock";
+import { addToCart, type AddOutcome } from "@/features/cart/add-to-cart";
 import { cartKeys } from "@/features/cart/cart-client";
-import { useCartStore } from "@/features/cart/store";
 import { Link } from "@/i18n/navigation";
-
-type Notice =
-  | { kind: "added"; count: number }
-  | { kind: "max"; max: number }
-  | { kind: "error"; message: "cartUnavailable" | "cartFull" | "cartError" };
 
 /**
  * Quantity picker + add button. The picker offers at most min(stock, per-order cap); adding clamps against what is
@@ -39,7 +32,7 @@ export function AddToCart({
   const limit = purchasableLimit(available);
   const selectId = useId();
   const [qty, setQty] = useState(1);
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const [notice, setNotice] = useState<AddOutcome | null>(null);
   const [busy, setBusy] = useState(false);
   const queryClient = useQueryClient();
   const number = new Intl.NumberFormat(locale, { numberingSystem: "latn" });
@@ -52,60 +45,11 @@ export function AddToCart({
     );
   }
 
-  const addServer = async () => {
-    const res = await addToCartAction({ productId, quantity: qty, seenPrice: price });
-    if (res?.data) {
-      setNotice(
-        res.data.capped ? { kind: "max", max: res.data.max } : { kind: "added", count: qty },
-      );
-      await queryClient.invalidateQueries({ queryKey: cartKeys.all });
-      return;
-    }
-    const issue = res?.serverError?.issue;
-    if (res?.serverError?.code === "UNAUTHENTICATED")
-      void useAccountStateStore.getState().refresh();
-    setNotice({
-      kind: "error",
-      message:
-        issue === "product_unavailable" || issue === "out_of_stock"
-          ? "cartUnavailable"
-          : issue === "cart_full"
-            ? "cartFull"
-            : "cartError",
-    });
-  };
-
-  const addLocal = async () => {
-    // The header's cart link rehydrates the persisted cart on mount; do it here too so a fast click never
-    // overwrites what was already saved.
-    await Promise.resolve(useCartStore.persist.rehydrate());
-    const store = useCartStore.getState();
-    const room = limit - (store.lines[productId] ?? 0);
-    const toAdd = clampQuantity(qty, room);
-    if (toAdd === 0) {
-      setNotice({ kind: "max", max: limit });
-      return;
-    }
-    if (!store.add(productId, toAdd, price)) {
-      setNotice({ kind: "error", message: "cartFull" });
-      return;
-    }
-    setNotice({ kind: "added", count: toAdd });
-  };
-
   const add = async () => {
     setBusy(true);
-    try {
-      // The header may not have answered "who is signed in" yet; adding to the wrong cart would lose the add.
-      if (useAccountStateStore.getState().status === "unknown")
-        await useAccountStateStore.getState().refresh();
-      if (useAccountStateStore.getState().status === "signed-in") await addServer();
-      else await addLocal();
-    } catch {
-      setNotice({ kind: "error", message: "cartError" });
-    } finally {
-      setBusy(false);
-    }
+    setNotice(await addToCart({ productId, quantity: qty, price, limit }));
+    await queryClient.invalidateQueries({ queryKey: cartKeys.all });
+    setBusy(false);
   };
 
   return (

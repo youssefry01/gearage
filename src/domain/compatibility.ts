@@ -362,3 +362,7 @@ export function roleOfCategoryPath(path: string): PartRole | null {
   const hit = ROLE_PREFIXES.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`));
   return hit ? hit[1] : null;
 }
+
+/** The category path that holds the parts of a role. */
+export const categoryPathOfRole = (role: PartRole): string =>
+  ROLE_PREFIXES.find(([, r]) => r === role)![0];

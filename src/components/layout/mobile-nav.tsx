@@ -114,6 +114,9 @@ export function MobileNav({ categories, footer }: { categories: MenuNode[]; foot
                   <Branch key={cat.slug} node={cat} trail={[]} />
                 ))}
               </Accordion.Root>
+              <Link href={routes.builder} className={`${row} font-semibold`}>
+                {t("builder")}
+              </Link>
               <Link
                 href={routes.deals}
                 className={`${row} text-link hover:text-link-hover font-semibold`}

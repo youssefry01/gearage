@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { buttonStyles } from "@/components/ui/button";
+import { routes } from "@/config/routes";
 import { cardSavings } from "@/domain/listing";
 import { formatPrice } from "@/domain/money";
 import { productHref } from "@/domain/catalog";
@@ -116,6 +117,9 @@ export function Hero({ hero, hasDeals }: { hero: HeroBundle | null; hasDeals: bo
           <a href="#categories" className={buttonStyles({ variant: "primary" })}>
             {t("ctaCategories")}
           </a>
+          <Link href={routes.builder} className={buttonStyles({ variant: "secondary" })}>
+            {t("ctaBuilder")}
+          </Link>
           {hasDeals ? (
             <a href="#deals" className={buttonStyles({ variant: "secondary" })}>
               {t("ctaDeals")}
