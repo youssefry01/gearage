@@ -7,10 +7,38 @@ import { Dialog } from "radix-ui";
 import { useState, type KeyboardEvent } from "react";
 import type { Locale } from "@/i18n/locales";
 import { directionOf } from "@/i18n/locales";
-import type { PageImage } from "@/server/services/product.service";
+import type { ImageCredit, PageImage } from "@/server/services/product.service";
 
 const iconButton =
   "rounded-control bg-background/90 text-foreground border-border hover:bg-accent hover:text-accent-foreground inline-flex size-11 items-center justify-center border shadow-sm disabled:opacity-40";
+
+const creditLink = "inline-link hover:text-foreground underline underline-offset-4";
+
+/** Names the photographer, the source and the licence, as open licences ask. The store always makes photos smaller. */
+function PhotoCredit({ credit }: { credit: ImageCredit }) {
+  const t = useTranslations("Product");
+  const link = (text: string, href: string | null) => {
+    const name = (
+      <bdi translate="no" lang="en">
+        {text}
+      </bdi>
+    );
+    return href ? (
+      <a href={href} rel="noopener noreferrer" className={creditLink}>
+        {name}
+      </a>
+    ) : (
+      name
+    );
+  };
+  return (
+    <p className="text-small text-muted-foreground" data-testid="photo-credit">
+      {t("photoCredit")} {link(credit.name, credit.sourceUrl)}
+      {credit.license ? <> · {link(credit.license, credit.licenseUrl)}</> : null} ·{" "}
+      {t("photoResized")}
+    </p>
+  );
+}
 
 /**
  * Product images: a main image, a thumbnail strip, and a full-screen viewer (Radix Dialog: focus trap, Escape, focus
@@ -74,6 +102,8 @@ export function ProductGallery({ images, title }: { images: readonly PageImage[]
             </button>
           </Dialog.Trigger>
         </div>
+
+        {current.credit ? <PhotoCredit credit={current.credit} /> : null}
 
         {total > 1 ? (
           <ul className="flex gap-2 overflow-x-auto pb-1" aria-label={t("galleryLabel")}>
@@ -145,6 +175,11 @@ export function ProductGallery({ images, title }: { images: readonly PageImage[]
                 </>
               ) : null}
             </div>
+            {current.credit ? (
+              <div className="px-4 pt-2 text-center">
+                <PhotoCredit credit={current.credit} />
+              </div>
+            ) : null}
             <p role="status" className="text-small text-muted-foreground px-4 py-2 text-center">
               {t("imageCounter", { current: index + 1, total })}
             </p>

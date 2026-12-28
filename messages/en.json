@@ -344,7 +344,9 @@
     "buildWith": "Build a PC with this part",
     "customizeBuild": "Change parts in the PC Builder",
     "returnsTitle": "Returns",
-    "returnsBody": "{days} days to change your mind, {faulty} if it’s faulty. <link>How returns work</link>"
+    "returnsBody": "{days} days to change your mind, {faulty} if it’s faulty. <link>How returns work</link>",
+    "photoCredit": "Photo:",
+    "photoResized": "resized"
   },
   "Compatibility": {
     "ok": "All parts verified compatible",
@@ -1777,7 +1779,8 @@
       "serial_format": "Use letters, numbers, dots and dashes, one serial per line.",
       "serial_repeat": "The same serial is written twice.",
       "serial_too_many": "That’s more serials than units.",
-      "serial_used": "One of these was already sent with another order."
+      "serial_used": "One of these was already sent with another order.",
+      "https": "Use a full address that starts with https://"
     },
     "twoStep": {
       "verifyTitle": "Enter your code",
@@ -2166,7 +2169,16 @@
       "license": "Permission",
       "licenseHint": "For example: media kit, permission by email on 5 March.",
       "priceHistory": "Price history",
-      "inBundles": "Used in bundles"
+      "inBundles": "Used in bundles",
+      "photoCredit": "Photo credit",
+      "photoBy": "Photo by {name}",
+      "photoCreditHint": "For a photo made by someone else. Shoppers see it under the picture.",
+      "photo": {
+        "credit": "Photographer or owner",
+        "sourceUrl": "Link to the original",
+        "license": "Licence, for example CC BY 4.0",
+        "licenseUrl": "Link to the licence"
+      }
     },
     "import": {
       "title": "Import products",

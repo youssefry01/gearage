@@ -48,7 +48,19 @@ export function bilingual(en: string | null, ar: string | null): Bilingual | nul
   return { en: e ?? (a as string), ar: a ?? (e as string) };
 }
 
-export type PageImage = { url: string; alt: Bilingual; isSvg: boolean };
+/** Who made a photo that is not the store's own. Shown wherever the picture is shown large. */
+export type ImageCredit = {
+  name: string;
+  sourceUrl: string | null;
+  license: string | null;
+  licenseUrl: string | null;
+};
+export type PageImage = {
+  url: string;
+  alt: Bilingual;
+  isSvg: boolean;
+  credit?: ImageCredit | null;
+};
 
 export type ShowcaseView =
   | {
@@ -308,7 +320,17 @@ export async function getProductPage(slug: string): Promise<ProductPage | null> 
       path: n.path,
       name: { en: n.name.en, ar: n.name.ar },
     })),
-    images: media.images.map((i) => toImage(i.storageKey, i.altEn, i.altAr, title)),
+    images: media.images.map((i) => ({
+      ...toImage(i.storageKey, i.altEn, i.altAr, title),
+      credit: i.credit
+        ? {
+            name: i.credit,
+            sourceUrl: i.sourceUrl,
+            license: i.license,
+            licenseUrl: i.licenseUrl,
+          }
+        : null,
+    })),
     showcase: media.showcase.map((b): ShowcaseView => {
       const image = b.imageKey ? toImage(b.imageKey, b.imageAltEn, b.imageAltAr, title) : null;
       const caption = bilingual(b.captionEn, b.captionAr);

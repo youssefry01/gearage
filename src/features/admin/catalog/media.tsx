@@ -140,7 +140,11 @@ const shift = <T,>(list: T[], i: number, by: number): T[] => {
   return next;
 };
 
-export type EditorImage = { id: string; url: string; altEn: string; altAr: string };
+const CREDIT_FIELDS = ["credit", "sourceUrl", "license", "licenseUrl"] as const;
+export type EditorImage = { id: string; url: string; altEn: string; altAr: string } & Record<
+  (typeof CREDIT_FIELDS)[number],
+  string
+>;
 
 export function ImageManager({ productId, images }: { productId: string; images: EditorImage[] }) {
   const t = useTranslations("Admin.product");
@@ -193,6 +197,33 @@ export function ImageManager({ productId, images }: { productId: string; images:
                     setList((l) => l.map((x) => (x === img ? { ...x, altAr: e.target.value } : x)))
                   }
                 />
+                <details
+                  className="sm:col-span-2"
+                  open={CREDIT_FIELDS.some((k) => fields[`images.${i}.${k}`]) || undefined}
+                >
+                  <summary className="text-small hover:text-link min-h-11 content-center">
+                    {img.credit ? t("photoBy", { name: img.credit }) : t("photoCredit")}
+                  </summary>
+                  <p className="text-small text-muted-foreground pb-2">{t("photoCreditHint")}</p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {CREDIT_FIELDS.map((k) => (
+                      <Input
+                        key={k}
+                        label={t(`photo.${k}`)}
+                        dir={k.endsWith("Url") ? "ltr" : "auto"}
+                        type={k.endsWith("Url") ? "url" : "text"}
+                        maxLength={k.endsWith("Url") ? 500 : k === "credit" ? 160 : 60}
+                        value={img[k]}
+                        error={fields[`images.${i}.${k}`]}
+                        onChange={(e) =>
+                          setList((l) =>
+                            l.map((x) => (x === img ? { ...x, [k]: e.target.value } : x)),
+                          )
+                        }
+                      />
+                    ))}
+                  </div>
+                </details>
               </div>
               <Arrange
                 i={i}
@@ -218,9 +249,7 @@ export function ImageManager({ productId, images }: { productId: string; images:
         {list.length > 0 || images.length > 0 ? (
           <Button
             disabled={pending}
-            onClick={() =>
-              run({ productId, images: list.map(({ id, altEn, altAr }) => ({ id, altEn, altAr })) })
-            }
+            onClick={() => run({ productId, images: list.map(({ url: _url, ...image }) => image) })}
           >
             {t("saveImages")}
           </Button>

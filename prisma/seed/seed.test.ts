@@ -1,3 +1,4 @@
+import { readdirSync, statSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { roleOfCategoryPath } from "@/domain/compatibility";
 import { fromPounds } from "@/domain/money";
@@ -5,6 +6,7 @@ import { resolveSpecDefinitions, type SpecDef } from "@/domain/specs";
 import type { StorageProvider } from "@/server/storage";
 import { loadSeedData, type SeedData } from "./data";
 import { branches } from "./data/branches";
+import { photos } from "./data/photos";
 import { promoCodes } from "./data/promo-codes";
 import { governorates, shippingZones } from "./data/shipping-zones";
 import { costOf, createdAtFor, keys, priceOf, productSlug } from "./derive";
@@ -202,6 +204,34 @@ describe("data-only files", () => {
   it("have fictional branches only", () => {
     expect(branches.length).toBeGreaterThanOrEqual(3);
     for (const b of branches) expect(b.name.en.toLowerCase()).toContain("sample");
+  });
+});
+
+describe("real photos", () => {
+  it("belong to a product, are small, carry no hidden data, and name author, source and licence", async () => {
+    const { default: sharp } = await import("sharp");
+    const files = readdirSync("prisma/seed/photos");
+    expect(files.sort()).toEqual(
+      Object.keys(photos)
+        .map((sku) => `${sku.toLowerCase()}.webp`)
+        .sort(),
+    );
+    for (const [sku, p] of Object.entries(photos)) {
+      expect(
+        data.products.some((x) => x.sku === sku),
+        sku,
+      ).toBe(true);
+      const file = `prisma/seed/photos/${sku.toLowerCase()}.webp`;
+      const meta = await sharp(file).metadata();
+      expect([meta.format, meta.width, meta.height], sku).toEqual(["webp", p.width, p.height]);
+      expect(meta.exif ?? meta.xmp, sku).toBeUndefined();
+      expect(statSync(file).size, sku).toBeLessThan(500_000);
+      expect(p.credit.length, sku).toBeGreaterThan(1);
+      expect(p.sourceUrl, sku).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+      // Licences that forbid selling or changing would not cover a shop.
+      expect(p.license, sku).toMatch(/^(CC BY(-SA)? [234]\.0|CC0|Public domain|Free Art License)$/);
+      expect(p.licenseUrl === null, sku).toBe(p.license === "Public domain");
+    }
   });
 });
 

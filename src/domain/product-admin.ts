@@ -166,3 +166,25 @@ export const PRODUCT_CSV_COLUMNS = [
   "low_stock_threshold",
   "stock",
 ] as const;
+
+const httpsLink = optionalText(500).refine(
+  (v) => v === null || /^https:\/\/[^\s"<>]+$/.test(v),
+  "https",
+);
+
+/** One picture of a product: its two descriptions and, for a photo made by someone else, who to name. */
+export const productImageSchema = z
+  .object({
+    id: z.uuid(),
+    altEn: requiredText(200),
+    altAr: requiredText(200),
+    credit: optionalText(160),
+    sourceUrl: httpsLink,
+    license: optionalText(60),
+    licenseUrl: httpsLink,
+  })
+  .refine((i) => i.credit || !(i.sourceUrl || i.license || i.licenseUrl), {
+    path: ["credit"],
+    message: "required",
+  });
+export type ProductImageInput = z.output<typeof productImageSchema>;

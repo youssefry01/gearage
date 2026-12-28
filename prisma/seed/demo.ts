@@ -27,7 +27,7 @@ async function main(): Promise<void> {
   });
   const report = await runSeed({ storage, emptyRemoteHost: host });
   const created = Object.values(report.entities).reduce((n, c) => n + c.created, 0);
-  console.log(`demo catalog loaded: ${created} rows, ${report.assetsWritten} placeholder images`);
+  console.log(`demo catalog loaded: ${created} rows, ${report.assetsWritten} images`);
 }
 
 main().then(

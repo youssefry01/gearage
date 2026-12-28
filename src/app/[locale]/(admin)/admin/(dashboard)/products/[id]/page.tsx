@@ -67,6 +67,10 @@ export default async function ProductPage({ params }: Props) {
             url: publicImageUrl(i.storageKey),
             altEn: i.altEn,
             altAr: i.altAr,
+            credit: i.credit ?? "",
+            sourceUrl: i.sourceUrl ?? "",
+            license: i.license ?? "",
+            licenseUrl: i.licenseUrl ?? "",
           }))}
         />
       </Card>

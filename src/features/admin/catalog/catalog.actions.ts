@@ -1,9 +1,8 @@
 "use server";
 
 import { z } from "zod";
-import { requiredText } from "@/domain/admin-input";
 import { PRODUCT_STATUSES } from "@/domain/catalog";
-import { productSchema, showcaseSchema } from "@/domain/product-admin";
+import { productSchema, showcaseSchema, productImageSchema } from "@/domain/product-admin";
 import { staffAction } from "@/server/actions/client";
 import * as products from "@/server/services/admin-product.service";
 import * as taxonomy from "@/server/services/admin-taxonomy.service";
@@ -54,7 +53,7 @@ export const saveImagesAction = staffAction("catalog")
   .inputSchema(
     z.object({
       productId: id,
-      images: z.array(z.object({ id, altEn: requiredText(200), altAr: requiredText(200) })).max(12),
+      images: z.array(productImageSchema).max(12),
     }),
   )
   .action(async ({ parsedInput: i, ctx }) => {

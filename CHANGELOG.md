@@ -10,6 +10,7 @@ What each milestone added, newest first. The milestones are listed in [HANDOFF.m
 - **Product pictures in Supabase Storage** for hosts with a read-only disk (ADR 0048), checked at startup. `npm run db:seed:demo` fills an empty hosted database with the sample catalog.
 - **Product feed** for Google Merchant Center in both languages, an app manifest, and swipeable product rows on the home page.
 - **Shopping flow** (ADR 0050): add to the cart from any product card, a small panel that confirms it, and a buy bar on phones.
+- **Real photos for nine products,** openly licensed. The product page names the photographer, the source and the licence, and the product editor has fields for them.
 - **Quieter header:** one link to the other language and one icon for the theme.
 - Dependency updates are proposed monthly.
 

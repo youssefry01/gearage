@@ -25,7 +25,12 @@ export async function emailsFor(to: string): Promise<LoggedEmail[]> {
   }
   const out: LoggedEmail[] = [];
   for (const name of names) {
-    const mail = JSON.parse(await readFile(join(dir, name), "utf8")) as LoggedEmail;
+    let mail: LoggedEmail;
+    try {
+      mail = JSON.parse(await readFile(join(dir, name), "utf8")) as LoggedEmail;
+    } catch {
+      continue; // another test's email, still being written: every caller looks again
+    }
     if (mail.to.toLowerCase() === to.toLowerCase()) out.push(mail);
   }
   return out;

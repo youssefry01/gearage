@@ -3,8 +3,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { productSchema } from "@/domain/product-admin";
-import { db, makeCategory, makeProduct, onHandOf, resetData } from "./helpers";
+import { productSchema, productImageSchema } from "@/domain/product-admin";
+import { db, makeCategory, makeProduct, onHandOf, resetData, expectDbError } from "./helpers";
 
 const { LocalStorageProvider } = await import("@/server/storage/local");
 const store = new LocalStorageProvider(mkdtempSync(join(tmpdir(), "img-")));
@@ -21,6 +21,18 @@ beforeEach(async () => {
   clearCategoryCaches();
 });
 
+/** One picture as the editor sends it. */
+const image = (id: string, over: Record<string, unknown> = {}) =>
+  productImageSchema.parse({
+    id,
+    altEn: "a",
+    altAr: "b",
+    credit: "",
+    sourceUrl: "",
+    license: "",
+    licenseUrl: "",
+    ...over,
+  });
 const form = (over: Record<string, unknown>) =>
   productSchema.parse({
     id: null,
@@ -166,13 +178,32 @@ describe("images", () => {
       where: { productId: p.id },
       orderBy: { sortOrder: "asc" },
     });
-    await products.saveImages(p.id, [{ id: y!.id, altEn: "Front", altAr: "أمام" }], ME);
+    await products.saveImages(
+      p.id,
+      [image(y!.id, { altEn: "Front", altAr: "أمام", credit: "Mona", license: "CC BY 4.0" })],
+      ME,
+    );
     expect(await db().productImage.findMany({ where: { productId: p.id } })).toMatchObject([
-      { id: y!.id, altEn: "Front", sortOrder: 0 },
+      {
+        id: y!.id,
+        altEn: "Front",
+        sortOrder: 0,
+        credit: "Mona",
+        license: "CC BY 4.0",
+        sourceUrl: null,
+      },
     ]);
-    await expect(
-      products.saveImages(p.id, [{ id: x!.id, altEn: "a", altAr: "b" }], ME),
-    ).rejects.toMatchObject({ code: "CONFLICT" });
+    // A licence that credits nobody, or a link that is not https, is refused by the form and by the database.
+    expect(() => image(y!.id, { license: "CC BY 4.0" })).toThrow();
+    expect(() => image(y!.id, { credit: "Mona", sourceUrl: "javascript:alert(1)" })).toThrow();
+    for (const data of [{ credit: null }, { sourceUrl: "http://example.test" }])
+      await expectDbError(
+        db().productImage.update({ where: { id: y!.id }, data }),
+        /product_image_credit_check/,
+      );
+    await expect(products.saveImages(p.id, [image(x!.id)], ME)).rejects.toMatchObject({
+      code: "CONFLICT",
+    });
   });
 });
 

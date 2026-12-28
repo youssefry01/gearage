@@ -24,7 +24,7 @@ async function main(): Promise<void> {
   try {
     const report = await runSeed({ storage });
     console.log(
-      `seed: ${changesIn(report) === 0 ? "already up to date, nothing changed" : "done"} (${report.assetsWritten} placeholder images written)`,
+      `seed: ${changesIn(report) === 0 ? "already up to date, nothing changed" : "done"} (${report.assetsWritten} images written)`,
     );
     for (const [entity, c] of Object.entries(report.entities))
       console.log(

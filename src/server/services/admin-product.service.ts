@@ -7,6 +7,7 @@ import {
   readSpecs,
   type ProductInput,
   type ShowcaseInput,
+  type ProductImageInput,
 } from "@/domain/product-admin";
 import { parseSpecs } from "@/domain/specs";
 import type { StaffActor } from "@/domain/staff";
@@ -336,7 +337,7 @@ export async function addImage(
 /** Saves the order, the texts and the removals of a product's images in one go. Files are left in storage. */
 export async function saveImages(
   productId: string,
-  images: { id: string; altEn: string; altAr: string }[],
+  images: readonly ProductImageInput[],
   actor: StaffActor,
   now = new Date(),
 ) {
@@ -351,11 +352,8 @@ export async function saveImages(
     await tx.productImage.deleteMany({
       where: { productId, id: { notIn: images.map((i) => i.id) } },
     });
-    for (const [sortOrder, i] of images.entries())
-      await tx.productImage.update({
-        where: { id: i.id },
-        data: { altEn: i.altEn, altAr: i.altAr, sortOrder },
-      });
+    for (const [sortOrder, { id, ...data }] of images.entries())
+      await tx.productImage.update({ where: { id }, data: { ...data, sortOrder } });
     await recordAudit(
       tx,
       actor,

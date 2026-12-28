@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { Prisma } from "@/generated/prisma/client";
 import type { SpecDef } from "@/domain/specs";
@@ -21,6 +23,7 @@ import {
 import { allPlaceholderAssets, PRODUCT_IMAGE_COUNT } from "./placeholders";
 import type { Localized, SeedBundle, SeedProduct, ShowcaseSeed } from "./types";
 import { branches } from "./data/branches";
+import { photos } from "./data/photos";
 import { promoCodes } from "./data/promo-codes";
 import { freeShippingThresholdEgp, shippingZones } from "./data/shipping-zones";
 import { assertValidSeedData } from "./validate";
@@ -71,6 +74,7 @@ export type SeedOptions = {
   emptyRemoteHost?: string;
 };
 
+const PHOTO_DIR = resolve(process.cwd(), "prisma/seed/photos");
 const TX_OPTIONS = { maxWait: 20_000, timeout: 180_000 } as const;
 const jsonOrNull = (v: unknown) =>
   v === null || v === undefined ? Prisma.DbNull : (v as Prisma.InputJsonValue);
@@ -283,7 +287,12 @@ async function syncChildren(
   const { tx, report, tagIds } = ctx;
 
   // images
-  const imageRows = Array.from({ length: PRODUCT_IMAGE_COUNT }, (_, i) => ({
+  const photo = photos[input.sku];
+  const placeholders = Array.from({ length: PRODUCT_IMAGE_COUNT }, (_, i) => ({
+    credit: null,
+    sourceUrl: null,
+    license: null,
+    licenseUrl: null,
     storageKey: keys.product(input.sku, i + 1),
     altEn: `${input.title.en} (illustrative placeholder, ${i === 0 ? "product view" : "key specifications"})`,
     altAr: `${input.title.ar} (صورة توضيحية مؤقتة، ${i === 0 ? "عرض المنتج" : "أهم المواصفات"})`,
@@ -291,6 +300,17 @@ async function syncChildren(
     height: i < 2 ? 800 : null,
     sortOrder: i,
   }));
+  const imageRows = photo
+    ? [
+        {
+          ...photo,
+          storageKey: keys.photo(input.sku),
+          altEn: input.title.en,
+          altAr: input.title.ar,
+          sortOrder: 0,
+        },
+      ]
+    : placeholders;
   const images = await tx.productImage.findMany({
     where: { productId },
     orderBy: { sortOrder: "asc" },
@@ -689,6 +709,16 @@ export async function runSeed(options: SeedOptions): Promise<SeedReport> {
       key: asset.key,
       body: new TextEncoder().encode(asset.svg),
       contentType: "image/svg+xml",
+      overwrite: true,
+    });
+    report.assetsWritten += 1;
+  }
+
+  for (const p of data.products.filter((x) => photos[x.sku])) {
+    await options.storage.put({
+      key: keys.photo(p.sku),
+      body: new Uint8Array(await readFile(join(PHOTO_DIR, `${p.sku.toLowerCase()}.webp`))),
+      contentType: "image/webp",
       overwrite: true,
     });
     report.assetsWritten += 1;

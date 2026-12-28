@@ -4,14 +4,22 @@
 
 All product, category, brand and showcase images in the seed are **generated SVG placeholders** (`prisma/seed/placeholders/`).
 They are simple line illustrations in the store's colors, labelled "ILLUSTRATIVE PLACEHOLDER", and show no real product, photo,
-trade dress or manufacturer logo. Brand tiles are plain text wordmarks. This keeps the demo free of third-party copyright and
-trademark material.
+trade dress or manufacturer logo. Brand tiles are plain text wordmarks.
+
+**Nine products have a real photo** (`prisma/seed/photos`, credits in `prisma/seed/data/photos.ts`). They come from Wikimedia
+Commons, show exactly that model, and were only made smaller. The product page names the photographer, the source and the
+licence under the picture, and so does the full-screen view. Photos under CC BY-SA or the Free Art License stay under that
+licence.
 
 ## Real product images
 
-Real images must come from **official brand or distributor media kits, used with permission**. Do not scrape retailer or
-manufacturer sites and do not hotlink. For each image keep the permission with it:
+Real images come from one of two places: **official brand or distributor media kits, used with permission**, or **openly
+licensed photos** whose licence allows both selling and changing (CC0, public domain, CC BY, CC BY-SA, Free Art License; never
+"NC" or "ND"). Do not scrape retailer or manufacturer sites and do not hotlink. An open photo must show the exact model: a
+similar version shows shoppers something they will not receive. Doubt a file that looks like a studio picture uploaded as
+"own work". For each image keep the permission with it:
 
+- The product editor has **Photo credit** under each picture: name, source, licence and its link. It is shown to shoppers.
 - The showcase block has **credit/source** and **license/permission note** fields; fill both when you add official content.
 - Prefer assets the manufacturer explicitly offers for resellers (press kits, partner portals). Read the terms: many allow
   resale listings but not editing, cropping logos off, or reuse in advertising.

@@ -4,7 +4,7 @@ A PC hardware store for the Egyptian market: storefront, checkout and back offic
 
 [![CI](https://github.com/youssefry01/gearage/actions/workflows/ci.yml/badge.svg)](https://github.com/youssefry01/gearage/actions/workflows/ci.yml)
 
-> **Status:** complete and tested, not deployed yet. The catalog is sample data with drawn placeholder pictures, and the legal texts are drafts until a lawyer has read them.
+> **Status:** complete and tested, not deployed yet. The catalog is sample data: nine products have openly licensed photos, the others drawn placeholders, and the legal texts are drafts until a lawyer has read them.
 
 **Contents:** [Highlights](#highlights) · [Features](#features) · [Stack](#stack) · [Architecture](#architecture) · [Data model](#data-model) · [Getting started](#getting-started) · [Environment variables](#environment-variables) · [Scripts](#scripts) · [Testing](#testing) · [Migrations](#migrations) · [Security](#security) · [Deployment](#deployment) · [Roadmap](#roadmap) · [Documentation](#documentation)
 
@@ -135,7 +135,7 @@ Everything runs without outside accounts: emails are written to `.emails/` and t
 
 **The back office** is at `/en/admin`. Register an account, then make it the first administrator with `npm run ops -- staff grant you@example.com admin` and sign in again. It asks you to set up a code app such as Google Authenticator.
 
-**Demo data.** The seed creates 53 categories, 21 brands, 79 products and 6 PC bundles, and is safe to run again. It creates 3 sample branches and no users, orders or reviews. Prices are illustrative and some specs are flagged for checking ([docs/SEEDING.md](docs/SEEDING.md)). Images are generated placeholders; the system accepts official brand images used with permission ([docs/ASSETS.md](docs/ASSETS.md)).
+**Demo data.** The seed creates 53 categories, 21 brands, 79 products and 6 PC bundles, and is safe to run again. It creates 3 sample branches and no users, orders or reviews. Prices are illustrative and some specs are flagged for checking ([docs/SEEDING.md](docs/SEEDING.md)). Nine products have openly licensed photos, credited on their pages; the other images are generated placeholders ([docs/ASSETS.md](docs/ASSETS.md)).
 
 **Safety.** `prisma migrate dev`, `migrate reset`, `db push`, `db seed`, `db execute` and `prisma studio` refuse to run against a database that is not local (`prisma/guard.ts`).
 
@@ -248,7 +248,7 @@ Vercel's free plan is for non-commercial use. Before selling for real, clear the
 
 The planned scope is built; [HANDOFF.md](HANDOFF.md#2-milestones) lists the milestones and [CHANGELOG.md](CHANGELOG.md) what each added. Open:
 
-- [ ] Real product photos in place of the drawn placeholders
+- [ ] Real product photos in place of the remaining drawn placeholders
 - [ ] First real payment in Paymob's test environment
 - [ ] Public deployment
 

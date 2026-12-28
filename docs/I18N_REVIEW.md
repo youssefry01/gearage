@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-2756 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+2766 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -310,6 +310,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Product.customizeBuild | Change parts in the PC Builder | غيّر القطع في أداة التجميع |
 | messages: Product.returnsTitle | Returns | الإرجاع |
 | messages: Product.returnsBody | {days} days to change your mind, {faulty} if it’s faulty. <link>How returns work</link> | {days} يومًا إذا غيّرت رأيك، و{faulty} يومًا إذا كان به عيب. <link>كيف يعمل الإرجاع</link> |
+| messages: Product.photoCredit | Photo: | الصورة: |
+| messages: Product.photoResized | resized | تم تصغيرها |
 | messages: Compatibility.ok | All parts verified compatible | تم التحقق من توافق جميع القطع |
 | messages: Compatibility.notes | Compatible, with notes | متوافقة مع ملاحظات |
 | messages: Compatibility.problem | Compatibility problem | مشكلة في التوافق |
@@ -1548,6 +1550,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.errors.serial_repeat | The same serial is written twice. | الرقم نفسه مكتوب مرتين. |
 | messages: Admin.errors.serial_too_many | That’s more serials than units. | عدد الأرقام أكبر من عدد القطع. |
 | messages: Admin.errors.serial_used | One of these was already sent with another order. | أحد هذه الأرقام أُرسل من قبل مع طلب آخر. |
+| messages: Admin.errors.https | Use a full address that starts with https:// | استخدم عنوانًا كاملًا يبدأ بـ https:// |
 | messages: Admin.twoStep.verifyTitle | Enter your code | أدخل الرمز |
 | messages: Admin.twoStep.verifyBody | Open your authenticator app and type the 6-digit code. | افتح تطبيق المصادقة واكتب الرمز المكوّن من 6 أرقام. |
 | messages: Admin.twoStep.enrollTitle | Protect your staff access | أمّن دخولك كموظف |
@@ -1893,6 +1896,13 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.product.licenseHint | For example: media kit, permission by email on 5 March. | مثال: ملف إعلامي، إذن بالبريد بتاريخ 5 مارس. |
 | messages: Admin.product.priceHistory | Price history | سجل السعر |
 | messages: Admin.product.inBundles | Used in bundles | مستخدم في تجميعات |
+| messages: Admin.product.photoCredit | Photo credit | حقوق الصورة |
+| messages: Admin.product.photoBy | Photo by {name} | الصورة من {name} |
+| messages: Admin.product.photoCreditHint | For a photo made by someone else. Shoppers see it under the picture. | للصور التي التقطها شخص آخر. تظهر للمتسوقين أسفل الصورة. |
+| messages: Admin.product.photo.credit | Photographer or owner | المصور أو المالك |
+| messages: Admin.product.photo.sourceUrl | Link to the original | رابط الأصل |
+| messages: Admin.product.photo.license | Licence, for example CC BY 4.0 | الترخيص، مثل CC BY 4.0 |
+| messages: Admin.product.photo.licenseUrl | Link to the licence | رابط الترخيص |
 | messages: Admin.import.title | Import products | استيراد المنتجات |
 | messages: Admin.import.body | Export the list, edit it in a spreadsheet, and bring it back. Nothing changes until you have seen what would. | صدّر القائمة وعدّلها في جدول بيانات ثم أعدها. لا يتغير شيء قبل أن ترى ما سيتغير. |
 | messages: Admin.import.download | Download current products | تنزيل المنتجات الحالية |

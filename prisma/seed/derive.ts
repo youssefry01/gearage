@@ -27,6 +27,7 @@ export const categoryParentPath = (c: Pick<SeedCategory, "path">): string | null
 /** Storage keys for generated placeholders. All start with `seed/` so they are easy to tell from real uploads. */
 export const keys = {
   product: (sku: string, n: number) => `seed/products/${sku.toLowerCase()}-${n}.svg`,
+  photo: (sku: string) => `seed/products/${sku.toLowerCase()}-photo.webp`,
   category: (path: string) => `seed/categories/${path.replaceAll("/", "-")}.svg`,
   brand: (slug: string) => `seed/brands/${slug}.svg`,
   showcase: (sku: string, n: number) => `seed/showcase/${sku.toLowerCase()}-${n}.svg`,

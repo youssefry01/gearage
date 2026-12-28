@@ -16,6 +16,7 @@ import {
   quoteShippingFor,
 } from "@/server/services/shipping.service";
 import { promoCodes } from "../../prisma/seed/data/promo-codes";
+import { photos } from "../../prisma/seed/data/photos";
 import { freeShippingThresholdEgp, shippingZones } from "../../prisma/seed/data/shipping-zones";
 import { db, resetData } from "./helpers";
 
@@ -180,9 +181,17 @@ describe("seed: product data", () => {
     }
   });
 
-  it("every product has two images that were written to storage", async () => {
-    const rows = await db().productImage.findMany({ select: { storageKey: true } });
-    expect(rows.length).toBe((data.products.length + data.bundles.length) * 2);
+  it("every product has one credited photo or two placeholders, all written to storage", async () => {
+    const rows = await db().productImage.findMany();
+    const real = rows.filter((r) => r.storageKey.endsWith("-photo.webp"));
+    expect(real).toHaveLength(Object.keys(photos).length);
+    for (const r of real) {
+      expect(r.credit && r.license && r.sourceUrl, r.storageKey).toBeTruthy();
+      expect(await storage.exists(r.storageKey)).toBe(true);
+    }
+    expect(rows.length - real.length).toBe(
+      (data.products.length + data.bundles.length - real.length) * 2,
+    );
     const keys = rows.map((r) => r.storageKey);
     for (const key of keys.slice(0, 3)) expect(await storage.exists(key)).toBe(true);
     const written = await readdir(join(dir, "seed", "products"));

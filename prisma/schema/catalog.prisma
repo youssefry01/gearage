@@ -234,6 +234,11 @@ model ProductImage {
   height     Int?
   sortOrder  Int      @default(0)
   createdAt  DateTime @default(now())
+  /// Who made the photo, where it comes from and its licence, shown under the picture. Null for the store's own pictures.
+  credit     String?
+  sourceUrl  String?
+  license    String?
+  licenseUrl String?
 
   @@index([productId, sortOrder])
   @@map("product_image")

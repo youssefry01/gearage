@@ -1,4 +1,5 @@
 import { loadSeedData, type SeedData } from "../data";
+import { photos } from "../data/photos";
 import { keys } from "../derive";
 import { resolveSpecDefinitions, type SpecDef } from "@/domain/specs";
 import type { SeedBundle, SeedProduct } from "../types";
@@ -112,7 +113,7 @@ export function allPlaceholderAssets(data: SeedData = loadSeedData()): Placehold
     });
   for (const b of data.brands) assets.push({ key: keys.brand(b.slug), svg: brandTile(b.name) });
   for (const p of data.products) {
-    assets.push(...productAssets(data, p));
+    if (!photos[p.sku]) assets.push(...productAssets(data, p));
     (p.showcase ?? []).forEach((block, i) => {
       if (block.type === "IMAGE" || block.type === "IMAGE_TEXT")
         assets.push({
