@@ -74,6 +74,7 @@ test.describe("card payment", () => {
 
     await page.goto(`/en/checkout/mock-gateway/${paymentId}`);
     await expect(page.getByTestId("mock-gateway")).toBeVisible();
+    await whenHydrated(page.getByTestId("mock-pay"));
     await page.getByTestId("mock-pay").click();
     await expect(page).toHaveURL(new RegExp(`/en/checkout/confirmation/${orderId}$`));
     await expect(page.getByTestId("order-confirmation")).toContainText("Paid by card");
@@ -126,10 +127,12 @@ test.describe("card payment", () => {
   }) => {
     await reachCheckoutReady(page, baseURL!, uniqueEmail("declined"));
     const first = await placeCardOrderReady(page);
+    await whenHydrated(page.getByTestId("mock-decline"));
     await page.getByTestId("mock-decline").click();
     await expect(page.getByTestId("mock-declined")).toBeVisible();
     await expect(page.getByTestId("mock-pay")).toBeVisible(); // still open for another go
 
+    await whenHydrated(page.getByTestId("mock-back"));
     await page.getByTestId("mock-back").click();
     await expect(page).toHaveURL(new RegExp(`/en/checkout/payment-return/${first.orderId}$`));
     await expect(page.getByTestId("payment-return")).toHaveAttribute("data-state", "waiting");
@@ -141,6 +144,7 @@ test.describe("card payment", () => {
     await expect(page).toHaveURL(/\/en\/checkout\/mock-gateway\/[0-9a-f-]{36}$/);
     const second = /mock-gateway\/([0-9a-f-]{36})$/.exec(page.url())![1]!;
     expect(second).not.toBe(first.paymentId);
+    await whenHydrated(page.getByTestId("mock-pay"));
     await page.getByTestId("mock-pay").click();
     await expect(page).toHaveURL(new RegExp(`/en/checkout/confirmation/${first.orderId}$`));
     await expect(page.getByTestId("order-confirmation")).toContainText("Paid by card");
@@ -216,6 +220,7 @@ test.describe("card payment", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("صفحة دفع تجريبية");
     await noViolations(page);
 
+    await whenHydrated(page.getByTestId("mock-back"));
     await page.getByTestId("mock-back").click();
     await expect(page.getByTestId("payment-return")).toHaveAttribute("data-state", "waiting");
     await noViolations(page);
@@ -225,6 +230,7 @@ test.describe("card payment", () => {
     await noViolations(page);
 
     await page.goto(`/ar/checkout/mock-gateway/${placed.paymentId}`);
+    await whenHydrated(page.getByTestId("mock-pay"));
     await page.getByTestId("mock-pay").click();
     await expect(page).toHaveURL(new RegExp(`/ar/checkout/confirmation/${placed.orderId}$`));
     await expect(page.getByTestId("order-confirmation")).toContainText("تم الدفع بالبطاقة");

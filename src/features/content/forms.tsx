@@ -173,7 +173,7 @@ export function ContactForm({
       <div aria-hidden className="absolute -start-[9999px]">
         <label>
           Website
-          <input name="website" tabIndex={-1} autoComplete="off" />
+          <input name="website" tabIndex={-1} autoComplete="off" className="size-px" />
         </label>
       </div>
       <p className="text-small text-muted-foreground">{t("privacy")}</p>

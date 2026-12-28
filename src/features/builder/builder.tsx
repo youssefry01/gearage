@@ -54,7 +54,7 @@ const ICONS = {
   case: Box,
   cooler: Fan,
 } as const;
-const link = "text-link hover:text-link-hover underline underline-offset-4";
+const link = "inline-link text-link hover:text-link-hover underline underline-offset-4";
 
 /**
  * Pick parts, see at once whether they fit, and put the whole build in the cart. The build is kept in the address
@@ -205,7 +205,7 @@ export function Builder({ initial, missing }: { initial: readonly ChosenPart[]; 
                     <div className="min-w-0 flex-1 basis-44">
                       <Link
                         href={productHref(p.slug)}
-                        className="hover:text-link font-medium underline-offset-4 hover:underline"
+                        className="hover:text-link inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
                       >
                         <bdi>{p.title[locale]}</bdi>
                       </Link>

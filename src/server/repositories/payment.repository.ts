@@ -144,10 +144,6 @@ export async function expireOpenAttempts(
   });
 }
 
-export async function countSucceededAttempts(tx: Tx, orderId: string): Promise<number> {
-  return tx.payment.count({ where: { orderId, status: "SUCCEEDED" } });
-}
-
 export async function eventExists(tx: Tx, provider: string, eventId: string): Promise<boolean> {
   return (await tx.paymentEvent.count({ where: { provider, eventId } })) > 0;
 }

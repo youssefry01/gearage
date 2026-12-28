@@ -1,5 +1,4 @@
 import {
-  CODE_EXPIRES_MINUTES,
   ENUMERATION_FLOOR_MS,
   LOCKOUT_DECAY_SECONDS,
   lockoutDelaySeconds,
@@ -344,5 +343,3 @@ async function sendResetNotice(
 export async function logout(requestHeaders: Headers): Promise<void> {
   await getAuth().api.signOut({ headers: requestHeaders });
 }
-
-export const VERIFY_CODE_MINUTES = CODE_EXPIRES_MINUTES;

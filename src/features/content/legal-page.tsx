@@ -96,7 +96,7 @@ export async function LegalPage({ type, params }: Props & { type: LegalType }) {
               <li key={h.id}>
                 <a
                   href={`#${h.id}`}
-                  className="text-muted-foreground hover:text-foreground flex min-h-11 items-center lg:min-h-9 pointer-coarse:min-h-11"
+                  className="text-muted-foreground hover:text-foreground flex min-h-11 items-center"
                 >
                   {h.text}
                 </a>

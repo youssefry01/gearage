@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-2763 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+2750 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -82,7 +82,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Nav.cart | Cart | السلة |
 | messages: Nav.cartCount | {count, plural, =0 {Cart, empty} one {Cart, # item} other {Cart, # items}} | {count, plural, =0 {السلة فارغة} one {السلة، منتج واحد} two {السلة، منتجان} few {السلة، # منتجات} many {السلة، # منتجًا} other {السلة، # منتج}} |
 | messages: Nav.support | Help & support | المساعدة والدعم |
-| messages: Nav.callUs | Call us | اتصل بنا |
 | messages: Nav.utility | Account and help | الحساب والمساعدة |
 | messages: Nav.preferences | Preferences | التفضيلات |
 | messages: Nav.greeting | Hello, {name} | مرحبًا، {name} |
@@ -302,8 +301,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Product.partUnavailable | No longer sold | لم تعد متاحة للبيع |
 | messages: Product.partOk | In stock | متوفر |
 | messages: Product.bundleUnavailableNote | This bundle can't be ordered right now because at least one of its parts is out of stock or no longer sold. | لا يمكن طلب هذه التجميعة حاليًا لأن إحدى قطعها على الأقل غير متوفرة أو لم تعد متاحة للبيع. |
-| messages: Product.viewPart | View {title} | عرض {title} |
-| messages: Product.perBundle | × {count} | × {count} |
 | messages: Product.cartMax | You already have the maximum of {max} in your cart. | لديك بالفعل الحد الأقصى ({max}) في سلتك. |
 | messages: Product.saving | You save | توفّر |
 | messages: Product.cartUnavailable | Sorry, this product is not available right now. | عذرًا، هذا المنتج غير متاح حاليًا. |
@@ -348,7 +345,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Search.tooShortBody | Enter at least two characters to search the store. | اكتب حرفين على الأقل للبحث في المتجر. |
 | messages: Search.browseCategories | Browse categories | تصفّح الفئات |
 | messages: Search.clearSearch | Clear search | مسح البحث |
-| messages: Search.categoryHeading | Category | الفئة |
 | messages: Search.allCategories | All categories | كل الفئات |
 | messages: Search.categoryNav | Narrow by category | تضييق حسب الفئة |
 | messages: Search.suggestLabel | Search suggestions | اقتراحات البحث |
@@ -721,7 +717,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Auth.verify.resend | Send a new code | أرسل رمزًا جديدًا |
 | messages: Auth.verify.resent | If that address needs a code, a new one is on its way. | إذا كان هذا البريد يحتاج إلى رمز، فسيصله رمز جديد. |
 | messages: Auth.verify.wrongEmail | Use a different email | استخدم بريدًا آخر |
-| messages: Auth.verify.needEmail | Enter your email address to continue. | أدخل بريدك الإلكتروني للمتابعة. |
 | messages: Auth.verify.signIn | Already have an account? Sign in | لديك حساب بالفعل؟ سجّل الدخول |
 | messages: Auth.verify.forgot | Forgot your password? | نسيت كلمة المرور؟ |
 | messages: Auth.verify.expired | This verification has expired. Sign in to get a new code, or create your account again. | انتهت صلاحية هذا التحقق. سجّل الدخول للحصول على رمز جديد، أو أنشئ حسابك من جديد. |
@@ -742,7 +737,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Auth.fields.password | Password | كلمة المرور |
 | messages: Auth.fields.passwordHint | At least 12 characters. You can use any language. A few random words work well. | 12 حرفًا على الأقل. يمكنك استخدام أي لغة. عدة كلمات عشوائية خيار جيد. |
 | messages: Auth.fields.dateOfBirth | Date of birth (optional) | تاريخ الميلاد (اختياري) |
-| messages: Auth.fields.dateOfBirthHint | Format YYYY-MM-DD. You must be at least 16. | الصيغة YYYY-MM-DD. يجب ألا يقل عمرك عن 16 عامًا. |
 | messages: Auth.fields.gender | Gender (optional) | النوع (اختياري) |
 | messages: Auth.fields.genderNone | Prefer not to say | أفضّل عدم الذكر |
 | messages: Auth.fields.genderMale | Male | ذكر |
@@ -853,7 +847,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.orderDetail.stepCurrent | Current step | الخطوة الحالية |
 | messages: Account.orderDetail.stepUpcoming | Not reached yet | لم تتحقق بعد |
 | messages: Account.orderDetail.stepStopped | Final status | الحالة النهائية |
-| messages: Account.orderDetail.trackingTitle | Tracking | التتبع |
 | messages: Account.orderDetail.trackingCarrier | Carrier | شركة الشحن |
 | messages: Account.orderDetail.trackingNumber | Tracking number | رقم التتبع |
 | messages: Account.orderDetail.itemsTitle | Items | المنتجات |
@@ -999,7 +992,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.addresses.floorWord | Floor | الدور |
 | messages: Account.addresses.apartmentWord | Apartment | الشقة |
 | messages: Account.addresses.landmarkWord | Landmark | علامة مميزة |
-| messages: Account.addresses.phoneWord | Mobile | موبايل |
 | messages: Account.devices.both | {browser} on {os} | {browser} على {os} |
 | messages: Account.devices.browserOnly | {browser} | {browser} |
 | messages: Account.devices.osOnly | {os} | {os} |
@@ -1184,7 +1176,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Checkout.addressAdded | Address added and selected. | تمت إضافة العنوان واختياره. |
 | messages: Checkout.addressDefault | Default | الافتراضي |
 | messages: Checkout.manageAddresses | Manage addresses | إدارة العناوين |
-| messages: Checkout.addressCount | {current} of {max} saved addresses | {current} من {max} عناوين محفوظة |
 | messages: Checkout.stepPayment | Payment | الدفع |
 | messages: Checkout.paymentCod | Cash on Delivery | الدفع عند الاستلام |
 | messages: Checkout.paymentCodBody | Pay in cash when your order arrives. Nothing is charged online. | ادفع نقدًا عند وصول طلبك. لا يُخصم أي مبلغ عبر الإنترنت. |
@@ -1204,7 +1195,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Checkout.deliveryPick | Choose an address to see the delivery fee. | اختر عنوانًا لعرض رسوم التوصيل. |
 | messages: Checkout.deliveryNoZone | We cannot deliver to this address yet. Choose another address. | لا نوصّل إلى هذا العنوان بعد. اختر عنوانًا آخر. |
 | messages: Checkout.deliveryError | The delivery fee could not be calculated. Try again in a moment. | تعذّر حساب رسوم التوصيل. حاول مرة أخرى بعد قليل. |
-| messages: Checkout.summaryLoading | Updating your total | جارٍ تحديث الإجمالي |
 | messages: Checkout.errors.termsNotAccepted | Accept the terms to place your order. | وافق على الشروط لتتمكن من تأكيد طلبك. |
 | messages: Checkout.errors.emailUnverified | Verify your email address before you check out. | تحقق من بريدك الإلكتروني قبل إتمام الطلب. |
 | messages: Checkout.errors.addressUnavailable | That address is no longer available. Choose another one. | هذا العنوان لم يعد متاحًا. اختر عنوانًا آخر. |
@@ -1290,7 +1280,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Reviews.count | {count, plural, one {# review} other {# reviews}} | {count, plural, zero {لا توجد تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}} |
 | messages: Reviews.none | No reviews yet. Be the first to review this product. | لا توجد تقييمات بعد. كن أول من يقيّم هذا المنتج. |
 | messages: Reviews.summaryLabel | Rating summary | ملخص التقييم |
-| messages: Reviews.starsLabel | {count, plural, one {# star} other {# stars}} | {count, plural, zero {بدون نجوم} one {نجمة واحدة} two {نجمتان} few {# نجوم} many {# نجمة} other {# نجمة}} |
 | messages: Reviews.distRow | {stars} stars: {count, plural, one {# review} other {# reviews}} | {stars} نجوم: {count, plural, zero {لا تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}} |
 | messages: Reviews.jumpToReviews | {rating} out of 5, {count, plural, one {# review} other {# reviews}}. Go to the reviews. | {rating} من 5، {count, plural, zero {لا توجد تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}. انتقل إلى التقييمات. |
 | messages: Reviews.sortLabel | Sort reviews | ترتيب التقييمات |
@@ -1330,7 +1319,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Reviews.signIn | Sign in | تسجيل الدخول |
 | messages: Reviews.verifyPrompt | Verify your email address to write a review. | أكّد بريدك الإلكتروني لكتابة تقييم. |
 | messages: Reviews.listLabel | Reviews | التقييمات |
-| messages: Reviews.pagesLabel | Review pages | صفحات التقييمات |
 | messages: Reviews.previous | Previous | السابق |
 | messages: Reviews.next | Next | التالي |
 | messages: Reviews.pageOf | Page {page} of {pages} | الصفحة {page} من {pages} |
@@ -1666,7 +1654,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.order.documents | Documents | المستندات |
 | messages: Admin.order.print | Print invoice | طباعة الفاتورة |
 | messages: Admin.order.packingSlip | Print packing slip | طباعة ورقة التجهيز |
-| messages: Admin.order.noInvoice | The invoice is issued on delivery. | تصدر الفاتورة عند التسليم. |
 | messages: Admin.order.history | History | السجل |
 | messages: Admin.order.by | by {name} | بواسطة {name} |
 | messages: Admin.order.system | automatic | تلقائي |

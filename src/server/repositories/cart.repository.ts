@@ -1,4 +1,3 @@
-import { Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/server/db";
 import type { Tx } from "@/server/repositories/inventory.repository";
 import { utc } from "@/server/repositories/inventory.repository";
@@ -153,16 +152,4 @@ export async function clearItems(cartId: string, now: Date, tx: Tx): Promise<voi
 
 async function touchCart(cartId: string, now: Date, tx: Tx): Promise<void> {
   await tx.$executeRaw`UPDATE "cart" SET "updatedAt" = ${utc(now)} WHERE "id" = ${cartId}::uuid`;
-}
-
-/** Which of these ids are real products (any status). The merge uses it to drop ids that never existed. */
-export async function existingProductIds(
-  productIds: readonly string[],
-  db: Db = getDb(),
-): Promise<Set<string>> {
-  if (productIds.length === 0) return new Set();
-  const rows = await db.$queryRaw<{ id: string }[]>(
-    Prisma.sql`SELECT "id" FROM "product" WHERE "id" = ANY(${[...productIds]}::uuid[])`,
-  );
-  return new Set(rows.map((r) => r.id));
 }

@@ -1,7 +1,7 @@
 import { parseMarkdown, type Inline } from "@/domain/markdown";
 import { Link } from "@/i18n/navigation";
 
-const linkClass = "text-link hover:text-link-hover underline underline-offset-4";
+const linkClass = "inline-link text-link hover:text-link-hover underline underline-offset-4";
 
 function Text({ parts }: { parts: readonly Inline[] }) {
   return parts.map((p, i) =>

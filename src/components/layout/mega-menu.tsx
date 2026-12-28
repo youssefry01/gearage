@@ -9,7 +9,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import type { MenuNode } from "./menu-tree";
 
 const triggerClass =
-  "group inline-flex min-h-11 items-center gap-1 rounded-control px-3 text-small font-medium text-foreground transition-colors duration-fast ease-standard hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent aria-expanded:text-accent-foreground";
+  "group inline-flex min-h-11 items-center gap-1 rounded-control px-2 text-small xl:px-3 font-medium text-foreground transition-colors duration-fast ease-standard hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent aria-expanded:text-accent-foreground";
 
 const OPEN_DELAY_MS = 120;
 const CLOSE_DELAY_MS = 220;

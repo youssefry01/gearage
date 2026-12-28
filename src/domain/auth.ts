@@ -203,7 +203,6 @@ export function sanitizePhoneInput(raw: string): string {
   return (plus + western.replace(/\+/g, "")).slice(0, PHONE_INPUT_MAX_LENGTH);
 }
 
-export const resendCodeSchema = z.object({ email: emailSchema });
 export const forgotPasswordSchema = z.object({ email: emailSchema });
 export type ForgotPasswordInput = z.input<typeof forgotPasswordSchema>;
 

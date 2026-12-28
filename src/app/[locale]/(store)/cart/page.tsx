@@ -37,7 +37,8 @@ export default async function CartRoute({ params }: Props) {
   return (
     <main
       id="main"
-      className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col gap-6 py-6 sm:py-8"
+      // A full screen from the start, so the footer does not jump when the cart arrives.
+      className="max-w-page px-gutter mx-auto flex min-h-svh w-full flex-1 flex-col gap-6 py-6 sm:py-8"
     >
       <Breadcrumbs
         items={[{ label: crumbs("home"), href: "/" }, { label: t("title") }]}

@@ -103,7 +103,6 @@ export function reviewerName(firstName: string, lastName: string): string {
 }
 
 export type RatingDistribution = Readonly<Record<1 | 2 | 3 | 4 | 5, number>>;
-export const EMPTY_DISTRIBUTION: RatingDistribution = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
 
 /**
  * Average from the product's counters in tenths (43 = 4.3), rounded half up in INTEGER arithmetic, or null when nobody
