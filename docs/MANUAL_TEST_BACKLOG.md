@@ -40,8 +40,9 @@ orders, permissions or data deletion is never deferred. Tick an item when it has
 
 ## Docs/AUTH_MANUAL_TESTS.md section 26
 
-- [ ] Paymob sandbox account, keys, card integration id and the callback URL set in the dashboard (step 5). The first REAL
-      sandbox payment, including the HMAC check against a real Paymob payload, is still open.
+- [x] Paymob test account, keys and card integration, and the first real test payment with its signature check
+      (hosted demo, 2026-12-29).
+- [ ] With Paymob itself: a declined card, Pay now on a waiting order, and a refund.
 
 ## Docs/AUTH_MANUAL_TESTS.md section 27
 

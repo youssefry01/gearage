@@ -18,7 +18,7 @@ import type {
  *  - The shopper is sent to Paymob's checkout for Egypt with `publicKey` and `clientSecret`, and pays there.
  *  - The result arrives as a "transaction processed" POST to `notification_url`, signed as in `paymob-hmac.ts`.
  *    The browser redirect is NEVER trusted for the outcome (Paymob's own advice, and ours).
- * Verified against Paymob's published documentation in December 2026; the first real sandbox payment is still open (HANDOFF).
+ * Verified against Paymob's documentation and with a real test payment (2026-12-29).
  * Amounts: our piastres are Paymob's "cents" (1 EGP = 100), so no conversion happens anywhere.
  */
 /** Unified Checkout has its own address per country; this store sells in Egypt only. */

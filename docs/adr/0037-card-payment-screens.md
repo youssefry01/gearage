@@ -1,6 +1,6 @@
 # ADR 0037: Card payment screens
 
-Status: Accepted (built in M7; the first real Paymob sandbox payment follows `docs/PAYMOB_SANDBOX.md`).
+Status: Accepted (built in M7; first real Paymob test payment on 2026-12-29, see `docs/PAYMOB_SANDBOX.md`).
 Extends ADR 0036.
 
 ## What the shopper sees

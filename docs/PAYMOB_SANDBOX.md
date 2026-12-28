@@ -1,4 +1,6 @@
-# First real Paymob sandbox payment
+# Paymob test payments
+
+First done on the hosted demo on 2026-12-29: paid, signature accepted, order marked paid, email sent. Step 7 is still open.
 
 Never put a key in an issue, commit or message. Keys live only in `.env`.
 

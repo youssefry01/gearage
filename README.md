@@ -256,7 +256,7 @@ Vercel's free plan is for non-commercial use. Before selling for real, clear the
 The planned scope is built; [HANDOFF.md](HANDOFF.md#2-milestones) lists the milestones and [CHANGELOG.md](CHANGELOG.md) what each added. Open:
 
 - [ ] Real product photos in place of the remaining drawn placeholders
-- [ ] First real payment in Paymob's test environment
+- [x] First real payment in Paymob's test environment
 - [x] Public demo on Vercel and Supabase
 
 Ideas for later: installments, abandoned cart reminders, questions on product pages, gift cards.
