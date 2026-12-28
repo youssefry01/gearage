@@ -122,13 +122,15 @@ test.describe("returns", () => {
     const { orderId } = await deliveredOrder(page, baseURL!, BUNDLE, 1);
     for (const locale of ["en", "ar"] as const) {
       for (const theme of ["light", "dark"] as const) {
-        await page.emulateMedia({ colorScheme: theme });
+        // The store's own setting decides the theme (dark by default), not the system's.
+        await page.evaluate((t) => localStorage.setItem("theme", t), theme);
         for (const path of [`${orderId}/return`, orderId]) {
           await page.goto(`/${locale}/account/orders/${path}`);
           await expect(page.locator("html")).toHaveAttribute(
             "dir",
             locale === "ar" ? "rtl" : "ltr",
           );
+          await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
           await expect(page.getByRole("main")).toBeVisible();
           expect(await axe(page)).toEqual([]);
           for (const width of [320, 768, 1440]) {

@@ -186,7 +186,7 @@ test.describe("header account menu: accessibility", () => {
           baseURL,
         }) => {
           await page.setViewportSize({ width, height: 800 });
-          await page.emulateMedia({ colorScheme: theme });
+          await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
           for (const state of ["signed-out", "signed-in"] as const) {
             if (state === "signed-in") await preparePage(context, baseURL!, "/account");
             await page.goto(`/${locale}`);
