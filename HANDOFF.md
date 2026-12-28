@@ -141,7 +141,7 @@ Search (ADR 0019): normalize with `domain/search-normalize` ONLY (its SQL twins 
 
 7. Back up `PASSWORD_PEPPER` in a password manager before the first registration. Losing it invalidates every password.
 8. Authenticate your own domain in Brevo (DKIM, DMARC) and send from it. The free plan sends about 300 emails a day; announcements of legal changes are spread over days for that reason.
-9. Activate the schedule in `.github/workflows/cron-tick.yml`. Email retries, unpaid orders, stock alerts and clean-up depend on it.
+9. The schedule in `.github/workflows/cron-tick.yml` needs the repository secrets `APP_URL` and `CRON_SECRET`; until they are set its runs do nothing. Email retries, unpaid orders, stock alerts and clean-up depend on it.
 10. Vercel's free plan is for non-commercial use. Selling needs a paid plan or another host. Supabase's free plan pauses when idle and has no point-in-time backups.
 
 **Card payments**
@@ -161,10 +161,10 @@ Search (ADR 0019): normalize with `domain/search-normalize` ONLY (its SQL twins 
 
 ## 8. Environments
 
-Dot-folders and dotfiles in the repo: `.github/` (workflows `ci.yml`, `cron-tick.yml` (inactive), `dependabot.yml`), `.husky/` (`pre-commit`, `commit-msg`; `_` is generated and ignored);
+Dot-folders and dotfiles in the repo: `.github/` (workflows `ci.yml`, `cron-tick.yml`, `dependabot.yml`), `.husky/` (`pre-commit`, `commit-msg`; `_` is generated and ignored);
 files `.env.example`, `.gitattributes`, `.gitignore`, `.npmrc`, `.nvmrc`, `.prettierignore`, `.prettierrc.json`. Ignored/local: `.git/`, `.next/`, `.vercel/`, `.env`, `.env.hosting`.
 
 - Local: `.env` (from `.env.example`) with a local Postgres. Avoid a file called `.env.production`: `next build`/`start` load it.
 - Production: `npm run hosting` (`init`, `check`, `setup`, `admin`) works from `.env.hosting`, which is also what Vercel imports. Supabase `DATABASE_URL` = transaction pooler (6543), `DIRECT_URL` = session pooler (5432); the `db.*` address needs IPv6. `APP_URL` defaults to the Vercel domain. Only `main` deploys. `ENABLE_STYLEGUIDE` stays `0`.
 - Migrations: local `prisma migrate dev`; production **only** `prisma migrate deploy`. `prisma/guard.ts` refuses `migrate dev|reset`, `db push|seed|execute` and `studio` on any non-local host; the one exception is `npm run db:seed:demo`, which fills an empty database whose host you type.
-- `.github/workflows/cron-tick.yml` is **inactive** (manual dispatch only). To activate after deployment: add repo secrets `APP_URL` and `CRON_SECRET`, uncomment the `schedule` block.
+- `.github/workflows/cron-tick.yml` calls `/api/cron/tick` every 10 minutes. It needs the repo secrets `APP_URL` and `CRON_SECRET`; without them a run does nothing.
