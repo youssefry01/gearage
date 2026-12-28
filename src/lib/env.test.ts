@@ -17,6 +17,29 @@ const valid = {
 } as unknown as NodeJS.ProcessEnv;
 const withEnv = (extra: Record<string, string>) => ({ ...valid, ...extra }) as NodeJS.ProcessEnv;
 
+describe("hosting checks", () => {
+  const live = {
+    VERCEL_ENV: "production",
+    APP_URL: "https://store.example",
+    BREVO_API_KEY: "k".repeat(20),
+    EMAIL_FROM: "shop@store.example",
+    STORAGE_PROVIDER: "supabase",
+    SUPABASE_URL: "https://x.supabase.co",
+    SUPABASE_SERVICE_KEY: "s".repeat(30),
+    STORAGE_PUBLIC_BASE_URL: "https://x.supabase.co/storage/v1/object/public/images",
+  };
+  it("accepts a complete production setup", () => {
+    expect(getEnv(withEnv(live)).STORAGE_PROVIDER).toBe("supabase");
+  });
+  it("refuses a read-only disk, plain http and half a storage setup", () => {
+    expect(() => getEnv(withEnv({ ...live, STORAGE_PROVIDER: "local" }))).toThrow(/read-only/);
+    expect(() => getEnv(withEnv({ ...live, APP_URL: "http://store.example" }))).toThrow(/APP_URL/);
+    expect(() => getEnv(withEnv({ STORAGE_PROVIDER: "supabase" }))).toThrow(
+      /SUPABASE_URL[\s\S]*SUPABASE_SERVICE_KEY[\s\S]*STORAGE_PUBLIC_BASE_URL/,
+    );
+  });
+});
+
 describe("getEnv", () => {
   it("accepts a valid environment and applies defaults", () => {
     const env = getEnv(valid);
@@ -101,6 +124,11 @@ describe("email provider", () => {
       VERCEL_ENV: "production",
       BREVO_API_KEY: "k".repeat(20),
       EMAIL_FROM: "me@example.com",
+      APP_URL: "https://store.example",
+      STORAGE_PROVIDER: "supabase",
+      SUPABASE_URL: "https://x.supabase.co",
+      SUPABASE_SERVICE_KEY: "s".repeat(30),
+      STORAGE_PUBLIC_BASE_URL: "https://x.supabase.co/storage/v1/object/public/images",
     };
     expect(() => getEnv(withEnv(live))).not.toThrow();
     expect(() => getEnv(withEnv({ ...live, TEST_MODE: "1" }))).toThrowError(/TEST_MODE/);

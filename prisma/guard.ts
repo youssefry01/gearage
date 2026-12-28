@@ -1,6 +1,7 @@
 /**
  * Safety guard: destructive or data-writing Prisma commands may only run against a LOCAL database.
- * Production only ever uses `prisma migrate deploy`. There is deliberately no override flag.
+ * Production only ever uses `prisma migrate deploy`. There is deliberately no override flag; the one exception is
+ * `npm run db:seed:demo`, which fills an EMPTY hosted database whose host the caller has typed (assertNamedDatabaseHost).
  * Loaded from prisma.config.ts (so it also protects direct `npx prisma ...` calls) and from the seed script.
  */
 
@@ -87,4 +88,13 @@ export function assertLocalDatabaseForSeed(
 export function assertLocalDatabaseUrl(command: string, variable: string, url: string): void {
   const host = hostOf(url);
   if (host === null || !isLocalHost(host)) throw new UnsafeDatabaseError(command, host, variable);
+}
+
+/** The demo seed names the host it means to fill, so a forgotten DATABASE_URL can never pick the target. */
+export function assertNamedDatabaseHost(named: string, url: string | undefined): void {
+  const host = url ? hostOf(url) : null;
+  if (host === null || host !== named.trim().toLowerCase())
+    throw new Error(
+      `Refusing to load the demo catalog: DATABASE_URL points at "${host ?? "nothing"}", not at "${named}".`,
+    );
 }

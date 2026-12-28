@@ -34,6 +34,7 @@
     "i18n:review:check": "tsx scripts/list-arabic.ts --check",
     "test:db": "vitest run --config vitest.db.config.mts",
     "seed:docs": "tsx scripts/seed-docs.ts",
+    "db:seed:demo": "tsx prisma/seed/demo.ts",
     "seed:docs:check": "tsx scripts/seed-docs.ts --check",
     "search:try": "tsx scripts/search-try.ts",
     "auth:bench": "tsx scripts/argon2-bench.ts",

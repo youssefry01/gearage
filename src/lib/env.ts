@@ -74,6 +74,12 @@ const serverSchema = z.object({
   UPSTASH_REDIS_REST_URL: optional(z.url()),
   UPSTASH_REDIS_REST_TOKEN: optional(z.string().min(10)),
 
+  // --- Monitoring and statistics (ADR 0049) ---
+  /** Sentry project address. Set = server errors are also reported there, without personal data. */
+  SENTRY_DSN: optional(z.url()),
+  /** "vercel" = page statistics by Vercel Web Analytics, only for visitors who allowed them. */
+  NEXT_PUBLIC_ANALYTICS: optional(z.enum(["none", "vercel"])),
+
   // --- Test safety (set by vitest and Playwright, never by hand) ---
   /** "1" forces the log email provider, disables Upstash and Brevo, whatever .env contains. */
   TEST_MODE: withDefault(z.enum(["0", "1"]), "0"),
@@ -143,6 +149,15 @@ function crossChecks(source: NodeJS.ProcessEnv, env: Env): string[] {
     if (!env.BREVO_API_KEY) problems.push("BREVO_API_KEY is required when EMAIL_PROVIDER=brevo");
     if (!env.EMAIL_FROM) problems.push("EMAIL_FROM is required when EMAIL_PROVIDER=brevo");
   }
+  if (env.STORAGE_PROVIDER === "supabase") {
+    if (!env.SUPABASE_URL) problems.push("SUPABASE_URL is required when STORAGE_PROVIDER=supabase");
+    if (!env.SUPABASE_SERVICE_KEY)
+      problems.push("SUPABASE_SERVICE_KEY is required when STORAGE_PROVIDER=supabase");
+    if (!env.STORAGE_PUBLIC_BASE_URL.startsWith("https://"))
+      problems.push(
+        "STORAGE_PUBLIC_BASE_URL must be the bucket's public https address when STORAGE_PROVIDER=supabase",
+      );
+  }
   const gateway = resolvePaymentProvider(env);
   if (gateway === "paymob") {
     const missing = (
@@ -178,6 +193,10 @@ function crossChecks(source: NodeJS.ProcessEnv, env: Env): string[] {
     );
   }
   if (env.VERCEL_ENV === "production") {
+    if (env.STORAGE_PROVIDER === "local")
+      problems.push("STORAGE_PROVIDER=local is not allowed on Vercel (its disk is read-only)");
+    if (!env.APP_URL.startsWith("https://"))
+      problems.push("APP_URL must be the store's https address in production");
     if (env.TEST_MODE === "1") problems.push("TEST_MODE must not be 1 in production");
     if (env.RATE_LIMIT_SCALE !== 1) problems.push("RATE_LIMIT_SCALE must be 1 in production");
     if (resolveEmailProvider(env) === "log")

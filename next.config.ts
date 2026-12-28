@@ -3,11 +3,49 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+/** Product images may live on another host (Supabase Storage). Only that host and folder may be resized. */
+const storage = process.env.STORAGE_PUBLIC_BASE_URL;
+const remotePatterns = storage?.startsWith("https://")
+  ? [new URL(`${storage.replace(/\/+$/, "")}/**`)]
+  : [];
+
+/** For every answer. The Content Security Policy of pages is set in src/proxy.ts because it differs per page. */
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+  },
+  // Browsers ignore this over plain http, so local development is not affected.
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   // Native addons must not be bundled: pg (optional native bindings) and the Argon2 binary (.node files).
   serverExternalPackages: ["pg", "@node-rs/argon2"],
+  images: {
+    remotePatterns,
+    // Image keys change with their content, so a resized copy stays right for a month.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
+  },
+  headers: async () => [
+    { source: "/:path*", headers: securityHeaders },
+    {
+      // Uploaded files and data are never pages: nothing in them may run, whatever they contain.
+      source: "/:kind(uploads|api)/:path*",
+      headers: [
+        {
+          key: "Content-Security-Policy",
+          value: "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+        },
+      ],
+    },
+  ],
 };
 
 export default withNextIntl(nextConfig);

@@ -1,4 +1,3 @@
-import { resolve } from "node:path";
 import { LocalStorageProvider } from "./local";
 import { SupabaseStorageProvider } from "./supabase";
 import { getEnv } from "@/lib/env";
@@ -19,7 +18,7 @@ export function createStorage(config: StorageConfig): StorageProvider {
   switch (config.provider) {
     case "local":
       return new LocalStorageProvider(
-        resolve(config.localDir ?? "public/uploads"),
+        config.localDir ?? "public/uploads",
         config.publicBaseUrl ?? "/uploads",
       );
     case "supabase":

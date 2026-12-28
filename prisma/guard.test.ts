@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   assertLocalDatabaseForSeed,
+  assertNamedDatabaseHost,
   assertSafeDatabaseCommand,
   hostOf,
   isGuardedCommand,
@@ -93,5 +94,14 @@ describe("assertLocalDatabaseForSeed", () => {
   it("refuses production hosts and accepts local ones", () => {
     expect(() => assertLocalDatabaseForSeed({ DATABASE_URL: supabase })).toThrow(/Refusing/);
     expect(() => assertLocalDatabaseForSeed({ DATABASE_URL: local })).not.toThrow();
+  });
+});
+
+describe("the demo seed's target", () => {
+  const url = "postgresql://u:p@db.x.supabase.co:5432/postgres";
+  it("must be the host that was typed", () => {
+    expect(() => assertNamedDatabaseHost("db.x.supabase.co", url)).not.toThrow();
+    expect(() => assertNamedDatabaseHost("db.y.supabase.co", url)).toThrow(/not at/);
+    expect(() => assertNamedDatabaseHost("db.x.supabase.co", undefined)).toThrow(/nothing/);
   });
 });

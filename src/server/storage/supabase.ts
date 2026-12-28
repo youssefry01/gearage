@@ -16,6 +16,8 @@ export class SupabaseStorageProvider implements StorageProvider {
       publicBaseUrl: string;
     },
     private readonly http: typeof fetch = fetch,
+    /** Only for our own generated placeholders (the demo seed); uploads refuse SVG. */
+    private readonly options: { allowSvg?: boolean } = {},
   ) {}
 
   private call(method: string, key: string, init: RequestInit = {}) {
@@ -41,7 +43,7 @@ export class SupabaseStorageProvider implements StorageProvider {
     contentType,
     overwrite = false,
   }: Parameters<StorageProvider["put"]>[0]): Promise<StoredObject> {
-    const image = validateImage(body, contentType);
+    const image = validateImage(body, contentType, this.options);
     const res = await this.call("POST", key, {
       body: new Blob([new Uint8Array(body)], { type: image.contentType }),
       headers: {

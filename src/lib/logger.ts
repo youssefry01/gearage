@@ -13,6 +13,13 @@ function serialize(value: unknown): unknown {
   return value;
 }
 
+type ErrorSink = (msg: string, fields: Record<string, unknown>) => void;
+let sink: ErrorSink | undefined;
+/** Where errors also go besides the log (set once at boot, see instrumentation.ts). */
+export const setErrorSink = (next: ErrorSink | undefined): void => {
+  sink = next;
+};
+
 function write(level: Level, msg: string, fields?: Record<string, unknown>) {
   if (ORDER[level] < threshold()) return;
   const entry: Record<string, unknown> = { level, time: new Date().toISOString(), msg };
@@ -26,5 +33,8 @@ export const logger = {
   debug: (msg: string, fields?: Record<string, unknown>) => write("debug", msg, fields),
   info: (msg: string, fields?: Record<string, unknown>) => write("info", msg, fields),
   warn: (msg: string, fields?: Record<string, unknown>) => write("warn", msg, fields),
-  error: (msg: string, fields?: Record<string, unknown>) => write("error", msg, fields),
+  error: (msg: string, fields?: Record<string, unknown>) => {
+    write("error", msg, fields);
+    sink?.(msg, fields ?? {});
+  },
 };

@@ -5,7 +5,7 @@ import { getDb } from "@/server/db";
 import type { Tx } from "@/server/repositories/inventory.repository";
 import { restockUnits } from "@/server/services/inventory.service";
 import type { StorageProvider } from "@/server/storage";
-import { assertLocalDatabaseForSeed } from "../guard";
+import { assertLocalDatabaseForSeed, assertNamedDatabaseHost } from "../guard";
 import { loadSeedData, type SeedData } from "./data";
 import {
   categoryDepth,
@@ -67,6 +67,8 @@ export type SeedOptions = {
   env?: Readonly<Record<string, string | undefined>>;
   /** Replace the data (tests). Defaults to the per-category data files. */
   data?: SeedData;
+  /** Fill an empty hosted database named by the caller instead of the local one (see demo.ts). */
+  emptyRemoteHost?: string;
 };
 
 const TX_OPTIONS = { maxWait: 20_000, timeout: 180_000 } as const;
@@ -662,8 +664,22 @@ async function syncBranches({ tx, report }: Ctx) {
   }
 }
 
+/** A hosted database is only ever filled when nothing is in it, so real data can never be changed by sample data. */
+async function assertEmptyDatabase(): Promise<void> {
+  const db = getDb();
+  const rows = (await db.user.count()) + (await db.product.count()) + (await db.order.count());
+  if (rows > 0)
+    throw new Error(
+      "Refusing to load the demo catalog: this database already has users, products or orders.",
+    );
+}
+
 export async function runSeed(options: SeedOptions): Promise<SeedReport> {
-  assertLocalDatabaseForSeed(options.env ?? process.env);
+  const env = options.env ?? process.env;
+  if (options.emptyRemoteHost) {
+    assertNamedDatabaseHost(options.emptyRemoteHost, env.DATABASE_URL);
+    await assertEmptyDatabase();
+  } else assertLocalDatabaseForSeed(env);
   const data = options.data ?? loadSeedData();
   assertValidSeedData(data);
 
@@ -678,26 +694,29 @@ export async function runSeed(options: SeedOptions): Promise<SeedReport> {
     report.assetsWritten += 1;
   }
 
-  await getDb().$transaction(async (tx) => {
-    const ctx: Ctx = {
-      tx,
-      report,
-      data,
-      categoryIds: new Map(),
-      brandIds: new Map(),
-      tagIds: new Map(),
-      productIds: new Map(),
-    };
-    await syncCategories(ctx);
-    await syncSpecDefinitions(ctx);
-    await syncBrands(ctx);
-    await syncTags(ctx);
-    for (const p of data.products) await syncPhysical(ctx, p);
-    for (const b of data.bundles) await syncBundle(ctx, b);
-    await syncShipping(ctx);
-    await syncPromoCodes(ctx);
-    await syncBranches(ctx);
-  }, TX_OPTIONS);
+  await getDb().$transaction(
+    async (tx) => {
+      const ctx: Ctx = {
+        tx,
+        report,
+        data,
+        categoryIds: new Map(),
+        brandIds: new Map(),
+        tagIds: new Map(),
+        productIds: new Map(),
+      };
+      await syncCategories(ctx);
+      await syncSpecDefinitions(ctx);
+      await syncBrands(ctx);
+      await syncTags(ctx);
+      for (const p of data.products) await syncPhysical(ctx, p);
+      for (const b of data.bundles) await syncBundle(ctx, b);
+      await syncShipping(ctx);
+      await syncPromoCodes(ctx);
+      await syncBranches(ctx);
+    },
+    options.emptyRemoteHost ? { ...TX_OPTIONS, timeout: 900_000 } : TX_OPTIONS,
+  );
 
   return report;
 }

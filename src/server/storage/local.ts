@@ -17,7 +17,7 @@ export class LocalStorageProvider implements StorageProvider {
     private readonly publicBaseUrl = "/uploads",
     private readonly options: { allowSvg?: boolean } = {},
   ) {
-    this.root = resolve(rootDir);
+    this.root = resolve(/* turbopackIgnore: true */ rootDir);
   }
 
   private pathFor(key: string): string {
