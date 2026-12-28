@@ -1,6 +1,5 @@
--- M7a-1: card payments (ADR 0036). HAND-WRITTEN (Prisma's schema engine cannot be downloaded in the authoring sandbox).
--- The owner runs `npx prisma migrate dev` and then the drift check
--- (`npx prisma migrate diff --from-config-datasource --to-schema prisma/schema --exit-code`).
+-- M7a-1: card payments (ADR 0036).
+-- Hand-written SQL that follows Prisma's DDL and naming conventions. Drift check: see README, "Migrations".
 --
 -- 1. The order's payment status gains the states of an online payment: AWAITING (a card order waiting for the gateway),
 --    ABANDONED (never paid: expired, or cancelled by the shopper before paying) and REFUND_DUE (money arrived for an

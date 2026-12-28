@@ -1,6 +1,5 @@
 -- M6b-2b: tracking details on an order.
--- HAND-WRITTEN (Prisma's schema engine cannot be downloaded in the authoring sandbox). The owner runs
--- `npx prisma migrate dev` and then the drift check (`npx prisma migrate diff --from-config-datasource --to-schema prisma/schema --exit-code`).
+-- Hand-written SQL that follows Prisma's DDL and naming conventions. Drift check: see README, "Migrations".
 --
 -- The order page shows the courier and the tracking number "when present". Staff will write them in M9 when they mark a
 -- parcel SHIPPED; until then they are NULL. They are part of the order's LIFE, not of what was bought, so the snapshot

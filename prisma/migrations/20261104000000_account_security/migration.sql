@@ -1,10 +1,6 @@
 -- M5b-1: account security (ADR 0025): a coarse device label on sessions and the per-account security activity log.
 --
--- HAND-WRITTEN. The Prisma schema engine cannot be downloaded in the sandbox this was written in, so this file was NOT
--- produced by `prisma migrate dev`. It follows Prisma's DDL and naming conventions so the schema should show no drift.
--- VERIFY LOCALLY (see README "Verifying a hand-written migration"):
---     npx prisma migrate dev
---     npx prisma migrate diff --from-config-datasource --to-schema prisma/schema --exit-code     (0 = identical)
+-- Hand-written SQL that follows Prisma's DDL and naming conventions. Drift check: see README, "Migrations".
 --
 -- Sections: 1 enum, 2 session column, 3 table, 4 indexes, 5 foreign key, 6 CHECK constraints (not modelled by Prisma).
 -- Compatible with PostgreSQL 15+. Existing sessions keep a NULL device (the list shows "Unknown device" for them).

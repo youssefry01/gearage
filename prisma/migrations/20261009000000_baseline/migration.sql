@@ -1,6 +1,5 @@
 -- Baseline: extensions + store settings.
--- Hand-written in a sandbox without the Prisma schema engine; confirm locally with:
---   npx prisma migrate dev   (then `npx prisma migrate diff --from-config-datasource --to-schema prisma/schema --exit-code` must report no drift)
+-- Hand-written SQL that follows Prisma's DDL and naming conventions. Drift check: see README, "Migrations".
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 -- CreateTable

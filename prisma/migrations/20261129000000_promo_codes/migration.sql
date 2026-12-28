@@ -1,10 +1,6 @@
 -- M6a-3: promo codes (ADR 0032): one enum, three tables, their indexes and foreign keys, and CHECK constraints.
 --
--- HAND-WRITTEN. The Prisma schema engine cannot be downloaded in the sandbox this was written in, so this file was NOT
--- produced by `prisma migrate dev`. It follows Prisma's DDL and naming conventions so the schema should show no drift.
--- VERIFY LOCALLY (see README "Verifying a hand-written migration"):
---     npx prisma migrate dev
---     npx prisma migrate diff --from-config-datasource --to-schema prisma/schema --exit-code     (0 = identical)
+-- Hand-written SQL that follows Prisma's DDL and naming conventions. Drift check: see README, "Migrations".
 --
 -- Sections: 1 enum, 2 tables, 3 indexes, 4 foreign keys, 5 CHECK constraints (not modelled by Prisma).
 

@@ -1,10 +1,6 @@
 -- M5a-1: cross-cutting infrastructure (ADR 0021 rate-limit fallback, ADR 0022 email outbox, ADR 0023 view counts).
 --
--- HAND-WRITTEN. The Prisma schema engine cannot be downloaded in the sandbox this was written in, so this file was NOT
--- produced by `prisma migrate dev`. It follows Prisma's DDL and naming conventions so the schema should show no drift.
--- VERIFY LOCALLY (see README "Verifying a hand-written migration"):
---     npx prisma migrate dev
---     npx prisma migrate diff --from-config-datasource --to-schema prisma/schema --exit-code     (0 = identical)
+-- Hand-written SQL that follows Prisma's DDL and naming conventions. Drift check: see README, "Migrations".
 --
 -- Sections: 1 enum, 2 tables (Prisma-modelled), 3 indexes, 4 foreign keys, 5 CHECK constraints (not modelled by Prisma).
 -- Compatible with PostgreSQL 15+.

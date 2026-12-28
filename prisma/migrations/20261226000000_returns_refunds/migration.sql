@@ -1,6 +1,5 @@
--- M8b-2: returns and refunds (ADR 0044). HAND-WRITTEN (Prisma's schema engine cannot be downloaded in the authoring
--- sandbox). Run `npx prisma migrate dev`, then the drift check
--- (`npx prisma migrate diff --from-config-datasource --to-schema prisma/schema --exit-code`).
+-- M8b-2: returns and refunds (ADR 0044).
+-- Hand-written SQL that follows Prisma's DDL and naming conventions. Drift check: see README, "Migrations".
 -- A new enum value cannot be USED in the migration that adds it, so nothing below compares against 'REFUNDED'.
 
 ALTER TYPE "PaymentStatus" ADD VALUE 'REFUNDED';

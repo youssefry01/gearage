@@ -1,10 +1,6 @@
 -- M5b-2c: the address book (ADR 0029): one table, its indexes, its foreign key and its CHECK constraints.
 --
--- HAND-WRITTEN. The Prisma schema engine cannot be downloaded in the sandbox this was written in, so this file was NOT
--- produced by `prisma migrate dev`. It follows Prisma's DDL and naming conventions so the schema should show no drift.
--- VERIFY LOCALLY (see README "Verifying a hand-written migration"):
---     npx prisma migrate dev
---     npx prisma migrate diff --from-config-datasource --to-schema prisma/schema --exit-code     (0 = identical)
+-- Hand-written SQL that follows Prisma's DDL and naming conventions. Drift check: see README, "Migrations".
 --
 -- Sections: 1 table, 2 indexes, 3 foreign key, 4 partial unique index and CHECK constraints (not modelled by Prisma).
 

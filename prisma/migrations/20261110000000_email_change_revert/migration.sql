@@ -1,10 +1,6 @@
 -- M5b-2a follow-up: the revert after an email change (ADR 0027): one security event type and the reservation table.
 --
--- HAND-WRITTEN. The Prisma schema engine cannot be downloaded in the sandbox this was written in, so this file was NOT
--- produced by `prisma migrate dev`. It follows Prisma's DDL and naming conventions so the schema should show no drift.
--- VERIFY LOCALLY (see README "Verifying a hand-written migration"):
---     npx prisma migrate dev
---     npx prisma migrate diff --from-config-datasource --to-schema prisma/schema --exit-code     (0 = identical)
+-- Hand-written SQL that follows Prisma's DDL and naming conventions. Drift check: see README, "Migrations".
 --
 -- Sections: 1 enum value, 2 table, 3 indexes, 4 foreign key, 5 CHECK constraints (not modelled by Prisma).
 -- The new enum value is not used inside this migration (PostgreSQL requires ADD VALUE to be committed before use).

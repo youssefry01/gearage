@@ -2,11 +2,7 @@
 -- order table: promo_redemption, stock_reservation, inventory_adjustment), CHECK constraints, a deferred totals check and
 -- a snapshot-immutability guard.
 --
--- HAND-WRITTEN. The Prisma schema engine cannot be downloaded in the sandbox this was written in, so this file was NOT
--- produced by `prisma migrate dev`. It follows Prisma's DDL and naming conventions so the schema should show no drift.
--- VERIFY LOCALLY (see README "Verifying a hand-written migration"):
---     npx prisma migrate dev
---     npx prisma migrate diff --from-config-datasource --to-schema prisma/schema --exit-code     (0 = identical)
+-- Hand-written SQL that follows Prisma's DDL and naming conventions. Drift check: see README, "Migrations".
 -- CHECK constraints and triggers are not modelled by Prisma, so `migrate diff` ignores them; tests/db/order.db.test.ts attacks them.
 --
 -- Sections: 1 enums, 2 tables, 3 indexes, 4 foreign keys, 5 CHECK constraints, 6 totals check, 7 immutability guard.
