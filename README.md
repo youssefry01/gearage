@@ -15,7 +15,7 @@ A PC hardware store for the Egyptian market: a full e-commerce platform in one N
 - **Payments that never trust the browser.** Only a signed webhook can mark an order as paid. Events are idempotent, amounts are matched, and late, duplicate or after-cancel payments each have a defined outcome.
 - **Arabic as a first-class language.** Right-to-left layout, normalized Arabic search with typo tolerance, bilingual emails and invoices.
 - **Accounts that leak nothing.** Argon2id with a versioned pepper, breached-password check, progressive lockout, and the same answer whether or not an address has an account.
-- **Checked on every push.** 1,129 unit tests, 722 database tests and 1,487 end-to-end tests, including accessibility and responsive matrices in both languages.
+- **Checked on every push.** 1,131 unit tests, 723 database tests and 1,487 end-to-end tests, including accessibility and responsive matrices in both languages.
 
 ## Features
 

@@ -456,7 +456,7 @@ an account you can lose; place a COD order first (budget bundle or a keyboard).
    `/en/account/notifications` sends you to sign in. **[required now]**
 7. Register a new account with the "news and offers" box ticked: its first history row says "Agreed ... when you created
    your account". **[required now]**
-8. Arabic: `/ar/account/notifications` is right to left, labels read correctly, times use Arabic-Indic digits.
+8. Arabic: `/ar/account/notifications` is right to left, labels read correctly, times use Western digits (ADR 0006).
    **[can wait for the pre-launch pass]**
 9. 320px, phone landscape, light and dark, both languages: no sideways scroll, checkbox row and Save at least 44px, the
    history rows wrap. **[can wait for the pre-launch pass]**
@@ -498,7 +498,7 @@ account you can lose. The seed has sold-out products, for example `/en/p/gigabyt
 8. Cancel an alert from the product page and from the notifications page: both say "Alert cancelled." and the row goes.
    An in-stock product page has no alert button. **[required now]**
 9. Arabic: `/ar/account/wishlist`, the alert button and the notifications part read correctly, right to left; digits and dates
-   are Arabic-Indic. **[can wait for the pre-launch pass]**
+   are Western (ADR 0006). **[can wait for the pre-launch pass]**
 10. Phone widths (320px, phone landscape), light and dark, both languages: the heart on a card is at least 44px and does not
     cover the price or the Compare box; the wishlist cards stack without sideways scroll. **[can wait for the pre-launch pass]**
 11. Screen reader: the card heart is announced as a toggle button with the product name and "pressed" when saved; the
@@ -547,3 +547,29 @@ Use a throw-away account. Save a `seller.json` OUTSIDE the repo with `legalName`
 4. [required] A second account opening the first one's invoice URL gets a 404.
 5. [required] "Print or save as PDF" on the Arabic page: header and menus are absent, the text reads right to left.
 6. [can wait] Arabic wording, a phone, dark theme, a real printer, Firefox and Safari.
+
+## Results: sections 28 to 35 (2026-12-28)
+
+Run in Chromium on a production build with a separate, freshly seeded database, the log email provider and the mock card
+gateway. Two or more accounts were used where a step needs them; staff steps used `npm run ops`.
+
+| Section                              | Result                                                                                                                                                                                                                 |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 28 Status page                       | Steps 1 to 5 pass. With PostgreSQL stopped the page said "Service disruption" within about a minute and recovered by itself. Step 6 is covered by `status.spec.ts` with a failing request, not by stopping the server. |
+| 29 Reviews                           | Steps 1 to 7 pass, including replaying a delete request from another account ("not found") and signed out ("please sign in").                                                                                          |
+| 30 Ratings in listings               | Steps 1 to 3 and 5 pass.                                                                                                                                                                                               |
+| 31 Notifications, cancellation email | Steps 1 to 7 pass with logged emails.                                                                                                                                                                                  |
+| 32 Wishlist, stock alerts            | Steps 1 to 8 pass, including the once-only email and the daily slot.                                                                                                                                                   |
+| 33 Export and deletion               | Steps 1 to 6 pass with a logged email.                                                                                                                                                                                 |
+| 34 Returns and refunds               | Steps 1 to 7 pass, for one part, a whole bundle and a paid card order.                                                                                                                                                 |
+| 35 Invoices                          | Steps 1 to 5 pass; the Arabic page was saved as a PDF and read.                                                                                                                                                        |
+
+Layout of these pages: English and Arabic, light and dark, at 320px, phone landscape, 768px and 1280px: no sideways scroll,
+44px targets on phones, no axe violations.
+
+Found and fixed: a phone invoice crushed the "Payment method" label; a failure in the page shell showed the framework's
+own error page, and "Try again" did not load the page again; a merged guest cart could change the order of its lines; the
+staff refund message gave the amount in piastres; one Arabic text used Arabic-Indic digits.
+
+Still to do by a person: real Brevo emails in a real inbox, the first Paymob sandbox payment, a real phone, a printer,
+Firefox and Safari, a screen reader, and the Arabic wording.

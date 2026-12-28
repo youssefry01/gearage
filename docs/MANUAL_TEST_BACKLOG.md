@@ -49,47 +49,14 @@ orders, permissions or data deletion is never deferred. Tick an item when it has
 - [ ] Card pages at 320px, phone landscape, light and dark, 44px targets (step 9).
 - [ ] Screen reader on the payment-return page (step 10).
 
-## From M7b (docs/AUTH_MANUAL_TESTS.md section 28)
+## From M7b to M8b (sections 28 to 35)
 
-- [ ] "Status unavailable" and Try again with the server stopped (step 6).
-- [ ] Status page at 320px, phone landscape, light and dark, Arabic (step 7).
-- [ ] Screen reader on the status banner (step 8).
-- [ ] Arabic wording of the status page (step 9).
+Layout, digits, direction, themes and contrast of these pages were checked in Chromium on 2026-12-28 (results at the end of
+docs/AUTH_MANUAL_TESTS.md). What is left needs a person or a real device:
 
-## From M8a-1 (docs/AUTH_MANUAL_TESTS.md section 29)
-
-- [ ] Arabic wording and right-to-left layout of the reviews block and My reviews (step 8).
-- [ ] Reviews block at 320px, phone landscape, light and dark, 44px targets (step 9).
-- [ ] Screen reader on the star group, the helpful toggle and the status line (step 10).
-
-## From M8a-1b (docs/AUTH_MANUAL_TESTS.md section 30)
-
-- [ ] The drawer's "4 stars and up" on a real phone (step 4).
-- [ ] Arabic wording, digits and right-to-left layout of the rating line, chip and sort (step 6).
-- [ ] Rating line on cards at 320px, phone landscape, light and dark, both languages (step 7).
-- [ ] Screen reader on a rated card (step 8).
-
-## From M8a-2a (section 31 of AUTH_MANUAL_TESTS.md)
-
-- Step 8: Arabic notifications page, digits and direction.
-- Step 9: notifications page at 320px, phone landscape, light and dark, both languages.
-- Step 10: screen reader on the status line and the checkbox hint.
-
-## From M8a-2b (section 32 of AUTH_MANUAL_TESTS.md)
-
-- Step 9: Arabic wishlist, alert button and notifications part, digits and direction.
-- Step 10: card heart and wishlist grid at 320px and phone landscape, light and dark, both languages.
-- Step 11: screen reader on the heart and the outcome lines.
-- Step 12: account removal cascade (the real flow is M8b).
-
-## M8b-1
-
-- Section 33 step 7: Arabic wording, phone widths, both themes.
-
-## M8b-2
-
-- Section 34 step 8: Arabic wording, phone widths, both themes.
-
-## M8b-3
-
-- Section 35 step 6: Arabic wording, phone, dark theme, a real printer, Firefox and Safari print dialogs.
+- [ ] Screen reader: status banner; review stars, helpful toggle and status line; a rated card; notification choices; wishlist heart and its messages.
+- [ ] Native reading of the Arabic: status page, reviews, ratings, notifications, wishlist, your data, returns, invoices and their emails.
+- [ ] A real phone: the "4 stars and up" filter drawer, the wishlist heart, the return form and the invoice.
+- [ ] The cancellation, stock alert, return, refund and account-deleted emails through real Brevo, in Gmail and Outlook.
+- [ ] A real printer, and the Firefox and Safari print dialogs, for the invoice.
+- [ ] An open status page while the application server itself is stopped (section 28, step 6).

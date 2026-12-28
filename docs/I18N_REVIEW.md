@@ -1039,7 +1039,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.data.metaDescription | Download your data or delete your account. | نزّل بياناتك أو احذف حسابك. |
 | messages: Account.data.intro | Download a copy of your data, or delete your account. | نزّل نسخة من بياناتك، أو احذف حسابك. |
 | messages: Account.data.exportHeading | Download your data | تنزيل بياناتك |
-| messages: Account.data.exportBody | A JSON file with your profile, addresses, orders, reviews, wishlist, stock alerts and account activity. You can download it 3 times a day. | ملف JSON يحتوي على ملفك الشخصي وعناوينك وطلباتك وتقييماتك وقائمة المفضلة وتنبيهات التوفر ونشاط حسابك. يمكنك تنزيله ٣ مرات في اليوم. |
+| messages: Account.data.exportBody | A JSON file with your profile, addresses, orders, reviews, wishlist, stock alerts and account activity. You can download it 3 times a day. | ملف JSON يحتوي على ملفك الشخصي وعناوينك وطلباتك وتقييماتك وقائمة المفضلة وتنبيهات التوفر ونشاط حسابك. يمكنك تنزيله 3 مرات في اليوم. |
 | messages: Account.data.exportSubmit | Download my data | تنزيل بياناتي |
 | messages: Account.data.exportWorking | Preparing your file… | جارٍ تجهيز الملف… |
 | messages: Account.data.exportDone | Your file has been downloaded. | تم تنزيل الملف. |
