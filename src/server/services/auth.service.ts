@@ -1,6 +1,5 @@
 import {
   CODE_EXPIRES_MINUTES,
-  CONSENT_VERSIONS,
   ENUMERATION_FLOOR_MS,
   LOCKOUT_DECAY_SECONDS,
   lockoutDelaySeconds,
@@ -20,6 +19,7 @@ import { authErrorCode } from "@/server/auth/errors";
 import * as repo from "@/server/repositories/auth.repository";
 import * as emailChangeRepo from "@/server/repositories/email-change.repository";
 import { recordSecurityEvent } from "@/server/services/account.service";
+import { currentLegalLabel, recordAcceptance } from "@/server/services/legal.service";
 import { enqueueEmail } from "@/server/services/email.service";
 import { hashPassword, passwordConfigFromEnv } from "@/server/security/password";
 import { hmacHex } from "@/server/security/keys";
@@ -77,6 +77,10 @@ export async function register(
     dateOfBirth = dob.date;
   }
 
+  const [termsVersion, privacyVersion] = await Promise.all([
+    currentLegalLabel("TERMS"),
+    currentLegalLabel("PRIVACY"),
+  ]);
   const { queuedEmailIds } = await withMinimumDuration(ENUMERATION_FLOOR_MS, async () => {
     // An address held back for another account's email-change revert (ADR 0027) follows the SAME path as an address with
     // an account: one password hash spent, the same email ("account-exists"), the same answer.
@@ -101,9 +105,9 @@ export async function register(
           gender: data.gender ? data.gender.toUpperCase() : undefined,
           locale,
           termsAcceptedAt: now,
-          termsVersion: CONSENT_VERSIONS.terms,
+          termsVersion,
           privacyAcceptedAt: now,
-          privacyVersion: CONSENT_VERSIONS.privacy,
+          privacyVersion,
           marketingConsent: data.marketingConsent,
           marketingConsentAt: data.marketingConsent ? now : undefined,
         },
@@ -127,11 +131,16 @@ export async function verifyEmail(
   await limit(policies.codeVerifyEmail, email);
   try {
     // The sign-in that follows a successful verification creates a session: give it this request's device label.
-    await runWithAuthContext(
+    const { value } = await runWithAuthContext(
       defaultLocale,
       () => getAuth().api.verifyEmailOTP({ body: { email, otp: code } }),
       deps.device ?? null,
     );
+    // The account is real from now on: keep the proof of the texts accepted on the form.
+    if (value?.user?.id)
+      await recordAcceptance(value.user.id, "REGISTER").catch((err: unknown) =>
+        logger.error("legal_acceptance_failed", { err }),
+      );
   } catch (err) {
     const known = authErrorCode(err);
     const failure: CodeFailure =

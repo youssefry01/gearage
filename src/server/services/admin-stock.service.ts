@@ -1,4 +1,8 @@
 import { z } from "zod";
+import { adminRoutes } from "@/config/admin-routes";
+import { getEnv } from "@/lib/env";
+import { storeMailbox } from "@/server/services/contact.service";
+import { enqueueEmail } from "@/server/services/email.service";
 import type { StaffActor } from "@/domain/staff";
 import { getDb } from "@/server/db";
 import { namesOf } from "@/server/repositories/admin-order.repository";
@@ -82,5 +86,47 @@ export async function adjustByStaff(
       now,
     );
     return done;
+  });
+}
+
+const DIGEST_KEY = "low-stock-digest";
+/** Emails the store when products newly reach their warning level. What was already reported is remembered in a setting. */
+export async function sendLowStockDigest(now = new Date()): Promise<number> {
+  const to = await storeMailbox();
+  if (!to) return 0;
+  const { rows: low } = await repo.listStock({ view: "low" }, { skip: 0, take: 500 });
+  const { rows: out } = await repo.listStock({ view: "out" }, { skip: 0, take: 500 });
+  const all = [...out, ...low].filter((p) => p.status === "ACTIVE");
+  return getDb().$transaction(async (tx) => {
+    const seen = new Set(
+      (
+        (await tx.storeSetting.findUnique({ where: { key: DIGEST_KEY } }))?.value as {
+          ids?: string[];
+        } | null
+      )?.ids ?? [],
+    );
+    const fresh = all.filter((p) => !seen.has(p.id));
+    const value = { ids: all.map((p) => p.id) };
+    await tx.storeSetting.upsert({
+      where: { key: DIGEST_KEY },
+      create: { key: DIGEST_KEY, value },
+      update: { value },
+    });
+    if (fresh.length === 0) return 0;
+    await enqueueEmail(
+      {
+        template: "low-stock",
+        to,
+        locale: "en",
+        payload: {
+          items: fresh
+            .slice(0, 50)
+            .map((p) => ({ title: p.titleEn, available: Math.max(0, p.available) })),
+          adminUrl: `${getEnv().APP_URL.replace(/\/+$/, "")}/en${adminRoutes.inventory}?view=low`,
+        },
+      },
+      { db: tx, now },
+    );
+    return fresh.length;
   });
 }

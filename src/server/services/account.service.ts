@@ -14,6 +14,7 @@ import * as repo from "@/server/repositories/account.repository";
 import * as authRepo from "@/server/repositories/auth.repository";
 import { hashPassword, verifyPassword } from "@/server/security/password";
 import { dispatchAfterResponse } from "@/server/services/after-response";
+import { assertTermsAccepted } from "@/server/services/legal.service";
 import { enforceLimit } from "@/server/services/enforce-limit";
 import { enqueueEmail } from "@/server/services/email.service";
 import { assessPassword } from "@/server/services/password-policy.service";
@@ -67,6 +68,7 @@ export async function updateProfile(
   deps: Deps = {},
 ): Promise<{ status: "saved" }> {
   const now = clock(deps);
+  await assertTermsAccepted(userId);
   let dateOfBirth: Date | null = null;
   if (data.dateOfBirth) {
     const dob = parseDateOfBirth(data.dateOfBirth, now);

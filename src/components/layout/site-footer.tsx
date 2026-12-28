@@ -1,9 +1,10 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Logo } from "@/components/brand/logo";
 import { brand, localized, storeName } from "@/config/brand";
-import { routes, type PlaceholderRouteKey } from "@/config/routes";
+import { routes, type TitledRouteKey } from "@/config/routes";
 import type { ContactSettings } from "@/domain/store-settings";
 import { type CategoryNode, categoryName } from "@/domain/category-tree";
+import { NewsletterForm } from "@/features/content/forms";
 import { categoryPath } from "@/features/navigation/href";
 import type { Locale } from "@/i18n/locales";
 import { Link } from "@/i18n/navigation";
@@ -14,15 +15,8 @@ const link =
   "inline-flex min-h-11 min-w-11 items-center rounded-control text-muted-foreground transition-colors duration-fast hover:text-foreground";
 const heading = "text-small font-semibold tracking-wide text-foreground uppercase";
 
-const CARE: PlaceholderRouteKey[] = [
-  "shipping",
-  "returns",
-  "warranty",
-  "faq",
-  "contact",
-  "branches",
-];
-const COMPANY: PlaceholderRouteKey[] = ["about", "terms", "privacy", "cookies"];
+const CARE: TitledRouteKey[] = ["shipping", "returns", "warranty", "faq", "contact", "branches"];
+const COMPANY: TitledRouteKey[] = ["about", "terms", "privacy", "cookies"];
 const SOCIAL = [
   ["facebook", "Facebook"],
   ["instagram", "Instagram"],
@@ -90,6 +84,7 @@ export function SiteFooter({
               </li>
             ) : null}
           </ul>
+          <NewsletterForm />
           {socials.length > 0 ? (
             <nav aria-label={t("followUs")}>
               <ul className="flex flex-wrap gap-x-4">
@@ -121,6 +116,11 @@ export function SiteFooter({
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href={routes.builder} className={link}>
+                {nav("builder")}
+              </Link>
+            </li>
             <li>
               <Link href={routes.deals} className={link}>
                 {nav("deals")}

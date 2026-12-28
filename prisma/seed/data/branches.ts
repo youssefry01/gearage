@@ -1,6 +1,5 @@
 /**
- * Sample branches for the store locator: DATA ONLY, and entirely fictional. The Branch table and the locator arrive in
- * M12. Addresses are placeholders, the coordinates are only the rough centre of each district (enough to exercise the
+ * Sample branches for the store locator: DATA ONLY, and entirely fictional. Addresses are placeholders, the coordinates are only the rough centre of each district (enough to exercise the
  * map), and the phone numbers are not real.
  */
 import type { Localized } from "../types";

@@ -23,6 +23,15 @@ vi.mock("@/server/services/stock-alert.service", () => ({
   sendStockAlerts: vi.fn().mockResolvedValue({ products: 0, emails: 0 }),
   pruneStockAlerts: vi.fn().mockResolvedValue({ alerts: 0, dispatches: 0 }),
 }));
+vi.mock("@/server/services/admin-stock.service", () => ({
+  sendLowStockDigest: vi.fn().mockResolvedValue(0),
+}));
+vi.mock("@/server/services/contact.service", () => ({
+  pruneContactData: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock("@/server/services/legal.service", () => ({
+  sendLegalNotices: vi.fn().mockResolvedValue(0),
+}));
 vi.mock("@/server/services/search.service", () => ({
   runSearchIndexRebuild: vi.fn().mockResolvedValue(undefined),
   pruneOldZeroResults: vi.fn().mockResolvedValue(0),
@@ -41,6 +50,9 @@ describe("runJobs", () => {
       "prune-email-outbox",
       "prune-auth-data",
       "prune-stock-alerts",
+      "send-legal-notices",
+      "prune-contact-data",
+      "low-stock-digest",
     ]);
     expect(tick.map((r) => r.name)).toContain("send-stock-alerts");
     expect(daily.every((r) => r.ok)).toBe(true);

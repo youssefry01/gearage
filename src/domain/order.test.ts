@@ -14,8 +14,6 @@ import {
   type LineSource,
   type PartSource,
 } from "./order";
-import { currentLegalVersion } from "./legal";
-import { CONSENT_VERSIONS } from "./auth";
 
 const part = (id: string, price: number, over: Partial<PartSource> = {}): PartSource => ({
   productId: id,
@@ -246,12 +244,5 @@ describe("restockEntries", () => {
       { productId: "a", quantity: 1 },
       { productId: "b", quantity: 5 },
     ]);
-  });
-});
-
-describe("currentLegalVersion", () => {
-  it("is backed by the registration constants until the legal-documents model exists", () => {
-    expect(currentLegalVersion("terms")).toBe(CONSENT_VERSIONS.terms);
-    expect(currentLegalVersion("privacy")).toBe(CONSENT_VERSIONS.privacy);
   });
 });

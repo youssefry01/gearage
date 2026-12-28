@@ -3,6 +3,9 @@ import { SECURITY_EVENT_RETENTION_DAYS } from "@/domain/account";
 import { UNVERIFIED_ACCOUNT_DAYS } from "@/domain/auth";
 import { pruneAuthData } from "@/server/repositories/auth.repository";
 import { pruneCounters } from "@/server/repositories/rate-limit.repository";
+import { sendLowStockDigest } from "@/server/services/admin-stock.service";
+import { pruneContactData } from "@/server/services/contact.service";
+import { sendLegalNotices } from "@/server/services/legal.service";
 import { dispatchDueEmails, pruneEmailOutbox } from "@/server/services/email.service";
 import { expireReservations } from "@/server/services/inventory.service";
 import { expireUnpaidCardOrders } from "@/server/services/order.service";
@@ -100,6 +103,29 @@ const jobs: Job[] = [
     cadence: "daily",
     run: async () => {
       await pruneStockAlerts();
+    },
+  },
+  {
+    // Advance notice of a material change to the terms, a few hundred emails a day (ADR 0047).
+    name: "send-legal-notices",
+    cadence: "daily",
+    run: async () => {
+      await sendLegalNotices();
+    },
+  },
+  {
+    name: "prune-contact-data",
+    cadence: "daily",
+    run: async () => {
+      await pruneContactData();
+    },
+  },
+  {
+    // One email when more products reach their warning level; nothing while the list stays the same.
+    name: "low-stock-digest",
+    cadence: "daily",
+    run: async () => {
+      await sendLowStockDigest();
     },
   },
   {

@@ -1,0 +1,37 @@
+import { getTranslations } from "next-intl/server";
+import { adminRoutes } from "@/config/admin-routes";
+import { requireStaff } from "@/features/admin/require-staff";
+import { ContactSettingsForm, SellerForm, TopBarForm } from "@/features/admin/store/forms";
+import { Card, PageHeader } from "@/features/admin/ui/kit";
+import { getSettingsAdmin } from "@/server/services/admin-store.service";
+
+export const dynamic = "force-dynamic";
+type Props = { params: Promise<{ locale: string }> };
+
+export default async function SettingsPage({ params }: Props) {
+  const { locale } = await requireStaff((await params).locale, "settings", adminRoutes.settings);
+  const s = await getSettingsAdmin();
+  const t = await getTranslations({ locale, namespace: "Admin.settings" });
+  return (
+    <>
+      <PageHeader title={t("title")} description={t("body")} />
+      {s.seller ? null : (
+        <p
+          role="status"
+          className="border-warning text-warning rounded-control border p-3 font-medium"
+        >
+          {t("sellerMissing")}
+        </p>
+      )}
+      <Card title={t("contact")}>
+        <ContactSettingsForm value={s.contact} />
+      </Card>
+      <Card title={t("seller")}>
+        <SellerForm value={s.seller} />
+      </Card>
+      <Card title={t("topbar")}>
+        <TopBarForm value={s.topbar} />
+      </Card>
+    </>
+  );
+}

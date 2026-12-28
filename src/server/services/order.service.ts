@@ -1,6 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
 import { priceCart, type CartProduct } from "@/domain/cart";
-import { currentLegalVersion } from "@/domain/legal";
 import {
   buildLineSnapshots,
   customerCanCancel,
@@ -27,6 +26,7 @@ import * as paymentRepo from "@/server/repositories/payment.repository";
 import { cardPaymentsEnabled } from "@/server/payments";
 import { dispatchAfterResponse } from "@/server/services/after-response";
 import { enqueueEmail } from "@/server/services/email.service";
+import { currentLegalLabel, recordAcceptance } from "@/server/services/legal.service";
 import { enforceLimit } from "@/server/services/enforce-limit";
 import {
   releaseReservations,
@@ -288,12 +288,15 @@ async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<Plac
           promoDiscount: money.promoDiscount,
           total: money.total,
           vatTotal: money.vatTotal,
-          termsVersion: currentLegalVersion("terms"),
+          termsVersion: await currentLegalLabel("TERMS", tx, now),
           idempotencyKey: input.idempotencyKey,
           lines,
         },
         now,
       );
+
+      // The tick box at checkout names both texts: keep the proof with the order.
+      await recordAcceptance(input.userId, "CHECKOUT", tx, now);
 
       // Aggregated across lines, locked in ascending product id, re-measured under the lock (ADR 0008). A shortage
       // throws and the whole transaction, order row included, rolls back. COD takes the units now; a card order only

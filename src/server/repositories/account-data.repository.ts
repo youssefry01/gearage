@@ -74,6 +74,9 @@ export async function deleteAccountRows(userId: string, emails: string[], db: Tx
       ],
     },
   });
+  // What they wrote to the store or signed up for with the same address, with or without being signed in.
+  await db.contactMessage.deleteMany({ where: { email: { in: emails } } });
+  await db.newsletterSubscriber.deleteMany({ where: { email: { in: emails } } });
   // Free text the person wrote; the return itself stays with its order for the accounts.
   await db.returnRequest.updateMany({ where: { userId }, data: { note: null } });
   await db.user.delete({ where: { id: userId } });
@@ -86,6 +89,12 @@ const productRef = { select: { sku: true, titleEn: true, titleAr: true } } as co
  * (password hash, session token, code hashes) or business data (cost) can never appear because a column was added.
  */
 export async function readExport(userId: string, db: Db) {
+  const owner = await db.user.findUnique({
+    where: { id: userId },
+    select: { email: true, emailVerified: true },
+  });
+  // Messages and sign-ups are kept by address, so only a proved address opens them.
+  const email = owner?.emailVerified ? owner.email : "";
   return {
     profile: await db.user.findUnique({
       where: { id: userId },
@@ -167,6 +176,39 @@ export async function readExport(userId: string, db: Db) {
     stockAlerts: await db.stockAlert.findMany({
       where: { userId },
       select: { locale: true, createdAt: true, notifiedAt: true, product: productRef },
+    }),
+    acceptedTerms: await db.legalAcceptance.findMany({
+      where: { userId },
+      select: {
+        acceptedAt: true,
+        source: true,
+        contentHash: true,
+        version: { select: { type: true, version: true, effectiveAt: true } },
+      },
+    }),
+    // Only that a second step is set up and when; never its secret or codes.
+    staffSignIn: await db.staffTotp.findMany({ where: { userId }, select: { createdAt: true } }),
+    messages: await db.contactMessage.findMany({
+      where: { email },
+      select: {
+        number: true,
+        topic: true,
+        orderNumber: true,
+        name: true,
+        body: true,
+        status: true,
+        createdAt: true,
+      },
+    }),
+    newsletter: await db.newsletterSubscriber.findMany({
+      where: { email },
+      select: {
+        status: true,
+        locale: true,
+        createdAt: true,
+        confirmedAt: true,
+        unsubscribedAt: true,
+      },
     }),
   };
 }

@@ -8,7 +8,7 @@ import { toLocalMobile } from "@/domain/auth";
 import { accountMetadata } from "@/features/account/account-metadata";
 import { AccountShell } from "@/features/account/account-shell";
 import { AddressBook, type AddressCard } from "@/features/account/address-book";
-import { requireSession } from "@/features/account/require-session";
+import { requireAcceptedTerms, requireSession } from "@/features/account/require-session";
 import { routing } from "@/i18n/routing";
 import { getProfile } from "@/server/services/account.service";
 import { listAddresses } from "@/server/services/address.service";
@@ -29,6 +29,7 @@ export default async function AddressesPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const session = await requireSession(locale, accountRoutes.addresses);
+  await requireAcceptedTerms(locale, session, accountRoutes.addresses);
   const [profile, addresses] = await Promise.all([
     getProfile(session.user.id),
     listAddresses(session.user.id),

@@ -1,7 +1,7 @@
 "use client";
 
-import { routes } from "@/config/routes";
-import { useRouter } from "@/i18n/navigation";
+import { accountRoutes, routes } from "@/config/routes";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import type { ActionError } from "@/server/actions/client";
 import { useActionErrorText } from "@/features/auth/form-fields";
 
@@ -12,9 +12,14 @@ import { useActionErrorText } from "@/features/auth/form-fields";
 export function useAccountActionError() {
   const actionErrorText = useActionErrorText();
   const router = useRouter();
+  const pathname = usePathname();
   return (error: ActionError | undefined): string | undefined => {
     if (error?.code === "UNAUTHENTICATED") {
       router.replace(`${routes.login}?next=${encodeURIComponent(window.location.pathname)}`);
+      return undefined;
+    }
+    if (error?.issue === "terms_update") {
+      router.replace(`${accountRoutes.termsUpdate}?next=${encodeURIComponent(pathname)}`);
       return undefined;
     }
     return actionErrorText(error);

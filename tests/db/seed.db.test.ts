@@ -117,6 +117,7 @@ describe("seed: catalog data only", () => {
       .sort();
     expect(filled).toEqual(
       [
+        "branch", // sample branches for the store locator
         "brand",
         "bundle_item",
         "category",

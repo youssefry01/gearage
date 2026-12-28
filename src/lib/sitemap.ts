@@ -1,13 +1,31 @@
+import { routes } from "@/config/routes";
 import { productHref } from "@/domain/catalog";
 import { type CategoryNode, allCategoryPaths, categoryHref } from "@/domain/category-tree";
 import { locales } from "@/i18n/locales";
 
 /**
- * Locale-less paths of pages that REALLY exist and are indexable. "Coming soon" placeholders (config/routes.ts,
- * placeholder categories) are noindex and must never be listed here. When a milestone ships a real page, add its path
- * (or its generator) in the same change: categories (M3a) come from the database via categorySitemapPaths; products (M3b) from listPublicProductSlugs via productSitemapPaths.
+ * Locale-less paths of the fixed pages that search engines should list. Pages for one person (cart, account, sign-in),
+ * search results and the comparison are left out. Categories and products come from the database.
  */
-export const INDEXABLE_PATHS: readonly string[] = [""];
+export const INDEXABLE_PATHS: readonly string[] = [
+  "",
+  ...(
+    [
+      "deals",
+      "builder",
+      "about",
+      "contact",
+      "branches",
+      "faq",
+      "shipping",
+      "returns",
+      "warranty",
+      "terms",
+      "privacy",
+      "cookies",
+    ] as const
+  ).map((key) => routes[key]),
+];
 
 /** Locale-less URL paths of the category listing pages (clean URLs only: filtered and sorted URLs are noindex, ADR 0016). */
 export const categorySitemapPaths = (tree: readonly CategoryNode[]): string[] =>

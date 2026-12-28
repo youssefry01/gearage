@@ -20,6 +20,7 @@ import {
 } from "./derive";
 import { allPlaceholderAssets, PRODUCT_IMAGE_COUNT } from "./placeholders";
 import type { Localized, SeedBundle, SeedProduct, ShowcaseSeed } from "./types";
+import { branches } from "./data/branches";
 import { promoCodes } from "./data/promo-codes";
 import { freeShippingThresholdEgp, shippingZones } from "./data/shipping-zones";
 import { assertValidSeedData } from "./validate";
@@ -43,6 +44,7 @@ const ENTITIES = [
   "shippingZones",
   "promoCodes",
   "settings",
+  "branches",
 ] as const;
 export type SeedEntity = (typeof ENTITIES)[number];
 export type SeedReport = { entities: Record<SeedEntity, Counts>; assetsWritten: number };
@@ -630,6 +632,36 @@ async function syncPromoCodes({ tx, report, categoryIds }: Ctx) {
   }
 }
 
+/** Sample branches for the store locator. Only missing ones are added: staff edit branches in the admin area. */
+async function syncBranches({ tx, report }: Ctx) {
+  const now = new Date();
+  for (const [sortOrder, b] of branches.entries()) {
+    if (await tx.branch.findUnique({ where: { slug: b.code }, select: { id: true } })) {
+      count(report, "branches", "unchanged");
+      continue;
+    }
+    await tx.branch.create({
+      data: {
+        slug: b.code,
+        nameEn: b.name.en,
+        nameAr: b.name.ar,
+        addressEn: b.address.en,
+        addressAr: b.address.ar,
+        governorate: b.governorate,
+        phone: b.phone,
+        latitude: b.lat,
+        longitude: b.lng,
+        // The seed counts days from Sunday, the store from Saturday.
+        hours: [6, 0, 1, 2, 3, 4, 5].map((day) => b.hours[day] ?? null) as object[],
+        sortOrder,
+        createdAt: now,
+        updatedAt: now,
+      },
+    });
+    count(report, "branches", "created");
+  }
+}
+
 export async function runSeed(options: SeedOptions): Promise<SeedReport> {
   assertLocalDatabaseForSeed(options.env ?? process.env);
   const data = options.data ?? loadSeedData();
@@ -664,6 +696,7 @@ export async function runSeed(options: SeedOptions): Promise<SeedReport> {
     for (const b of data.bundles) await syncBundle(ctx, b);
     await syncShipping(ctx);
     await syncPromoCodes(ctx);
+    await syncBranches(ctx);
   }, TX_OPTIONS);
 
   return report;

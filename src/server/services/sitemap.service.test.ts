@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { CategoryNode } from "@/domain/category-tree";
+import { INDEXABLE_PATHS } from "@/lib/sitemap";
 import { createSitemapService } from "./sitemap.service";
 
 vi.mock("./category.service", () => ({ getCategoryTree: vi.fn() }));
@@ -32,7 +33,7 @@ describe("sitemap service", () => {
     });
     const { value, degraded } = await svc.get();
     expect(degraded).toBe(false);
-    expect(value).toEqual(["", "/c/components", "/p/ryzen-5-7600"]);
+    expect(value).toEqual([...INDEXABLE_PATHS, "/c/components", "/p/ryzen-5-7600"]);
   });
 
   it("serves the last good sitemap when the database fails later, never throwing", async () => {
@@ -63,7 +64,7 @@ describe("sitemap service", () => {
       },
       loadProductSlugs: async () => ["a"],
     });
-    await expect(svc.get()).resolves.toEqual({ value: [""], degraded: true });
+    await expect(svc.get()).resolves.toEqual({ value: [...INDEXABLE_PATHS], degraded: true });
   });
 
   it("does not publish a half-built list: a failing product read fails the whole load", async () => {
@@ -74,7 +75,7 @@ describe("sitemap service", () => {
       },
     });
     const { value } = await svc.get();
-    expect(value).toEqual([""]);
+    expect(value).toEqual([...INDEXABLE_PATHS]);
   });
 
   it("recovers after the retry window", async () => {
@@ -91,6 +92,9 @@ describe("sitemap service", () => {
     expect((await svc.get()).degraded).toBe(true);
     fail = false;
     c.advance(31_000);
-    expect(await svc.get()).toEqual({ value: ["", "/c/components"], degraded: false });
+    expect(await svc.get()).toEqual({
+      value: [...INDEXABLE_PATHS, "/c/components"],
+      degraded: false,
+    });
   });
 });

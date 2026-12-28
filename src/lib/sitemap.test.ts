@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PLACEHOLDER_ROUTES, routes } from "@/config/routes";
+import { routes } from "@/config/routes";
 import { locales } from "@/i18n/locales";
 import type { CategoryNode } from "@/domain/category-tree";
 import { buildSitemapEntries, categorySitemapPaths, INDEXABLE_PATHS } from "./sitemap";
@@ -8,21 +8,25 @@ describe("sitemap", () => {
   const entries = buildSitemapEntries("https://shop.example/");
 
   it("lists every locale of every indexable page, with hreflang alternates", () => {
-    expect(entries.map((e) => e.url)).toEqual(locales.map((l) => `https://shop.example/${l}`));
+    expect(entries.map((e) => e.url)).toEqual(
+      INDEXABLE_PATHS.flatMap((p) => locales.map((l) => `https://shop.example/${l}${p}`)),
+    );
     for (const e of entries) {
       expect(Object.keys(e.alternates.languages).sort()).toEqual([...locales].sort());
     }
   });
 
-  it("never lists a 'coming soon' placeholder (they are noindex)", () => {
-    const urls = new Set(entries.map((e) => new URL(e.url).pathname));
-    for (const key of PLACEHOLDER_ROUTES) {
-      for (const l of locales)
-        expect(urls.has(`/${l}${routes[key]}`), `${l}${routes[key]}`).toBe(false);
-    }
-    for (const path of INDEXABLE_PATHS) {
-      expect(PLACEHOLDER_ROUTES.map((k) => routes[k] as string)).not.toContain(path);
-    }
+  it("leaves out pages for one person and search results", () => {
+    for (const key of [
+      "search",
+      "cart",
+      "wishlist",
+      "account",
+      "login",
+      "compare",
+      "status",
+    ] as const)
+      expect(INDEXABLE_PATHS).not.toContain(routes[key]);
   });
 
   it("lists clean category URLs from the database tree, in every locale, and nothing with a query string", () => {

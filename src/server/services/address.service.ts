@@ -9,6 +9,7 @@ import { policies } from "@/domain/rate-limit";
 import { AppError } from "@/lib/errors";
 import { getDb } from "@/server/db";
 import * as repo from "@/server/repositories/address.repository";
+import { assertTermsAccepted } from "@/server/services/legal.service";
 import { enforceLimit } from "@/server/services/enforce-limit";
 
 /**
@@ -45,6 +46,7 @@ export async function createAddress(
   deps: Deps = {},
 ): Promise<AddressView> {
   const now = clock(deps);
+  await assertTermsAccepted(userId);
   await enforceLimit(policies.addressWriteUser, userId);
   const { makeDefault, ...fields } = input;
   return getDb().$transaction(async (tx) => {
@@ -69,6 +71,7 @@ export async function updateAddress(
   deps: Deps = {},
 ): Promise<{ status: "saved" }> {
   const now = clock(deps);
+  await assertTermsAccepted(userId);
   await enforceLimit(policies.addressWriteUser, userId);
   await getDb().$transaction(async (tx) => {
     if (!(await repo.lockOwner(userId, tx))) throw notFound();

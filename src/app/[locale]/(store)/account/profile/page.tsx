@@ -6,7 +6,7 @@ import { accountRoutes } from "@/config/routes";
 import { accountMetadata } from "@/features/account/account-metadata";
 import { AccountShell } from "@/features/account/account-shell";
 import { ProfileForm } from "@/features/account/profile-form";
-import { requireSession } from "@/features/account/require-session";
+import { requireAcceptedTerms, requireSession } from "@/features/account/require-session";
 import { toLocalMobile } from "@/domain/auth";
 import { routing } from "@/i18n/routing";
 import { getProfile } from "@/server/services/account.service";
@@ -26,6 +26,7 @@ export default async function ProfilePage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const session = await requireSession(locale, accountRoutes.profile);
+  await requireAcceptedTerms(locale, session, accountRoutes.profile);
   const profile = await getProfile(session.user.id);
   const t = await getTranslations({ locale, namespace: "Account.profile" });
 
