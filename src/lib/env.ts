@@ -171,6 +171,16 @@ function crossChecks(source: NodeJS.ProcessEnv, env: Env): string[] {
       problems.push(
         "STORAGE_PUBLIC_BASE_URL must be the bucket's public https address when STORAGE_PROVIDER=supabase",
       );
+    // Supabase shows several addresses for one bucket (S3, signed, public); browsers can only read the public one.
+    // Another host is fine: a CDN may stand in front.
+    else if (
+      env.SUPABASE_URL &&
+      /^https:\/\/[^/]+\.supabase\.co(\/|$)/i.test(env.STORAGE_PUBLIC_BASE_URL)
+    ) {
+      const expected = `${env.SUPABASE_URL.replace(/\/+$/, "")}/storage/v1/object/public/${env.SUPABASE_BUCKET}`;
+      if (env.STORAGE_PUBLIC_BASE_URL.replace(/\/+$/, "") !== expected)
+        problems.push(`STORAGE_PUBLIC_BASE_URL must be ${expected}`);
+    }
   }
   const gateway = resolvePaymentProvider(env);
   if (gateway === "paymob") {

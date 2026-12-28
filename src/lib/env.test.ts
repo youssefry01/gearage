@@ -171,6 +171,27 @@ it.each([
   expect(() => getEnv(withEnv({ DATABASE_URL: address }))).not.toThrow();
 });
 
+it("refuses a Supabase address that browsers cannot read pictures from", () => {
+  const hosted = (address: string) => () =>
+    getEnv(
+      withEnv({
+        STORAGE_PROVIDER: "supabase",
+        SUPABASE_URL: "https://x.supabase.co",
+        SUPABASE_SERVICE_KEY: "s".repeat(30),
+        STORAGE_PUBLIC_BASE_URL: address,
+      }),
+    );
+  const right = "https://x.supabase.co/storage/v1/object/public/images";
+  for (const wrong of [
+    "https://x.storage.supabase.co/storage/v1/s3",
+    "https://x.supabase.co",
+    "https://y.supabase.co/storage/v1/object/public/images",
+  ])
+    expect(hosted(wrong)).toThrow(`must be ${right}`);
+  for (const fine of [right, `${right}/`, "https://pictures.example/images"])
+    expect(hosted(fine)).not.toThrow();
+});
+
 describe("upstash", () => {
   const url = "https://eu1-example-12345.upstash.io";
   it("needs both values or neither", () => {
