@@ -339,7 +339,9 @@
     "saving": "You save",
     "cartUnavailable": "Sorry, this product is not available right now.",
     "cartFull": "Your cart is full. Remove an item before adding another.",
-    "cartError": "We could not add this to your cart. Please try again."
+    "cartError": "We could not add this to your cart. Please try again.",
+    "buildWith": "Build a PC with this part",
+    "customizeBuild": "Change parts in the PC Builder"
   },
   "Compatibility": {
     "ok": "All parts verified compatible",
@@ -1021,7 +1023,11 @@
         "refund_due": "A refund is owed back to you on this order",
         "paid": "Paid by card",
         "refunded": "Your payment has been refunded"
-      }
+      },
+      "warrantyUntil": "Under warranty until {date}",
+      "warrantyOver": "Warranty ended {date}",
+      "serialNumbers": "Serial number:",
+      "warrantyHelp": "Something wrong? Get warranty help"
     },
     "overview": {
       "profileTitle": "Profile",
@@ -1769,7 +1775,11 @@
       "no_draft": "Save a draft first.",
       "summary_required": "Say what changed, in both languages.",
       "notice_period": "An important change needs at least 14 days’ notice.",
-      "terms_update": "Accept the new terms first."
+      "terms_update": "Accept the new terms first.",
+      "serial_format": "Use letters, numbers, dots and dashes, one serial per line.",
+      "serial_repeat": "The same serial is written twice.",
+      "serial_too_many": "That’s more serials than units.",
+      "serial_used": "One of these was already sent with another order."
     },
     "twoStep": {
       "verifyTitle": "Enter your code",
@@ -1927,7 +1937,11 @@
         "payment_expired": "payment time ran out",
         "return_received": "everything came back"
       },
-      "total": "Total"
+      "total": "Total",
+      "serials": "Serial numbers: {done} of {units}",
+      "serialsLabel": "Serial numbers",
+      "serialsHint": "Scan or type one per line. The customer sees them with the warranty date.",
+      "serialsSave": "Save serial numbers"
     },
     "returns": {
       "title": "Returns",
@@ -2372,7 +2386,7 @@
     },
     "legal": {
       "title": "Legal texts",
-      "body": "Have a lawyer check every text before you publish it. A published version can never be changed.",
+      "body": "Have a lawyer check every text before you publish it. A published version can never be changed. Every new version of the terms or privacy policy asks customers to agree again.",
       "types": {
         "TERMS": "Terms and conditions",
         "PRIVACY": "Privacy policy",
@@ -2394,8 +2408,8 @@
       "summaryEn": "What changed, in English",
       "summaryAr": "What changed, in Arabic",
       "summaryHint": "Shown on the page and in the notice email.",
-      "material": "This is an important change",
-      "materialHint": "Customers get an email two weeks ahead and must accept it before changing their account.",
+      "material": "Announce it by email two weeks ahead",
+      "materialHint": "For important changes. The version then applies 14 days from now at the earliest.",
       "saveDraft": "Save draft",
       "draftSaved": "Draft saved. Check the changes and the preview below.",
       "effectiveAt": "Applies from (Cairo time)",
@@ -2408,8 +2422,9 @@
       "versions": "Published versions",
       "version": "Version {version}",
       "inForce": "In force",
-      "materialShort": "Important",
-      "accepted": "{count, plural, one {# acceptance} other {# acceptances}}"
+      "materialShort": "Announced",
+      "accepted": "{count, plural, one {# acceptance} other {# acceptances}}",
+      "reagree": "Customers must agree to this version before they can manage their account again."
     },
     "settings": {
       "title": "Store settings",
@@ -2486,12 +2501,14 @@
     "changed": "What changed:",
     "contents": "On this page",
     "updateTitle": "We’ve updated our terms",
-    "updateBody": "Please read what changed. You need to accept before you can edit your profile or addresses.",
+    "updateBody": "Please read what changed. You need to accept the new version to keep managing your account.",
     "read": "Read the full text",
     "openPage": "Open the page",
     "accept": "I accept the new version",
     "failed": "That didn’t work. Please try again.",
-    "refuse": "Don’t agree? You can still see your orders, download your data or delete your account."
+    "refuse": "Don’t agree? You can still see your orders, download your data or delete your account.",
+    "notice": "Our terms or privacy policy changed. Please read what’s new and accept it to keep managing your account.",
+    "noticeAction": "Review and accept"
   },
   "Contact": {
     "title": "Contact us",

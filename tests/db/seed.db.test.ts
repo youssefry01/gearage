@@ -351,3 +351,11 @@ describe("seed: promo codes (M6a-3)", () => {
     );
   });
 });
+
+describe("the demo seed for a hosted database", () => {
+  it("refuses a database that already holds something", async () => {
+    await expect(
+      runSeed({ storage, emptyRemoteHost: new URL(process.env.DATABASE_URL!).hostname }),
+    ).rejects.toThrow(/already has/);
+  });
+});

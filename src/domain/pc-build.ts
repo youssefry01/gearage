@@ -1,5 +1,11 @@
 import { isValidSlug } from "./catalog";
-import { analyzeBuild, PART_ROLES, type BuildPart, type PartRole } from "./compatibility";
+import {
+  analyzeBuild,
+  PART_ROLES,
+  roleOfCategoryPath,
+  type BuildPart,
+  type PartRole,
+} from "./compatibility";
 
 /**
  * The PC Builder's choice of parts. It lives in the address (`?cpu=slug&ram=slug~2&storage=a,b`), so a build can be
@@ -118,4 +124,20 @@ export function conflictsOf(others: readonly BuildPart[], candidate: BuildPart) 
   return analyzeBuild([...others, candidate]).issues.filter(
     (i) => i.severity === "fail" && !before.has(i.rule),
   );
+}
+
+/** The address that opens the PC Builder with these products chosen; empty when none of them is a build part. */
+export function buildQueryOf(
+  products: readonly { slug: string; categoryPath: string; quantity: number }[],
+): string {
+  const choice: BuildChoice = {};
+  for (const p of products) {
+    const role = roleOfCategoryPath(p.categoryPath);
+    if (role && (choice[role]?.length ?? 0) < maxProducts(role))
+      (choice[role] ??= []).push({
+        slug: p.slug,
+        quantity: Math.min(p.quantity, maxUnits(role)),
+      });
+  }
+  return buildQuery(choice);
 }

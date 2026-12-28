@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { nextStatuses, ORDER_STATUSES, type OrderStatus } from "@/domain/order";
+import { parseSerials } from "@/domain/serials";
 import type { StaffActor } from "@/domain/staff";
 import { AppError } from "@/lib/errors";
 import { getDb } from "@/server/db";
@@ -98,6 +99,38 @@ export async function addOrderNote(
       tx,
       actor,
       { action: "order.note_added", entityType: "order", entityId: order.id, label: `#${number}` },
+      now,
+    );
+  });
+}
+
+/** Stores the serial numbers of one part of an order. A serial already sent with the same product is a typing mistake. */
+export async function saveSerials(
+  number: number,
+  componentId: string,
+  text: string,
+  actor: StaffActor,
+  now = new Date(),
+) {
+  const refuse = (issue: string) =>
+    new AppError("CONFLICT", "Serial numbers refused", { details: { field: "serials", issue } });
+  await getDb().$transaction(async (tx) => {
+    const part = await repo.findComponent(tx, number, componentId);
+    if (!part) throw new AppError("NOT_FOUND", "No such part in this order");
+    const parsed = parseSerials(text, part.quantity);
+    if (!parsed.ok) throw refuse(parsed.issue);
+    if (await repo.serialSentElsewhere(tx, part, parsed.serials)) throw refuse("serial_used");
+    await repo.setSerials(tx, part.id, parsed.serials, now);
+    await recordAudit(
+      tx,
+      actor,
+      {
+        action: "order.serials_saved",
+        entityType: "order",
+        entityId: part.orderItem.orderId,
+        label: `#${number}`,
+        details: { sku: part.sku, count: parsed.serials.length },
+      },
       now,
     );
   });

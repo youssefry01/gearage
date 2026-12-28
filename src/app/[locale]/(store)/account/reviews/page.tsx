@@ -9,7 +9,7 @@ import { productHref } from "@/domain/catalog";
 import { parsePageParam } from "@/domain/order-view";
 import { accountMetadata } from "@/features/account/account-metadata";
 import { AccountShell } from "@/features/account/account-shell";
-import { requireSession } from "@/features/account/require-session";
+import { requireAcceptedTerms, requireSession } from "@/features/account/require-session";
 import { Stars } from "@/features/reviews/stars";
 import { Link, redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -42,6 +42,7 @@ export default async function MyReviewsPage({ params, searchParams }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const session = await requireSession(locale, accountRoutes.reviews);
+  await requireAcceptedTerms(locale, session, accountRoutes.reviews);
   const requested = parsePageParam((await searchParams).page);
   const result = await listMyReviews(session.user.id, requested);
   if (requested > result.page) redirect({ href: pageHref(result.page), locale });

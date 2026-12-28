@@ -14,6 +14,7 @@ import {
   receiveReturnAction,
   recordRefundAction,
   refuseParcelAction,
+  saveSerialsAction,
   saveTrackingAction,
 } from "./orders.actions";
 
@@ -338,5 +339,51 @@ export function RefundForm({
       </Button>
       <StatusLine message={message} />
     </form>
+  );
+}
+
+/** Serial numbers of one part, scanned or typed one per line. Closed when they are complete, so the page stays short. */
+export function SerialsForm({
+  orderNumber,
+  componentId,
+  units,
+  serials,
+  title,
+}: {
+  orderNumber: number;
+  componentId: string;
+  units: number;
+  serials: readonly string[];
+  title: string;
+}) {
+  const t = useTranslations("Admin.order");
+  const { run, pending, message, fields } = useAdminAction(saveSerialsAction, {
+    success: t("updated"),
+  });
+  return (
+    <details data-testid="serials">
+      <summary className="text-small hover:text-link min-h-11 content-center">
+        {t("serials", { done: serials.length, units })}
+        <span className="sr-only">: {title}</span>
+      </summary>
+      <form
+        className="flex flex-col gap-3 pb-2"
+        onSubmit={(e) => run({ orderNumber, componentId, serials: read(e)("serials") })}
+      >
+        <Textarea
+          label={t("serialsLabel")}
+          hint={t("serialsHint")}
+          name="serials"
+          dir="ltr"
+          rows={Math.min(Math.max(units, 2), 8)}
+          defaultValue={serials.join("\n")}
+          error={fields.serials}
+        />
+        <Button type="submit" variant="secondary" disabled={pending} className="self-start">
+          {t("serialsSave")}
+        </Button>
+        <StatusLine message={message} />
+      </form>
+    </details>
   );
 }

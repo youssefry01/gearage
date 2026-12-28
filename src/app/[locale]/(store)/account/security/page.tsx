@@ -9,7 +9,7 @@ import { AccountShell } from "@/features/account/account-shell";
 import { ActivityList } from "@/features/account/activity-list";
 import { getDevicePatterns } from "@/features/account/device-patterns";
 import { PasswordForm } from "@/features/account/password-form";
-import { requireSession } from "@/features/account/require-session";
+import { requireAcceptedTerms, requireSession } from "@/features/account/require-session";
 import { SessionsPanel, type SessionItem } from "@/features/account/sessions-panel";
 import { describeDevice } from "@/domain/device";
 import { Link } from "@/i18n/navigation";
@@ -33,6 +33,7 @@ export default async function SecurityPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const session = await requireSession(locale, accountRoutes.security);
+  await requireAcceptedTerms(locale, session, accountRoutes.security);
   const [t, patterns, sessions, events, pendingEmail] = await Promise.all([
     getTranslations({ locale, namespace: "Account.security" }),
     getDevicePatterns(locale),

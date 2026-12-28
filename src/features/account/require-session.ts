@@ -17,8 +17,8 @@ export async function requireSession(locale: Locale, path: string): Promise<AppS
 }
 
 /**
- * For pages whose only purpose is to change the account: after an important change to the terms, the person reads and
- * accepts it first and then comes back. The services check it again, so this is only the friendly way in.
+ * After a new version of the terms or the privacy policy, the account area asks for agreement first and then comes back.
+ * Orders, returns and "Your data" do not call this: someone who does not agree can still reach those and leave.
  */
 export async function requireAcceptedTerms(locale: Locale, session: AppSession, path: string) {
   if ((await pendingAcceptance(session.user.id)).length > 0)

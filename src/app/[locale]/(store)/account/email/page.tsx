@@ -6,7 +6,7 @@ import { accountRoutes } from "@/config/routes";
 import { accountMetadata } from "@/features/account/account-metadata";
 import { AccountShell } from "@/features/account/account-shell";
 import { EmailChangePanel, type PendingView } from "@/features/account/email-change-panel";
-import { requireSession } from "@/features/account/require-session";
+import { requireAcceptedTerms, requireSession } from "@/features/account/require-session";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { formatTime } from "@/lib/format-datetime";
@@ -27,6 +27,7 @@ export default async function EmailPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const session = await requireSession(locale, accountRoutes.email);
+  await requireAcceptedTerms(locale, session, accountRoutes.email);
   const [t, pendingRow] = await Promise.all([
     getTranslations({ locale, namespace: "Account.email" }),
     getPendingEmailChange(session.user.id),

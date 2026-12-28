@@ -9,7 +9,7 @@ import { parsePageParam } from "@/domain/order-view";
 import { MAX_WISHLIST } from "@/domain/wishlist";
 import { accountMetadata } from "@/features/account/account-metadata";
 import { AccountShell } from "@/features/account/account-shell";
-import { requireSession } from "@/features/account/require-session";
+import { requireAcceptedTerms, requireSession } from "@/features/account/require-session";
 import { ProductCard } from "@/features/catalog/product-card";
 import { RemoveFromWishlist } from "@/features/wishlist/remove-button";
 import { WishlistLive } from "@/features/wishlist/wishlist-live";
@@ -45,6 +45,7 @@ export default async function WishlistPage({ params, searchParams }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const session = await requireSession(locale, accountRoutes.wishlist);
+  await requireAcceptedTerms(locale, session, accountRoutes.wishlist);
   const requested = parsePageParam((await searchParams).page);
   const result = await getWishlistPage(session.user.id, requested);
   if (requested > result.page) redirect({ href: pageHref(result.page), locale });

@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { accountRoutes, routes } from "@/config/routes";
 import { AccountShell } from "@/features/account/account-shell";
-import { requireSession } from "@/features/account/require-session";
+import { requireAcceptedTerms, requireSession } from "@/features/account/require-session";
 import { authMetadata } from "@/features/auth/auth-metadata";
 import { buttonStyles } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -30,6 +30,7 @@ export default async function AccountPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const session = await requireSession(locale, routes.account);
+  await requireAcceptedTerms(locale, session, routes.account);
   const [profile, sessions, addresses] = await Promise.all([
     getProfile(session.user.id),
     listSessions(session.user.id, session.sessionId),

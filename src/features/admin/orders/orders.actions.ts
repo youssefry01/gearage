@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { optionalText, pounds, requiredText } from "@/domain/admin-input";
 import { staffAction } from "@/server/actions/client";
-import { addOrderNote } from "@/server/services/admin-order.service";
+import { addOrderNote, saveSerials } from "@/server/services/admin-order.service";
 import { dispatchAfterResponse } from "@/server/services/after-response";
 import * as staff from "@/server/services/return-staff.service";
 
@@ -60,6 +60,15 @@ export const addNoteAction = staffAction("orders")
   .inputSchema(z.object({ orderNumber, body: requiredText(2000) }))
   .action(async ({ parsedInput: i, ctx }) => {
     await addOrderNote(i.orderNumber, i.body, ctx.staff.actor);
+    return { ok: true };
+  });
+
+export const saveSerialsAction = staffAction("orders")
+  .inputSchema(
+    z.object({ orderNumber, componentId: z.uuid(), serials: z.string().max(4000, "too_long") }),
+  )
+  .action(async ({ parsedInput: i, ctx }) => {
+    await saveSerials(i.orderNumber, i.componentId, i.serials, ctx.staff.actor);
     return { ok: true };
   });
 

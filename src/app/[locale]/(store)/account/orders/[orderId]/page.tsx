@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { accountRoutes } from "@/config/routes";
+import { accountRoutes, routes } from "@/config/routes";
 import { formatAddressLines } from "@/domain/address";
 import { toLocalMobile } from "@/domain/auth";
 import { formatPrice } from "@/domain/money";
 import { customerCanCancel } from "@/domain/order";
 import { buildTimeline } from "@/domain/order-view";
+import { warrantyEnd } from "@/domain/serials";
 import { canPayNow, displayStatus, returnState } from "@/domain/payment-view";
 import { accountMetadata } from "@/features/account/account-metadata";
 import { buttonStyles } from "@/components/ui/button";
@@ -96,6 +97,11 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
   }));
 
   const now = new Date();
+  const delivered = order.status === "DELIVERED" ? returns.ledger.deliveredAt : null;
+  const until = (months: number) => {
+    const end = warrantyEnd(delivered, months);
+    return end ? { over: end < now, date: formatDate(end, locale) } : null;
+  };
   const card = order.paymentMethod === "CARD";
   const pay = returnState(order, now);
   const awaiting = card && (pay === "waiting" || pay === "window_closed");
@@ -238,6 +244,9 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
                       </span>
                       <bdi className="font-semibold tabular-nums">{money(item.lineSubtotal)}</bdi>
                     </div>
+                    {item.type === "BUNDLE" ? null : (
+                      <Warranty part={item.components[0]} until={until} t={t} />
+                    )}
                     {parts.length > 0 ? (
                       <div className="text-small text-muted-foreground ps-4">
                         <p className="font-semibold">{t("includes")}</p>
@@ -245,6 +254,7 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
                           {parts.map((part) => (
                             <li key={part.sku} className="break-words">
                               {`${pick(part.titleEn, part.titleAr)} × ${number.format(part.quantity)}`}
+                              <Warranty part={part} until={until} t={t} />
                             </li>
                           ))}
                         </ul>
@@ -254,6 +264,15 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
                 );
               })}
             </ul>
+            {delivered ? (
+              <Link
+                href={`${routes.contact}?topic=RETURN&order=${order.number}`}
+                className="text-link hover:text-link-hover inline-flex min-h-11 items-center self-start underline underline-offset-4"
+                data-testid="warranty-help"
+              >
+                {t("warrantyHelp")}
+              </Link>
+            ) : null}
           </section>
 
           <OrderReturns view={returns} locale={locale} />
@@ -358,6 +377,33 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
         </aside>
       </div>
     </AccountShell>
+  );
+}
+
+/** Until when a delivered part is covered, and the serial numbers a claim is checked against. */
+function Warranty({
+  part,
+  until,
+  t,
+}: {
+  part: { warrantyMonths: number; serials: readonly { serial: string }[] } | undefined;
+  until: (months: number) => { over: boolean; date: string } | null;
+  t: Awaited<ReturnType<typeof getTranslations<"Account.orderDetail">>>;
+}) {
+  const end = part ? until(part.warrantyMonths) : null;
+  if (!part || (!end && part.serials.length === 0)) return null;
+  return (
+    <span className="text-small text-muted-foreground block" data-testid="warranty">
+      {end ? t(end.over ? "warrantyOver" : "warrantyUntil", { date: end.date }) : null}
+      {part.serials.length > 0 ? (
+        <span className="block">
+          {t("serialNumbers")}{" "}
+          <bdi dir="ltr" translate="no" className="break-all">
+            {part.serials.map((s) => s.serial).join(", ")}
+          </bdi>
+        </span>
+      ) : null}
+    </span>
   );
 }
 

@@ -29,6 +29,13 @@ function whereOf({ q, status, payment, method }: OrderFilter): Prisma.OrderWhere
                   { trackingNumber: { contains: digits } },
                 ]
               : []),
+            {
+              items: {
+                some: {
+                  components: { some: { serials: { some: { serial: text.toUpperCase() } } } },
+                },
+              },
+            },
             { customerEmail: { contains: text, mode: "insensitive" as const } },
             { customerName: { contains: text, mode: "insensitive" as const } },
           ],
@@ -82,7 +89,12 @@ export const findOrderByNumber = (number: number, db: Db = getDb()) =>
     include: {
       items: {
         orderBy: { sortOrder: "asc" },
-        include: { components: { orderBy: { sortOrder: "asc" } } },
+        include: {
+          components: {
+            orderBy: { sortOrder: "asc" },
+            include: { serials: { orderBy: { id: "asc" }, select: { serial: true } } },
+          },
+        },
       },
       events: { orderBy: { createdAt: "asc" } },
       payments: {
@@ -121,6 +133,46 @@ export const insertNote = (
   tx: Prisma.TransactionClient,
   note: { orderId: string; authorId: string; authorLabel: string; body: string; createdAt: Date },
 ) => tx.orderNote.create({ data: note });
+
+export const findComponent = (tx: Prisma.TransactionClient, orderNumber: number, id: string) =>
+  tx.orderItemComponent.findFirst({
+    where: { id, orderItem: { order: { number: orderNumber } } },
+    select: {
+      id: true,
+      sku: true,
+      quantity: true,
+      productId: true,
+      orderItem: { select: { orderId: true } },
+    },
+  });
+
+/** Already written down for the same product in an order that was not cancelled or returned. */
+export const serialSentElsewhere = async (
+  tx: Prisma.TransactionClient,
+  part: { id: string; sku: string },
+  serials: readonly string[],
+): Promise<boolean> =>
+  serials.length > 0 &&
+  (await tx.orderItemComponent.count({
+    where: {
+      id: { not: part.id },
+      sku: part.sku,
+      serials: { some: { serial: { in: [...serials] } } },
+      orderItem: { order: { status: { notIn: ["CANCELLED", "RETURNED"] } } },
+    },
+  })) > 0;
+
+export async function setSerials(
+  tx: Prisma.TransactionClient,
+  componentId: string,
+  serials: readonly string[],
+  now: Date,
+) {
+  await tx.orderItemSerial.deleteMany({ where: { componentId } });
+  await tx.orderItemSerial.createMany({
+    data: serials.map((serial) => ({ componentId, serial, createdAt: now })),
+  });
+}
 
 export async function listReturns(
   open: boolean,

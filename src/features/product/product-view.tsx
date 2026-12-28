@@ -1,9 +1,12 @@
+import { Wrench } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { routes } from "@/config/routes";
 import { categoryHref } from "@/domain/category-tree";
 import { productHref } from "@/domain/catalog";
 import { formatPrice } from "@/domain/money";
+import { buildQueryOf } from "@/domain/pc-build";
 import { DemoNotice } from "@/features/catalog/demo-notice";
 import { ProductGrid } from "@/features/catalog/product-card";
 import { CompareToggle } from "@/features/compare/compare-toggle";
@@ -13,6 +16,7 @@ import { toCompareItem } from "@/features/compare/item";
 import { RecentlyViewed } from "@/features/recently-viewed/recently-viewed";
 import { RecordView } from "@/features/recently-viewed/record-view";
 import type { Locale } from "@/i18n/locales";
+import { Link } from "@/i18n/navigation";
 import { isDemoCatalog } from "@/lib/demo-catalog";
 import { aggregateRatingForJsonLd, type ReviewSort } from "@/domain/review";
 import { productJsonLd, serializeJsonLd } from "@/lib/json-ld";
@@ -46,6 +50,12 @@ export function ProductView({
   const title = product.title[locale];
   const origin = siteUrl().origin;
   const path = productHref(product.slug);
+  // The same part, or every part of the bundle, already chosen in the PC Builder.
+  const build = buildQueryOf(
+    product.bundle?.parts ?? [
+      { slug: product.slug, categoryPath: product.categoryPath, quantity: 1 },
+    ],
+  );
   const compareItem = toCompareItem({ ...product, image: product.images[0] ?? null });
 
   const crumbs = [
@@ -155,6 +165,16 @@ export function ProductView({
             {product.available === 0 ? <StockAlertButton productId={product.id} /> : null}
             <WishlistButton productId={product.id} title={title} variant="full" />
             {compareItem ? <CompareToggle item={compareItem} /> : null}
+            {build ? (
+              <Link
+                href={`${routes.builder}?${build}`}
+                className="text-link hover:text-link-hover inline-flex min-h-11 items-center gap-2 self-start font-semibold"
+                data-testid="open-in-builder"
+              >
+                <Wrench aria-hidden="true" className="size-4" />
+                {t(isBundle ? "customizeBuild" : "buildWith")}
+              </Link>
+            ) : null}
 
             <div className="border-border text-small flex flex-col gap-2 border-t pt-4">
               {!isBundle && product.warrantyMonths > 0 ? (

@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-2336 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+2759 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -46,6 +46,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Home.emptyBody | Products will appear here as soon as they are added. | ستظهر المنتجات هنا فور إضافتها. |
 | messages: Home.viewAll | View all | عرض الكل |
 | messages: Home.viewAllFor | View all: {title} | عرض الكل: {title} |
+| messages: Home.ctaBuilder | Build your own PC | جمّع جهازك بنفسك |
 | messages: NotFound.title | Page not found | الصفحة غير موجودة |
 | messages: NotFound.body | That page doesn’t exist or has moved. | هذه الصفحة غير موجودة أو تم نقلها. |
 | messages: Error.title | Something went wrong | حدث خطأ ما |
@@ -87,6 +88,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Nav.signingOut | Signing out… | جارٍ تسجيل الخروج… |
 | messages: Nav.signOutFailed | Couldn't sign out. Try again. | تعذّر تسجيل الخروج. حاول مرة أخرى. |
 | messages: Nav.createAccount | Create account | إنشاء حساب |
+| messages: Nav.builder | PC Builder | جمّع جهازك |
 | messages: Routes.search | Search | البحث |
 | messages: Routes.cart | Cart | السلة |
 | messages: Routes.wishlist | Wishlist | المفضلة |
@@ -109,8 +111,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Routes.verifyEmail | Verify email | تأكيد البريد |
 | messages: Routes.forgotPassword | Forgot password | نسيت كلمة المرور |
 | messages: Routes.resetPassword | Reset password | إعادة تعيين كلمة المرور |
-| messages: ComingSoon.body | This page is coming soon. We’re still getting it ready. | هذه الصفحة قادمة قريبًا. ما زلنا نجهزها. |
-| messages: ComingSoon.categoryBody | We’re stocking this category. Check back soon. | نجهز منتجات هذه الفئة. عد قريبًا. |
+| messages: Routes.builder | PC Builder | جمّع جهازك |
 | messages: Breadcrumb.label | Breadcrumb | مسار التنقل |
 | messages: Breadcrumb.home | Home | الرئيسية |
 | messages: Footer.shop | Shop | تسوق |
@@ -304,6 +305,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Product.cartUnavailable | Sorry, this product is not available right now. | عذرًا، هذا المنتج غير متاح حاليًا. |
 | messages: Product.cartFull | Your cart is full. Remove an item before adding another. | سلتك ممتلئة. أزل منتجًا قبل إضافة منتج آخر. |
 | messages: Product.cartError | We could not add this to your cart. Please try again. | تعذّرت إضافة المنتج إلى سلتك. حاول مرة أخرى. |
+| messages: Product.buildWith | Build a PC with this part | جمّع جهازًا بهذه القطعة |
+| messages: Product.customizeBuild | Change parts in the PC Builder | غيّر القطع في أداة التجميع |
 | messages: Compatibility.ok | All parts verified compatible | تم التحقق من توافق جميع القطع |
 | messages: Compatibility.notes | Compatible, with notes | متوافقة مع ملاحظات |
 | messages: Compatibility.problem | Compatibility problem | مشكلة في التوافق |
@@ -879,6 +882,10 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.orderDetail.cardState.refund_due | A refund is owed back to you on this order | لك مبلغ مسترد على هذا الطلب |
 | messages: Account.orderDetail.cardState.paid | Paid by card | تم الدفع بالبطاقة |
 | messages: Account.orderDetail.cardState.refunded | Your payment has been refunded | تم رد المبلغ الذي دفعته |
+| messages: Account.orderDetail.warrantyUntil | Under warranty until {date} | تحت الضمان حتى {date} |
+| messages: Account.orderDetail.warrantyOver | Warranty ended {date} | انتهى الضمان في {date} |
+| messages: Account.orderDetail.serialNumbers | Serial number: | الرقم التسلسلي: |
+| messages: Account.orderDetail.warrantyHelp | Something wrong? Get warranty help | هناك مشكلة؟ اطلب خدمة الضمان |
 | messages: Account.overview.profileTitle | Profile | الملف الشخصي |
 | messages: Account.overview.profileBody | Your name, mobile number, date of birth and gender. | اسمك ورقم موبايلك وتاريخ ميلادك ونوعك. |
 | messages: Account.overview.profileLink | Edit profile | تعديل الملف الشخصي |
@@ -1526,6 +1533,23 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.errors.duplicate | This SKU is in the file twice. | هذا الرمز مكرر في الملف. |
 | messages: Admin.errors.is_bundle | Bundles can’t be imported. | لا يمكن استيراد التجميعات. |
 | messages: Admin.errors.unknown_value | This value isn’t known. | هذه القيمة غير معروفة. |
+| messages: Admin.errors.promo_code | Use 3 to 32 letters, numbers, - and _. | استخدم من 3 إلى 32 حرفًا إنجليزيًا أو رقمًا أو - أو _. |
+| messages: Admin.errors.promo_used | A used code can’t change. | لا يمكن تغيير كود مستخدم. |
+| messages: Admin.errors.date | Choose a date and time. | اختر التاريخ والوقت. |
+| messages: Admin.errors.date_order | This must come after the first one. | يجب أن يأتي هذا بعد الأول. |
+| messages: Admin.errors.time | Enter a time, for example 10:00. | أدخل وقتًا، مثل 10:00. |
+| messages: Admin.errors.phone | Check this phone number. | راجع رقم الهاتف. |
+| messages: Admin.errors.egypt | That point is outside Egypt. | هذه النقطة خارج مصر. |
+| messages: Admin.errors.too_short | Write a little more. | اكتب المزيد قليلًا. |
+| messages: Admin.errors.email | Check this email address. | راجع عنوان البريد. |
+| messages: Admin.errors.no_draft | Save a draft first. | احفظ مسودة أولًا. |
+| messages: Admin.errors.summary_required | Say what changed, in both languages. | وضّح ما الذي تغيّر باللغتين. |
+| messages: Admin.errors.notice_period | An important change needs at least 14 days’ notice. | التغيير المهم يحتاج إشعارًا قبل 14 يومًا على الأقل. |
+| messages: Admin.errors.terms_update | Accept the new terms first. | وافق على الشروط الجديدة أولًا. |
+| messages: Admin.errors.serial_format | Use letters, numbers, dots and dashes, one serial per line. | استخدم حروفًا إنجليزية وأرقامًا ونقاطًا وشرطات، رقم واحد في كل سطر. |
+| messages: Admin.errors.serial_repeat | The same serial is written twice. | الرقم نفسه مكتوب مرتين. |
+| messages: Admin.errors.serial_too_many | That’s more serials than units. | عدد الأرقام أكبر من عدد القطع. |
+| messages: Admin.errors.serial_used | One of these was already sent with another order. | أحد هذه الأرقام أُرسل من قبل مع طلب آخر. |
 | messages: Admin.twoStep.verifyTitle | Enter your code | أدخل الرمز |
 | messages: Admin.twoStep.verifyBody | Open your authenticator app and type the 6-digit code. | افتح تطبيق المصادقة واكتب الرمز المكوّن من 6 أرقام. |
 | messages: Admin.twoStep.enrollTitle | Protect your staff access | أمّن دخولك كموظف |
@@ -1664,6 +1688,10 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.order.eventNote.payment_expired | payment time ran out | انتهى وقت الدفع |
 | messages: Admin.order.eventNote.return_received | everything came back | عاد كل شيء |
 | messages: Admin.order.total | Total | الإجمالي |
+| messages: Admin.order.serials | Serial numbers: {done} of {units} | الأرقام التسلسلية: {done} من {units} |
+| messages: Admin.order.serialsLabel | Serial numbers | الأرقام التسلسلية |
+| messages: Admin.order.serialsHint | Scan or type one per line. The customer sees them with the warranty date. | امسح أو اكتب رقمًا في كل سطر. يراها العميل مع تاريخ الضمان. |
+| messages: Admin.order.serialsSave | Save serial numbers | حفظ الأرقام التسلسلية |
 | messages: Admin.returns.title | Returns | المرتجعات |
 | messages: Admin.returns.open | Open | المفتوحة |
 | messages: Admin.returns.all | All | الكل |
@@ -1897,6 +1925,401 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.taxonomy.orderHint | Lower comes first. | الأقل يظهر أولًا. |
 | messages: Admin.taxonomy.visible | Show in the store | إظهار في المتجر |
 | messages: Admin.taxonomy.deleteQuestion | Delete “{name}”? | حذف «{name}»؟ |
+| messages: Admin.promo.title | Promo codes | أكواد الخصم |
+| messages: Admin.promo.body | One code per order. Percentage codes never discount bundles. | كود واحد لكل طلب. أكواد النسبة لا تخصم من التجميعات. |
+| messages: Admin.promo.add | New code | كود جديد |
+| messages: Admin.promo.empty | No codes yet. | لا توجد أكواد بعد. |
+| messages: Admin.promo.usedNote | This code has been used, so its name and value can’t change. Turn it off and make a new one instead. | استُخدم هذا الكود، فلا يمكن تغيير اسمه أو قيمته. أوقفه وأنشئ كودًا جديدًا. |
+| messages: Admin.promo.code | Code | الكود |
+| messages: Admin.promo.description | Note for you | ملاحظة لك |
+| messages: Admin.promo.descriptionHint | Customers never see it. | لا يراها العملاء. |
+| messages: Admin.promo.kind | Discount | الخصم |
+| messages: Admin.promo.percentKind | Percentage | نسبة |
+| messages: Admin.promo.fixedKind | Fixed amount | مبلغ ثابت |
+| messages: Admin.promo.percent | Percentage off | نسبة الخصم |
+| messages: Admin.promo.amount | Amount off in EGP | مبلغ الخصم بالجنيه |
+| messages: Admin.promo.minOrder | Smallest order in EGP | أقل طلب بالجنيه |
+| messages: Admin.promo.maxDiscount | Largest discount in EGP | أقصى خصم بالجنيه |
+| messages: Admin.promo.startsAt | Starts (Cairo time) | يبدأ (بتوقيت القاهرة) |
+| messages: Admin.promo.expiresAt | Ends (Cairo time) | ينتهي (بتوقيت القاهرة) |
+| messages: Admin.promo.emptyNever | Empty: no end. | فارغ: بلا نهاية. |
+| messages: Admin.promo.emptyNoLimit | Empty: no limit. | فارغ: بلا حد. |
+| messages: Admin.promo.usageLimit | Uses in total | إجمالي مرات الاستخدام |
+| messages: Admin.promo.perUserLimit | Uses per customer | مرات الاستخدام لكل عميل |
+| messages: Admin.promo.categories | Only for some categories | لفئات محددة فقط |
+| messages: Admin.promo.categoriesHint | Choose none to include everything. | لا تختر شيئًا ليشمل كل الفئات. |
+| messages: Admin.promo.active | Code works | الكود يعمل |
+| messages: Admin.promo.uses | used {count} of {limit}, {given} given | استُخدم {count} من {limit}، بخصم {given} |
+| messages: Admin.promo.until | until {date} | حتى {date} |
+| messages: Admin.promo.states.live | Working | يعمل |
+| messages: Admin.promo.states.off | Off | متوقف |
+| messages: Admin.promo.states.expired | Ended | انتهى |
+| messages: Admin.promo.states.planned | Starts later | يبدأ لاحقًا |
+| messages: Admin.promo.states.used_up | Used up | استُنفد |
+| messages: Admin.zones.title | Shipping | الشحن |
+| messages: Admin.zones.body | Each governorate belongs to one zone with one fee. | تنتمي كل محافظة إلى منطقة واحدة برسوم واحدة. |
+| messages: Admin.zones.add | New zone | منطقة جديدة |
+| messages: Admin.zones.empty | No zones yet. Nobody can order until there is one. | لا توجد مناطق بعد. لا يمكن لأحد الطلب قبل إضافة منطقة. |
+| messages: Admin.zones.uncovered | Customers here can’t order: {list} | لا يمكن للعملاء هنا الطلب: {list} |
+| messages: Admin.zones.days | {min} to {max} working days | {min} إلى {max} أيام عمل |
+| messages: Admin.zones.nameEn | Name in English | الاسم بالإنجليزية |
+| messages: Admin.zones.nameAr | Name in Arabic | الاسم بالعربية |
+| messages: Admin.zones.fee | Fee in EGP | الرسوم بالجنيه |
+| messages: Admin.zones.min | From (working days) | من (أيام عمل) |
+| messages: Admin.zones.max | To (working days) | إلى (أيام عمل) |
+| messages: Admin.zones.governorates | Governorates | المحافظات |
+| messages: Admin.zones.governoratesHint | Choosing one here moves it out of its current zone. | اختيار محافظة هنا ينقلها من منطقتها الحالية. |
+| messages: Admin.zones.active | Deliver to this zone | التوصيل إلى هذه المنطقة |
+| messages: Admin.zones.off | Paused | متوقفة |
+| messages: Admin.zones.free | Free delivery | التوصيل المجاني |
+| messages: Admin.zones.threshold | Free from this order value in EGP | مجاني بدءًا من قيمة الطلب بالجنيه |
+| messages: Admin.zones.thresholdHint | Compared with the goods after discounts. Empty: never free. | تُقارن بسعر المنتجات بعد الخصم. فارغ: لا يوجد توصيل مجاني. |
+| messages: Admin.customers.title | Customers | العملاء |
+| messages: Admin.customers.search | Name, email or phone | الاسم أو البريد أو الهاتف |
+| messages: Admin.customers.empty | No customers match | لا يوجد عملاء مطابقون |
+| messages: Admin.customers.name | Name | الاسم |
+| messages: Admin.customers.email | Email | البريد الإلكتروني |
+| messages: Admin.customers.joined | Joined | تاريخ الانضمام |
+| messages: Admin.customers.orders | Orders | الطلبات |
+| messages: Admin.customers.spent | Spent | إجمالي الشراء |
+| messages: Admin.customers.unverified | Not verified | غير مؤكد |
+| messages: Admin.customers.since | Customer since {date} | عميل منذ {date} |
+| messages: Admin.customers.contact | Contact | التواصل |
+| messages: Admin.customers.phone | Phone | الهاتف |
+| messages: Admin.customers.language | Language | اللغة |
+| messages: Admin.customers.marketing | News emails | رسائل الأخبار |
+| messages: Admin.customers.addresses | Addresses | العناوين |
+| messages: Admin.customers.noOrders | No orders yet. | لا توجد طلبات بعد. |
+| messages: Admin.customers.date | Date | التاريخ |
+| messages: Admin.customers.status | Status | الحالة |
+| messages: Admin.customers.total | Total | الإجمالي |
+| messages: Admin.reviews.title | Reviews | التقييمات |
+| messages: Admin.reviews.empty | No reviews here | لا توجد تقييمات هنا |
+| messages: Admin.reviews.stars | {count} of 5 stars | {count} من 5 نجوم |
+| messages: Admin.reviews.hide | Hide | إخفاء |
+| messages: Admin.reviews.show | Show again | إظهار مجددًا |
+| messages: Admin.messages.title | Messages | الرسائل |
+| messages: Admin.messages.inbox | Inbox | الوارد |
+| messages: Admin.messages.empty | Nothing here | لا شيء هنا |
+| messages: Admin.messages.from | From | من |
+| messages: Admin.messages.name | Name | الاسم |
+| messages: Admin.messages.email | Email | البريد الإلكتروني |
+| messages: Admin.messages.topic | About | الموضوع |
+| messages: Admin.messages.when | Received | وقت الوصول |
+| messages: Admin.messages.status | Status | الحالة |
+| messages: Admin.messages.order | Order | الطلب |
+| messages: Admin.messages.orderNote | The sender typed this number. Check it’s really theirs before sharing anything. | كتب المرسل هذا الرقم. تأكد أنه طلبه فعلًا قبل مشاركة أي شيء. |
+| messages: Admin.messages.message | Message {number} | الرسالة {number} |
+| messages: Admin.messages.reply | Reply by email | الرد بالبريد |
+| messages: Admin.messages.replySubject | Your message {number} | رسالتك {number} |
+| messages: Admin.messages.note | Staff note | ملاحظة الفريق |
+| messages: Admin.messages.statuses.NEW | New | جديدة |
+| messages: Admin.messages.statuses.OPEN | Being answered | قيد الرد |
+| messages: Admin.messages.statuses.CLOSED | Closed | مغلقة |
+| messages: Admin.messages.topics.ORDER | An order | طلب |
+| messages: Admin.messages.topics.PRODUCT | A product | منتج |
+| messages: Admin.messages.topics.RETURN | Return or warranty | إرجاع أو ضمان |
+| messages: Admin.messages.topics.PAYMENT | Payment | الدفع |
+| messages: Admin.messages.topics.BUSINESS | Business | أعمال |
+| messages: Admin.messages.topics.OTHER | Something else | شيء آخر |
+| messages: Admin.branch.title | Branches | الفروع |
+| messages: Admin.branch.body | Shown on the branches page with a map. | تظهر في صفحة الفروع مع خريطة. |
+| messages: Admin.branch.add | New branch | فرع جديد |
+| messages: Admin.branch.empty | No branches yet. | لا توجد فروع بعد. |
+| messages: Admin.branch.nameEn | Name in English | الاسم بالإنجليزية |
+| messages: Admin.branch.nameAr | Name in Arabic | الاسم بالعربية |
+| messages: Admin.branch.addressEn | Address in English | العنوان بالإنجليزية |
+| messages: Admin.branch.addressAr | Address in Arabic | العنوان بالعربية |
+| messages: Admin.branch.governorate | Governorate | المحافظة |
+| messages: Admin.branch.phone | Phone | الهاتف |
+| messages: Admin.branch.latitude | Latitude | خط العرض |
+| messages: Admin.branch.longitude | Longitude | خط الطول |
+| messages: Admin.branch.placeHint | Right-click the place on a map to copy both numbers. | انقر بزر الفأرة الأيمن على المكان في الخريطة لنسخ الرقمين. |
+| messages: Admin.branch.hours | Opening hours | مواعيد العمل |
+| messages: Admin.branch.opens | opens | يفتح |
+| messages: Admin.branch.closes | closes | يغلق |
+| messages: Admin.branch.closed | Closed | مغلق |
+| messages: Admin.branch.order | Position | الترتيب |
+| messages: Admin.branch.active | Show in the store | إظهار في المتجر |
+| messages: Admin.branch.deleteQuestion | Delete this branch? | حذف هذا الفرع؟ |
+| messages: Admin.branch.days.sat | Saturday | السبت |
+| messages: Admin.branch.days.sun | Sunday | الأحد |
+| messages: Admin.branch.days.mon | Monday | الاثنين |
+| messages: Admin.branch.days.tue | Tuesday | الثلاثاء |
+| messages: Admin.branch.days.wed | Wednesday | الأربعاء |
+| messages: Admin.branch.days.thu | Thursday | الخميس |
+| messages: Admin.branch.days.fri | Friday | الجمعة |
+| messages: Admin.faq.title | Questions and answers | الأسئلة الشائعة |
+| messages: Admin.faq.body | Shown on the questions page, grouped by topic. | تظهر في صفحة الأسئلة الشائعة حسب الموضوع. |
+| messages: Admin.faq.builtIn | The store shows its built-in answers. Copy them here to edit them and add your own. | يعرض المتجر الإجابات المدمجة. انسخها هنا لتعديلها وإضافة إجاباتك. |
+| messages: Admin.faq.adopt | Copy and edit | نسخ وتعديل |
+| messages: Admin.faq.add | New question | سؤال جديد |
+| messages: Admin.faq.topic | Topic | الموضوع |
+| messages: Admin.faq.questionEn | Question in English | السؤال بالإنجليزية |
+| messages: Admin.faq.questionAr | Question in Arabic | السؤال بالعربية |
+| messages: Admin.faq.answerEn | Answer in English | الإجابة بالإنجليزية |
+| messages: Admin.faq.answerAr | Answer in Arabic | الإجابة بالعربية |
+| messages: Admin.faq.format | **bold**, [link](/contact), and lines starting with - for a list. | **عريض** و[رابط](/contact) وأسطر تبدأ بـ - للقائمة. |
+| messages: Admin.faq.active | Show in the store | إظهار في المتجر |
+| messages: Admin.faq.deleteQuestion | Delete this question? | حذف هذا السؤال؟ |
+| messages: Admin.faq.topics.ORDERS | Orders | الطلبات |
+| messages: Admin.faq.topics.DELIVERY | Delivery | التوصيل |
+| messages: Admin.faq.topics.PAYMENT | Payment | الدفع |
+| messages: Admin.faq.topics.RETURNS | Returns | الإرجاع |
+| messages: Admin.faq.topics.PRODUCTS | Products | المنتجات |
+| messages: Admin.faq.topics.ACCOUNT | Your account | حسابك |
+| messages: Admin.newsletter.title | Newsletter | النشرة البريدية |
+| messages: Admin.newsletter.body | {subscribers} confirmed sign-ups and {accounts} accounts agreed to news. The export holds both, without repeats. | {subscribers} اشتراكات مؤكدة و{accounts} حسابات وافقت على الأخبار. يشمل التصدير الجميع دون تكرار. |
+| messages: Admin.newsletter.export | Export for sending | تصدير للإرسال |
+| messages: Admin.newsletter.empty | No confirmed sign-ups yet | لا توجد اشتراكات مؤكدة بعد |
+| messages: Admin.newsletter.email | Email | البريد الإلكتروني |
+| messages: Admin.newsletter.language | Language | اللغة |
+| messages: Admin.newsletter.confirmed | Confirmed | تاريخ التأكيد |
+| messages: Admin.legal.title | Legal texts | النصوص القانونية |
+| messages: Admin.legal.body | Have a lawyer check every text before you publish it. A published version can never be changed. Every new version of the terms or privacy policy asks customers to agree again. | اطلب من محامٍ مراجعة كل نص قبل نشره. لا يمكن تغيير نسخة منشورة أبدًا. كل نسخة جديدة من الشروط أو سياسة الخصوصية تطلب من العملاء الموافقة مجددًا. |
+| messages: Admin.legal.types.TERMS | Terms and conditions | الشروط والأحكام |
+| messages: Admin.legal.types.PRIVACY | Privacy policy | سياسة الخصوصية |
+| messages: Admin.legal.types.COOKIES | Cookie policy | سياسة ملفات الارتباط |
+| messages: Admin.legal.types.RETURNS | Returns and refunds | الإرجاع والاسترداد |
+| messages: Admin.legal.types.SHIPPING | Shipping and delivery | الشحن والتوصيل |
+| messages: Admin.legal.types.WARRANTY | Warranty | الضمان |
+| messages: Admin.legal.live | Version {version} in force | النسخة {version} سارية |
+| messages: Admin.legal.builtIn | Built-in draft shown | تظهر المسودة المدمجة |
+| messages: Admin.legal.planned | Version {version} from {date} | النسخة {version} من {date} |
+| messages: Admin.legal.draft | Draft in progress | مسودة قيد العمل |
+| messages: Admin.legal.liveSince | Version {version} in force since {date} | النسخة {version} سارية منذ {date} |
+| messages: Admin.legal.notPublished | Not published yet: visitors see the built-in draft, marked as a draft. | لم يُنشر بعد: يرى الزوار المسودة المدمجة موسومة كمسودة. |
+| messages: Admin.legal.edit | Edit the next version | تعديل النسخة التالية |
+| messages: Admin.legal.format | Use ## for headings, - or 1. for lists, **bold** and [link](/contact). {store} becomes the store name. | استخدم ## للعناوين و- أو 1. للقوائم و**عريض** و[رابط](/contact). تتحول {store} إلى اسم المتجر. |
+| messages: Admin.legal.bodyEn | Text in English | النص بالإنجليزية |
+| messages: Admin.legal.bodyAr | Text in Arabic | النص بالعربية |
+| messages: Admin.legal.summaryEn | What changed, in English | ما الذي تغيّر، بالإنجليزية |
+| messages: Admin.legal.summaryAr | What changed, in Arabic | ما الذي تغيّر، بالعربية |
+| messages: Admin.legal.summaryHint | Shown on the page and in the notice email. | يظهر في الصفحة وفي رسالة الإشعار. |
+| messages: Admin.legal.material | Announce it by email two weeks ahead | الإعلان بالبريد قبل أسبوعين |
+| messages: Admin.legal.materialHint | For important changes. The version then applies 14 days from now at the earliest. | للتغييرات المهمة. تسري النسخة حينها بعد 14 يومًا على الأقل. |
+| messages: Admin.legal.saveDraft | Save draft | حفظ المسودة |
+| messages: Admin.legal.draftSaved | Draft saved. Check the changes and the preview below. | تم حفظ المسودة. راجع التغييرات والمعاينة أدناه. |
+| messages: Admin.legal.effectiveAt | Applies from (Cairo time) | يسري من (بتوقيت القاهرة) |
+| messages: Admin.legal.effectiveHint | A past time means now. | الوقت الماضي يعني الآن. |
+| messages: Admin.legal.publish | Publish | نشر |
+| messages: Admin.legal.publishQuestion | Publish this version? It can’t be edited or removed afterwards. | نشر هذه النسخة؟ لا يمكن تعديلها أو حذفها بعد ذلك. |
+| messages: Admin.legal.published | Published. | تم النشر. |
+| messages: Admin.legal.changes | Changes from the last version | التغييرات عن النسخة السابقة |
+| messages: Admin.legal.preview | Preview | معاينة |
+| messages: Admin.legal.versions | Published versions | النسخ المنشورة |
+| messages: Admin.legal.version | Version {version} | النسخة {version} |
+| messages: Admin.legal.inForce | In force | سارية |
+| messages: Admin.legal.materialShort | Announced | مُعلنة |
+| messages: Admin.legal.accepted | {count, plural, one {# acceptance} other {# acceptances}} | {count, plural, zero {لا موافقات} one {موافقة واحدة} two {موافقتان} few {# موافقات} many {# موافقة} other {# موافقة}} |
+| messages: Admin.legal.reagree | Customers must agree to this version before they can manage their account again. | يجب أن يوافق العملاء على هذه النسخة قبل متابعة إدارة حساباتهم. |
+| messages: Admin.settings.title | Store settings | إعدادات المتجر |
+| messages: Admin.settings.body | Changes show in the store at once. | تظهر التغييرات في المتجر فورًا. |
+| messages: Admin.settings.contact | Contact and social media | التواصل ووسائل التواصل الاجتماعي |
+| messages: Admin.settings.email | Email | البريد الإلكتروني |
+| messages: Admin.settings.emailHint | Shown to customers. Messages and stock warnings are sent here. | يظهر للعملاء. تصل إليه الرسائل وتنبيهات المخزون. |
+| messages: Admin.settings.phone | Phone | الهاتف |
+| messages: Admin.settings.whatsapp | WhatsApp | واتساب |
+| messages: Admin.settings.whatsappHint | With the country code, for example +20 10… | مع كود الدولة، مثل ‎+20 10… |
+| messages: Admin.settings.addressEn | Address in English | العنوان بالإنجليزية |
+| messages: Admin.settings.addressAr | Address in Arabic | العنوان بالعربية |
+| messages: Admin.settings.social.facebook | Facebook | Facebook |
+| messages: Admin.settings.social.instagram | Instagram | Instagram |
+| messages: Admin.settings.social.x | X | X |
+| messages: Admin.settings.social.youtube | YouTube | YouTube |
+| messages: Admin.settings.social.tiktok | TikTok | TikTok |
+| messages: Admin.settings.social.linkedin | LinkedIn | LinkedIn |
+| messages: Admin.settings.seller | Seller on invoices | البائع على الفواتير |
+| messages: Admin.settings.sellerHint | Copied onto each invoice when it is issued. Invoices already issued never change. | تُنسخ على كل فاتورة عند إصدارها. الفواتير الصادرة لا تتغير أبدًا. |
+| messages: Admin.settings.sellerMissing | Fill in the seller details before the first delivery: an invoice issued without them stays without them. | املأ بيانات البائع قبل أول تسليم: الفاتورة الصادرة بدونها تبقى بدونها. |
+| messages: Admin.settings.legalNameEn | Registered name in English | الاسم المسجل بالإنجليزية |
+| messages: Admin.settings.legalNameAr | Registered name in Arabic | الاسم المسجل بالعربية |
+| messages: Admin.settings.taxNumber | Tax registration number | رقم التسجيل الضريبي |
+| messages: Admin.settings.registerNumber | Commercial register number | رقم السجل التجاري |
+| messages: Admin.settings.topbar | Lines above the header | أسطر أعلى الصفحة |
+| messages: Admin.settings.topbarHint | Up to three short facts, for example about delivery. Only promise what you can keep. | حتى ثلاث معلومات قصيرة، مثل التوصيل. لا تعِد إلا بما يمكنك الوفاء به. |
+| messages: Admin.settings.icon | Icon | الأيقونة |
+| messages: Admin.settings.icons.info | Info | معلومة |
+| messages: Admin.settings.icons.truck | Delivery | توصيل |
+| messages: Admin.settings.icons.banknote | Payment | دفع |
+| messages: Admin.settings.icons.shield | Trust | ثقة |
+| messages: Admin.settings.addLine | Add a line | أضف سطرًا |
+| messages: Admin.settings.removeLine | Remove line {number} | إزالة السطر {number} |
+| messages: Admin.staff.title | Staff | فريق العمل |
+| messages: Admin.staff.body | Staff run orders, stock, products and messages. Administrators also handle money, rules and people. | يدير الموظفون الطلبات والمخزون والمنتجات والرسائل. ويتولى المديرون أيضًا الأموال والقواعد والأشخاص. |
+| messages: Admin.staff.add | Give someone access | منح صلاحية |
+| messages: Admin.staff.email | Their account email | بريد الحساب |
+| messages: Admin.staff.emailHint | They need a verified account first. They’ll be signed out and set up a code app next time. | يحتاج إلى حساب مؤكد أولًا. سيتم تسجيل خروجه ويُعد تطبيق الرموز في المرة التالية. |
+| messages: Admin.staff.role | Role | الدور |
+| messages: Admin.staff.grant | Give access | منح الصلاحية |
+| messages: Admin.staff.granted | Access given. | تم منح الصلاحية. |
+| messages: Admin.staff.you | That’s you | هذا أنت |
+| messages: Admin.staff.notEnrolled | Hasn’t set up a code app yet | لم يُعد تطبيق الرموز بعد |
+| messages: Admin.staff.enrolled | Code app set up | تطبيق الرموز جاهز |
+| messages: Admin.staff.lastSeen | Last code entered {date} | آخر رمز أُدخل {date} |
+| messages: Admin.staff.makeAdmin | Make administrator | ترقية لمدير |
+| messages: Admin.staff.makeStaff | Make staff | تحويل لموظف |
+| messages: Admin.staff.reset | Reset code app | إعادة ضبط تطبيق الرموز |
+| messages: Admin.staff.resetQuestion | Their phone is lost? They’ll be signed out and set up a new one. | فقد هاتفه؟ سيتم تسجيل خروجه ويُعد هاتفًا جديدًا. |
+| messages: Admin.staff.remove | Remove access | إزالة الصلاحية |
+| messages: Admin.staff.removeQuestion | They lose access at once and keep their customer account. | يفقد الصلاحية فورًا ويحتفظ بحسابه كعميل. |
+| messages: Admin.audit.title | Activity log | سجل النشاط |
+| messages: Admin.audit.body | {count, plural, one {# entry} other {# entries}}. Nobody can change or delete them. | {count, plural, one {سجل واحد} two {سجلان} few {# سجلات} many {# سجلًا} other {# سجل}}. لا يمكن لأحد تغييرها أو حذفها. |
+| messages: Admin.audit.when | When | الوقت |
+| messages: Admin.audit.who | Who | من |
+| messages: Admin.audit.what | What | ماذا |
+| messages: Admin.audit.on | On | على |
+| messages: Admin.audit.details | Details | التفاصيل |
+| messages: Legal.version | Version {version}, in force since {date} | النسخة {version}، سارية منذ {date} |
+| messages: Legal.draft | This is a draft. It still needs a legal review and doesn’t bind anyone yet. | هذه مسودة. ما زالت تحتاج إلى مراجعة قانونية ولا تُلزم أحدًا بعد. |
+| messages: Legal.coming | A new version applies from {date} | تسري نسخة جديدة من {date} |
+| messages: Legal.changed | What changed: | ما الذي تغيّر: |
+| messages: Legal.contents | On this page | في هذه الصفحة |
+| messages: Legal.updateTitle | We’ve updated our terms | حدّثنا شروطنا |
+| messages: Legal.updateBody | Please read what changed. You need to accept the new version to keep managing your account. | يُرجى قراءة ما تغيّر. تحتاج إلى الموافقة على النسخة الجديدة لمتابعة إدارة حسابك. |
+| messages: Legal.read | Read the full text | قراءة النص الكامل |
+| messages: Legal.openPage | Open the page | فتح الصفحة |
+| messages: Legal.accept | I accept the new version | أوافق على النسخة الجديدة |
+| messages: Legal.failed | That didn’t work. Please try again. | لم ينجح ذلك. حاول مرة أخرى. |
+| messages: Legal.refuse | Don’t agree? You can still see your orders, download your data or delete your account. | لا توافق؟ ما زال بإمكانك رؤية طلباتك أو تنزيل بياناتك أو حذف حسابك. |
+| messages: Legal.notice | Our terms or privacy policy changed. Please read what’s new and accept it to keep managing your account. | تغيّرت شروطنا أو سياسة الخصوصية. يُرجى قراءة الجديد والموافقة عليه لمتابعة إدارة حسابك. |
+| messages: Legal.noticeAction | Review and accept | المراجعة والموافقة |
+| messages: Contact.title | Contact us | تواصل معنا |
+| messages: Contact.intro | Ask about an order, a part or a build. We answer by email. | اسأل عن طلب أو قطعة أو تجميعة. نرد عبر البريد الإلكتروني. |
+| messages: Contact.name | Your name | اسمك |
+| messages: Contact.email | Email | البريد الإلكتروني |
+| messages: Contact.topic | What is it about? | ما الموضوع؟ |
+| messages: Contact.choose | Choose a topic | اختر موضوعًا |
+| messages: Contact.order | Order number (optional) | رقم الطلب (اختياري) |
+| messages: Contact.message | Message | الرسالة |
+| messages: Contact.privacy | We use these details only to answer you. Never send card numbers or passwords. | نستخدم هذه البيانات للرد عليك فقط. لا ترسل أبدًا أرقام بطاقات أو كلمات مرور. |
+| messages: Contact.send | Send message | إرسال الرسالة |
+| messages: Contact.sending | Sending… | جارٍ الإرسال… |
+| messages: Contact.sentTitle | Message sent | تم إرسال الرسالة |
+| messages: Contact.sentBody | Your message number is {number}. We’ve sent a confirmation to your email. | رقم رسالتك هو {number}. أرسلنا تأكيدًا إلى بريدك الإلكتروني. |
+| messages: Contact.sentPlain | Thank you. We’ll answer by email. | شكرًا لك. سنرد عبر البريد الإلكتروني. |
+| messages: Contact.other | Other ways to reach us | طرق أخرى للتواصل |
+| messages: Contact.phone | Phone | الهاتف |
+| messages: Contact.whatsapp | WhatsApp | واتساب |
+| messages: Contact.address | Address | العنوان |
+| messages: Contact.formOnly | The form is the quickest way to reach us. | النموذج هو أسرع طريقة للوصول إلينا. |
+| messages: Contact.topics.ORDER | An order | طلب |
+| messages: Contact.topics.PRODUCT | A product | منتج |
+| messages: Contact.topics.RETURN | A return or warranty | إرجاع أو ضمان |
+| messages: Contact.topics.PAYMENT | Payment | الدفع |
+| messages: Contact.topics.BUSINESS | Business or partnership | أعمال أو شراكة |
+| messages: Contact.topics.OTHER | Something else | شيء آخر |
+| messages: Contact.errors.required | Fill this in. | املأ هذا الحقل. |
+| messages: Contact.errors.too_short | Write a little more, at least 10 characters. | اكتب المزيد، 10 أحرف على الأقل. |
+| messages: Contact.errors.too_long | This is too long. | هذا النص طويل جدًا. |
+| messages: Contact.errors.email | Enter a valid email address. | أدخل بريدًا إلكترونيًا صحيحًا. |
+| messages: Contact.errors.topic | Choose a topic. | اختر موضوعًا. |
+| messages: Contact.errors.number | Use only the digits of the order number. | استخدم أرقام رقم الطلب فقط. |
+| messages: Contact.errors.rate_limited | Too many messages. Please try again later. | رسائل كثيرة. حاول مرة أخرى لاحقًا. |
+| messages: Contact.errors.generic | That didn’t work. Please try again. | لم ينجح ذلك. حاول مرة أخرى. |
+| messages: Faq.title | Questions and answers | الأسئلة الشائعة |
+| messages: Faq.intro | Short answers about ordering, delivery, payment and returns. | إجابات قصيرة عن الطلب والتوصيل والدفع والإرجاع. |
+| messages: Faq.more | Didn’t find your answer? | لم تجد إجابتك؟ |
+| messages: Faq.contact | Contact us | تواصل معنا |
+| messages: Faq.topics.ORDERS | Orders | الطلبات |
+| messages: Faq.topics.DELIVERY | Delivery | التوصيل |
+| messages: Faq.topics.PAYMENT | Payment | الدفع |
+| messages: Faq.topics.RETURNS | Returns | الإرجاع |
+| messages: Faq.topics.PRODUCTS | Products | المنتجات |
+| messages: Faq.topics.ACCOUNT | Your account | حسابك |
+| messages: Branches.title | Branches | الفروع |
+| messages: Branches.intro | Addresses, opening hours and directions. | العناوين ومواعيد العمل والاتجاهات. |
+| messages: Branches.none | We don’t have a branch open to visitors yet. You can order online. | لا يوجد لدينا فرع مفتوح للزوار بعد. يمكنك الطلب عبر الموقع. |
+| messages: Branches.open | Open now | مفتوح الآن |
+| messages: Branches.closedNow | Closed now | مغلق الآن |
+| messages: Branches.closed | Closed | مغلق |
+| messages: Branches.directions | Get directions | عرض الاتجاهات |
+| messages: Branches.hours | Opening hours | مواعيد العمل |
+| messages: Branches.map | Map of our branches | خريطة فروعنا |
+| messages: Branches.mapNote | The map comes from OpenStreetMap, which will see your IP address when it loads. | تأتي الخريطة من OpenStreetMap، وسيظهر لها عنوان IP الخاص بك عند تحميلها. |
+| messages: Branches.showMap | Show the map | عرض الخريطة |
+| messages: Branches.days.sat | Saturday | السبت |
+| messages: Branches.days.sun | Sunday | الأحد |
+| messages: Branches.days.mon | Monday | الاثنين |
+| messages: Branches.days.tue | Tuesday | الثلاثاء |
+| messages: Branches.days.wed | Wednesday | الأربعاء |
+| messages: Branches.days.thu | Thursday | الخميس |
+| messages: Branches.days.fri | Friday | الجمعة |
+| messages: About.title | About us | من نحن |
+| messages: About.heading | PC parts that fit together | قطع كمبيوتر تناسب بعضها |
+| messages: About.lead | An online store for PC hardware in Egypt, in Arabic and English, built so you can choose the right part the first time. | متجر إلكتروني لقطع الكمبيوتر في مصر، بالعربية والإنجليزية، مصمم لتختار القطعة الصحيحة من أول مرة. |
+| messages: About.points.fit.title | Checked builds | تجميعات مفحوصة |
+| messages: About.points.fit.body | Every build is checked for socket, size, memory and power before you buy. | تُفحص كل تجميعة من حيث المقبس والحجم والذاكرة والطاقة قبل الشراء. |
+| messages: About.points.specs.title | Specs you can compare | مواصفات قابلة للمقارنة |
+| messages: About.points.specs.body | Each part lists the same specs in the same order, so you can put them side by side. | تعرض كل قطعة المواصفات نفسها بالترتيب نفسه، لتقارنها جنبًا إلى جنب. |
+| messages: About.points.returns.title | Clear returns | إرجاع واضح |
+| messages: About.points.returns.body | Ask for a return from your account and follow each step until the refund. | اطلب الإرجاع من حسابك وتابع كل خطوة حتى استرداد المبلغ. |
+| messages: About.points.privacy.title | Your data stays yours | بياناتك ملكك |
+| messages: About.points.privacy.body | Download everything we hold about you or delete your account at any time. | نزّل كل ما نحتفظ به عنك أو احذف حسابك في أي وقت. |
+| messages: About.build | Build a PC | جمّع جهازك |
+| messages: About.contact | Contact us | تواصل معنا |
+| messages: Newsletter.title | Get news and offers | احصل على الأخبار والعروض |
+| messages: Newsletter.join | Sign up | اشتراك |
+| messages: Newsletter.hint | You can stop at any time. | يمكنك الإيقاف في أي وقت. |
+| messages: Newsletter.sent | Check your inbox and confirm your address. | راجع بريدك وأكّد عنوانك. |
+| messages: Newsletter.email | Enter a valid email address. | أدخل بريدًا إلكترونيًا صحيحًا. |
+| messages: Newsletter.error | That didn’t work. Please try again later. | لم ينجح ذلك. حاول مرة أخرى لاحقًا. |
+| messages: Newsletter.pageTitle | Newsletter | النشرة البريدية |
+| messages: Newsletter.askBody | Confirm that you want our news and offers by email. | أكّد أنك تريد أخبارنا وعروضنا عبر البريد الإلكتروني. |
+| messages: Newsletter.confirm | Yes, sign me up | نعم، اشترك |
+| messages: Newsletter.stop | Stop these emails | إيقاف هذه الرسائل |
+| messages: Newsletter.confirmed | You’re signed up. | تم اشتراكك. |
+| messages: Newsletter.stopped | You won’t get these emails any more. | لن تصلك هذه الرسائل بعد الآن. |
+| messages: Newsletter.unknown | This link doesn’t work any more. Sign up again at the bottom of any page. | لم يعد هذا الرابط يعمل. اشترك مجددًا من أسفل أي صفحة. |
+| messages: Builder.title | PC Builder | جمّع جهازك |
+| messages: Builder.intro | Pick your parts and see right away whether they fit together. | اختر القطع واعرف فورًا هل تناسب بعضها. |
+| messages: Builder.roles.cpu | Processor | المعالج |
+| messages: Builder.roles.motherboard | Motherboard | اللوحة الأم |
+| messages: Builder.roles.ram | Memory | الذاكرة |
+| messages: Builder.roles.gpu | Graphics card | كارت الشاشة |
+| messages: Builder.roles.psu | Power supply | مزود الطاقة |
+| messages: Builder.roles.case | Case | الكيس |
+| messages: Builder.roles.cooler | CPU cooler | مبرد المعالج |
+| messages: Builder.roles.storage | Storage | التخزين |
+| messages: Builder.optional | optional | اختياري |
+| messages: Builder.choose | Choose | اختر |
+| messages: Builder.change | Change | تغيير |
+| messages: Builder.addAnother | Add another | إضافة قطعة أخرى |
+| messages: Builder.add | Add | إضافة |
+| messages: Builder.remove | Remove {title} | إزالة {title} |
+| messages: Builder.quantity | Quantity of {title} | كمية {title} |
+| messages: Builder.outOfStock | Out of stock | غير متوفر |
+| messages: Builder.fewLeft | Only {count} left | متبقٍ {count} فقط |
+| messages: Builder.summary | Your build | تجميعتك |
+| messages: Builder.status.empty | Choose at least two parts to check them. | اختر قطعتين على الأقل لفحصهما. |
+| messages: Builder.status.ok | Everything you’ve chosen fits | كل ما اخترته متوافق |
+| messages: Builder.status.notes | Fits, with something to check | متوافق، مع ملاحظة تستحق المراجعة |
+| messages: Builder.status.problem | Some parts don’t fit together | بعض القطع غير متوافقة |
+| messages: Builder.draw | Estimated power use | استهلاك الطاقة التقديري |
+| messages: Builder.psu | Power supply to look for | مزود الطاقة المناسب |
+| messages: Builder.lacking | Still needed to start a PC: {list}. | ما زال ينقصك لتشغيل الجهاز: {list}. |
+| messages: Builder.total | {count, plural, =0 {No parts yet} one {# part} other {# parts}} | {count, plural, =0 {لا توجد قطع بعد} one {قطعة واحدة} two {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}} |
+| messages: Builder.addAll | Add all to cart | أضف الكل إلى السلة |
+| messages: Builder.copy | Copy link | نسخ الرابط |
+| messages: Builder.copied | Link copied. Anyone with it can open this build. | تم نسخ الرابط. يمكن لأي شخص لديه الرابط فتح هذه التجميعة. |
+| messages: Builder.copyFailed | Copy the address from your browser instead. | انسخ العنوان من المتصفح بدلًا من ذلك. |
+| messages: Builder.clear | Start over | ابدأ من جديد |
+| messages: Builder.allAdded | All parts are in your cart. | كل القطع في سلتك. |
+| messages: Builder.someFailed | These didn’t go in the cart as you chose them: {list}. | لم تُضف هذه القطع إلى السلة كما اخترتها: {list}. |
+| messages: Builder.viewCart | View cart | عرض السلة |
+| messages: Builder.missing | {count, plural, one {# part from this link is} other {# parts from this link are}} no longer available. | {count, plural, one {قطعة واحدة} two {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}} من هذا الرابط لم تعد متاحة. |
+| messages: Builder.disclaimer | We check socket, size, memory, slots and power from the listed specs. | نفحص المقبس والحجم والذاكرة والمنافذ والطاقة من المواصفات المذكورة. |
+| messages: Builder.close | Close | إغلاق |
+| messages: Builder.pickerHint | Choose a part to add it to your build. | اختر قطعة لإضافتها إلى تجميعتك. |
+| messages: Builder.search | Search this list | ابحث في القائمة |
+| messages: Builder.onlyFitting | Only parts that fit | القطع المتوافقة فقط |
+| messages: Builder.loading | Loading parts… | جارٍ تحميل القطع… |
+| messages: Builder.found | {count, plural, =0 {No parts} one {# part} other {# parts}} | {count, plural, =0 {لا توجد قطع} one {قطعة واحدة} two {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}} |
+| messages: Builder.loadFailed | The list didn’t load. | لم يتم تحميل القائمة. |
+| messages: Builder.retry | Try again | حاول مرة أخرى |
+| messages: Builder.noneFit | Nothing here fits the parts you’ve chosen. | لا شيء هنا يناسب القطع التي اخترتها. |
+| messages: Builder.noneFound | Nothing matches. | لا توجد نتائج مطابقة. |
+| messages: Builder.showAll | Show parts that don’t fit | عرض القطع غير المتوافقة |
 
 ## Brand copy
 

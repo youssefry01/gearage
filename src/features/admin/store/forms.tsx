@@ -552,6 +552,9 @@ export function LegalEditor({
       </form>
       {hasDraft ? (
         <div className="border-border flex flex-col gap-3 border-t pt-5">
+          {type === "TERMS" || type === "PRIVACY" ? (
+            <p className="text-warning font-medium">{t("reagree")}</p>
+          ) : null}
           <Input
             label={t("effectiveAt")}
             hint={t("effectiveHint")}

@@ -18,6 +18,7 @@ const contact = await import("@/server/services/contact.service");
 const people = await import("@/server/services/admin-people.service");
 const content = await import("@/server/services/content.service");
 const builder = await import("@/server/services/builder.service");
+const { saveSerials, listAdminOrders } = await import("@/server/services/admin-order.service");
 const { sendLowStockDigest } = await import("@/server/services/admin-stock.service");
 const { updateProfile } = await import("@/server/services/account.service");
 
@@ -194,28 +195,15 @@ describe("legal texts", () => {
       next: null,
     });
   });
-  it("asks people who joined earlier to accept an important change before they edit their account", async () => {
+  it("asks everyone who joined earlier to agree again to every new version, important or not", async () => {
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
     try {
+      const at = (date: Date) => {
+        vi.setSystemTime(date);
+        legal.clearLegalCache();
+      };
       const early = await person(day(-10));
-      await legal.saveLegalDraft(draft(), actor, NOW);
-      await legal.publishLegal("TERMS", NOW, actor, NOW);
-      await legal.saveLegalDraft(
-        draft({ bodyEn: "New", material: true, summaryEn: "Fees", summaryAr: "رسوم" }),
-        actor,
-        NOW,
-      );
-      await legal.publishLegal("TERMS", day(15), actor, NOW);
-      expect(await legal.pendingAcceptance(early.id)).toEqual([]);
-      expect(await legal.sendLegalNotices(day(1))).toBe(1);
-      expect(await legal.sendLegalNotices(day(2))).toBe(0);
-      expect(await db().emailOutbox.count({ where: { template: "legal-notice" } })).toBe(1);
-
-      vi.setSystemTime(day(16));
-      legal.clearLegalCache();
-      const late = await person(day(16));
-      expect(await legal.pendingAcceptance(early.id)).toEqual(["TERMS"]);
-      expect(await legal.pendingAcceptance(late.id)).toEqual([]);
+      const pending = () => legal.pendingAcceptance(early.id);
       const profile = {
         firstName: "Mona",
         lastName: "Ali",
@@ -223,18 +211,56 @@ describe("legal texts", () => {
         dateOfBirth: "",
         gender: "",
       } as unknown as Parameters<typeof updateProfile>[1];
+      expect(await pending()).toEqual([]);
+
+      // The first published version replaces the draft they signed up under.
+      await legal.saveLegalDraft(draft(), actor, NOW);
+      await legal.publishLegal("TERMS", NOW, actor, NOW);
+      at(NOW);
+      expect(await pending()).toEqual(["TERMS"]);
       await expect(updateProfile(early.id, profile)).rejects.toMatchObject({
         details: { issue: "terms_update" },
       });
       await legal.recordAcceptance(early.id, "PROMPT");
       await legal.recordAcceptance(early.id, "PROMPT");
-      expect(await legal.pendingAcceptance(early.id)).toEqual([]);
-      const [proof] = await db().legalAcceptance.findMany({ include: { version: true } });
-      expect(proof).toMatchObject({
-        userId: early.id,
-        source: "PROMPT",
-        contentHash: proof!.version.contentHash,
+      expect(await pending()).toEqual([]);
+
+      // A small change, in force at once, needs a new agreement too. Cookie texts only inform.
+      const change = { bodyEn: "New", summaryEn: "Wording", summaryAr: "صياغة" };
+      await legal.saveLegalDraft(draft(change), actor, day(1));
+      await legal.publishLegal("TERMS", day(1), actor, day(1));
+      await legal.saveLegalDraft({ ...draft(), type: "COOKIES" }, actor, day(1));
+      await legal.publishLegal("COOKIES", day(1), actor, day(1));
+      at(day(1));
+      expect(await pending()).toEqual(["TERMS"]);
+      expect(await legal.pendingAcceptance((await person(day(2))).id)).toEqual([]);
+      await legal.recordAcceptance(early.id, "CHECKOUT");
+      expect(await pending()).toEqual([]);
+
+      // An important one is announced first and asks only once it applies.
+      await legal.saveLegalDraft(
+        draft({ ...change, bodyEn: "Newer", material: true }),
+        actor,
+        day(3),
+      );
+      await legal.publishLegal("TERMS", day(20), actor, day(3));
+      expect(await legal.sendLegalNotices(day(4))).toBe(3);
+      expect(await legal.sendLegalNotices(day(5))).toBe(0);
+      at(day(5));
+      expect(await pending()).toEqual([]);
+      at(day(21));
+      expect(await pending()).toEqual(["TERMS"]);
+
+      const proofs = await db().legalAcceptance.findMany({
+        where: { userId: early.id },
+        orderBy: { acceptedAt: "asc" },
+        include: { version: true },
       });
+      expect(proofs.map((p) => [p.version.version, p.source])).toEqual([
+        [1, "PROMPT"],
+        [2, "CHECKOUT"],
+      ]);
+      for (const p of proofs) expect(p.contentHash).toBe(p.version.contentHash);
     } finally {
       vi.useRealTimers();
     }
@@ -371,5 +397,32 @@ describe("the low stock email", () => {
     await makeProduct({ onHand: 2 });
     await sendLowStockDigest(day(2));
     expect(await sent()).toBe(2);
+  });
+});
+
+describe("serial numbers", () => {
+  it("are kept per unit, found by search, and refused when wrong or already sent", async () => {
+    await seedOrderPool(2);
+    const [a, b] = await db().order.findMany({
+      orderBy: { number: "asc" },
+      include: { items: { include: { components: true } } },
+    });
+    const partOf = (o: typeof a) => o!.items[0]!.components[0]!;
+    await saveSerials(a!.number, partOf(a).id, "sn-0001", actor, NOW);
+    expect((await listAdminOrders({ q: "SN-0001" })).rows.map((r) => r.number)).toEqual([
+      a!.number,
+    ]);
+    const refused = (text: string, number = b!.number, id = partOf(b).id) =>
+      saveSerials(number, id, text, actor, NOW).then(
+        () => "saved",
+        (e: { details?: { issue?: string }; code?: string }) => e.details?.issue ?? e.code,
+      );
+    expect(await refused("SN-0001")).toBe("serial_used");
+    expect(await refused("SN-2\nSN-3")).toBe("serial_too_many");
+    expect(await refused("SN-0002", a!.number)).toBe("NOT_FOUND"); // a part of another order
+    expect(await refused("SN-0002")).toBe("saved");
+    await saveSerials(a!.number, partOf(a).id, "", actor, NOW); // cleared: the unit went back
+    expect(await refused("SN-0001")).toBe("saved");
+    expect(await actions()).toEqual(Array(4).fill("order.serials_saved"));
   });
 });

@@ -125,6 +125,13 @@ async function main() {
   writeFileSync(out("src/app/icon.png"), await tile(iconOnDark, 192, 0.74, 0.2));
   writeFileSync(out("src/app/apple-icon.png"), await tile(iconOnDark, 180, 0.7, 0)); // iOS applies its own mask
 
+  // Icons of the installed app (src/app/manifest.ts). Android may crop a "maskable" one to a circle, so its logo is smaller.
+  writeFileSync(out("public/brand/app-icon-512.png"), await tile(iconOnDark, 512, 0.74, 0.2));
+  writeFileSync(
+    out("public/brand/app-icon-maskable-512.png"),
+    await tile(iconOnDark, 512, 0.56, 0),
+  );
+
   // Open Graph / Twitter image: icon-only on the brand surface, 1200x630.
   const ogIcon = await sharp(iconOnDark).resize({ height: 360, kernel: "lanczos3" }).toBuffer();
   writeFileSync(
@@ -135,7 +142,7 @@ async function main() {
       .toBuffer(),
   );
   console.log(
-    "favicon.ico, icon.png, apple-icon.png written to src/app/; og-default.png written to public/brand/",
+    "favicon.ico, icon.png, apple-icon.png written to src/app/; og-default.png and app icons written to public/brand/",
   );
 }
 

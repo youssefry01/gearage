@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { CONTACT_TOPICS } from "@/domain/store-content";
+import { useAccountStateStore } from "@/features/account/account-state-store";
 import { useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales";
 import {
@@ -286,8 +287,10 @@ export function AcceptTermsForm({ next }: { next: string }) {
         onClick={() =>
           start(async () => {
             const res = await acceptTermsAction({ accepted: true }).catch(() => undefined);
-            if (res?.data) router.replace(next);
-            else setFailed(true);
+            if (res?.data) {
+              void useAccountStateStore.getState().refresh();
+              router.replace(next);
+            } else setFailed(true);
           })
         }
       >

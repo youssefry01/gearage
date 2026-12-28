@@ -235,6 +235,7 @@ async function readOrders(userId: string, db: Db) {
           components: {
             orderBy: { sortOrder: "asc" },
             omit: { id: true, orderItemId: true, productId: true, costTotal: true },
+            include: { serials: { select: { serial: true } } },
           },
         },
       },

@@ -14,6 +14,7 @@ import {
   OrderSteps,
   RefundForm,
   ReturnActions,
+  SerialsForm,
 } from "@/features/admin/orders/order-forms";
 import { requireStaff } from "@/features/admin/require-staff";
 import { ORDER_TONE, PAYMENT_TONE, RETURN_TONE } from "@/features/admin/tones";
@@ -108,22 +109,33 @@ export default async function OrderPage({ params }: Props) {
                       {price(i.lineTotal)}
                     </span>
                   </div>
-                  {i.type === "BUNDLE" ? (
-                    <ul className="border-border text-small text-muted-foreground flex flex-col gap-1 border-s-2 ps-3">
-                      {i.components.map((c) => (
-                        <li key={c.id}>
-                          <bdi>{title(c)}</bdi> {t("qty", { count: c.quantity })} ·{" "}
-                          <bdi dir="ltr" translate="no">
-                            {c.sku}
-                          </bdi>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-small text-muted-foreground">
-                      <bdi translate="no">{t("sku", { sku: i.sku })}</bdi>
-                    </p>
-                  )}
+                  {i.components.map((c) => (
+                    <div
+                      key={c.id}
+                      className={
+                        i.type === "BUNDLE"
+                          ? "border-border text-small text-muted-foreground border-s-2 ps-3"
+                          : "text-small text-muted-foreground"
+                      }
+                    >
+                      <p>
+                        {i.type === "BUNDLE" ? (
+                          <>
+                            <bdi>{title(c)}</bdi> {t("qty", { count: c.quantity })} ·{" "}
+                          </>
+                        ) : null}
+                        <bdi translate="no">{t("sku", { sku: c.sku })}</bdi>
+                      </p>
+                      <SerialsForm
+                        key={c.serials.map((s) => s.serial).join()}
+                        orderNumber={o.number}
+                        componentId={c.id}
+                        units={c.quantity}
+                        serials={c.serials.map((s) => s.serial)}
+                        title={title(c)}
+                      />
+                    </div>
+                  ))}
                 </li>
               ))}
             </ul>

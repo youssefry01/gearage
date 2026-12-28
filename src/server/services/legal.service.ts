@@ -104,30 +104,27 @@ export async function recordAcceptance(
   }
 }
 
-/** The newest material version in force per accepted document. Changes rarely, asked often: remembered for a minute. */
-const material = ttlCache(async () => {
-  const now = new Date();
+/** The version in force of each accepted document. Changes rarely, asked often: remembered for a minute. */
+const accepted = ttlCache(async () => {
   const rows = await getDb().legalVersion.findMany({
     where: {
       type: { in: [...ACCEPTED_TYPES] },
       status: "PUBLISHED",
-      material: true,
-      effectiveAt: { lte: now },
-      version: { gt: 1 },
+      effectiveAt: { lte: new Date() },
     },
     orderBy: { version: "desc" },
     select: { type: true, version: true, effectiveAt: true },
   });
   return ACCEPTED_TYPES.flatMap((t) => rows.find((r) => r.type === t) ?? []);
 }, 60_000);
-export const clearLegalCache = () => material.clear();
+export const clearLegalCache = () => accepted.clear();
 
 /**
- * Documents this person still has to accept: a material version came into force that is newer than what they accepted.
- * Someone who joined after it took effect accepted it then. Most of the time this costs no query at all.
+ * Documents this person still has to accept. EVERY new version of the terms or the privacy policy needs a new agreement,
+ * whatever changed. Someone who joined after it took effect accepted it then.
  */
 export async function pendingAcceptance(userId: string): Promise<LegalType[]> {
-  const needed = await material.get();
+  const needed = await accepted.get();
   if (needed.length === 0) return [];
   const [user, rows] = await Promise.all([
     getDb().user.findUnique({ where: { id: userId }, select: { createdAt: true } }),
@@ -145,7 +142,10 @@ export async function pendingAcceptance(userId: string): Promise<LegalType[]> {
     )
     .map((n) => n.type);
 }
-/** For anything that changes an account. Browsing and shopping are never blocked; checkout has its own tick box. */
+/**
+ * For anything that changes an account. Browsing is never blocked, checkout has its own tick box (which records the same
+ * agreement), and orders, returns, the data export and deletion stay open to someone who does not agree.
+ */
 export async function assertTermsAccepted(userId: string): Promise<void> {
   if ((await pendingAcceptance(userId)).length > 0)
     throw new AppError("CONFLICT", "New terms", { details: { issue: "terms_update" } });

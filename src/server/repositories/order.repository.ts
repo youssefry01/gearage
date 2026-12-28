@@ -473,6 +473,7 @@ const detailSelect = {
           allocatedTotal: true,
           vatAmount: true,
           warrantyMonths: true,
+          serials: { orderBy: { id: "asc" as const }, select: { serial: true } },
         },
       },
     },

@@ -11,6 +11,8 @@ export type AccountStateStore = {
   status: "unknown" | "signed-out" | "signed-in";
   name: string;
   initial: string;
+  /** New terms wait for this person's agreement. */
+  terms: boolean;
   /** Ask the server. Calls that overlap are merged, and one that arrives while another is in flight runs after it. */
   refresh: () => Promise<void>;
 };
@@ -22,6 +24,7 @@ export const useAccountStateStore = create<AccountStateStore>()((set) => ({
   status: "unknown",
   name: "",
   initial: "",
+  terms: false,
   refresh: () => {
     if (running) {
       again = true;
@@ -38,8 +41,13 @@ export const useAccountStateStore = create<AccountStateStore>()((set) => ({
           const state = res.ok ? parseAccountState(await res.json()) : null;
           if (state === null) continue; // keep what is shown: a failed check says nothing about the session
           if (state.signedIn)
-            set({ status: "signed-in", name: state.name, initial: state.initial });
-          else set({ status: "signed-out", name: "", initial: "" });
+            set({
+              status: "signed-in",
+              name: state.name,
+              initial: state.initial,
+              terms: state.terms === true,
+            });
+          else set({ status: "signed-out", name: "", initial: "", terms: false });
         } catch {
           // offline or aborted: same as a failed check
         }

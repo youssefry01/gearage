@@ -6,7 +6,7 @@ import { accountRoutes } from "@/config/routes";
 import { accountMetadata } from "@/features/account/account-metadata";
 import { AccountShell } from "@/features/account/account-shell";
 import { NotificationsForm } from "@/features/account/notifications-form";
-import { requireSession } from "@/features/account/require-session";
+import { requireAcceptedTerms, requireSession } from "@/features/account/require-session";
 import { routing } from "@/i18n/routing";
 import { ALERT_RETENTION_DAYS } from "@/domain/wishlist";
 import { AlertsList } from "@/features/wishlist/alerts-list";
@@ -30,6 +30,7 @@ export default async function NotificationsPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const session = await requireSession(locale, accountRoutes.notifications);
+  await requireAcceptedTerms(locale, session, accountRoutes.notifications);
   const [settings, alerts] = await Promise.all([
     getNotificationSettings(session.user.id),
     listAlertsFor(session.user.id),

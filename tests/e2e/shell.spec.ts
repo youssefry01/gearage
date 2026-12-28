@@ -401,26 +401,18 @@ test("no console errors across the shell: menus, drawer, banner, locale switch",
 });
 
 test.describe("sitemap and robots", () => {
-  test("the sitemap lists real pages only, with hreflang alternates, and never a 'coming soon' placeholder", async ({
-    request,
-  }) => {
+  test("the sitemap lists public pages only, with hreflang alternates", async ({ request }) => {
     const res = await request.get("/sitemap.xml");
     expect(res.status()).toBe(200);
     const xml = await res.text();
     expect(xml).toContain("/en</loc>");
     expect(xml).toContain("/ar</loc>");
     expect(xml).toContain('hreflang="ar"');
-    for (const placeholder of [
-      "/cart",
-      "/wishlist",
-      "/account",
-      "/search",
-      "/contact",
-      "/status",
-      "/terms",
-    ]) {
-      expect(xml, placeholder).not.toContain(placeholder);
+    for (const personal of ["/cart", "/wishlist", "/account", "/search", "/status"]) {
+      expect(xml, personal).not.toContain(personal);
     }
+    for (const page of ["/terms", "/contact", "/pc-builder"])
+      expect(xml).toContain(`/en${page}</loc>`);
     // ADR 0016/0017: clean category and product paths only, in every locale; never a filtered/sorted URL.
     expect(xml).toContain("/en/c/components/cpus</loc>");
     expect(xml).toContain("/ar/c/components/cpus</loc>");
@@ -439,10 +431,10 @@ test.describe("sitemap and robots", () => {
     expect(text).toMatch(/Disallow:\s*\/api\//);
     expect(text).toMatch(/Sitemap:\s*\S+\/sitemap\.xml/);
   });
-  test("placeholder pages are noindex", async ({ page }) => {
-    for (const placeholder of ["/en/cart"]) {
-      await page.goto(placeholder);
-      await expect(page.locator('meta[name="robots"]'), placeholder).toHaveAttribute(
+  test("personal pages are noindex", async ({ page }) => {
+    for (const personal of ["/en/cart"]) {
+      await page.goto(personal);
+      await expect(page.locator('meta[name="robots"]'), personal).toHaveAttribute(
         "content",
         /noindex/,
       );

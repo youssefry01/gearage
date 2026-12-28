@@ -1,10 +1,12 @@
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
+import { Analytics } from "@/components/layout/analytics";
 import { CookieBanner } from "@/components/layout/cookie-banner";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { resolveTopBarLines } from "@/domain/store-settings";
 import { CartProviders } from "@/features/cart/cart-client";
+import { TermsNotice } from "@/features/content/terms-notice";
 import { CompareTray } from "@/features/compare/compare-tray";
 import { routing } from "@/i18n/routing";
 import { getCategoryTree } from "@/server/services/category.service";
@@ -34,10 +36,12 @@ export default async function StoreLayout({ children, params }: Props) {
         topBarLines={resolveTopBarLines(topBar, locale)}
         categoryTree={categoryTree}
       />
+      <TermsNotice />
       {children}
       <SiteFooter contact={contact} categoryTree={categoryTree} />
       <CompareTray />
       <CookieBanner />
+      <Analytics />
     </CartProviders>
   );
 }

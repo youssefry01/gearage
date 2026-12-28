@@ -181,10 +181,25 @@ model OrderItemComponent {
   sortOrder         Int
 
   returnItems ReturnItem[]
+  serials     OrderItemSerial[]
 
   @@index([orderItemId])
   @@index([productId])
   @@map("order_item_component")
+}
+
+/// The serial number of a unit that was sent, for warranty claims. Beside the part, because the part itself is a snapshot
+/// that never changes.
+model OrderItemSerial {
+  id          String             @id @default(uuid(7)) @db.Uuid
+  componentId String             @db.Uuid
+  component   OrderItemComponent @relation(fields: [componentId], references: [id], onDelete: Cascade)
+  serial      String
+  createdAt   DateTime
+
+  @@unique([componentId, serial])
+  @@index([serial])
+  @@map("order_item_serial")
 }
 
 /// The order's history, one row per status change (including the first). Append-only by convention; M9 adds the staff actor.

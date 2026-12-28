@@ -149,6 +149,16 @@ export const PAGES = [
   FILLED_CHECKOUT_PAGE,
   // The status page (M7b): a static shell whose board fills after a client fetch (waitForPageContent waits for it).
   STATUS_PAGE,
+  // Trust and content pages: one legal text (they share a template), and each page with its own layout.
+  "/terms",
+  "/about",
+  "/faq",
+  "/contact",
+  "/branches",
+  "/newsletter",
+  // The PC Builder: empty, and with two parts that do not fit together.
+  "/pc-builder",
+  "/pc-builder?cpu=amd-ryzen-5-5600&motherboard=msi-pro-b760m-a-wifi-ddr4-motherboard-lga1700&gpu=asus-dual-geforce-rtx-4060-oc-edition-8gb",
   // Email change (M5b-2a): the public cancel page opened from the notice, with a token-shaped fragment.
   "/email-change/cancel#token=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
   // The undo link after a completed change (ADR 0027): the public revert page.

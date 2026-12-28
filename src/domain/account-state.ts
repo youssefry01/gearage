@@ -1,8 +1,11 @@
 /**
  * What the header may learn about the visitor (M5b-2b, ADR 0028): whether a session exists and the first name for the
- * greeting. Nothing else (no email, no id) leaves the server through this shape.
+ * greeting, and whether new terms wait. Nothing else (no email, no id) leaves the server through this shape.
  */
-export type AccountState = { signedIn: false } | { signedIn: true; name: string; initial: string };
+export type AccountState =
+  | { signedIn: false }
+  /** `terms`: a new version of the terms or the privacy policy waits for this person's agreement. */
+  | { signedIn: true; name: string; initial: string; terms?: true };
 
 /** The first letter the person would recognise (a whole character, so an Arabic or emoji initial is not cut in half). */
 export function initialOf(name: string): string {
@@ -10,10 +13,15 @@ export function initialOf(name: string): string {
   return first ? first.toLocaleUpperCase() : "?";
 }
 
-export function accountStateFor(firstName: string | null): AccountState {
+export function accountStateFor(firstName: string | null, termsWaiting = false): AccountState {
   if (firstName === null) return { signedIn: false };
   const name = firstName.trim();
-  return { signedIn: true, name, initial: initialOf(name) };
+  return {
+    signedIn: true,
+    name,
+    initial: initialOf(name),
+    ...(termsWaiting ? { terms: true } : {}),
+  };
 }
 
 /** Narrows the parsed JSON of /api/account/state; anything unexpected is `null` (the header then stays neutral). */
@@ -21,10 +29,20 @@ export function parseAccountState(value: unknown): AccountState | null {
   if (typeof value !== "object" || value === null) return null;
   const body = value as { ok?: unknown; data?: unknown };
   if (body.ok !== true || typeof body.data !== "object" || body.data === null) return null;
-  const data = body.data as { signedIn?: unknown; name?: unknown; initial?: unknown };
+  const data = body.data as {
+    signedIn?: unknown;
+    name?: unknown;
+    initial?: unknown;
+    terms?: unknown;
+  };
   if (data.signedIn === false) return { signedIn: false };
   if (data.signedIn === true && typeof data.name === "string" && typeof data.initial === "string") {
-    return { signedIn: true, name: data.name, initial: data.initial };
+    return {
+      signedIn: true,
+      name: data.name,
+      initial: data.initial,
+      ...(data.terms === true ? { terms: true } : {}),
+    };
   }
   return null;
 }
