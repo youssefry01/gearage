@@ -15,7 +15,7 @@ A PC hardware store for the Egyptian market: storefront, checkout and back offic
 - **Payments that never trust the browser.** Only a signed webhook can mark an order as paid. Events are idempotent, amounts are matched, and late, duplicate or after-cancel payments each have a defined outcome.
 - **Arabic as a first-class language.** Right-to-left layout, normalized Arabic search with typo tolerance, bilingual emails and invoices.
 - **Accounts that leak nothing.** Argon2id with a versioned pepper, breached-password check, progressive lockout, and the same answer whether or not an address has an account.
-- **Checked on every push.** 1,131 unit tests, 723 database tests and 1,487 end-to-end tests, including accessibility and responsive matrices in both languages.
+- **Checked on every push.** 1,211 unit tests, 756 database tests and 1,702 end-to-end tests, including accessibility and responsive matrices in both languages.
 
 ## Features
 
@@ -146,9 +146,9 @@ All variables are validated at startup (`src/lib/env.ts`). Real values never go 
 | Variable                                                                                   | Required             | Purpose                                                                                                                                                                                                                 |
 | ------------------------------------------------------------------------------------------ | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `DATABASE_URL`                                                                             | yes                  | Runtime Postgres URL (pooled in production)                                                                                                                                                                             |
-| `DIRECT_URL`                                                                               | no                   | Direct URL for migrations (falls back to `DATABASE_URL`)                                                                                                                                                                |
+| `DIRECT_URL`                                                                               | no                   | Unpooled or session-pooled URL for migrations (falls back to `DATABASE_URL`)                                                                                                                                            |
 | `CRON_SECRET`                                                                              | yes                  | Bearer secret for `/api/cron/*`, min 32 chars                                                                                                                                                                           |
-| `APP_URL`                                                                                  | no                   | Public base URL for metadata and absolute links (default `http://localhost:3000`)                                                                                                                                       |
+| `APP_URL`                                                                                  | no                   | Public base URL for metadata and absolute links (default: the Vercel project's domain, else `http://localhost:3000`)                                                                                                    |
 | `LOG_LEVEL`                                                                                | no                   | `debug` / `info` / `warn` / `error`                                                                                                                                                                                     |
 | `ENABLE_STYLEGUIDE`                                                                        | no                   | `1` exposes `/{locale}/styleguide` outside `next dev` (e2e on a production build). Keep `0` in production                                                                                                               |
 | `TEST_DATABASE_URL`                                                                        | no                   | Database for `npm run test:db`. Must be local and end in `_test`. Default: `DATABASE_URL` with the database `gearage_test`                                                                                              |
@@ -194,6 +194,7 @@ All variables are validated at startup (`src/lib/env.ts`). Real values never go 
 | `npm run search:try -- "query"`                    | Run the real search pipeline against `DATABASE_URL` (read-only): tier, matches, top results                                                                                              |
 | `npm run auth:bench`                               | Argon2id timing on THIS machine (hash and verify medians, p95) and which native binary loaded. `-- --runs 30 --memory 65536 --time 3` to try other parameters                            |
 | `npm run email:test -- you@example.com`            | Send one real test email through the configured provider (`--locale ar` for Arabic) and print Brevo's message id or the exact failure; with `EMAIL_PROVIDER=log` it writes to `.emails/` |
+| `npm run hosting -- <command>`                     | Sets up the hosted store from `.env.hosting`: `init`, `check`, `setup`, `admin <email>` ([Deployment](#deployment))                                                                      |
 | `npm run ops -- <command>`                         | Staff work from a terminal: `staff grant <email> admin`, returns, refunds, order steps (see `scripts/ops.ts`; a non-local database needs `--production`)                                 |
 | `npm run db:seed:demo -- <host>`                   | Fill an EMPTY hosted database with the sample catalog                                                                                                                                    |
 | `npm run seed:docs` / `seed:docs:check`            | Regenerate / verify the generated block of docs/SEEDING.md (specs to verify)                                                                                                             |
@@ -232,13 +233,15 @@ Please report vulnerabilities privately to the repository owner, not in a public
 
 The target is Vercel for the app and Supabase for PostgreSQL and pictures. Both have a free plan that is enough for a demo.
 
-1. **Supabase.** Create a project and a **public** Storage bucket named `images`. Note the pooled address (port 6543, add `?pgbouncer=true`) for `DATABASE_URL` and the direct one (port 5432) for `DIRECT_URL`.
-2. **Tables.** With both addresses set in your terminal: `npx prisma migrate deploy`.
-3. **Sample catalog** (demo only). With `DATABASE_URL` set to the direct address and the `SUPABASE_*` and `STORAGE_PUBLIC_BASE_URL` values set: `npm run db:seed:demo -- <database host>`. It refuses a database that is not empty.
-4. **Vercel.** Import the repository and set the variables marked "yes" or "prod" [above](#environment-variables), with new secrets rather than your local ones. The app refuses to start with an incomplete or unsafe setup and says why.
+1. **Accounts.** A Supabase project (region Frankfurt, next to the `fra1` functions in `vercel.json`; a database password of letters and digits) and a Brevo account with a verified sender. In Brevo, switch off the blocking of unknown IP addresses for API keys: Vercel's addresses change.
+2. **Settings.** `npm run hosting -- init` writes `.env.hosting` with new secrets. Fill in the five values at its top, then run `npm run hosting -- check`: it completes the file and tries the database, the storage and the sender. Back the file up in a password manager.
+3. **Database and pictures.** `npm run hosting -- setup` creates the tables and the public `images` bucket, and loads the sample catalog into an empty database. Do this before the first deployment: the build reads the catalog.
+4. **Vercel.** Import the repository and `.env.hosting`, for the Production environment. An incomplete or unsafe setup stops the build and says why, so the previous release stays online. Its address comes from Vercel; set `APP_URL` only to force another one. Only `main` is deployed, so no other branch can reach the live database.
 5. **Schedule.** Add the repository secrets `APP_URL` and `CRON_SECRET` and uncomment the schedule in [cron-tick.yml](.github/workflows/cron-tick.yml). Email retries, unpaid orders, stock alerts and clean-up depend on it.
-6. **First administrator.** Register on the site, then run `npm run ops -- staff grant <email> admin --production` with the production `DATABASE_URL`.
+6. **First administrator.** Register on the site, then run `npm run hosting -- admin <email>`.
 7. **Check.** `/api/health/ready` answers, `/en/status` is green, a test order arrives in the back office, and its email arrives in a real inbox.
+
+Later releases: run `npm run hosting -- setup` when there is a new migration, then push. Connections to Supabase are always encrypted and checked against its own certificate authority (`src/server/db/connection.ts`), and its public data API has no access to the tables.
 
 A server of your own works too: Node 22, PostgreSQL, `npm run build`, `npm run start` behind one HTTPS proxy, with `TRUST_PROXY_HEADERS=1`. `STORAGE_PROVIDER=local` is then fine.
 
@@ -250,7 +253,7 @@ The planned scope is built; [HANDOFF.md](HANDOFF.md#2-milestones) lists the mile
 
 - [ ] Real product photos in place of the remaining drawn placeholders
 - [ ] First real payment in Paymob's test environment
-- [ ] Public deployment
+- [ ] Public deployment (prepared: see [Deployment](#deployment))
 
 Ideas for later: installments, abandoned cart reminders, questions on product pages, gift cards.
 

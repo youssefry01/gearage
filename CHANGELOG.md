@@ -12,6 +12,7 @@ What each milestone added, newest first. The milestones are listed in [HANDOFF.m
 - **Shopping flow** (ADR 0050): add to the cart from any product card, a small panel that confirms it, and a buy bar on phones.
 - **Real photos for nine products,** openly licensed. The product page names the photographer, the source and the licence, and the product editor has fields for them.
 - **Quieter header:** one link to the other language and one icon for the theme.
+- **Guided hosting:** `npm run hosting` prepares the settings, checks the accounts, creates the tables and the picture bucket, and names the first administrator. Connections to Supabase are encrypted and verified, and its public data API is shut out of the tables.
 - Dependency updates are proposed monthly.
 
 ## M12 — Trust pages (2026-12-28)

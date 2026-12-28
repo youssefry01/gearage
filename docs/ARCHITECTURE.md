@@ -30,7 +30,7 @@ flowchart LR
 
 ## Env strategy
 
-Local: `.env` from `.env.example`. Vercel: Project Settings > Environment Variables (Production / Preview separately). Secrets never use the `NEXT_PUBLIC_` prefix. Supabase: `DATABASE_URL` = pooler (port 6543, `?pgbouncer=true`), `DIRECT_URL` = direct (port 5432).
+Local: `.env` from `.env.example`. Vercel: Project Settings > Environment Variables, Production only (imported from `.env.hosting`). Secrets never use the `NEXT_PUBLIC_` prefix. Supabase: `DATABASE_URL` = pooler (port 6543, `?pgbouncer=true`), `DIRECT_URL` = session pooler (port 5432); encryption and certificate checks are decided in `src/server/db/connection.ts`.
 
 ## Design system and languages
 

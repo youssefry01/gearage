@@ -7,7 +7,7 @@ import { runSeed } from "./run";
  *
  *   npm run db:seed:demo -- <database host>
  *
- * with DATABASE_URL (the direct connection), SUPABASE_URL, SUPABASE_SERVICE_KEY and STORAGE_PUBLIC_BASE_URL set for that
+ * with DATABASE_URL (the session address, port 5432), SUPABASE_URL, SUPABASE_SERVICE_KEY and STORAGE_PUBLIC_BASE_URL set for that
  * project. It refuses a host other than the one typed, and any database that already has users, products or orders.
  */
 async function main(): Promise<void> {
