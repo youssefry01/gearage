@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formatPrice } from "@/domain/money";
 import { isFullyRefunded } from "@/domain/refund";
 import { canTransition, restockEntries } from "@/domain/order";
 import { restocksByDefault, type ReturnStatus } from "@/domain/returns";
@@ -214,7 +215,7 @@ export async function recordRefund(
     }
     const balance = balanceOf(ledger);
     if (input.amount > balance.owed)
-      throw new StaffError(`Only ${balance.owed} piastres are owed on this order.`);
+      throw new StaffError(`Only ${formatPrice(balance.owed, "en")} is owed on this order.`);
 
     let returnId: string | null = null;
     if (input.returnNumber !== null) {

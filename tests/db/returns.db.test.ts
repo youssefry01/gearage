@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { formatPrice } from "@/domain/money";
 import type { GatewayEvent } from "@/domain/payment";
 import { db, expectDbError, makeBundle, makeProduct, onHandOf, resetData } from "./helpers";
 
@@ -206,8 +207,9 @@ describe("cancelling a paid order", () => {
       method: "CARD_REVERSAL" as const,
       reference: "TRX-1",
     };
+    // The staff message names the amount as staff type it, in pounds.
     await expect(staff.recordRefund({ ...refund, amount: after.total + 1 }, at)).rejects.toThrow(
-      /owed/,
+      `Only ${formatPrice(after.total, "en")} is owed on this order.`,
     );
     expect(await staff.recordRefund(refund, at)).toMatchObject({ owed: 0, status: "recorded" });
     expect(await staff.recordRefund(refund, at)).toMatchObject({ status: "already_recorded" });

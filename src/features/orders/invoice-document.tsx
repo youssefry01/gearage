@@ -265,7 +265,7 @@ export async function InvoiceDocument({
               {money(order.total)}
             </Fact>
             <Fact label={both("vatGoods")}>{money(order.vatTotal)}</Fact>
-            <Fact label={both("payment")}>
+            <Fact label={both("payment")} long>
               {both(order.paymentMethod === "CARD" ? "card" : "cod")}
             </Fact>
           </>
@@ -326,15 +326,18 @@ function Fact({
   label,
   children,
   strong,
+  long,
 }: {
   label: ReactNode;
   children: ReactNode;
   strong?: boolean;
+  /** The value is words, not an amount: it may wrap, or it would crush its label on a phone. */
+  long?: boolean;
 }) {
   return (
     <div className={`flex items-baseline justify-between gap-3 ${strong ? "font-bold" : ""}`}>
       <dt className={`min-w-0 ${strong ? "" : "text-muted-foreground"}`}>{label}</dt>
-      <dd className="shrink-0 text-end">{children}</dd>
+      <dd className={`text-end ${long ? "min-w-0" : "shrink-0"}`}>{children}</dd>
     </div>
   );
 }

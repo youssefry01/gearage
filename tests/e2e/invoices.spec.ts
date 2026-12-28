@@ -119,14 +119,22 @@ test.describe("invoices", () => {
     const { orderId } = await delivered(page, baseURL!, BUNDLE);
     for (const locale of ["en", "ar"] as const) {
       for (const theme of ["light", "dark"] as const) {
-        await page.emulateMedia({ colorScheme: theme });
+        // The store's own setting decides the theme (dark by default), not the system's.
+        await page.evaluate((t) => localStorage.setItem("theme", t), theme);
         await page.goto(`/${locale}/account/orders/${orderId}/invoice`);
         await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         await expect(page.getByTestId("document")).toBeVisible();
         expect(await axe(page)).toEqual([]);
         for (const width of [320, 390, 768, 1024, 1440, 2560]) {
           await page.setViewportSize({ width, height: 800 });
           expect(await overflow(page)).toBeLessThanOrEqual(0);
+          // A long value (the payment method) must not crush its label into a column of single letters.
+          const labels = await page
+            .getByTestId("document-totals")
+            .locator("dt")
+            .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
+          expect(Math.min(...labels)).toBeGreaterThan(80);
           const box = await page.getByTestId("document-print").boundingBox();
           expect(Math.round(box!.height)).toBeGreaterThanOrEqual(44);
         }
