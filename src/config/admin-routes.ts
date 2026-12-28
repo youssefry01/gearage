@@ -1,0 +1,108 @@
+import type { Capability } from "@/domain/staff";
+
+/** The admin area's pages (ADR 0046). `capability` decides who sees the link; each page checks it again for itself. */
+export const adminRoutes = {
+  home: "/admin",
+  twoStep: "/admin/two-step",
+  orders: "/admin/orders",
+  order: (number: number) => `/admin/orders/${number}`,
+  orderPrint: (number: number) => `/admin/orders/${number}/print`,
+  returns: "/admin/returns",
+  inventory: "/admin/inventory",
+  inventoryItem: (id: string) => `/admin/inventory/${id}`,
+  products: "/admin/products",
+  productNew: "/admin/products/new",
+  product: (id: string) => `/admin/products/${id}`,
+  productImport: "/admin/products/import",
+  categories: "/admin/categories",
+  brands: "/admin/brands",
+  tags: "/admin/tags",
+  promos: "/admin/promo-codes",
+  shipping: "/admin/shipping",
+  customers: "/admin/customers",
+  customer: (id: string) => `/admin/customers/${id}`,
+  reviews: "/admin/reviews",
+  messages: "/admin/messages",
+  message: (number: number) => `/admin/messages/${number}`,
+  branches: "/admin/branches",
+  faq: "/admin/faq",
+  subscribers: "/admin/newsletter",
+  legal: "/admin/legal",
+  legalDocument: (type: string) => `/admin/legal/${type.toLowerCase()}`,
+  settings: "/admin/settings",
+  staff: "/admin/staff",
+  audit: "/admin/audit",
+} as const;
+
+export type AdminNavKey =
+  | "home"
+  | "orders"
+  | "returns"
+  | "inventory"
+  | "products"
+  | "categories"
+  | "brands"
+  | "tags"
+  | "promos"
+  | "shipping"
+  | "customers"
+  | "reviews"
+  | "messages"
+  | "branches"
+  | "faq"
+  | "subscribers"
+  | "legal"
+  | "settings"
+  | "staff"
+  | "audit";
+
+export const ADMIN_NAV: readonly {
+  group: "sell" | "catalog" | "people" | "content" | "store";
+  items: readonly { key: AdminNavKey; capability: Capability }[];
+}[] = [
+  {
+    group: "sell",
+    items: [
+      { key: "home", capability: "orders" },
+      { key: "orders", capability: "orders" },
+      { key: "returns", capability: "returns" },
+      { key: "inventory", capability: "inventory" },
+    ],
+  },
+  {
+    group: "catalog",
+    items: [
+      { key: "products", capability: "catalog" },
+      { key: "categories", capability: "catalog" },
+      { key: "brands", capability: "catalog" },
+      { key: "tags", capability: "catalog" },
+    ],
+  },
+  {
+    group: "people",
+    items: [
+      { key: "customers", capability: "customers" },
+      { key: "reviews", capability: "reviews" },
+      { key: "messages", capability: "messages" },
+      { key: "subscribers", capability: "settings" },
+    ],
+  },
+  {
+    group: "content",
+    items: [
+      { key: "faq", capability: "content" },
+      { key: "branches", capability: "content" },
+      { key: "legal", capability: "legal" },
+    ],
+  },
+  {
+    group: "store",
+    items: [
+      { key: "promos", capability: "promos" },
+      { key: "shipping", capability: "shipping" },
+      { key: "settings", capability: "settings" },
+      { key: "staff", capability: "staff" },
+      { key: "audit", capability: "audit" },
+    ],
+  },
+];

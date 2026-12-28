@@ -1,5 +1,6 @@
 /**
- * Staff tasks until the admin screens exist (M8b-2, ADR 0044; replaced in M9). Run on a trusted machine only: whoever
+ * Staff tasks from a terminal (ADR 0044, 0046): the first admin, and a way to work when the site is down. The admin area
+ * does the same things with an audit trail. Run on a trusted machine only: whoever
  * can read DATABASE_URL can already do all of this.
  *
  *   npm run ops -- returns [all]
@@ -9,6 +10,9 @@
  *   npm run ops -- owed
  *   npm run ops -- refund 100004 --amount 1234.50 --method bank_transfer --ref TRX-991 [--return 3]
  *   npm run ops -- order 100004 delivered          (confirmed | packed | shipped | delivered)
+ *   npm run ops -- order 100004 shipped --carrier Bosta --tracking 123456
+ *   npm run ops -- staff grant you@example.com admin     (admin | staff | none; the account must exist and be verified)
+ *   npm run ops -- staff list
  *   npm run ops -- seller show
  *   npm run ops -- seller set seller.json          (who invoices are from; see docs/adr/0045)
  *
@@ -22,10 +26,13 @@ import { RETURN_STATUSES } from "@/domain/returns";
 import { dispatchEmail } from "@/server/services/email.service";
 import * as staff from "@/server/services/return-staff.service";
 import { readSeller, saveSeller } from "@/server/services/seller.service";
+import { listStaff, setStaffRole } from "@/server/services/staff.service";
 import { parseArgs, parseEgp, parseNumber } from "./lib/ops-args";
 
 loadEnv({ quiet: true });
 
+/** Who the audit log names for a change made from the command line. No account has this id. */
+const CLI_ACTOR = { id: "00000000-0000-4000-8000-000000000000", label: "Command line" };
 const money = (n: number) => formatPrice(n, "en");
 
 async function run(): Promise<string[]> {
@@ -85,8 +92,27 @@ async function run(): Promise<string[]> {
   }
   if (command === "order") {
     const n = parseNumber(a, "order");
-    await staff.advanceOrder(n, (b ?? "").toUpperCase() as staff.OrderStep);
+    const done = await staff.advanceOrder(
+      n,
+      (b ?? "").toUpperCase() as staff.OrderStep,
+      {},
+      { carrier: text("carrier"), number: text("tracking") },
+    );
     console.log(`Order ${n} is now ${(b ?? "").toUpperCase()}.`);
+    return done.emailIds;
+  }
+  if (command === "staff" && a === "grant") {
+    const role = ({ admin: "ADMIN", staff: "STAFF", none: "CUSTOMER" } as const)[words[3] ?? ""];
+    if (!b || !role) throw new Error("Use: staff grant <email> admin|staff|none");
+    const done = await setStaffRole({ email: b }, role, CLI_ACTOR);
+    console.log(
+      done.changed ? `${b} is now ${role}. They must sign in again.` : "Nothing to change.",
+    );
+    return [];
+  }
+  if (command === "staff" && a === "list") {
+    for (const p of await listStaff())
+      console.log(`${p.role.padEnd(6)} ${p.email}${p.enrolled ? "" : "  (no authenticator yet)"}`);
     return [];
   }
   if (command === "seller" && a === "show") {

@@ -6,7 +6,9 @@ import { logger } from "@/lib/logger";
 import { clientSubject } from "@/server/security/rate-limit/http";
 import { getLimiter } from "@/server/security/rate-limit/limiter";
 import { headers } from "next/headers";
+import type { Capability } from "@/domain/staff";
 import { getSession } from "@/server/auth/session";
+import { requireCapability } from "@/server/services/staff.service";
 
 /** What an action returns to the client when it fails on purpose. The UI maps `code` to translated text. */
 /**
@@ -73,3 +75,14 @@ export const authedAction = publicAction.use(async ({ next }) => {
   if (!session) throw new AppError("UNAUTHENTICATED", "Please sign in.");
   return next({ ctx: { session } });
 });
+
+/**
+ * For the admin area (ADR 0046): the caller must be staff whose role has `capability` and whose session passed the second
+ * step. The check runs before the input is read. `ctx.staff.actor` is who the audit log will name.
+ */
+export const staffAction = (capability: Capability) =>
+  publicAction.metadata({ policy: policies.staffAction.name }).use(async ({ next }) => {
+    const session = await getSession();
+    const staff = await requireCapability(session, capability);
+    return next({ ctx: { staff } });
+  });

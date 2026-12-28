@@ -1,0 +1,174 @@
+// Store content that staff edit (ADR 0047): contact messages, branches, questions and answers, the newsletter list and the
+// versioned legal documents.
+
+enum ContactTopic {
+  ORDER
+  PRODUCT
+  RETURN
+  PAYMENT
+  BUSINESS
+  OTHER
+}
+
+enum ContactStatus {
+  NEW
+  OPEN
+  CLOSED
+}
+
+model ContactMessage {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  number      Int           @unique @default(autoincrement())
+  name        String
+  email       String
+  phone       String?
+  topic       ContactTopic
+  /// What the sender typed; not proof that the order is theirs.
+  orderNumber Int?
+  body        String
+  locale      String
+  status      ContactStatus @default(NEW)
+  /// Staff's own note.
+  staffNote   String?
+  createdAt   DateTime
+  updatedAt   DateTime
+
+  @@index([status, createdAt])
+  @@map("contact_message")
+}
+
+model Branch {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  slug        String   @unique
+  nameEn      String
+  nameAr      String
+  addressEn   String
+  addressAr   String
+  /// Code from `src/domain/egypt-governorates.ts`.
+  governorate String
+  phone       String?
+  latitude    Float
+  longitude   Float
+  /// Seven entries, Saturday first: `{ "open": "10:00", "close": "22:00" }` or null when closed.
+  hours       Json
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime
+  updatedAt   DateTime
+
+  @@map("branch")
+}
+
+enum FaqTopic {
+  ORDERS
+  DELIVERY
+  PAYMENT
+  RETURNS
+  PRODUCTS
+  ACCOUNT
+}
+
+model FaqEntry {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  /// Stable key of a seeded entry; null for one written by staff.
+  seedKey    String?  @unique
+  topic      FaqTopic
+  questionEn String
+  questionAr String
+  answerEn   String
+  answerAr   String
+  isActive   Boolean  @default(true)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime
+  updatedAt  DateTime
+
+  @@index([topic, sortOrder])
+  @@map("faq_entry")
+}
+
+enum SubscriberStatus {
+  PENDING
+  CONFIRMED
+  UNSUBSCRIBED
+}
+
+/// The newsletter list (double opt-in). The token in the emailed links is stored only as an HMAC.
+model NewsletterSubscriber {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  email          String           @unique
+  locale         String
+  status         SubscriberStatus @default(PENDING)
+  tokenHash      String           @unique
+  createdAt      DateTime
+  confirmedAt    DateTime?
+  unsubscribedAt DateTime?
+
+  @@index([status, createdAt])
+  @@map("newsletter_subscriber")
+}
+
+enum LegalDocumentType {
+  TERMS
+  PRIVACY
+  COOKIES
+  RETURNS
+  SHIPPING
+  WARRANTY
+}
+
+enum LegalVersionStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// One version of a legal text. A published version can never change or disappear (trigger). The version in force is the
+/// newest published one whose `effectiveAt` has passed. At most one draft per document (partial unique index).
+model LegalVersion {
+  id          String             @id @default(uuid(7)) @db.Uuid
+  type        LegalDocumentType
+  /// 1, 2, 3... within the document; given when it is published.
+  version     Int?
+  status      LegalVersionStatus @default(DRAFT)
+  bodyEn      String
+  bodyAr      String
+  summaryEn   String             @default("")
+  summaryAr   String             @default("")
+  /// A material change asks signed-in people to accept again; a minor one does not.
+  material    Boolean            @default(false)
+  effectiveAt DateTime?
+  publishedAt DateTime?
+  publishedBy String?
+  /// SHA-256 of both texts, set at publishing.
+  contentHash String?
+  /// When the advance notice emails were queued (material versions only).
+  noticeAt    DateTime?
+  createdAt   DateTime
+  updatedAt   DateTime
+  acceptances LegalAcceptance[]
+
+  @@unique([type, version])
+  @@index([type, status, effectiveAt])
+  @@map("legal_version")
+}
+
+enum AcceptanceSource {
+  REGISTER
+  CHECKOUT
+  PROMPT
+}
+
+/// Proof that a person accepted a version, with the hash of the text that was shown.
+model LegalAcceptance {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  userId      String           @db.Uuid
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versionId   String           @db.Uuid
+  version     LegalVersion     @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  contentHash String
+  source      AcceptanceSource
+  acceptedAt  DateTime
+
+  @@unique([userId, versionId])
+  @@index([versionId])
+  @@map("legal_acceptance")
+}

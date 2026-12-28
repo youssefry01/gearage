@@ -1,0 +1,93 @@
+// Staff access (ADR 0046). A person is staff because `user.role` says so; what a role may do is code (`domain/staff.ts`).
+// Every staff session also passes a second step (an authenticator code), recorded on the session itself.
+
+enum UserRole {
+  CUSTOMER
+  STAFF
+  ADMIN
+}
+
+/// The authenticator app of one staff member. The secret is encrypted (AES-256-GCM, key derived from AUTH_SECRET).
+model StaffTotp {
+  userId       String    @id @db.Uuid
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  secret       String
+  /// Set when the first code was entered correctly; until then the second step is not active.
+  confirmedAt  DateTime?
+  /// The last 30-second step accepted, so one code works once.
+  lastUsedStep Int?
+  createdAt    DateTime
+
+  @@map("staff_totp")
+}
+
+/// One-time codes for a lost phone, stored only as HMACs.
+model StaffRecoveryCode {
+  id       String    @id @default(uuid(7)) @db.Uuid
+  userId   String    @db.Uuid
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash String    @unique
+  usedAt   DateTime?
+
+  @@index([userId])
+  @@map("staff_recovery_code")
+}
+
+/// What staff changed. Append-only (a trigger refuses UPDATE and DELETE). The actor's name and email are copied, so the
+/// record still says who it was after the account is gone. `details` holds before/after facts, never a secret.
+model AuditLog {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  actorId    String?  @db.Uuid
+  actorLabel String
+  /// `<entity>.<verb>`, for example `order.shipped` or `product.updated`.
+  action     String
+  entityType String
+  entityId   String
+  /// What the entity is called on screen (an order number, a product title).
+  label      String
+  details    Json?
+  createdAt  DateTime
+
+  @@index([createdAt])
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
+  @@map("audit_log")
+}
+
+/// A note staff leave on an order for each other. Never shown to the shopper.
+model OrderNote {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  orderId     String   @db.Uuid
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  authorId    String?  @db.Uuid
+  authorLabel String
+  body        String
+  createdAt   DateTime
+
+  @@index([orderId, createdAt])
+  @@map("order_note")
+}
+
+/// Every price a product has had (written by a trigger), so a "was" price can be justified later.
+model ProductPriceHistory {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  productId      String   @db.Uuid
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  price          Int?
+  compareAtPrice Int?
+  changedAt      DateTime
+
+  @@index([productId, changedAt])
+  @@map("product_price_history")
+}
+
+/// An address a product used to have. The product page answers it with a permanent redirect to the current one.
+model ProductSlugRedirect {
+  slug      String   @id
+  productId String   @db.Uuid
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime
+
+  @@index([productId])
+  @@map("product_slug_redirect")
+}

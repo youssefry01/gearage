@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-1812 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+2140 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -581,6 +581,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Email.orderCancelled.unavailable | Order {number} was cancelled because an item sold out before your payment arrived. | أُلغي الطلب {number} لنفاد أحد المنتجات قبل وصول دفعتك. |
 | messages: Email.orderCancelled.latePayment | Your payment for order {number} arrived after the order had closed. | وصلت دفعتك للطلب {number} بعد إغلاقه. |
 | messages: Email.orderCancelled.refundNote | We will send your money back within {days} days and email you when it’s on its way. | سنرد أموالك خلال {days} أيام ونراسلك عند إرسالها. |
+| messages: Email.orderCancelled.byStore | We had to cancel order {number}. We're sorry for the trouble. | اضطررنا إلى إلغاء الطلب {number}. نعتذر عن الإزعاج. |
 | messages: Email.orderPlaced.subject | Your {brand} order {number} is placed | تم استلام طلبك رقم {number} من {brand} |
 | messages: Email.orderPlaced.heading | Your order is placed | تم استلام طلبك |
 | messages: Email.orderPlaced.intro | Thank you for ordering from {brand}. Your order number is {number}. | شكرًا لطلبك من {brand}. رقم طلبك {number}. |
@@ -642,6 +643,45 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Email.refundSent.timing | Your bank or wallet may take a few more days to show it. | قد يستغرق ظهوره في بنكك أو محفظتك عدة أيام. |
 | messages: Email.refundSent.button | View your order | عرض طلبك |
 | messages: Email.refundSent.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط في متصفحك: |
+| messages: Email.orderShipped.subject | Your {brand} order {number} is on its way | طلبك {number} من {brand} في الطريق إليك |
+| messages: Email.orderShipped.heading | Your order is on its way | طلبك في الطريق إليك |
+| messages: Email.orderShipped.body | Order {number} has left our store. | خرج الطلب {number} من متجرنا. |
+| messages: Email.orderShipped.eta | It should reach you in {min} to {max} working days. | من المتوقع أن يصلك خلال {min} إلى {max} أيام عمل. |
+| messages: Email.orderShipped.etaSame | It should reach you within {max} working days. | من المتوقع أن يصلك خلال {max} أيام عمل. |
+| messages: Email.orderShipped.carrier | Courier | شركة الشحن |
+| messages: Email.orderShipped.tracking | Tracking number | رقم التتبع |
+| messages: Email.orderShipped.button | Follow your order | تابع طلبك |
+| messages: Email.orderShipped.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك: |
+| messages: Email.contactReceived.subject | We got your message ({number}) | وصلتنا رسالتك ({number}) |
+| messages: Email.contactReceived.heading | Thanks for writing to us | شكرًا لتواصلك معنا |
+| messages: Email.contactReceived.body | Hello {name}, your message is number {number}. We usually answer within one working day. | مرحبًا {name}، رقم رسالتك هو {number}. نرد عادةً خلال يوم عمل واحد. |
+| messages: Email.contactReceived.reply | We'll reply to this email address. | سنرد على عنوان البريد هذا. |
+| messages: Email.contactNotify.subject | New message {number}: {topic} | رسالة جديدة {number}: {topic} |
+| messages: Email.contactNotify.heading | A customer wrote to us | رسالة من أحد العملاء |
+| messages: Email.contactNotify.from | From | من |
+| messages: Email.contactNotify.email | Email | البريد الإلكتروني |
+| messages: Email.contactNotify.button | Open the message | افتح الرسالة |
+| messages: Email.newsletterConfirm.subject | Confirm your {brand} newsletter | أكّد اشتراكك في نشرة {brand} |
+| messages: Email.newsletterConfirm.heading | One more step | خطوة أخيرة |
+| messages: Email.newsletterConfirm.body | Press the button to start getting news and offers from {brand}. Every email has a link to stop. | اضغط الزر لتبدأ في استلام الأخبار والعروض من {brand}. في كل رسالة رابط لإيقافها. |
+| messages: Email.newsletterConfirm.button | Confirm my subscription | تأكيد الاشتراك |
+| messages: Email.newsletterConfirm.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك: |
+| messages: Email.newsletterConfirm.ignore | Didn't ask for this? Ignore this email and you won't hear from us. | لم تطلب ذلك؟ تجاهل هذه الرسالة ولن نراسلك. |
+| messages: Email.legalNotice.subject | We're updating our {document} | سنحدّث {document} |
+| messages: Email.legalNotice.heading | An update you should know about | تحديث يهمك |
+| messages: Email.legalNotice.body | Our {document} will change on {date}. | سيتغير نص {document} في {date}. |
+| messages: Email.legalNotice.next | We'll ask you to accept the new version the next time you order or change your account after that date. | سنطلب منك الموافقة على النسخة الجديدة عند أول طلب أو تعديل في حسابك بعد هذا التاريخ. |
+| messages: Email.legalNotice.button | Read the new version | اقرأ النسخة الجديدة |
+| messages: Email.legalNotice.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك: |
+| messages: Email.legalNotice.documents.TERMS | Terms and Conditions | الشروط والأحكام |
+| messages: Email.legalNotice.documents.PRIVACY | Privacy Policy | سياسة الخصوصية |
+| messages: Email.legalNotice.documents.COOKIES | Cookie Policy | سياسة ملفات الارتباط |
+| messages: Email.legalNotice.documents.RETURNS | Return and Refund Policy | سياسة الإرجاع والاسترداد |
+| messages: Email.legalNotice.documents.SHIPPING | Shipping and Delivery Policy | سياسة الشحن والتوصيل |
+| messages: Email.legalNotice.documents.WARRANTY | Warranty Policy | سياسة الضمان |
+| messages: Email.lowStock.subject | {count} products are running low | {count} منتجات أوشكت على النفاد |
+| messages: Email.lowStock.heading | Running low | أوشكت على النفاد |
+| messages: Email.lowStock.button | Open the stock list | افتح قائمة المخزون |
 | messages: Auth.login.title | Sign in | تسجيل الدخول |
 | messages: Auth.login.metaDescription | Sign in to your {brand} account. | سجّل الدخول إلى حسابك في {brand}. |
 | messages: Auth.login.intro | Welcome back. Sign in to see your orders and saved items. | مرحبًا بعودتك. سجّل الدخول لمتابعة طلباتك وعناصرك المحفوظة. |
@@ -1373,6 +1413,294 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Invoice.lessCredits | Invoice total less credit notes | إجمالي الفاتورة بعد خصم الإشعارات الدائنة |
 | messages: Invoice.refundSent | Refund sent | تم إرسال المبلغ المسترد |
 | messages: Invoice.reference | Reference | المرجع |
+| messages: Admin.nav.title | Admin | الإدارة |
+| messages: Admin.nav.label | Admin sections | أقسام الإدارة |
+| messages: Admin.nav.open | Open the menu | افتح القائمة |
+| messages: Admin.nav.close | Close the menu | أغلق القائمة |
+| messages: Admin.nav.viewStore | View store | عرض المتجر |
+| messages: Admin.nav.waiting | waiting: | في الانتظار: |
+| messages: Admin.nav.groups.sell | Sales | المبيعات |
+| messages: Admin.nav.groups.catalog | Catalog | الكتالوج |
+| messages: Admin.nav.groups.people | People | العملاء |
+| messages: Admin.nav.groups.content | Content | المحتوى |
+| messages: Admin.nav.groups.store | Store | المتجر |
+| messages: Admin.nav.roles.STAFF | Staff | موظف |
+| messages: Admin.nav.roles.ADMIN | Administrator | مدير |
+| messages: Admin.nav.home | Overview | نظرة عامة |
+| messages: Admin.nav.orders | Orders | الطلبات |
+| messages: Admin.nav.returns | Returns | المرتجعات |
+| messages: Admin.nav.inventory | Stock | المخزون |
+| messages: Admin.nav.products | Products | المنتجات |
+| messages: Admin.nav.categories | Categories | الفئات |
+| messages: Admin.nav.brands | Brands | العلامات التجارية |
+| messages: Admin.nav.tags | Tags | الوسوم |
+| messages: Admin.nav.promos | Promo codes | أكواد الخصم |
+| messages: Admin.nav.shipping | Shipping | الشحن |
+| messages: Admin.nav.customers | Customers | العملاء |
+| messages: Admin.nav.reviews | Reviews | التقييمات |
+| messages: Admin.nav.messages | Messages | الرسائل |
+| messages: Admin.nav.branches | Branches | الفروع |
+| messages: Admin.nav.faq | Questions | الأسئلة الشائعة |
+| messages: Admin.nav.subscribers | Newsletter | النشرة البريدية |
+| messages: Admin.nav.legal | Legal texts | النصوص القانونية |
+| messages: Admin.nav.settings | Settings | الإعدادات |
+| messages: Admin.nav.staff | Staff | فريق العمل |
+| messages: Admin.nav.audit | Activity log | سجل النشاط |
+| messages: Admin.common.keep | Keep it | تراجع |
+| messages: Admin.common.save | Save | حفظ |
+| messages: Admin.common.saving | Saving… | جارٍ الحفظ… |
+| messages: Admin.common.saved | Saved. | تم الحفظ. |
+| messages: Admin.common.search | Search | بحث |
+| messages: Admin.common.filter | Apply | تطبيق |
+| messages: Admin.common.clear | Clear | مسح |
+| messages: Admin.common.all | All | الكل |
+| messages: Admin.common.edit | Edit | تعديل |
+| messages: Admin.common.delete | Delete | حذف |
+| messages: Admin.common.add | Add | إضافة |
+| messages: Admin.common.cancel | Cancel | إلغاء |
+| messages: Admin.common.back | Back | رجوع |
+| messages: Admin.common.none | None | لا يوجد |
+| messages: Admin.common.yes | Yes | نعم |
+| messages: Admin.common.no | No | لا |
+| messages: Admin.common.active | Visible | ظاهر |
+| messages: Admin.common.hidden | Hidden | مخفي |
+| messages: Admin.common.english | English | الإنجليزية |
+| messages: Admin.common.arabic | Arabic | العربية |
+| messages: Admin.common.optional | optional | اختياري |
+| messages: Admin.common.actions | Actions | إجراءات |
+| messages: Admin.common.results | {count, plural, =0 {Nothing found} one {# result} other {# results}} | {count, plural, =0 {لا توجد نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}} |
+| messages: Admin.common.unknown | Unknown | غير معروف |
+| messages: Admin.errors.generic | Something went wrong. Nothing was changed. | حدث خطأ ما. لم يتغير شيء. |
+| messages: Admin.errors.network | No connection to the server. Try again. | تعذّر الاتصال بالخادم. حاول مرة أخرى. |
+| messages: Admin.errors.check_fields | Check the marked fields. | راجع الحقول المحددة. |
+| messages: Admin.errors.invalid | Check this value. | راجع هذه القيمة. |
+| messages: Admin.errors.required | Fill this in. | املأ هذا الحقل. |
+| messages: Admin.errors.number | Enter a whole number. | أدخل رقمًا صحيحًا. |
+| messages: Admin.errors.too_long | This is too long. | النص أطول من المسموح. |
+| messages: Admin.errors.rate_limited | Too many tries. Wait a few minutes. | محاولات كثيرة. انتظر بضع دقائق. |
+| messages: Admin.errors.signed_out | You were signed out. Sign in again. | تم تسجيل خروجك. سجّل الدخول من جديد. |
+| messages: Admin.errors.step_up | Your code has expired. Reload the page and enter a new one. | انتهت صلاحية الرمز. أعد تحميل الصفحة وأدخل رمزًا جديدًا. |
+| messages: Admin.errors.not_allowed | Your role can’t do this. | دورك لا يسمح بذلك. |
+| messages: Admin.errors.wrong_code | That code isn’t right. Use the newest one from your app. | الرمز غير صحيح. استخدم أحدث رمز من التطبيق. |
+| messages: Admin.errors.already_enrolled | This is already set up. Reload the page. | تم الإعداد من قبل. أعد تحميل الصفحة. |
+| messages: Admin.errors.not_enrolled | Set up your authenticator first. | أعدّ تطبيق المصادقة أولًا. |
+| messages: Admin.errors.no_account | No account uses this email. | لا يوجد حساب بهذا البريد. |
+| messages: Admin.errors.unverified_account | This account hasn’t verified its email yet. | لم يؤكد هذا الحساب بريده بعد. |
+| messages: Admin.errors.own_role | You can’t change your own access. | لا يمكنك تغيير صلاحياتك بنفسك. |
+| messages: Admin.errors.last_admin | The store needs at least one administrator. | يحتاج المتجر إلى مدير واحد على الأقل. |
+| messages: Admin.errors.conflict | Something changed meanwhile. Reload the page. | تغيّر شيء في هذه الأثناء. أعد تحميل الصفحة. |
+| messages: Admin.errors.no_order | That order doesn’t exist. | هذا الطلب غير موجود. |
+| messages: Admin.errors.order_state | The order has moved on. Reload the page. | تغيّرت حالة الطلب. أعد تحميل الصفحة. |
+| messages: Admin.errors.not_paid | This card order isn’t paid yet. | لم يُدفع هذا الطلب بالبطاقة بعد. |
+| messages: Admin.errors.not_cancellable | This order can no longer be cancelled. | لم يعد إلغاء هذا الطلب ممكنًا. |
+| messages: Admin.errors.return_state | This return has moved on. Reload the page. | تغيّرت حالة المرتجع. أعد تحميل الصفحة. |
+| messages: Admin.errors.note_required | Tell the customer why. | وضّح السبب للعميل. |
+| messages: Admin.errors.more_than_owed | That’s more than the customer is owed. | المبلغ أكبر من المستحق للعميل. |
+| messages: Admin.errors.reference_used | This reference is already used with another amount. | هذا المرجع مستخدم بمبلغ آخر. |
+| messages: Admin.errors.reference_number | Enter the transfer’s reference, never an account or card number. | أدخل مرجع التحويل، وليس رقم حساب أو بطاقة. |
+| messages: Admin.errors.amount | Enter an amount in EGP, for example 1250 or 1250.50. | أدخل مبلغًا بالجنيه، مثل 1250 أو 1250.50. |
+| messages: Admin.errors.NEGATIVE_STOCK | Stock can’t go below zero. | لا يمكن أن يقل المخزون عن صفر. |
+| messages: Admin.errors.BELOW_RESERVED | Some of these units are held for orders being paid. | بعض هذه القطع محجوزة لطلبات قيد الدفع. |
+| messages: Admin.twoStep.verifyTitle | Enter your code | أدخل الرمز |
+| messages: Admin.twoStep.verifyBody | Open your authenticator app and type the 6-digit code. | افتح تطبيق المصادقة واكتب الرمز المكوّن من 6 أرقام. |
+| messages: Admin.twoStep.enrollTitle | Protect your staff access | أمّن دخولك كموظف |
+| messages: Admin.twoStep.enrollBody | Staff sign in with a code from their phone as well as a password. Set it up once. | يدخل الموظفون برمز من الهاتف إلى جانب كلمة المرور. تُعدّه مرة واحدة. |
+| messages: Admin.twoStep.step1 | Install an authenticator app, such as Google Authenticator or Microsoft Authenticator. | ثبّت تطبيق مصادقة مثل Google Authenticator أو Microsoft Authenticator. |
+| messages: Admin.twoStep.step2 | Scan this square with the app. | امسح هذا المربع بالتطبيق. |
+| messages: Admin.twoStep.step3 | Type the 6-digit code it shows. | اكتب الرمز المكوّن من 6 أرقام الذي يظهر. |
+| messages: Admin.twoStep.qrAlt | Setup code for your authenticator app | رمز الإعداد لتطبيق المصادقة |
+| messages: Admin.twoStep.manual | Can’t scan it? Type this key instead | لا يمكنك المسح؟ اكتب هذا المفتاح |
+| messages: Admin.twoStep.code | Code | الرمز |
+| messages: Admin.twoStep.codeHint | Lost your phone? Type one of your recovery codes. | فقدت هاتفك؟ اكتب أحد رموز الاسترداد. |
+| messages: Admin.twoStep.verify | Continue | متابعة |
+| messages: Admin.twoStep.confirm | Turn it on | تفعيل |
+| messages: Admin.twoStep.checking | Checking… | جارٍ التحقق… |
+| messages: Admin.twoStep.recoveryTitle | Keep these recovery codes | احتفظ برموز الاسترداد |
+| messages: Admin.twoStep.recoveryBody | Each works once if you lose your phone. Save them somewhere safe: you won’t see them again. | كل رمز يعمل مرة واحدة إذا فقدت هاتفك. احفظها في مكان آمن: لن تراها مرة أخرى. |
+| messages: Admin.twoStep.recoveryDone | I saved them | حفظتها |
+| messages: Admin.orderStatus.PENDING | New | جديد |
+| messages: Admin.orderStatus.CONFIRMED | Confirmed | مؤكد |
+| messages: Admin.orderStatus.PACKED | Packed | تم التجهيز |
+| messages: Admin.orderStatus.SHIPPED | Shipped | تم الشحن |
+| messages: Admin.orderStatus.DELIVERED | Delivered | تم التسليم |
+| messages: Admin.orderStatus.CANCELLED | Cancelled | ملغي |
+| messages: Admin.orderStatus.RETURNED | Returned | مرتجع |
+| messages: Admin.paymentStatus.UNPAID | Not paid | غير مدفوع |
+| messages: Admin.paymentStatus.PAID | Paid | مدفوع |
+| messages: Admin.paymentStatus.AWAITING | Waiting for payment | في انتظار الدفع |
+| messages: Admin.paymentStatus.ABANDONED | Never paid | لم يُدفع |
+| messages: Admin.paymentStatus.REFUND_DUE | Refund due | استرداد مستحق |
+| messages: Admin.paymentStatus.REFUNDED | Refunded | تم الاسترداد |
+| messages: Admin.method.COD | Cash on Delivery | الدفع عند الاستلام |
+| messages: Admin.method.CARD | Card | بطاقة |
+| messages: Admin.overview.title | Overview | نظرة عامة |
+| messages: Admin.overview.range | Period | الفترة |
+| messages: Admin.overview.days | {days} days | {days} يومًا |
+| messages: Admin.overview.revenue | Sales | المبيعات |
+| messages: Admin.overview.orders | Orders | الطلبات |
+| messages: Admin.overview.average | Average order | متوسط الطلب |
+| messages: Admin.overview.customers | New customers | عملاء جدد |
+| messages: Admin.overview.up | {percent}% more than the {days} days before | أعلى بنسبة {percent}% من الـ{days} يومًا السابقة |
+| messages: Admin.overview.down | {percent}% less than the {days} days before | أقل بنسبة {percent}% من الـ{days} يومًا السابقة |
+| messages: Admin.overview.same | Same as the {days} days before | مثل الـ{days} يومًا السابقة |
+| messages: Admin.overview.noBefore | Nothing to compare with yet | لا يوجد ما نقارن به بعد |
+| messages: Admin.overview.chartTitle | Sales per day | المبيعات اليومية |
+| messages: Admin.overview.chartLabel | Bar chart of sales per day. The table below holds the same numbers. | رسم أعمدة للمبيعات اليومية. الجدول أدناه يعرض الأرقام نفسها. |
+| messages: Admin.overview.showTable | Show as a table | عرض كجدول |
+| messages: Admin.overview.day | Day | اليوم |
+| messages: Admin.overview.needsYou | Waiting for you | في انتظارك |
+| messages: Admin.overview.newOrders | {count, plural, one {# new order} other {# new orders}} | {count, plural, one {طلب جديد واحد} two {طلبان جديدان} few {# طلبات جديدة} many {# طلبًا جديدًا} other {# طلب جديد}} |
+| messages: Admin.overview.openReturns | {count, plural, one {# open return} other {# open returns}} | {count, plural, one {مرتجع مفتوح واحد} two {مرتجعان مفتوحان} few {# مرتجعات مفتوحة} many {# مرتجعًا مفتوحًا} other {# مرتجع مفتوح}} |
+| messages: Admin.overview.refunds | {count, plural, one {# refund to send} other {# refunds to send}} | {count, plural, one {مبلغ واحد يجب رده} two {مبلغان يجب ردهما} few {# مبالغ يجب ردها} many {# مبلغًا يجب رده} other {# مبلغ يجب رده}} |
+| messages: Admin.overview.newMessages | {count, plural, one {# new message} other {# new messages}} | {count, plural, one {رسالة جديدة واحدة} two {رسالتان جديدتان} few {# رسائل جديدة} many {# رسالة جديدة} other {# رسالة جديدة}} |
+| messages: Admin.overview.lowStock | {count, plural, one {# product low on stock} other {# products low on stock}} | {count, plural, one {منتج واحد أوشك على النفاد} two {منتجان أوشكا على النفاد} few {# منتجات أوشكت على النفاد} many {# منتجًا أوشك على النفاد} other {# منتج أوشك على النفاد}} |
+| messages: Admin.overview.allClear | Nothing is waiting. Well done. | لا شيء في الانتظار. أحسنت. |
+| messages: Admin.overview.top | Best sellers | الأكثر مبيعًا |
+| messages: Admin.overview.units | {count, plural, one {# unit} other {# units}} | {count, plural, one {قطعة واحدة} two {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}} |
+| messages: Admin.overview.noSales | No sales in this period. | لا مبيعات في هذه الفترة. |
+| messages: Admin.overview.latest | Latest orders | أحدث الطلبات |
+| messages: Admin.overview.lowest | Lowest stock | أقل المخزون |
+| messages: Admin.orders.title | Orders | الطلبات |
+| messages: Admin.orders.searchLabel | Order number, name, email or phone | رقم الطلب أو الاسم أو البريد أو الهاتف |
+| messages: Admin.orders.status | Status | الحالة |
+| messages: Admin.orders.payment | Payment | الدفع |
+| messages: Admin.orders.paymentAny | Any payment | أي حالة دفع |
+| messages: Admin.orders.paymentUnpaid | Not paid | غير مدفوع |
+| messages: Admin.orders.paymentPaid | Paid | مدفوع |
+| messages: Admin.orders.paymentRefund | Refund due | استرداد مستحق |
+| messages: Admin.orders.number | Order | الطلب |
+| messages: Admin.orders.customer | Customer | العميل |
+| messages: Admin.orders.placed | Placed | تاريخ الطلب |
+| messages: Admin.orders.total | Total | الإجمالي |
+| messages: Admin.orders.empty | No orders here | لا توجد طلبات هنا |
+| messages: Admin.orders.emptyBody | Try another filter or search. | جرّب فلترًا أو بحثًا آخر. |
+| messages: Admin.order.title | Order {number} | الطلب {number} |
+| messages: Admin.order.placedOn | Placed {date} | بتاريخ {date} |
+| messages: Admin.order.next | Next step | الخطوة التالية |
+| messages: Admin.order.done | Nothing left to do on this order. | لا يوجد ما يلزم عمله في هذا الطلب. |
+| messages: Admin.order.waitingCard | Waiting for the customer to pay by card. It closes by itself if they don’t. | في انتظار دفع العميل بالبطاقة. يُغلق تلقائيًا إن لم يدفع. |
+| messages: Admin.order.to.CONFIRMED | Confirm order | تأكيد الطلب |
+| messages: Admin.order.to.PACKED | Mark as packed | تم التجهيز |
+| messages: Admin.order.to.SHIPPED | Mark as shipped | تم الشحن |
+| messages: Admin.order.to.DELIVERED | Mark as delivered | تم التسليم |
+| messages: Admin.order.codDelivered | Marking it delivered records {amount} as collected in cash. | عند تسجيل التسليم يُسجَّل تحصيل {amount} نقدًا. |
+| messages: Admin.order.carrier | Courier | شركة الشحن |
+| messages: Admin.order.tracking | Tracking number | رقم التتبع |
+| messages: Admin.order.saveTracking | Save tracking | حفظ التتبع |
+| messages: Admin.order.shippedNote | The customer gets an email with these details. | يصل العميل بريد بهذه التفاصيل. |
+| messages: Admin.order.cancel | Cancel order | إلغاء الطلب |
+| messages: Admin.order.cancelReason | Reason, for your records | السبب، لسجلاتكم |
+| messages: Admin.order.cancelQuestion | Cancel this order? The units go back into stock and the customer gets an email. | إلغاء هذا الطلب؟ تعود القطع إلى المخزون ويصل العميل بريد. |
+| messages: Admin.order.refused | Parcel refused | رُفض الاستلام |
+| messages: Admin.order.refusedQuestion | Did the parcel come back unopened? The units go back into stock. | هل عادت الشحنة دون فتح؟ تعود القطع إلى المخزون. |
+| messages: Admin.order.updated | Order updated. | تم تحديث الطلب. |
+| messages: Admin.order.items | Items | المنتجات |
+| messages: Admin.order.sku | SKU {sku} | رمز {sku} |
+| messages: Admin.order.qty | × {count} | × {count} |
+| messages: Admin.order.subtotal | Items total | إجمالي المنتجات |
+| messages: Admin.order.discount | Promo {code} | كود {code} |
+| messages: Admin.order.delivery | Delivery | التوصيل |
+| messages: Admin.order.vat | VAT inside the price | الضريبة ضمن السعر |
+| messages: Admin.order.margin | Margin on goods | هامش الربح على المنتجات |
+| messages: Admin.order.customer | Customer | العميل |
+| messages: Admin.order.deliverTo | Deliver to | التوصيل إلى |
+| messages: Admin.order.guestGone | Account deleted | الحساب محذوف |
+| messages: Admin.order.openCustomer | Open customer | افتح صفحة العميل |
+| messages: Admin.order.payment | Payment | الدفع |
+| messages: Admin.order.collected | Received | المُحصَّل |
+| messages: Admin.order.refunded | Sent back | المُعاد |
+| messages: Admin.order.owed | Owed to the customer | مستحق للعميل |
+| messages: Admin.order.documents | Documents | المستندات |
+| messages: Admin.order.print | Print invoice | طباعة الفاتورة |
+| messages: Admin.order.packingSlip | Print packing slip | طباعة ورقة التجهيز |
+| messages: Admin.order.noInvoice | The invoice is issued on delivery. | تصدر الفاتورة عند التسليم. |
+| messages: Admin.order.history | History | السجل |
+| messages: Admin.order.by | by {name} | بواسطة {name} |
+| messages: Admin.order.system | automatic | تلقائي |
+| messages: Admin.order.theCustomer | the customer | العميل |
+| messages: Admin.order.notes | Staff notes | ملاحظات الفريق |
+| messages: Admin.order.noteLabel | Add a note (customers never see it) | أضف ملاحظة (لا يراها العملاء) |
+| messages: Admin.order.addNote | Add note | إضافة |
+| messages: Admin.order.returns | Returns | المرتجعات |
+| messages: Admin.order.refundTitle | Record a refund | تسجيل استرداد |
+| messages: Admin.order.refundBody | Send the money first, then record it here. The customer gets an email. | أرسل المبلغ أولًا، ثم سجّله هنا. يصل العميل بريد. |
+| messages: Admin.order.amount | Amount in EGP | المبلغ بالجنيه |
+| messages: Admin.order.refundMethod | Sent by | طريقة الإرسال |
+| messages: Admin.order.reference | Transfer reference | مرجع التحويل |
+| messages: Admin.order.forReturn | For return | للمرتجع |
+| messages: Admin.order.wholeOrder | The whole order | الطلب كاملًا |
+| messages: Admin.order.recordRefund | Record refund | تسجيل الاسترداد |
+| messages: Admin.order.refundSaved | Refund recorded. | تم تسجيل الاسترداد. |
+| messages: Admin.order.refundMethods.CARD_REVERSAL | Back to the card | إلى البطاقة |
+| messages: Admin.order.refundMethods.BANK_TRANSFER | Bank transfer | تحويل بنكي |
+| messages: Admin.order.refundMethods.MOBILE_WALLET | Mobile wallet | محفظة إلكترونية |
+| messages: Admin.order.refundMethods.CASH | Cash | نقدًا |
+| messages: Admin.order.eventNote.refused | refused at the door | رُفض عند الباب |
+| messages: Admin.order.eventNote.payment_expired | payment time ran out | انتهى وقت الدفع |
+| messages: Admin.order.eventNote.return_received | everything came back | عاد كل شيء |
+| messages: Admin.order.total | Total | الإجمالي |
+| messages: Admin.returns.title | Returns | المرتجعات |
+| messages: Admin.returns.open | Open | المفتوحة |
+| messages: Admin.returns.all | All | الكل |
+| messages: Admin.returns.number | Return | المرتجع |
+| messages: Admin.returns.order | Order | الطلب |
+| messages: Admin.returns.reason | Reason | السبب |
+| messages: Admin.returns.refund | Refund | المبلغ |
+| messages: Admin.returns.asked | Asked | تاريخ الطلب |
+| messages: Admin.returns.status | Status | الحالة |
+| messages: Admin.returns.empty | No returns waiting | لا مرتجعات في الانتظار |
+| messages: Admin.returns.statuses.REQUESTED | To check | للمراجعة |
+| messages: Admin.returns.statuses.APPROVED | Waiting for the items | في انتظار المنتجات |
+| messages: Admin.returns.statuses.REJECTED | Rejected | مرفوض |
+| messages: Admin.returns.statuses.CANCELLED | Cancelled | ملغي |
+| messages: Admin.returns.statuses.RECEIVED | Items received | تم استلام المنتجات |
+| messages: Admin.returns.reasons.CHANGE_OF_MIND | Changed their mind | غيّر رأيه |
+| messages: Admin.returns.reasons.DEFECTIVE | Doesn’t work | لا يعمل |
+| messages: Admin.returns.reasons.DAMAGED | Arrived damaged | وصل تالفًا |
+| messages: Admin.returns.reasons.WRONG_ITEM | Not what they ordered | ليس ما طلبه |
+| messages: Admin.returns.customerNote | Customer’s note | ملاحظة العميل |
+| messages: Admin.returns.approve | Approve | موافقة |
+| messages: Admin.returns.reject | Reject | رفض |
+| messages: Admin.returns.note | Note to the customer (needed to reject) | ملاحظة للعميل (مطلوبة عند الرفض) |
+| messages: Admin.returns.receive | Items arrived | وصلت المنتجات |
+| messages: Admin.returns.restock | Put the units back on sale | أعد القطع إلى البيع |
+| messages: Admin.returns.updated | Return updated. | تم تحديث المرتجع. |
+| messages: Admin.stock.title | Stock | المخزون |
+| messages: Admin.stock.search | Name, SKU, part number or barcode | الاسم أو الرمز أو رقم القطعة أو الباركود |
+| messages: Admin.stock.low | Running low | أوشك على النفاد |
+| messages: Admin.stock.out | Sold out | نفد |
+| messages: Admin.stock.product | Product | المنتج |
+| messages: Admin.stock.onHand | On the shelf | على الرف |
+| messages: Admin.stock.reserved | Held for payments | محجوز للدفع |
+| messages: Admin.stock.available | Can be sold | متاح للبيع |
+| messages: Admin.stock.state | State | الحالة |
+| messages: Admin.stock.ok | In stock | متوفر |
+| messages: Admin.stock.empty | No products here | لا توجد منتجات هنا |
+| messages: Admin.stock.change | Change the stock | تعديل المخزون |
+| messages: Admin.stock.delta | Units to add or remove | القطع المضافة أو المخصومة |
+| messages: Admin.stock.deltaHint | Use a minus sign to remove, for example -2. | استخدم علامة السالب للخصم، مثل -2. |
+| messages: Admin.stock.reason | Reason | السبب |
+| messages: Admin.stock.note | Note | ملاحظة |
+| messages: Admin.stock.apply | Apply change | تطبيق |
+| messages: Admin.stock.applied | Stock updated. | تم تحديث المخزون. |
+| messages: Admin.stock.history | History | السجل |
+| messages: Admin.stock.after | After | بعد التغيير |
+| messages: Admin.stock.when | When | الوقت |
+| messages: Admin.stock.who | Who | من |
+| messages: Admin.stock.historyEmpty | No changes yet. | لا تغييرات بعد. |
+| messages: Admin.stock.reasons.RECEIVED | Goods received | استلام بضاعة |
+| messages: Admin.stock.reasons.SOLD | Sold | بيع |
+| messages: Admin.stock.reasons.CANCEL_RESTOCK | Order cancelled | إلغاء طلب |
+| messages: Admin.stock.reasons.RETURN_RESTOCK | Returned | مرتجع |
+| messages: Admin.stock.reasons.DAMAGED | Damaged or lost | تالف أو مفقود |
+| messages: Admin.stock.reasons.CORRECTION | Correction | تصحيح |
+| messages: Admin.stock.reasons.COUNT | Stock count | جرد |
+| messages: Admin.stock.reasons.OTHER | Other | أخرى |
+| messages: Admin.slip.title | Packing slip | ورقة تجهيز |
+| messages: Admin.slip.picked | Picked | تم التجهيز |
+| messages: Admin.slip.quantity | Quantity | الكمية |
+| messages: Admin.slip.collect | Collect {amount} in cash | يُحصَّل {amount} نقدًا |
+| messages: Admin.slip.paid | Paid ({method}) | مدفوع ({method}) |
 
 ## Brand copy
 

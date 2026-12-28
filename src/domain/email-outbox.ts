@@ -14,9 +14,15 @@ export const EMAIL_TEMPLATES = [
   "email-revert-released",
   "order-placed",
   "order-cancelled",
+  "order-shipped",
   "return-update",
   "refund-sent",
   "back-in-stock",
+  "contact-received",
+  "contact-notify",
+  "newsletter-confirm",
+  "legal-notice",
+  "low-stock",
   "account-deleted",
   "test",
 ] as const;
@@ -41,11 +47,20 @@ export const EMAIL_CATEGORIES = {
   "email-revert-released": "transactional",
   "order-placed": "transactional",
   "order-cancelled": "transactional",
+  "order-shipped": "transactional",
   "return-update": "transactional",
   "refund-sent": "transactional",
   // Asked for by the person, sent once, never marketing (M8a-2b, ADR 0042).
   "back-in-stock": "transactional",
   "account-deleted": "transactional",
+  "contact-received": "transactional",
+  // To the store's own mailbox.
+  "contact-notify": "transactional",
+  "low-stock": "transactional",
+  // The confirmation step of the sign-up the person just made; nothing else is sent until they press the link.
+  "newsletter-confirm": "transactional",
+  // Advance notice of a change to the terms: a legal notice, not marketing.
+  "legal-notice": "transactional",
   test: "transactional",
 } as const satisfies Record<EmailTemplate, "transactional" | "marketing">;
 
@@ -157,10 +172,18 @@ export const emailPayloads = {
   "order-cancelled": z.object({
     number: z.number().int().min(1),
     orderUrl: httpUrl,
-    reason: z.enum(["customer", "unpaid", "unavailable", "late_payment"]),
+    reason: z.enum(["customer", "unpaid", "unavailable", "late_payment", "store"]),
     paymentMethod: z.enum(["COD", "CARD"]),
     // Money is held and will be sent back. No figure here: the refund email carries it.
     refundDue: z.boolean().optional(),
+  }),
+  "order-shipped": z.object({
+    number: z.number().int().min(1),
+    orderUrl: httpUrl,
+    carrier: z.string().min(1).max(80).nullable(),
+    trackingNumber: z.string().min(1).max(80).nullable(),
+    etaMinDays: z.number().int().min(0).max(60),
+    etaMaxDays: z.number().int().min(0).max(60),
   }),
   "return-update": z.object({
     status: z.enum(["requested", "approved", "rejected", "received"]),
@@ -184,6 +207,32 @@ export const emailPayloads = {
   }),
   // Confirms that an account was deleted (M8b-1). Nothing personal in it: the address is the row's recipient.
   "account-deleted": z.object({}),
+  "contact-received": z.object({
+    number: z.number().int().min(1),
+    name: z.string().min(1).max(120),
+  }),
+  "contact-notify": z.object({
+    number: z.number().int().min(1),
+    name: z.string().min(1).max(120),
+    email: z.email(),
+    topic: z.string().min(1).max(40),
+    body: z.string().min(1).max(4000),
+    adminUrl: httpUrl,
+  }),
+  "newsletter-confirm": z.object({ confirmUrl: httpUrl }),
+  "legal-notice": z.object({
+    document: z.enum(["TERMS", "PRIVACY", "COOKIES", "RETURNS", "SHIPPING", "WARRANTY"]),
+    effectiveOn: z.string().min(1).max(60),
+    summary: z.string().min(1).max(2000),
+    url: httpUrl,
+  }),
+  "low-stock": z.object({
+    items: z
+      .array(z.object({ title: z.string().min(1).max(300), available: z.number().int().min(0) }))
+      .min(1)
+      .max(50),
+    adminUrl: httpUrl,
+  }),
   test: z.object({}),
 } as const satisfies Record<EmailTemplate, z.ZodType>;
 
@@ -202,16 +251,23 @@ export function outboxExpiry(template: EmailTemplate, payload: unknown, now: Dat
       ? 24 * 60
       : template === "order-placed" ||
           template === "order-cancelled" ||
+          template === "order-shipped" ||
           template === "return-update" ||
-          template === "refund-sent"
+          template === "refund-sent" ||
+          template === "contact-received" ||
+          template === "contact-notify"
         ? 48 * 60
-        : template === "back-in-stock"
+        : template === "back-in-stock" ||
+            template === "newsletter-confirm" ||
+            template === "low-stock"
           ? 24 * 60
-          : template === "test" ||
-              template === "account-exists" ||
-              template === "email-change-taken"
-            ? 60
-            : ((payload as { expiresMinutes?: number }).expiresMinutes ?? 15);
+          : template === "legal-notice"
+            ? 7 * 24 * 60
+            : template === "test" ||
+                template === "account-exists" ||
+                template === "email-change-taken"
+              ? 60
+              : ((payload as { expiresMinutes?: number }).expiresMinutes ?? 15);
   return new Date(now.getTime() + minutes * 60_000);
 }
 

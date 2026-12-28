@@ -1,0 +1,60 @@
+/**
+ * Who may do what in the admin area (ADR 0046). Pure. A role is stored on the account; what it allows is this table, so a
+ * permission change is a reviewed code change. STAFF run the shop day to day; ADMIN also controls money rules, legal
+ * texts, settings and people.
+ */
+export const USER_ROLES = ["CUSTOMER", "STAFF", "ADMIN"] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+export type StaffRole = Exclude<UserRole, "CUSTOMER">;
+
+export const CAPABILITIES = [
+  "orders",
+  "returns",
+  "refunds",
+  "inventory",
+  "catalog",
+  "catalog.import",
+  "customers",
+  "reviews",
+  "messages",
+  "content",
+  "promos",
+  "shipping",
+  "settings",
+  "legal",
+  "staff",
+  "audit",
+] as const;
+export type Capability = (typeof CAPABILITIES)[number];
+
+const STAFF_CAN: ReadonlySet<Capability> = new Set<Capability>([
+  "orders",
+  "returns",
+  "inventory",
+  "catalog",
+  "customers",
+  "reviews",
+  "messages",
+  "content",
+]);
+
+export const isStaffRole = (role: UserRole): role is StaffRole => role !== "CUSTOMER";
+
+export function can(role: UserRole, capability: Capability): boolean {
+  if (role === "ADMIN") return true;
+  return role === "STAFF" && STAFF_CAN.has(capability);
+}
+
+/** A staff session is asked for an authenticator code again after this long. */
+export const STAFF_VERIFICATION_HOURS = 12;
+
+export function isStaffVerified(verifiedAt: Date | null, now: Date): boolean {
+  if (!verifiedAt) return false;
+  const age = now.getTime() - verifiedAt.getTime();
+  return age >= 0 && age < STAFF_VERIFICATION_HOURS * 3_600_000;
+}
+
+/** The person acting, as the audit log and order history record them. */
+export type StaffActor = { id: string; label: string };
+export const actorLabel = (user: { firstName: string; lastName: string; email: string }): string =>
+  `${`${user.firstName} ${user.lastName}`.trim()} <${user.email}>`.slice(0, 300);

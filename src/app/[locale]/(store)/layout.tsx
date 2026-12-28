@@ -1,0 +1,43 @@
+import { hasLocale } from "next-intl";
+import { notFound } from "next/navigation";
+import { CookieBanner } from "@/components/layout/cookie-banner";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
+import { resolveTopBarLines } from "@/domain/store-settings";
+import { CartProviders } from "@/features/cart/cart-client";
+import { CompareTray } from "@/features/compare/compare-tray";
+import { routing } from "@/i18n/routing";
+import { getCategoryTree } from "@/server/services/category.service";
+import { getContactSettings, getTopBarSettings } from "@/server/services/store-settings.service";
+
+/**
+ * Pages under this layout are statically generated and refreshed hourly (ISR), which also refreshes the contact and
+ * social details read below. Admin edits revalidate them at once.
+ */
+export const revalidate = 3600;
+
+type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
+
+/** The shopper's frame: header, footer, compare tray and cookie banner around every store page. */
+export default async function StoreLayout({ children, params }: Props) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const [contact, topBar, categoryTree] = await Promise.all([
+    getContactSettings(),
+    getTopBarSettings(),
+    getCategoryTree(),
+  ]);
+  return (
+    <CartProviders>
+      <SiteHeader
+        supportPhone={contact.phone}
+        topBarLines={resolveTopBarLines(topBar, locale)}
+        categoryTree={categoryTree}
+      />
+      {children}
+      <SiteFooter contact={contact} categoryTree={categoryTree} />
+      <CompareTray />
+      <CookieBanner />
+    </CartProviders>
+  );
+}

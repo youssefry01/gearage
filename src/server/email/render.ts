@@ -340,6 +340,7 @@ export async function renderEmail<T extends EmailTemplate>(
               unpaid: m.orderCancelled.unpaid,
               unavailable: m.orderCancelled.unavailable,
               late_payment: m.orderCancelled.latePayment,
+              store: m.orderCancelled.byStore,
             }[p.reason],
             { number: p.number },
           ),
@@ -357,6 +358,102 @@ export async function renderEmail<T extends EmailTemplate>(
         muted(m.orderCancelled.fallback),
         linkLine(p.orderUrl),
         muted(m.orderCancelled.help),
+      ];
+      break;
+    }
+    case "order-shipped": {
+      const p = payload as EmailPayload<"order-shipped">;
+      const t = m.orderShipped;
+      subject = fill(t.subject, { number: p.number });
+      title = t.heading;
+      blocks = [
+        heading(t.heading),
+        paragraph(fill(t.body, { number: p.number })),
+        paragraph(
+          p.etaMinDays === p.etaMaxDays
+            ? fill(t.etaSame, { max: p.etaMaxDays })
+            : fill(t.eta, { min: p.etaMinDays, max: p.etaMaxDays }),
+        ),
+        ...(p.carrier || p.trackingNumber
+          ? [
+              rowsTable([
+                ...(p.carrier ? [{ label: t.carrier, value: p.carrier }] : []),
+                ...(p.trackingNumber ? [{ label: t.tracking, value: p.trackingNumber }] : []),
+              ]),
+            ]
+          : []),
+        button(t.button, p.orderUrl),
+        muted(t.fallback),
+        linkLine(p.orderUrl),
+      ];
+      break;
+    }
+    case "contact-received": {
+      const p = payload as EmailPayload<"contact-received">;
+      subject = fill(m.contactReceived.subject, { number: p.number });
+      title = m.contactReceived.heading;
+      blocks = [
+        heading(m.contactReceived.heading),
+        paragraph(fill(m.contactReceived.body, { name: p.name, number: p.number })),
+        muted(m.contactReceived.reply),
+      ];
+      break;
+    }
+    case "contact-notify": {
+      const p = payload as EmailPayload<"contact-notify">;
+      subject = fill(m.contactNotify.subject, { number: p.number, topic: p.topic });
+      title = m.contactNotify.heading;
+      blocks = [
+        heading(m.contactNotify.heading),
+        rowsTable([
+          { label: m.contactNotify.from, value: p.name },
+          { label: m.contactNotify.email, value: p.email },
+        ]),
+        ...p.body.split(/\n{2,}/).map((part) => paragraph(part)),
+        button(m.contactNotify.button, p.adminUrl),
+      ];
+      break;
+    }
+    case "newsletter-confirm": {
+      const p = payload as EmailPayload<"newsletter-confirm">;
+      const t = m.newsletterConfirm;
+      subject = t.subject;
+      title = t.heading;
+      blocks = [
+        heading(t.heading),
+        paragraph(t.body),
+        button(t.button, p.confirmUrl),
+        muted(t.fallback),
+        linkLine(p.confirmUrl),
+        muted(t.ignore),
+      ];
+      break;
+    }
+    case "legal-notice": {
+      const p = payload as EmailPayload<"legal-notice">;
+      const t = m.legalNotice;
+      const document = t.documents[p.document];
+      subject = fill(t.subject, { document });
+      title = t.heading;
+      blocks = [
+        heading(t.heading),
+        paragraph(fill(t.body, { document, date: p.effectiveOn })),
+        paragraph(p.summary),
+        paragraph(t.next),
+        button(t.button, p.url),
+        muted(t.fallback),
+        linkLine(p.url),
+      ];
+      break;
+    }
+    case "low-stock": {
+      const p = payload as EmailPayload<"low-stock">;
+      subject = fill(m.lowStock.subject, { count: p.items.length });
+      title = m.lowStock.heading;
+      blocks = [
+        heading(m.lowStock.heading),
+        rowsTable(p.items.map((i) => ({ label: i.title, value: String(i.available) }))),
+        button(m.lowStock.button, p.adminUrl),
       ];
       break;
     }

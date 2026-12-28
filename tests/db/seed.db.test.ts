@@ -124,6 +124,7 @@ describe("seed: catalog data only", () => {
         "inventory_adjustment",
         "product",
         "product_image",
+        "product_price_history", // written by a trigger with every price
         "product_search", // derived: the search triggers build it from the catalog rows above
         "product_tag",
         "promo_code", // sample test codes since M6a-3 (illustrative)

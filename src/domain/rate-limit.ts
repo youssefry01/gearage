@@ -59,6 +59,10 @@ export const policies = {
   emailChangeSendTarget: policy("auth.email.change.send.target", 3, 60 * 60, "closed"),
   emailChangeVerifyUser: policy("auth.email.change.verify.user", 10, 15 * 60, "closed"),
   emailChangeCancelIp: policy("auth.email.change.cancel.ip", 10, 15 * 60, "closed"),
+  // Staff second step (ADR 0046): a six-digit code is guessable, so few tries per account.
+  staffCodeUser: policy("auth.staff.code.user", 6, 10 * 60, "closed"),
+  // Every admin action, per IP, on top of the role and second-step checks.
+  staffAction: policy("auth.staff.action.ip", 300, 60, "closed"),
   // Address book writes (M5b-2c, ADR 0029): create, edit, delete and set-default share one budget per account, so a
   // script holding a session cannot churn rows; reads are free. Counted before any work.
   addressWriteUser: policy("auth.address.write.user", 60, 60 * 60, "closed"),
@@ -106,6 +110,11 @@ export const policies = {
   // indexes bound what a script could do while the counter store is down.
   wishlistWriteUser: policy("wishlist.write.user", 240, 60 * 60, "open"),
   stockAlertWriteUser: policy("stock-alert.write.user", 60, 60 * 60, "open"),
+  // Public forms that send email: contact, newsletter.
+  contactIp: policy("contact.ip", 5, 60 * 60, "open"),
+  contactEmail: policy("contact.email", 5, 24 * 60 * 60, "open"),
+  newsletterIp: policy("newsletter.ip", 10, 60 * 60, "open"),
+  newsletterEmail: policy("newsletter.email", 3, 24 * 60 * 60, "open"),
   savedRead: policy("saved.read.ip", 120, 60, "open"),
 } as const;
 

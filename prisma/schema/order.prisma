@@ -115,6 +115,7 @@ model Order {
   returns         ReturnRequest[]
   refunds         Refund[]
   invoice         Invoice?
+  staffNotes      OrderNote[]
 
   @@unique([userId, idempotencyKey])
   @@index([userId, placedAt])

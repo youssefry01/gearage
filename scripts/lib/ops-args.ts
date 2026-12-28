@@ -15,7 +15,7 @@ export function parseNumber(text: string | undefined, what: string): number {
 
 export type Args = { words: string[]; flags: Map<string, string | true> };
 
-const VALUE_FLAGS = new Set(["note", "amount", "method", "ref", "return"]);
+const VALUE_FLAGS = new Set(["note", "amount", "method", "ref", "return", "carrier", "tracking"]);
 const SWITCHES = new Set(["restock", "no-restock", "production"]);
 
 export function parseArgs(argv: readonly string[]): Args {

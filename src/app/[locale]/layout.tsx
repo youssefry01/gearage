@@ -1,12 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { CookieBanner } from "@/components/layout/cookie-banner";
-import { CartProviders } from "@/features/cart/cart-client";
-import { CompareTray } from "@/features/compare/compare-tray";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
-import { getCategoryTree } from "@/server/services/category.service";
 import { SkipLink } from "@/components/layout/skip-link";
 import { ThemeScript } from "@/components/layout/theme-script";
 import { ThemeSync } from "@/components/layout/theme-sync";
@@ -16,8 +11,6 @@ import { directionOf } from "@/i18n/locales";
 import { routing } from "@/i18n/routing";
 import { openGraphFor } from "@/lib/seo";
 import { siteUrl } from "@/lib/site-url";
-import { resolveTopBarLines } from "@/domain/store-settings";
-import { getContactSettings, getTopBarSettings } from "@/server/services/store-settings.service";
 
 // Self-hosted fonts via @fontsource (no Google request at build or runtime). Arabic glyphs load only when used.
 import "@fontsource/ibm-plex-sans/latin-400.css";
@@ -29,12 +22,6 @@ import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
 import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
 import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
 import "@/styles/globals.css";
-
-/**
- * Pages under this layout are statically generated and refreshed hourly (ISR), which also refreshes the contact and
- * social details read below. Admin edits revalidate sooner in M11.
- */
-export const revalidate = 3600;
 
 type LayoutProps = { children: React.ReactNode; params: Promise<{ locale: string }> };
 
@@ -68,14 +55,12 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
   };
 }
 
+/** The document itself. The store and the admin area each add their own frame: `(store)/layout.tsx`, `(admin)/admin/layout.tsx`. */
 export default async function LocaleLayout({ children, params }: LayoutProps) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  const [contact, topBar, categoryTree] = await Promise.all([
-    getContactSettings(),
-    getTopBarSettings(),
-    getCategoryTree(),
-  ]);
+  // Staff and email texts never ship to a shopper's browser; the admin layout adds its own.
+  const { Admin: _admin, Email: _email, ...messages } = await getMessages();
 
   return (
     // No data-theme prop here on purpose (see lib/theme.ts): ThemeScript sets it before paint; CSS defaults to dark.
@@ -84,20 +69,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
         <ThemeScript />
       </head>
       <body className="flex min-h-dvh flex-col antialiased">
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>
           <ThemeSync />
           <SkipLink />
-          <CartProviders>
-            <SiteHeader
-              supportPhone={contact.phone}
-              topBarLines={resolveTopBarLines(topBar, locale)}
-              categoryTree={categoryTree}
-            />
-            {children}
-            <SiteFooter contact={contact} categoryTree={categoryTree} />
-            <CompareTray />
-            <CookieBanner />
-          </CartProviders>
+          {children}
         </NextIntlClientProvider>
       </body>
     </html>

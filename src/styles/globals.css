@@ -232,7 +232,7 @@
   }
 
   [data-print="hide"],
-  body:has([data-print-document]) > :not(main),
+  body:has([data-print-document]) > :not(main, :has([data-print-document])),
   body:has([data-print-document]) main > :is(header, nav) {
     display: none !important;
   }

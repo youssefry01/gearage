@@ -1,0 +1,272 @@
+import { createHmac, randomBytes } from "node:crypto";
+import { cache } from "react";
+import { brand } from "@/config/brand";
+import { policies } from "@/domain/rate-limit";
+import {
+  actorLabel,
+  can,
+  isStaffRole,
+  isStaffVerified,
+  type Capability,
+  type StaffActor,
+  type StaffRole,
+  type UserRole,
+} from "@/domain/staff";
+import {
+  base32Encode,
+  matchingStep,
+  normalizeRecoveryCode,
+  otpauthUri,
+  RECOVERY_CODE_COUNT,
+} from "@/domain/totp";
+import { AppError } from "@/lib/errors";
+import { logger } from "@/lib/logger";
+import type { AppSession } from "@/server/auth/session";
+import { getDb } from "@/server/db";
+import * as repo from "@/server/repositories/staff.repository";
+import { hmacHex } from "@/server/security/keys";
+import { open, seal } from "@/server/security/secret-box";
+import { recordAudit } from "@/server/services/audit.service";
+import { enforceLimit } from "@/server/services/enforce-limit";
+
+type Deps = { now?: () => Date };
+const clock = (deps: Deps): Date => (deps.now ?? (() => new Date()))();
+const PURPOSE = "staff-totp";
+const hmacSha1 = (key: Uint8Array, message: Uint8Array) =>
+  new Uint8Array(createHmac("sha1", key).update(message).digest());
+const recoveryHash = (userId: string, code: string) =>
+  hmacHex("staff-recovery", normalizeRecoveryCode(code), userId);
+
+export type StaffAccess =
+  | { state: "none" }
+  | { state: "enroll" | "verify"; role: StaffRole }
+  | { state: "ready"; role: StaffRole; actor: StaffActor };
+
+/**
+ * What this session may do in the admin area. Read from the database on every request (memoized within one), so taking a
+ * role away works at once. `ready` means: a staff role, an authenticator set up, and a code entered in this session.
+ */
+export const getStaffAccess = cache(
+  async (session: AppSession, now: Date = new Date()): Promise<StaffAccess> => {
+    const row = await repo.findAccess(session.user.id, session.sessionId);
+    if (!row || !isStaffRole(row.role) || !session.user.emailVerified) return { state: "none" };
+    if (!row.enrolled) return { state: "enroll", role: row.role };
+    if (!isStaffVerified(row.verifiedAt, now)) return { state: "verify", role: row.role };
+    return {
+      state: "ready",
+      role: row.role,
+      actor: { id: session.user.id, label: actorLabel(session.user) },
+    };
+  },
+);
+
+/** For Server Actions and route handlers: the acting staff member, or an error that says nothing to outsiders. */
+export async function requireCapability(session: AppSession | null, capability: Capability) {
+  if (!session) throw new AppError("UNAUTHENTICATED", "Please sign in.");
+  const access = await getStaffAccess(session);
+  if (access.state === "none") throw new AppError("NOT_FOUND", "Not found");
+  if (access.state !== "ready")
+    throw new AppError("FORBIDDEN", "Enter your code again", { details: { issue: "step_up" } });
+  if (!can(access.role, capability))
+    throw new AppError("FORBIDDEN", "Not allowed", { details: { issue: "not_allowed" } });
+  return access;
+}
+
+async function requireStaffSession(session: AppSession): Promise<StaffRole> {
+  const row = await repo.findAccess(session.user.id, session.sessionId);
+  if (!row || !isStaffRole(row.role)) throw new AppError("NOT_FOUND", "Not found");
+  return row.role;
+}
+
+/** Starts (or restarts) setting up the authenticator. Refused once one is confirmed: an admin has to reset it. */
+export async function startEnrollment(session: AppSession, deps: Deps = {}) {
+  await requireStaffSession(session);
+  const userId = session.user.id;
+  const existing = await repo.findTotp(userId);
+  if (existing?.confirmedAt)
+    throw new AppError("CONFLICT", "Already set up", { details: { issue: "already_enrolled" } });
+  // The same secret is shown again while it is unconfirmed, so reloading the page does not break a scanned code.
+  const secret = existing
+    ? open(PURPOSE, existing.secret, userId)
+    : new Uint8Array(randomBytes(20));
+  if (!existing) await repo.saveTotpSecret(userId, seal(PURPOSE, secret, userId), clock(deps));
+  const text = base32Encode(secret);
+  return {
+    secret: text,
+    uri: otpauthUri({ secret: text, account: session.user.email, issuer: brand.name.en }),
+  };
+}
+
+const wrongCode = () =>
+  new AppError("BAD_REQUEST", "Wrong code", { details: { field: "code", issue: "wrong_code" } });
+
+/** Confirms the authenticator with its first code. Returns the recovery codes, which are shown once and never again. */
+export async function confirmEnrollment(session: AppSession, code: string, deps: Deps = {}) {
+  await requireStaffSession(session);
+  await enforceLimit(policies.staffCodeUser, session.user.id);
+  const userId = session.user.id;
+  const now = clock(deps);
+  const codes = Array.from({ length: RECOVERY_CODE_COUNT }, () => {
+    const raw = base32Encode(new Uint8Array(randomBytes(10)));
+    return raw.match(/.{4}/g)!.join("-");
+  });
+  await getDb().$transaction(async (tx) => {
+    const row = await repo.lockTotp(userId, tx);
+    if (!row || row.confirmedAt)
+      throw new AppError("CONFLICT", "Start again", { details: { issue: "already_enrolled" } });
+    const step = matchingStep({
+      secret: open(PURPOSE, row.secret, userId),
+      code,
+      now,
+      lastUsedStep: row.lastUsedStep,
+      hmac: hmacSha1,
+    });
+    if (step === null) throw wrongCode();
+    await repo.updateTotp(userId, { confirmedAt: now, lastUsedStep: step }, tx);
+    await repo.replaceRecoveryCodes(
+      userId,
+      codes.map((c) => recoveryHash(userId, c)),
+      tx,
+    );
+    await repo.markSessionVerified(session.sessionId, now, tx);
+    await recordAudit(
+      tx,
+      { id: userId, label: actorLabel(session.user) },
+      {
+        action: "staff.authenticator_added",
+        entityType: "staff",
+        entityId: userId,
+        label: session.user.email,
+      },
+      now,
+    );
+  });
+  return { recoveryCodes: codes };
+}
+
+/** The second step of a staff sign-in: a code from the authenticator, or one of the recovery codes. */
+export async function verifyStaffCode(session: AppSession, input: string, deps: Deps = {}) {
+  await requireStaffSession(session);
+  await enforceLimit(policies.staffCodeUser, session.user.id);
+  const userId = session.user.id;
+  const now = clock(deps);
+  const digits = input.replace(/\s/g, "");
+  const usedRecovery = await getDb().$transaction(async (tx) => {
+    const row = await repo.lockTotp(userId, tx);
+    if (!row?.confirmedAt)
+      throw new AppError("CONFLICT", "Not set up", { details: { issue: "not_enrolled" } });
+    if (/^\d{6}$/.test(digits)) {
+      const step = matchingStep({
+        secret: open(PURPOSE, row.secret, userId),
+        code: digits,
+        now,
+        lastUsedStep: row.lastUsedStep,
+        hmac: hmacSha1,
+      });
+      if (step === null) throw wrongCode();
+      await repo.updateTotp(userId, { lastUsedStep: step }, tx);
+      await repo.markSessionVerified(session.sessionId, now, tx);
+      return false;
+    }
+    if (!(await repo.useRecoveryCode(userId, recoveryHash(userId, input), now, tx)))
+      throw wrongCode();
+    await repo.markSessionVerified(session.sessionId, now, tx);
+    await recordAudit(
+      tx,
+      { id: userId, label: actorLabel(session.user) },
+      {
+        action: "staff.recovery_code_used",
+        entityType: "staff",
+        entityId: userId,
+        label: session.user.email,
+      },
+      now,
+    );
+    return true;
+  });
+  logger.info("staff_verified", { recovery: usedRecovery });
+  return { usedRecovery };
+}
+
+// --- People ------------------------------------------------------------------------------------------------------
+
+export async function listStaff() {
+  return (await repo.listStaff()).map((u) => ({
+    id: u.id,
+    email: u.email,
+    name: `${u.firstName} ${u.lastName}`.trim(),
+    role: u.role as StaffRole,
+    enrolled: !!u.staffTotp?.confirmedAt,
+    lastVerifiedAt: u.sessions[0]?.staffVerifiedAt ?? null,
+  }));
+}
+
+/**
+ * Gives or takes a role. The account must already exist with a verified email; the person signs in again and sets up an
+ * authenticator before anything opens. The last admin can never be removed, and nobody changes their own role.
+ */
+export async function setStaffRole(
+  target: { email: string } | { id: string },
+  role: UserRole,
+  actor: StaffActor,
+  deps: Deps = {},
+) {
+  const now = clock(deps);
+  const user =
+    "id" in target
+      ? await repo.findById(target.id)
+      : await repo.findByEmail(target.email.trim().toLowerCase());
+  if (!user)
+    throw new AppError("NOT_FOUND", "No such account", {
+      details: { field: "email", issue: "no_account" },
+    });
+  if (!user.emailVerified)
+    throw new AppError("CONFLICT", "Email not verified", {
+      details: { field: "email", issue: "unverified_account" },
+    });
+  if (user.id === actor.id)
+    throw new AppError("CONFLICT", "Not your own role", { details: { issue: "own_role" } });
+  if (user.role === role) return { changed: false };
+  await getDb().$transaction(async (tx) => {
+    const admins = await repo.lockAdmins(tx);
+    if (user.role === "ADMIN" && admins <= 1)
+      throw new AppError("CONFLICT", "The last admin", { details: { issue: "last_admin" } });
+    await repo.setRole(user.id, role, now, tx);
+    await recordAudit(
+      tx,
+      actor,
+      {
+        action: "staff.role_changed",
+        entityType: "staff",
+        entityId: user.id,
+        label: user.email,
+        details: { from: user.role, to: role },
+      },
+      now,
+    );
+  });
+  return { changed: true };
+}
+
+/** For a lost phone with no recovery codes left: signs the person out and lets them set up a new authenticator. */
+export async function resetAuthenticator(userId: string, actor: StaffActor, deps: Deps = {}) {
+  const user = await repo.findById(userId);
+  if (!user || !isStaffRole(user.role as UserRole))
+    throw new AppError("NOT_FOUND", "No such staff member");
+  if (user.id === actor.id)
+    throw new AppError("CONFLICT", "Not your own", { details: { issue: "own_role" } });
+  await getDb().$transaction(async (tx) => {
+    await repo.resetTotp(userId, tx);
+    await recordAudit(
+      tx,
+      actor,
+      {
+        action: "staff.authenticator_reset",
+        entityType: "staff",
+        entityId: userId,
+        label: user.email,
+      },
+      clock(deps),
+    );
+  });
+}

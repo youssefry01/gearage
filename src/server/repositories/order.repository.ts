@@ -357,6 +357,18 @@ export async function setOrderStatus(
     WHERE "id" = ${orderId}::uuid`;
 }
 
+export async function setOrderTracking(
+  tx: Tx,
+  orderId: string,
+  tracking: { carrier: string | null; number: string | null },
+  now: Date,
+): Promise<void> {
+  await tx.order.update({
+    where: { id: orderId },
+    data: { trackingCarrier: tracking.carrier, trackingNumber: tracking.number, updatedAt: now },
+  });
+}
+
 export async function setOrderPaymentStatus(
   tx: Tx,
   orderId: string,

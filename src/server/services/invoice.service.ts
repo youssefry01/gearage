@@ -57,12 +57,21 @@ export async function getDocuments(userId: string, orderId: string, deps: Deps =
   const owned = await orderRepo.findOrderOfUser(userId, orderId);
   if (!owned) throw notFound();
 
+  return readDocuments(orderId, clock(deps));
+}
+
+/** The same documents for staff to print. The admin page has already checked who is asking. */
+export async function getDocumentsForStaff(orderId: string, deps: Deps = {}) {
+  return readDocuments(orderId, clock(deps));
+}
+
+async function readDocuments(orderId: string, now: Date) {
   const state = await repo.documentState(orderId);
   if (!state.delivered) return null;
   if (!state.invoiceId || state.pendingReturnIds.length > 0) {
     await getDb().$transaction(async (tx) => {
-      if (!(await orderRepo.lockOrderOfUser(tx, orderId, userId))) throw notFound();
-      await ensureDocuments(tx, orderId, clock(deps));
+      if (!(await orderRepo.lockOrderById(tx, orderId))) throw notFound();
+      await ensureDocuments(tx, orderId, now);
     }, TX_OPTIONS);
   }
 

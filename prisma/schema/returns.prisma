@@ -51,7 +51,7 @@ model ReturnRequest {
   decidedAt      DateTime?
   receivedAt     DateTime?
 
-  items   ReturnItem[]
+  items      ReturnItem[]
   refunds    Refund[]
   creditNote CreditNote?
 

@@ -448,7 +448,7 @@ async function closeOrder(
   tx: Parameters<typeof releasePromo>[0],
   order: repo.LockedOrder,
   now: Date,
-  how: { by: "customer" | "system"; actorId: string | null; note?: string },
+  how: { by: "customer" | "system" | "staff"; actorId: string | null; note?: string },
 ): Promise<string | null> {
   const unpaidCard = order.paymentMethod === "CARD" && order.paymentStatus === "AWAITING";
   await giveBackStockAndPromo(tx, order.id, now, { stockTaken: !unpaidCard });
@@ -475,10 +475,27 @@ async function closeOrder(
   return queueCancellationNotice(
     tx,
     order.id,
-    how.by === "customer" ? "customer" : "unpaid",
+    how.by === "customer" ? "customer" : how.by === "staff" ? "store" : "unpaid",
     now,
     refundDue,
   );
+}
+
+/**
+ * Staff cancel an order that has not left the shop (pending, confirmed or packed). The same closing steps as a shopper's
+ * own cancel, so stock, promo use and any money owed are handled once, in one place. The caller audits it in `tx`.
+ */
+export async function cancelLockedOrderByStaff(
+  tx: Parameters<typeof releasePromo>[0],
+  order: repo.LockedOrder,
+  actorId: string | null,
+  now: Date,
+): Promise<string | null> {
+  if (!canTransition(order.status, "CANCELLED"))
+    throw new AppError("CONFLICT", "This order can no longer be cancelled", {
+      details: { issue: "not_cancellable" },
+    });
+  return closeOrder(tx, order, now, { by: "staff", actorId });
 }
 
 /**
@@ -489,7 +506,7 @@ async function closeOrder(
 export async function queueCancellationNotice(
   tx: Parameters<typeof releasePromo>[0],
   orderId: string,
-  reason: "customer" | "unpaid" | "unavailable" | "late_payment",
+  reason: "customer" | "unpaid" | "unavailable" | "late_payment" | "store",
   now: Date,
   refundDue = false,
 ): Promise<string | null> {

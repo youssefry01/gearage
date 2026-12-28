@@ -351,11 +351,11 @@ export async function adjustStock(
         (await reservedByProduct(t, [input.productId], now)).get(input.productId) ?? 0;
       if (current + input.delta < 0)
         throw new AppError("CONFLICT", "Stock cannot go below zero", {
-          details: { code: "NEGATIVE_STOCK", onHand: current },
+          details: { code: "NEGATIVE_STOCK", issue: "NEGATIVE_STOCK", onHand: current },
         });
       if (current + input.delta < reserved) {
         throw new AppError("CONFLICT", "Stock cannot go below what is reserved", {
-          details: { code: "BELOW_RESERVED", onHand: current, reserved },
+          details: { code: "BELOW_RESERVED", issue: "BELOW_RESERVED", onHand: current, reserved },
         });
       }
       const after = await decrementOnHand(t, input.productId, -input.delta, now);

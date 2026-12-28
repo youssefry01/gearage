@@ -1,0 +1,114 @@
+import { z } from "zod";
+import { nextStatuses, ORDER_STATUSES, type OrderStatus } from "@/domain/order";
+import type { StaffActor } from "@/domain/staff";
+import { AppError } from "@/lib/errors";
+import { getDb } from "@/server/db";
+import * as repo from "@/server/repositories/admin-order.repository";
+import { loadLedger } from "@/server/repositories/return.repository";
+import { recordAudit } from "@/server/services/audit.service";
+import { balanceOf } from "@/server/services/return-ledger";
+
+export const ADMIN_PAGE_SIZE = 25;
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+export type RawQuery = Record<string, string | string[] | undefined>;
+export const pageOf = (q: RawQuery): number => {
+  const n = Number(one(q.page));
+  return Number.isInteger(n) && n >= 1 && n <= 10_000 ? n : 1;
+};
+export const textOf = (q: RawQuery, key: string, max = 100): string =>
+  (one(q[key]) ?? "").trim().slice(0, max);
+export const pickOf = <T extends string>(
+  q: RawQuery,
+  key: string,
+  allowed: readonly T[],
+): T | undefined => {
+  const v = one(q[key]);
+  return allowed.find((a) => a === v);
+};
+export const pagesOf = (total: number, size = ADMIN_PAGE_SIZE) =>
+  Math.max(1, Math.ceil(total / size));
+
+export async function listAdminOrders(query: RawQuery) {
+  const filter: repo.OrderFilter = {
+    q: textOf(query, "q") || undefined,
+    status: pickOf(query, "status", ORDER_STATUSES),
+    payment: pickOf(query, "payment", ["unpaid", "paid", "refund_due"] as const),
+    method: pickOf(query, "method", ["COD", "CARD"] as const),
+  };
+  const page = pageOf(query);
+  const [{ rows, total }, counts] = await Promise.all([
+    repo.listOrders(filter, { skip: (page - 1) * ADMIN_PAGE_SIZE, take: ADMIN_PAGE_SIZE }),
+    repo.countByStatus(),
+  ]);
+  return { filter, page, rows, total, pages: pagesOf(total), counts };
+}
+
+/** Everything staff need on one screen, with what may happen next already decided by the state machine. */
+export async function getAdminOrder(number: number) {
+  if (!Number.isInteger(number) || number < 1 || number > 2_000_000_000) return null;
+  const order = await repo.findOrderByNumber(number);
+  if (!order) return null;
+  const [ledger, names] = await Promise.all([
+    loadLedger(order.id),
+    repo.namesOf([...new Set(order.events.flatMap((e) => (e.actorId ? [e.actorId] : [])))]),
+  ]);
+  const waitingForCard = order.paymentMethod === "CARD" && order.paymentStatus !== "PAID";
+  const next = nextStatuses(order.status as OrderStatus);
+  const costs = order.items.flatMap((i) => i.components.map((c) => c.costTotal));
+  const known = costs.every((c) => c !== null);
+  return {
+    ...order,
+    names,
+    balance: ledger ? balanceOf(ledger) : { collected: 0, due: 0, refunded: 0, owed: 0 },
+    /** Goods after the promo, less their cost and the VAT inside the price. Null when a cost is unknown. */
+    margin: known
+      ? order.subtotal -
+        order.promoDiscount -
+        order.vatTotal -
+        costs.reduce<number>((n, c) => n + (c ?? 0), 0)
+      : null,
+    forward: waitingForCard
+      ? null
+      : (next.find((s) => s !== "CANCELLED" && s !== "RETURNED") ?? null),
+    canCancel: next.includes("CANCELLED"),
+    canRefuse: order.status === "SHIPPED",
+    waitingForCard,
+  };
+}
+export type AdminOrder = NonNullable<Awaited<ReturnType<typeof getAdminOrder>>>;
+
+export async function addOrderNote(
+  number: number,
+  body: string,
+  actor: StaffActor,
+  now = new Date(),
+) {
+  const text = z.string().trim().min(1).max(2000).parse(body);
+  const order = await repo.findOrderByNumber(number);
+  if (!order) throw new AppError("NOT_FOUND", "No such order");
+  await getDb().$transaction(async (tx) => {
+    await repo.insertNote(tx, {
+      orderId: order.id,
+      authorId: actor.id,
+      authorLabel: actor.label,
+      body: text,
+      createdAt: now,
+    });
+    await recordAudit(
+      tx,
+      actor,
+      { action: "order.note_added", entityType: "order", entityId: order.id, label: `#${number}` },
+      now,
+    );
+  });
+}
+
+export async function listAdminReturns(query: RawQuery) {
+  const page = pageOf(query);
+  const open = textOf(query, "view") !== "all";
+  const { rows, total } = await repo.listReturns(open, {
+    skip: (page - 1) * ADMIN_PAGE_SIZE,
+    take: ADMIN_PAGE_SIZE,
+  });
+  return { rows, total, page, pages: pagesOf(total), open };
+}

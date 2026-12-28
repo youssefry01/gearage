@@ -38,6 +38,12 @@ model User {
   /// When marketing consent was last GRANTED; empty while it is off (a CHECK keeps the pair in step, ADR 0041).
   marketingConsentAt DateTime?
 
+  /// Staff access (ADR 0046). Changed only by an admin or the command line, never by a form a shopper can reach.
+  role UserRole @default(CUSTOMER)
+
+  staffTotp          StaffTotp?
+  recoveryCodes      StaffRecoveryCode[]
+  legalAcceptances   LegalAcceptance[]
   sessions           Session[]
   accounts           Account[]
   securityEvents     SecurityEvent[]
@@ -55,27 +61,29 @@ model User {
   wishlistItems      WishlistItem[]
   stockAlerts        StockAlert[]
 
-  @@map("user")
-
   reviews     Review[]
   reviewVotes ReviewVote[]
+
+  @@map("user")
 }
 
 model Session {
-  id        String   @id @default(uuid(7)) @db.Uuid
-  expiresAt DateTime
+  id              String    @id @default(uuid(7)) @db.Uuid
+  expiresAt       DateTime
   /// Opaque random token; the cookie holds it signed with AUTH_SECRET.
-  token     String   @unique
-  createdAt DateTime
-  updatedAt DateTime
+  token           String    @unique
+  createdAt       DateTime
+  updatedAt       DateTime
   /// Better Auth's own columns. We never store an IP address or the raw User-Agent: both are always NULL (M5b-1, ADR 0025).
-  ipAddress String?
-  userAgent String?
+  ipAddress       String?
+  userAgent       String?
   /// Coarse device label derived from the User-Agent at sign-in, as `<browser>/<os>` codes such as `chrome/windows`
   /// (a CHECK keeps it to that shape). The sessions list turns it into "Chrome on Windows" in the page language.
-  device    String?
-  userId    String   @db.Uuid
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device          String?
+  /// When this session last passed the staff second step (an authenticator code). NULL for shoppers.
+  staffVerifiedAt DateTime?
+  userId          String    @db.Uuid
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("session")
