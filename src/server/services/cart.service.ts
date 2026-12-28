@@ -321,10 +321,11 @@ export async function mergeGuestCart(
     const server = await repo.listItems(cartId, tx);
     const { lines, summary } = mergeCartLines(server, guest, caps);
     const before = new Map(server.map((l) => [l.productId, l]));
-    for (const line of lines) {
+    for (const [i, line] of lines.entries()) {
       const old = before.get(line.productId);
       if (old && old.quantity === line.quantity && old.seenPrice === line.seenPrice) continue;
-      await repo.upsertItem(cartId, line, now, tx);
+      // Lines are listed by creation time: one millisecond apart keeps the order the shopper added them in.
+      await repo.upsertItem(cartId, line, new Date(now.getTime() + i), tx);
     }
     return { summary, units: lines.reduce((n, l) => n + l.quantity, 0) };
   });

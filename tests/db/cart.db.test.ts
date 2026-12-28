@@ -496,6 +496,17 @@ describe("mergeGuestCart", () => {
     ]);
   });
 
+  it("keeps the order the shopper added things in", async () => {
+    const user = await makeUser();
+    const ids: string[] = [];
+    for (let i = 0; i < 8; i++) ids.push((await makeProduct({ onHand: 5 })).id);
+    await cart.mergeGuestCart(
+      user.id,
+      ids.map((id) => line(id, 1)),
+    );
+    expect((await stored(user.id)).map((l) => l.productId)).toEqual(ids);
+  });
+
   it("takes the larger quantity, never the sum, and is idempotent", async () => {
     const user = await makeUser();
     const a = await makeProduct({ onHand: 9 });
