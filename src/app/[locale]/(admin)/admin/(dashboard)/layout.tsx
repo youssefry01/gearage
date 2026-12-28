@@ -3,7 +3,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { ThemeMenu } from "@/components/layout/theme-menu";
 import { ADMIN_NAV, adminRoutes } from "@/config/admin-routes";
 import { routes } from "@/config/routes";
 import { can } from "@/domain/staff";
@@ -60,10 +60,8 @@ export default async function DashboardLayout({ children, params }: Props) {
             <ExternalLink aria-hidden className="size-4" />
             {t("viewStore")}
           </Link>
-          <LanguageSwitcher />
-          <span className="hidden md:block">
-            <ThemeToggle />
-          </span>
+          <LanguageSwitcher compact />
+          <ThemeMenu />
           <LogoutButton />
         </header>
         <main

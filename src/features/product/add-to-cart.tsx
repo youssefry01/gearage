@@ -3,13 +3,17 @@
 import { ShoppingCart } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { routes } from "@/config/routes";
+import { formatPrice } from "@/domain/money";
 import { purchasableLimit } from "@/domain/stock";
 import { addToCart, type AddOutcome } from "@/features/cart/add-to-cart";
+import { useAddedPanel } from "@/features/cart/added-panel";
 import { cartKeys } from "@/features/cart/cart-client";
+import type { Locale } from "@/i18n/locales";
 import { Link } from "@/i18n/navigation";
+import { BuyBar } from "./buy-bar";
 
 /**
  * Quantity picker + add button. The picker offers at most min(stock, per-order cap); adding clamps against what is
@@ -20,10 +24,14 @@ import { Link } from "@/i18n/navigation";
  */
 export function AddToCart({
   productId,
+  title,
+  image,
   available,
   price,
 }: {
   productId: string;
+  title: string;
+  image: string | null;
   available: number | null;
   price: number;
 }) {
@@ -34,6 +42,7 @@ export function AddToCart({
   const [qty, setQty] = useState(1);
   const [notice, setNotice] = useState<AddOutcome | null>(null);
   const [busy, setBusy] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
   const queryClient = useQueryClient();
   const number = new Intl.NumberFormat(locale, { numberingSystem: "latn" });
 
@@ -46,8 +55,12 @@ export function AddToCart({
   }
 
   const add = async () => {
+    if (busy) return;
     setBusy(true);
-    setNotice(await addToCart({ productId, quantity: qty, price, limit }));
+    const outcome = await addToCart({ productId, quantity: qty, price, limit });
+    setNotice(outcome);
+    if (outcome.kind === "added")
+      useAddedPanel.getState().show({ title, image, price, quantity: outcome.count });
     await queryClient.invalidateQueries({ queryKey: cartKeys.all });
     setBusy(false);
   };
@@ -73,9 +86,10 @@ export function AddToCart({
           </select>
         </div>
         <button
+          ref={button}
           type="button"
           onClick={() => void add()}
-          disabled={busy}
+          aria-busy={busy} // not `disabled`: that would drop the keyboard focus
           className={`${buttonStyles()} min-w-48 flex-1`}
           data-testid="add-to-cart"
         >
@@ -103,6 +117,13 @@ export function AddToCart({
           <span className="text-danger">{t(notice.message)}</span>
         ) : null}
       </p>
+      <BuyBar
+        watch={button}
+        title={title}
+        price={formatPrice(price, locale as Locale)}
+        busy={busy}
+        onAdd={() => void add()}
+      />
     </div>
   );
 }

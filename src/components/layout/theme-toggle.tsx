@@ -31,7 +31,7 @@ const getSnapshot = (): ThemePreference =>
   parseTheme(document.documentElement.getAttribute("data-theme")) ?? DEFAULT_THEME;
 const getServerSnapshot = (): ThemePreference => DEFAULT_THEME;
 
-function choose(next: ThemePreference) {
+export function chooseTheme(next: ThemePreference) {
   document.documentElement.setAttribute("data-theme", next);
   try {
     localStorage.setItem(THEME_STORAGE_KEY, next);
@@ -41,17 +41,20 @@ function choose(next: ThemePreference) {
   window.dispatchEvent(new Event(EVENT));
 }
 
-const LABEL_KEYS = { light: "themeLight", dark: "themeDark", system: "themeSystem" } as const;
-
-const SIZE = {
-  full: "min-h-11 min-w-11",
-  // Dense desktop chrome (top bar): 32px with a fine pointer, still 44px on touch screens.
-  compact: "min-h-8 min-w-8 pointer-coarse:min-h-11 pointer-coarse:min-w-11",
+export const THEME_LABEL_KEYS = {
+  light: "themeLight",
+  dark: "themeDark",
+  system: "themeSystem",
 } as const;
 
-export function ThemeToggle({ compact = false }: { compact?: boolean }) {
+/** The saved choice; the default on the server and until the page is interactive. */
+export const useThemePreference = (): ThemePreference =>
+  useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+
+/** The three choices side by side, for the phone menu, where there is room. Elsewhere: ThemeMenu. */
+export function ThemeToggle() {
   const t = useTranslations("Common");
-  const current = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const current = useThemePreference();
 
   return (
     <div
@@ -64,10 +67,10 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
           key={pref}
           type="button"
           aria-pressed={current === pref}
-          onClick={() => choose(pref)}
-          className={`${compact ? SIZE.compact : SIZE.full} text-small duration-fast ease-standard hover:bg-accent hover:text-accent-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground rounded-[calc(var(--radius-control)-2px)] px-3 font-medium transition-[background-color,color]`}
+          onClick={() => chooseTheme(pref)}
+          className="text-small duration-fast ease-standard hover:bg-accent hover:text-accent-foreground aria-pressed:bg-secondary aria-pressed:text-secondary-foreground min-h-11 min-w-11 rounded-[calc(var(--radius-control)-2px)] px-3 font-medium transition-[background-color,color]"
         >
-          {t(LABEL_KEYS[pref])}
+          {t(THEME_LABEL_KEYS[pref])}
         </button>
       ))}
     </div>

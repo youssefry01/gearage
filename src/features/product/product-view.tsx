@@ -6,6 +6,7 @@ import { routes } from "@/config/routes";
 import { categoryHref } from "@/domain/category-tree";
 import { productHref } from "@/domain/catalog";
 import { formatPrice } from "@/domain/money";
+import { RETURN_WINDOW_DAYS } from "@/domain/returns";
 import { buildQueryOf } from "@/domain/pc-build";
 import { DemoNotice } from "@/features/catalog/demo-notice";
 import { ProductGrid } from "@/features/catalog/product-card";
@@ -161,7 +162,13 @@ export function ProductView({
               available={product.available}
               lowStockThreshold={product.lowStockThreshold}
             />
-            <AddToCart productId={product.id} available={product.available} price={product.price} />
+            <AddToCart
+              productId={product.id}
+              title={title}
+              image={product.images[0]?.url ?? null}
+              available={product.available}
+              price={product.price}
+            />
             {product.available === 0 ? <StockAlertButton productId={product.id} /> : null}
             <WishlistButton productId={product.id} title={title} variant="full" />
             {compareItem ? <CompareToggle item={compareItem} /> : null}
@@ -185,6 +192,21 @@ export function ProductView({
               ) : null}
               <p>
                 <span className="font-medium">{t("deliveryTitle")}:</span> {t("deliveryBody")}
+              </p>
+              <p>
+                <span className="font-medium">{t("returnsTitle")}:</span>{" "}
+                {t.rich("returnsBody", {
+                  days: RETURN_WINDOW_DAYS.CHANGE_OF_MIND,
+                  faulty: RETURN_WINDOW_DAYS.DEFECT,
+                  link: (text) => (
+                    <Link
+                      href={routes.returns}
+                      className="inline-link text-link hover:text-link-hover underline underline-offset-4"
+                    >
+                      {text}
+                    </Link>
+                  ),
+                })}
               </p>
             </div>
           </section>

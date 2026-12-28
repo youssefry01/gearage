@@ -1,0 +1,77 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "./fixtures";
+import { whenHydrated } from "./helpers";
+
+/** Adding from a card, the panel under the cart icon, and the buy bar on phones. */
+const BADGE = "cart-badge";
+
+test("a product card adds to the cart without leaving the list, and the panel leads on", async ({
+  page,
+}) => {
+  await page.goto("/en/c/components/graphics-cards?in_stock=1");
+  const add = page.getByTestId("quick-add");
+  await whenHydrated(add.first());
+  await add.nth(0).click();
+  const panel = page.getByTestId("added-panel");
+  await expect(panel).toBeVisible();
+  await expect(page).toHaveURL(/graphics-cards/);
+  await expect(add.nth(0)).toBeFocused(); // the panel never takes the focus
+  await add.nth(1).click();
+  await expect(page.getByTestId(BADGE)).toHaveText("2");
+  await expect(panel).toHaveCount(1);
+  const { violations } = await new AxeBuilder({ page })
+    .include('[data-testid="added-panel"]')
+    .analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await add.nth(2).click();
+  await panel.getByRole("link", { name: "View cart (3)" }).click();
+  await expect(page).toHaveURL(/\/en\/cart$/);
+  await expect(page.getByTestId("cart-line")).toHaveCount(3);
+  await expect(panel).toBeHidden();
+});
+
+test("a sold-out product offers no button on its card", async ({ page }) => {
+  await page.goto("/en/search?q=rx+7600");
+  const card = page.getByTestId("product-card").filter({ hasText: "Out of stock" }).first();
+  await expect(card).toBeVisible();
+  await expect(card.getByTestId("quick-add")).toHaveCount(0);
+});
+
+for (const locale of ["en", "ar"] as const)
+  test(`${locale}: on a phone the buy bar follows the shopper and leaves at the footer`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto(`/${locale}/p/redragon-k552-kumara-mechanical-gaming-keyboard-tkl`);
+    await whenHydrated(page.getByTestId("add-to-cart"));
+    const bar = page.getByTestId("buy-bar");
+    await expect(bar).toBeVisible(); // the real button starts below the picture
+    await page.getByTestId("add-to-cart").scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 200);
+    await expect(bar).toBeHidden();
+    await page.locator("#specs-heading").scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 500);
+    await expect(bar).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
+    await page.getByTestId("buy-bar-add").click();
+    await expect(page.getByTestId("added-panel")).toBeVisible();
+    await expect(page.getByTestId(BADGE)).toHaveText("1");
+    await page.locator("footer").scrollIntoViewIfNeeded();
+    await expect(bar).toBeHidden();
+  });
+
+test("the top bar offers the other language only, and the choice of theme in one button", async ({
+  page,
+}) => {
+  await page.goto("/en");
+  const bar = page.locator("[data-topbar]");
+  await expect(bar.getByRole("link", { name: "العربية" })).toBeVisible();
+  await expect(bar.getByRole("link", { name: "English" })).toHaveCount(0);
+  await expect(bar.getByRole("button", { name: "Theme" })).toHaveCount(1);
+});

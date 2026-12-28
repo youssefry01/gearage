@@ -342,7 +342,9 @@
     "cartFull": "Your cart is full. Remove an item before adding another.",
     "cartError": "We could not add this to your cart. Please try again.",
     "buildWith": "Build a PC with this part",
-    "customizeBuild": "Change parts in the PC Builder"
+    "customizeBuild": "Change parts in the PC Builder",
+    "returnsTitle": "Returns",
+    "returnsBody": "{days} days to change your mind, {faulty} if it’s faulty. <link>How returns work</link>"
   },
   "Compatibility": {
     "ok": "All parts verified compatible",
@@ -538,7 +540,11 @@
     "announceCodeChecking": "Checking the promo code",
     "announceCodeRemoved": "Promo code removed",
     "announceCodeApplied": "Promo code applied",
-    "checkoutGuestNote": "You will sign in first. Your cart is kept."
+    "checkoutGuestNote": "You will sign in first. Your cart is kept.",
+    "panelTitle": "Added to your cart",
+    "panelClose": "Close",
+    "panelCart": "View cart ({count})",
+    "panelCheckout": "Checkout"
   },
   "Email": {
     "common": {

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { whenHydrated } from "./helpers";
+import { pickTheme, whenHydrated } from "./helpers";
 import { brand, localized, storeName } from "../../src/config/brand";
 
 test.describe("locale routing (ADR 0006)", () => {
@@ -135,31 +135,26 @@ test.describe("theme", () => {
     await expect(page.locator("header img.logo-on-dark")).toBeVisible();
     await expect(page.locator("header img.logo-on-light")).toBeHidden();
 
-    const light = page.getByRole("button", { name: "Light" });
-    await whenHydrated(light);
-    await light.click();
+    await pickTheme(page, "Light");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await expect(page.getByRole("button", { name: "Light" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
     await expect(page.locator("header img.logo-on-light")).toBeVisible();
     await expect(page.locator("header img.logo-on-dark")).toBeHidden();
 
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await expect(page.getByRole("button", { name: "Light" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    const trigger = page.getByTestId("theme-menu");
+    await whenHydrated(trigger);
+    await trigger.focus();
+    await page.keyboard.press("Enter"); // the menu works from the keyboard and shows the choice
+    await expect(page.getByRole("menuitemradio", { name: "Light" })).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
   });
 
   test("'system' follows the OS color scheme", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/en");
-    const system = page.getByRole("button", { name: "System" });
-    await whenHydrated(system);
-    await system.click();
+    await pickTheme(page, "System");
     const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(await bg()).toBe("rgb(255, 255, 255)");
     await page.emulateMedia({ colorScheme: "dark" });

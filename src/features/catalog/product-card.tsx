@@ -8,6 +8,7 @@ import type { Locale } from "@/i18n/locales";
 import { productHref } from "@/domain/catalog";
 import { Link } from "@/i18n/navigation";
 import { Stars } from "@/features/reviews/stars";
+import { QuickAdd } from "@/features/cart/quick-add";
 import { CompareToggle } from "@/features/compare/compare-toggle";
 import { WishlistButton } from "@/features/wishlist/wishlist-button";
 import { toCompareItem } from "@/features/compare/item";
@@ -27,8 +28,8 @@ const IMAGE_SIZES =
   "(min-width: 1280px) 22vw, (min-width: 1024px) 24vw, (min-width: 768px) 30vw, 48vw";
 
 /**
- * One product in a listing. A single link (the title) is stretched over the whole card, so there is exactly one tab
- * stop per product and no nested interactive elements. Everything shown comes from the database row: the compare-at
+ * One product in a listing. A single link (the title) is stretched over the whole card; the heart, "Add to cart" and
+ * "Compare" sit above it, so nothing interactive is nested. Everything shown comes from the database row: the compare-at
  * price and "you save" are only displayed when they are real numbers on the product, never invented.
  */
 export function ProductCard({
@@ -164,6 +165,13 @@ export function ProductCard({
             </p>
           ) : null}
         </div>
+        <QuickAdd
+          productId={product.id}
+          title={title}
+          image={product.image?.url ?? null}
+          price={product.effectivePrice}
+          available={product.available}
+        />
         {compareItem ? <CompareToggle item={compareItem} /> : null}
       </div>
     </article>

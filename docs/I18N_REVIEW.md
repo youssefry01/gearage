@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-2750 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+2756 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -308,6 +308,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Product.cartError | We could not add this to your cart. Please try again. | تعذّرت إضافة المنتج إلى سلتك. حاول مرة أخرى. |
 | messages: Product.buildWith | Build a PC with this part | جمّع جهازًا بهذه القطعة |
 | messages: Product.customizeBuild | Change parts in the PC Builder | غيّر القطع في أداة التجميع |
+| messages: Product.returnsTitle | Returns | الإرجاع |
+| messages: Product.returnsBody | {days} days to change your mind, {faulty} if it’s faulty. <link>How returns work</link> | {days} يومًا إذا غيّرت رأيك، و{faulty} يومًا إذا كان به عيب. <link>كيف يعمل الإرجاع</link> |
 | messages: Compatibility.ok | All parts verified compatible | تم التحقق من توافق جميع القطع |
 | messages: Compatibility.notes | Compatible, with notes | متوافقة مع ملاحظات |
 | messages: Compatibility.problem | Compatibility problem | مشكلة في التوافق |
@@ -494,6 +496,10 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Cart.announceCodeRemoved | Promo code removed | تمت إزالة رمز الخصم |
 | messages: Cart.announceCodeApplied | Promo code applied | تم تطبيق رمز الخصم |
 | messages: Cart.checkoutGuestNote | You will sign in first. Your cart is kept. | ستسجّل الدخول أولًا. سلتك محفوظة. |
+| messages: Cart.panelTitle | Added to your cart | أُضيف إلى سلتك |
+| messages: Cart.panelClose | Close | إغلاق |
+| messages: Cart.panelCart | View cart ({count}) | عرض السلة ({count}) |
+| messages: Cart.panelCheckout | Checkout | إتمام الطلب |
 | messages: Email.common.footer | You received this email because this address was used at {brand}. If that wasn't you, you can ignore it. | وصلتك هذه الرسالة لأن هذا البريد استُخدم في {brand}. إن لم تكن أنت، يمكنك تجاهلها. |
 | messages: Email.common.automatic | This is an automatic message. Please don't reply to it with sensitive information. | هذه رسالة تلقائية. من فضلك لا ترد عليها بمعلومات حساسة. |
 | messages: Email.verifyCode.subject | Your {brand} verification code | رمز التحقق الخاص بك في {brand} |

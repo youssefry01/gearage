@@ -342,7 +342,9 @@
     "cartFull": "سلتك ممتلئة. أزل منتجًا قبل إضافة منتج آخر.",
     "cartError": "تعذّرت إضافة المنتج إلى سلتك. حاول مرة أخرى.",
     "buildWith": "جمّع جهازًا بهذه القطعة",
-    "customizeBuild": "غيّر القطع في أداة التجميع"
+    "customizeBuild": "غيّر القطع في أداة التجميع",
+    "returnsTitle": "الإرجاع",
+    "returnsBody": "{days} يومًا إذا غيّرت رأيك، و{faulty} يومًا إذا كان به عيب. <link>كيف يعمل الإرجاع</link>"
   },
   "Compatibility": {
     "ok": "تم التحقق من توافق جميع القطع",
@@ -538,7 +540,11 @@
     "announceCodeChecking": "جارٍ التحقق من رمز الخصم",
     "announceCodeRemoved": "تمت إزالة رمز الخصم",
     "announceCodeApplied": "تم تطبيق رمز الخصم",
-    "checkoutGuestNote": "ستسجّل الدخول أولًا. سلتك محفوظة."
+    "checkoutGuestNote": "ستسجّل الدخول أولًا. سلتك محفوظة.",
+    "panelTitle": "أُضيف إلى سلتك",
+    "panelClose": "إغلاق",
+    "panelCart": "عرض السلة ({count})",
+    "panelCheckout": "إتمام الطلب"
   },
   "Email": {
     "common": {

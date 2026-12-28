@@ -177,7 +177,7 @@ test.describe("product page", () => {
     await page.goto(`/ar/p/${PART}`);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.getByRole("heading", { name: "المواصفات" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "أضف إلى السلة" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "أضف إلى السلة", exact: true })).toBeVisible();
     await expect(page.getByTestId("product-price")).toContainText(/\d/);
     await expect(page.getByTestId("product-price")).not.toContainText(/[٠-٩]/);
   });

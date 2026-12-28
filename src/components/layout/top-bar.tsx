@@ -4,7 +4,7 @@ import { routes } from "@/config/routes";
 import type { TopBarIcon, TopBarLine } from "@/domain/store-settings";
 import { Link } from "@/i18n/navigation";
 import { LanguageSwitcher } from "./language-switcher";
-import { ThemeToggle } from "./theme-toggle";
+import { ThemeMenu } from "./theme-menu";
 
 const ICONS: Record<TopBarIcon, LucideIcon> = {
   info: Info,
@@ -60,9 +60,9 @@ export function TopBar({
             </li>
           ) : null}
         </ul>
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-1">
           <LanguageSwitcher compact />
-          <ThemeToggle compact />
+          <ThemeMenu compact />
         </div>
       </div>
     </div>

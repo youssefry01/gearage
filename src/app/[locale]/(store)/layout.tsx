@@ -5,6 +5,7 @@ import { CookieBanner } from "@/components/layout/cookie-banner";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { resolveTopBarLines } from "@/domain/store-settings";
+import { AddedPanel } from "@/features/cart/added-panel";
 import { CartProviders } from "@/features/cart/cart-client";
 import { TermsNotice } from "@/features/content/terms-notice";
 import { CompareTray } from "@/features/compare/compare-tray";
@@ -39,6 +40,7 @@ export default async function StoreLayout({ children, params }: Props) {
       <TermsNotice />
       {children}
       <SiteFooter contact={contact} categoryTree={categoryTree} />
+      <AddedPanel />
       <CompareTray />
       <CookieBanner />
       <Analytics />

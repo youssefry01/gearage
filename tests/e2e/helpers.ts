@@ -25,6 +25,15 @@ export async function openMegaMenu(page: Page, name: string | RegExp): Promise<v
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
 }
 
+/** Picks a theme from the menu in the top bar (tablet width and up; phones have the choice in the drawer). */
+export async function pickTheme(page: Page, name: "Light" | "Dark" | "System"): Promise<void> {
+  const trigger = page.getByTestId("theme-menu");
+  await whenHydrated(trigger);
+  await trigger.click();
+  await page.getByRole("menuitemradio", { name }).click();
+  await expect(page.getByRole("menu")).toBeHidden();
+}
+
 /** Opens the mobile drawer: wait for its button to hydrate, click once, expect the dialog. */
 export async function openDrawer(page: Page): Promise<void> {
   const menu = page.locator("header button[aria-haspopup=dialog]");
