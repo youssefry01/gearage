@@ -36,7 +36,8 @@ export default async function ContactPage({ params, searchParams }: Props) {
   const crumbs = await getTranslations({ locale, namespace: "Breadcrumb" });
   const address = contact.address[locale] ?? contact.address.en;
   const row = "flex min-h-11 flex-col justify-center";
-  const link = "text-link hover:text-link-hover font-semibold underline underline-offset-4";
+  const link =
+    "text-link hover:text-link-hover inline-flex min-h-11 min-w-11 items-center font-semibold underline underline-offset-4";
   const order =
     typeof query.order === "string" && /^\d{1,10}$/.test(query.order) ? query.order : "";
   return (

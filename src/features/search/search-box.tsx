@@ -408,14 +408,18 @@ function Row({
  * Fills the box with the current search while on the results page, and clears it elsewhere. It lives in its own
  * Suspense boundary (reading the URL's query string opts a component out of static rendering) and renders nothing,
  * so the search box itself is in the server HTML and hydrates in place: nothing is swapped, and what a shopper
- * types before the script loads is not thrown away by a re-mount.
+ * types before the script loads is not thrown away by a re-mount. This part can become active AFTER the box, so its
+ * first answer only fills an empty box: it must never erase what someone has started to type.
  */
-function UrlQuerySync({ onQuery }: { onQuery: (q: string) => void }) {
+function UrlQuerySync({ onQuery }: { onQuery: (next: (typed: string) => string) => void }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const urlQuery = pathname === routes.search ? (params.get("q") ?? "") : "";
+  const synced = useRef<string | null>(null);
   useEffect(() => {
-    onQuery(urlQuery);
+    const first = synced.current === null || synced.current === urlQuery;
+    synced.current = urlQuery;
+    onQuery((typed) => (first ? typed || urlQuery : urlQuery));
   }, [urlQuery, onQuery]);
   return null;
 }

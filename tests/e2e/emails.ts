@@ -5,13 +5,21 @@ import { expect } from "@playwright/test";
 /** The "log" email provider (EMAIL_LOG_DIR in playwright.config.ts) writes every message here as JSON. */
 const dir = resolve("tests/.emails");
 
+/** Longer than any single test. */
+const RECENT_MS = 10 * 60_000;
+
 export type LoggedEmail = { to: string; subject: string; html: string; text: string };
 
 /** Every logged email to `to`, oldest first. */
 export async function emailsFor(to: string): Promise<LoggedEmail[]> {
   let names: string[];
   try {
-    names = (await readdir(dir)).filter((n) => n.endsWith(".json")).sort();
+    // File names start with the time in milliseconds. The folder keeps every past run, so only recent ones are read:
+    // going through thousands of old files on every check made tests miss an email that had arrived in time.
+    const since = Date.now() - RECENT_MS;
+    names = (await readdir(dir))
+      .filter((n) => n.endsWith(".json") && Number(n.split("-")[0]) > since)
+      .sort();
   } catch {
     return [];
   }

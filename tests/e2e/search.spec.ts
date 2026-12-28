@@ -384,6 +384,22 @@ test.describe("suggestions API", () => {
   });
 });
 
+test("what is typed while the page is still loading stays in the box", async ({ page }) => {
+  // Hold the scripts back, type into the server-rendered box, then let the page come alive.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/en", { waitUntil: "commit" });
+  await box(page).fill("rtx");
+  release();
+  await whenHydrated(box(page));
+  await page.waitForLoadState("networkidle");
+  await expect(box(page)).toHaveValue("rtx");
+});
+
 // The open suggestion list on every kind of screen, in both directions and both themes: this is the part of the
 // search UI the page-level audits cannot see (it only exists while the shopper types).
 for (const locale of ["en", "ar"] as const) {

@@ -33,6 +33,9 @@ export function fail(error: unknown) {
     return failure(new AppError("VALIDATION_FAILED", "Invalid input", { details: error.issues }));
   }
   if (isAppError(error)) return failure(error);
+  // The visitor closed the page while sending: nobody is waiting for an answer and nothing is wrong here.
+  if (error instanceof Error && (error as { code?: string }).code === "ECONNRESET")
+    return failure(new AppError("BAD_REQUEST", "Request aborted"));
   logger.error("unhandled_error", { err: error });
   return failure(new AppError("INTERNAL", "Something went wrong"));
 }

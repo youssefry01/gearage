@@ -202,6 +202,7 @@ test.describe("email change", () => {
     browser,
     baseURL,
   }) => {
+    test.slow(); // three browsers, two accounts and several password hashes: about 25 s when nothing else runs
     const oldEmail = unique("revert");
     const newEmail = unique("revertnew");
     await registerAndVerify(page, oldEmail);
