@@ -2,7 +2,7 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
     open-pull-requests-limit: 5
     # Do not propose a release until it has been out a few days (a bad release is usually yanked or fixed by then).
     # Security updates ignore cooldown and still arrive immediately.
@@ -35,6 +35,6 @@ updates:
         update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly }
+    schedule: { interval: monthly }
     cooldown:
       default-days: 3
