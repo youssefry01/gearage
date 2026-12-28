@@ -20,6 +20,7 @@ const withEnv = (extra: Record<string, string>) => ({ ...valid, ...extra }) as N
 describe("hosting checks", () => {
   const live = {
     VERCEL_ENV: "production",
+    DATABASE_URL: "postgresql://u:p@db.example:6543/postgres",
     APP_URL: "https://store.example",
     BREVO_API_KEY: "k".repeat(20),
     EMAIL_FROM: "shop@store.example",
@@ -126,6 +127,7 @@ describe("email provider", () => {
     );
     const live = {
       VERCEL_ENV: "production",
+      DATABASE_URL: "postgresql://u:p@db.example:6543/postgres",
       BREVO_API_KEY: "k".repeat(20),
       EMAIL_FROM: "me@example.com",
       APP_URL: "https://store.example",
@@ -153,6 +155,20 @@ it("treats every optional value left blank as not set", () => {
     STORAGE_PROVIDER: "local",
     STORAGE_PUBLIC_BASE_URL: "/uploads",
   });
+});
+
+it.each([
+  ["jdbc:postgresql://db.example:6543/postgres?user=u&password=hidden", /must start with/],
+  ["db.example:6543/postgres", /must start with/],
+  ["DATABASE_URL=postgresql://u:hidden@db.example/postgres", /must start with/],
+  ["postgresql://u:hidden@localhost:5432/store", /this machine/],
+  ["postgresql://u:hidden@127.0.0.1:5432/store", /this machine/],
+  ["postgresql://u:hidden@[::1]:5432/store", /this machine/],
+])("refuses %s as the hosted database, without repeating it", (address, message) => {
+  const hosted = () => getEnv(withEnv({ VERCEL_ENV: "production", DATABASE_URL: address }));
+  expect(hosted).toThrow(message);
+  expect(hosted).not.toThrow(/hidden/);
+  expect(() => getEnv(withEnv({ DATABASE_URL: address }))).not.toThrow();
 });
 
 describe("upstash", () => {

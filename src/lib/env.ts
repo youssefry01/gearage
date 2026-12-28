@@ -136,6 +136,19 @@ export function loadPeppers(source: NodeJS.ProcessEnv): Map<number, string> {
   return peppers;
 }
 
+/**
+ * What is wrong with the hosted store's database address, or null. The driver reads anything it does not understand as
+ * "the database on this machine", so without this a mistyped address only shows up as a failed connection.
+ */
+function hostedDatabaseProblem(address: string): string | null {
+  const url = URL.canParse(address) ? new URL(address) : null;
+  if (!url || !/^postgres(ql)?:$/.test(url.protocol) || !url.hostname)
+    return "DATABASE_URL must start with postgresql:// and name the server (not the JDBC or psql form)";
+  if (/^(localhost|127\.[\d.]+|\[::1\])$/i.test(url.hostname))
+    return "DATABASE_URL points at this machine; the hosted store needs the hosted database";
+  return null;
+}
+
 /** Cross-field rules that one field's schema cannot express. Returns readable problems (empty when fine). */
 function crossChecks(source: NodeJS.ProcessEnv, env: Env): string[] {
   const problems: string[] = [];
@@ -194,6 +207,8 @@ function crossChecks(source: NodeJS.ProcessEnv, env: Env): string[] {
     );
   }
   if (env.VERCEL_ENV === "production") {
+    const database = hostedDatabaseProblem(env.DATABASE_URL);
+    if (database) problems.push(database);
     if (env.STORAGE_PROVIDER === "local")
       problems.push("STORAGE_PROVIDER=local is not allowed on Vercel (its disk is read-only)");
     if (!env.APP_URL.startsWith("https://"))
