@@ -1,4 +1,5 @@
 import type { PaymentProviderName } from "@/domain/payment";
+import { paymobKeyMode } from "@/domain/paymob-mode";
 import { getEnv, resolvePaymentProvider } from "@/lib/env";
 import { createMockProvider } from "./mock";
 import { createPaymobProvider } from "./paymob";
@@ -15,6 +16,14 @@ export type {
 /** Card payment is on only when a gateway is configured (or test mode selects the mock). Cash on Delivery needs none. */
 export function cardPaymentsEnabled(): boolean {
   return resolvePaymentProvider(getEnv()) !== "none";
+}
+
+/** True when shoppers reach Paymob's test pages, where only its published test cards work and no money moves. */
+export function cardPaymentsInTestMode(): boolean {
+  const env = getEnv();
+  return (
+    resolvePaymentProvider(env) === "paymob" && paymobKeyMode(env.PAYMOB_PUBLIC_KEY) === "test"
+  );
 }
 
 /** The configured gateway, or null when card payment is off. The environment checks guarantee Paymob's keys exist. */

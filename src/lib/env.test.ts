@@ -262,6 +262,20 @@ describe("card payment environment", () => {
       resolvePaymentProvider({ NODE_ENV: "test", TEST_MODE: "0", PAYMENT_PROVIDER: "paymob" }),
     ).toBe("mock");
   });
+  it("never mixes Paymob modes, and takes no real money for a sample catalog", () => {
+    const keys = (secret: string, open: string) => ({
+      ...base,
+      PAYMENT_PROVIDER: "paymob",
+      PAYMOB_SECRET_KEY: `egy_sk_${secret}_0123456789`,
+      PAYMOB_PUBLIC_KEY: `egy_pk_${open}_0123456789`,
+      PAYMOB_HMAC_SECRET: "h".repeat(12),
+      PAYMOB_INTEGRATION_ID: "4097558",
+    });
+    expect(() => getEnv(keys("test", "test"))).not.toThrow();
+    expect(() => getEnv(keys("test", "live"))).toThrow(/both be test keys/);
+    expect(() => getEnv(keys("live", "live"))).toThrow(/real catalog/);
+    expect(() => getEnv({ ...keys("live", "live"), CATALOG_DEMO_NOTICE: "false" })).not.toThrow();
+  });
   it("requires every Paymob key when Paymob is selected", () => {
     expect(() => getEnv({ ...base, PAYMENT_PROVIDER: "paymob" })).toThrow(
       /PAYMOB_SECRET_KEY.*required when PAYMENT_PROVIDER=paymob/s,

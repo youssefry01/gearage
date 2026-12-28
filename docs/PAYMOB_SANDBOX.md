@@ -1,6 +1,10 @@
 # First real Paymob sandbox payment
 
-Run this on a development machine. Never put a key in an issue, commit or message. Keys live only in `.env`.
+Never put a key in an issue, commit or message. Keys live only in `.env`.
+
+On the hosted demo it is simpler, because Paymob can already reach it: run `npm run hosting -- cards`, fill in the four
+values, `npm run hosting -- check`, add them in Vercel, redeploy, then continue at step 4. The steps below are for a
+development machine.
 
 1. **Account and keys.** In your Paymob sandbox (test) account: note the Secret key, Public key, the HMAC secret, and the id
    of the CARD integration (an online-card integration in test mode). Put them in `.env`:

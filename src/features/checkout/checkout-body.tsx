@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { checkoutRoutes, accountRoutes, routes } from "@/config/routes";
 import { checkoutOutcome } from "@/domain/checkout";
+import { PAYMOB_TEST_CARD } from "@/domain/paymob-mode";
 import { isSafeGatewayUrl, PAYMENT_WINDOW_MINUTES } from "@/domain/payment-view";
 import { formatPrice, add } from "@/domain/money";
 import {
@@ -46,6 +47,8 @@ type Props = {
   defaults: Pick<AddressFormValues, "recipientName" | "phone">;
   /** Card payment is offered only when a gateway is configured. Cash on Delivery is always offered. */
   cardEnabled: boolean;
+  /** The gateway runs with test keys: say so, and which card works, before anyone types a real one. */
+  cardTestMode: boolean;
 };
 
 type Method = "COD" | "CARD";
@@ -58,7 +61,7 @@ type Method = "COD" | "CARD";
  * double click or a retry one order. A refusal that changes the figures sends the shopper back to the cart with one
  * calm message (decision 31f); nothing is ever charged at a price they did not see.
  */
-export function CheckoutBody({ addresses, max, defaults, cardEnabled }: Props) {
+export function CheckoutBody({ addresses, max, defaults, cardEnabled, cardTestMode }: Props) {
   const t = useTranslations("Checkout");
   const tc = useTranslations("Cart");
   const locale = useLocale() as Locale;
@@ -329,6 +332,21 @@ export function CheckoutBody({ addresses, max, defaults, cardEnabled }: Props) {
                   title={t("paymentCard")}
                   body={t("paymentCardBody", { minutes: PAYMENT_WINDOW_MINUTES })}
                 />
+                {cardTestMode ? (
+                  <p
+                    className="border-warning rounded-control text-small border p-3"
+                    data-testid="checkout-card-test-mode"
+                  >
+                    {t.rich("paymentTest", {
+                      ...PAYMOB_TEST_CARD,
+                      v: (chunks) => (
+                        <bdi dir="ltr" className="font-semibold whitespace-nowrap">
+                          {chunks}
+                        </bdi>
+                      ),
+                    })}
+                  </p>
+                ) : null}
               </fieldset>
             ) : (
               <>

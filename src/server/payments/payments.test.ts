@@ -35,6 +35,17 @@ describe("Paymob HMAC", () => {
       "1250002026-12-05T10:15:30.123456EGPfalsefalse5550014097558truefalsefalsefalsetruefalse217503754164295false2346MasterCardcardtrue",
     );
   });
+  it("builds exactly the string of Paymob's own published example", () => {
+    const example = tx({
+      amount_cents: 100000,
+      created_at: "2024-06-13T11:33:44.592345",
+      id: 192036465,
+      owner: 302852,
+    });
+    expect(paymobSignedString(example)).toBe(
+      "1000002024-06-13T11:33:44.592345EGPfalsefalse1920364654097558truefalsefalsefalsetruefalse217503754302852false2346MasterCardcardtrue",
+    );
+  });
   it("matches a digest computed independently (python hashlib)", () => {
     expect(paymobHmac(tx(), SECRET)).toBe(
       "98f7ae25f56175eaf62201a2a41eb653a72344a8e16e047a99d299ecf0588a1f4a797dd3dca47f1bca2f24df5fe761a3014c7d877bc347e19c34c1849edfa251",
@@ -208,7 +219,7 @@ describe("Paymob session", () => {
     const session = await p.createSession(request);
     expect(session.providerRef).toBe("217503754");
     const url = new URL(session.redirectUrl);
-    expect(url.origin + url.pathname).toBe("https://accept.paymob.com/unifiedcheckout/");
+    expect(url.origin + url.pathname).toBe("https://eg.checkout.paymob.com/");
     expect(url.searchParams.get("publicKey")).toBe("pk_test_0123456789");
     expect(url.searchParams.get("clientSecret")).toBe("csk_abc");
 

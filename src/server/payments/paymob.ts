@@ -15,12 +15,15 @@ import type {
  * Paymob Accept adapter (ADR 0036): the Intention API with Unified Checkout.
  *  - `POST {base}/v1/intention/` with `Authorization: Token <secret key>` creates the payment and returns a
  *    `client_secret` and the gateway's order id (`intention_order_id`).
- *  - The shopper is sent to `{base}/unifiedcheckout/?publicKey=...&clientSecret=...` and pays there.
+ *  - The shopper is sent to Paymob's checkout for Egypt with `publicKey` and `clientSecret`, and pays there.
  *  - The result arrives as a "transaction processed" POST to `notification_url`, signed as in `paymob-hmac.ts`.
  *    The browser redirect is NEVER trusted for the outcome (Paymob's own advice, and ours).
  * Verified against Paymob's published documentation in December 2026; the first real sandbox payment is still open (HANDOFF).
  * Amounts: our piastres are Paymob's "cents" (1 EGP = 100), so no conversion happens anywhere.
  */
+/** Unified Checkout has its own address per country; this store sells in Egypt only. */
+const CHECKOUT_URL = "https://eg.checkout.paymob.com/";
+
 export type PaymobConfig = {
   secretKey: string;
   publicKey: string;
@@ -127,7 +130,7 @@ export function createPaymobProvider(
         logger.error("paymob_session_bad_response", { paymentId: r.paymentId });
         throw new AppError("UNAVAILABLE", "The payment service sent an unexpected answer");
       }
-      const url = new URL(`${cfg.baseUrl.replace(/\/+$/, "")}/unifiedcheckout/`);
+      const url = new URL(CHECKOUT_URL);
       url.searchParams.set("publicKey", cfg.publicKey);
       url.searchParams.set("clientSecret", parsed.data.client_secret);
       return { providerRef: String(parsed.data.intention_order_id), redirectUrl: url.toString() };

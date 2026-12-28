@@ -37,6 +37,17 @@ CRON_SECRET=${secret()}
 `;
 }
 
+/** Card payments are optional. Added to an existing file on request; the values already in it stay as they are. */
+export const CARD_SETTINGS = `
+# ---- Card payments (Paymob, test mode: no real money) ----
+# Paymob dashboard, switched to Test: Settings > API Keys, and Settings > Payment Integrations for the last one
+PAYMENT_PROVIDER=paymob
+PAYMOB_SECRET_KEY=
+PAYMOB_PUBLIC_KEY=
+PAYMOB_HMAC_SECRET=
+PAYMOB_INTEGRATION_ID=
+`;
+
 const setLine = (text: string, name: string, value: string): string =>
   text.replace(new RegExp(`^${name}=.*$`, "m"), () => `${name}=${value}`);
 
@@ -85,6 +96,21 @@ export function completeSettings(text: string): {
         `${origin.origin}/storage/v1/object/public/${given.SUPABASE_BUCKET || BUCKET}`,
       );
     }
+  }
+  if (given.PAYMENT_PROVIDER === "paymob") {
+    for (const name of [
+      "PAYMOB_SECRET_KEY",
+      "PAYMOB_PUBLIC_KEY",
+      "PAYMOB_HMAC_SECRET",
+      "PAYMOB_INTEGRATION_ID",
+    ])
+      if (!given[name]) problems.push(`${name} is empty`);
+    if (given.PAYMOB_SECRET_KEY && !/_?sk_/i.test(given.PAYMOB_SECRET_KEY))
+      problems.push("PAYMOB_SECRET_KEY is not the secret key (it contains sk_)");
+    if (given.PAYMOB_PUBLIC_KEY && !/_?pk_/i.test(given.PAYMOB_PUBLIC_KEY))
+      problems.push("PAYMOB_PUBLIC_KEY is not the public key (it contains pk_)");
+    if (given.PAYMOB_INTEGRATION_ID && !/^\d+$/.test(given.PAYMOB_INTEGRATION_ID))
+      problems.push("PAYMOB_INTEGRATION_ID is a number, from Payment Integrations");
   }
   if (given.SUPABASE_SERVICE_KEY?.startsWith("sb_publishable_"))
     problems.push(

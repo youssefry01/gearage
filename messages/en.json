@@ -1437,7 +1437,8 @@
     "paymentCardBody": "You pay on our payment partner's page. We never see or store your card number. Your items are held for {minutes} minutes while you pay.",
     "placeOrderCard": "Continue to payment",
     "placingCard": "Opening the payment page…",
-    "placeOrderNoteCard": "Your order is placed when you press this button. You then go to the payment page."
+    "placeOrderNoteCard": "Your order is placed when you press this button. You then go to the payment page.",
+    "paymentTest": "Test mode: no money is taken. Do not type a real card. Use the test card <v>{number}</v>, expiry <v>{expiry}</v>, CVV <v>{cvv}</v>, name <v>Test Account</v>."
   },
   "Payment": {
     "opening": "Opening the payment page…",

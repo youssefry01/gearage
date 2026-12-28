@@ -17,7 +17,7 @@ A PC hardware store for the Egyptian market: storefront, checkout and back offic
 - **Payments that never trust the browser.** Only a signed webhook can mark an order as paid. Events are idempotent, amounts are matched, and late, duplicate or after-cancel payments each have a defined outcome.
 - **Arabic as a first-class language.** Right-to-left layout, normalized Arabic search with typo tolerance, bilingual emails and invoices.
 - **Accounts that leak nothing.** Argon2id with a versioned pepper, breached-password check, progressive lockout, and the same answer whether or not an address has an account.
-- **Checked on every push.** 1,219 unit tests, 756 database tests and 1,702 end-to-end tests, including accessibility and responsive matrices in both languages.
+- **Checked on every push.** 1,222 unit tests, 756 database tests and 1,702 end-to-end tests, including accessibility and responsive matrices in both languages.
 
 ## Features
 
@@ -196,7 +196,7 @@ All variables are validated at startup (`src/lib/env.ts`). Real values never go 
 | `npm run search:try -- "query"`                    | Run the real search pipeline against `DATABASE_URL` (read-only): tier, matches, top results                                                                                              |
 | `npm run auth:bench`                               | Argon2id timing on THIS machine (hash and verify medians, p95) and which native binary loaded. `-- --runs 30 --memory 65536 --time 3` to try other parameters                            |
 | `npm run email:test -- you@example.com`            | Send one real test email through the configured provider (`--locale ar` for Arabic) and print Brevo's message id or the exact failure; with `EMAIL_PROVIDER=log` it writes to `.emails/` |
-| `npm run hosting -- <command>`                     | Sets up the hosted store from `.env.hosting`: `init`, `check`, `setup`, `admin <email>` ([Deployment](#deployment))                                                                      |
+| `npm run hosting -- <command>`                     | Sets up the hosted store from `.env.hosting`: `init`, `check`, `setup`, `cards`, `admin <email>` ([Deployment](#deployment))                                                             |
 | `npm run ops -- <command>`                         | Staff work from a terminal: `staff grant <email> admin`, returns, refunds, order steps (see `scripts/ops.ts`; a non-local database needs `--production`)                                 |
 | `npm run db:seed:demo -- <host>`                   | Fill an EMPTY hosted database with the sample catalog                                                                                                                                    |
 | `npm run seed:docs` / `seed:docs:check`            | Regenerate / verify the generated block of docs/SEEDING.md (specs to verify)                                                                                                             |
@@ -242,6 +242,8 @@ The target is Vercel for the app and Supabase for PostgreSQL and pictures. Both 
 5. **Schedule.** Add the repository secrets `APP_URL` and `CRON_SECRET` for the 10-minute jobs in [cron-tick.yml](.github/workflows/cron-tick.yml). Email retries, unpaid orders, stock alerts and clean-up depend on it.
 6. **First administrator.** Register on the site, then run `npm run hosting -- admin <email>`.
 7. **Check.** `/api/health/ready` answers, `/en/status` is green, a test order arrives in the back office, and its email arrives in a real inbox.
+
+**Card payments (optional).** `npm run hosting -- cards` adds the Paymob settings to `.env.hosting`. With Paymob's free test keys the checkout says that no money moves and shows the test card. Live keys are refused while the catalog is a demo. Add the same settings in Vercel and redeploy.
 
 Later releases: run `npm run hosting -- setup` when there is a new migration, then push. Connections to Supabase are always encrypted and checked against its own certificate authority (`src/server/db/connection.ts`), and its public data API has no access to the tables.
 

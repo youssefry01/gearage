@@ -2,7 +2,7 @@
 import { parse } from "dotenv";
 import { describe, expect, it } from "vitest";
 import { getEnv } from "@/lib/env";
-import { completeSettings, newSettings } from "./lib/hosting";
+import { CARD_SETTINGS, completeSettings, newSettings } from "./lib/hosting";
 
 const host = "aws-0-eu-central-1.pooler.supabase.com";
 const filled = (extra: Record<string, string> = {}) => {
@@ -45,6 +45,28 @@ describe("hosting settings", () => {
       VERCEL_PROJECT_PRODUCTION_URL: "store.vercel.app",
     } as unknown as NodeJS.ProcessEnv;
     expect(getEnv(onVercel).APP_URL).toBe("https://store.vercel.app");
+  });
+
+  it("explains missing or swapped Paymob values, and accepts a test account", () => {
+    const cards = (secret = "", open = "", hmac = "", id = "") =>
+      completeSettings(
+        filled() +
+          CARD_SETTINGS.replace("SECRET_KEY=", () => `SECRET_KEY=${secret}`)
+            .replace("PUBLIC_KEY=", () => `PUBLIC_KEY=${open}`)
+            .replace("HMAC_SECRET=", () => `HMAC_SECRET=${hmac}`)
+            .replace("INTEGRATION_ID=", () => `INTEGRATION_ID=${id}`),
+      );
+    expect(cards().problems).toHaveLength(4);
+    const right = cards("egy_sk_test_0123", "egy_pk_test_0123", "0123456789ABCDEF", "4097558");
+    expect(right.problems).toEqual([]);
+    expect(right.values.PAYMENT_PROVIDER).toBe("paymob");
+    expect(cards("egy_pk_test_0123", "egy_sk_test_0123", "0123456789ABCDEF", "x").problems).toEqual(
+      [
+        expect.stringMatching(/not the secret key/),
+        expect.stringMatching(/not the public key/),
+        expect.stringMatching(/is a number/),
+      ],
+    );
   });
 
   it.each([

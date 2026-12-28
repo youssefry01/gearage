@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { paymobKeyMode } from "../domain/paymob-mode";
 import { publicAddress } from "./public-address";
 
 /** An empty value in .env (`EMAIL_REPLY_TO=`) means "not set", never "set to the empty string". */
@@ -198,6 +199,14 @@ function crossChecks(source: NodeJS.ProcessEnv, env: Env): string[] {
       problems.push(
         `${missing.join(", ")} ${missing.length === 1 ? "is" : "are"} required when PAYMENT_PROVIDER=paymob`,
       );
+  }
+  if (gateway === "paymob") {
+    const modes = [paymobKeyMode(env.PAYMOB_SECRET_KEY), paymobKeyMode(env.PAYMOB_PUBLIC_KEY)];
+    if (modes.includes("test") && modes.includes("live"))
+      problems.push("PAYMOB_SECRET_KEY and PAYMOB_PUBLIC_KEY must both be test keys or both live");
+    // Sample prices and products must never take real money.
+    if (modes.includes("live") && env.CATALOG_DEMO_NOTICE !== "false")
+      problems.push("Live Paymob keys need the real catalog (CATALOG_DEMO_NOTICE=false)");
   }
   if (gateway === "mock" && env.NODE_ENV === "production" && !isTestMode(env))
     problems.push(

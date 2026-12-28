@@ -5,15 +5,17 @@
  *   npm run hosting -- init            write .env.hosting with new secrets and blanks for the account values
  *   npm run hosting -- check           complete the file and try the database, the picture storage and the email sender
  *   npm run hosting -- setup           create the tables, the picture bucket and, in an empty database, the sample catalog
+ *   npm run hosting -- cards           add the blanks for card payments (Paymob test mode) to .env.hosting
  *   npm run hosting -- admin <email>   make a registered customer the first administrator
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { paymobKeyMode } from "@/domain/paymob-mode";
 import { getEnv } from "@/lib/env";
 import { getDb } from "@/server/db";
 import { supabaseHeaders } from "@/server/storage/supabase";
 import { hostOf } from "../prisma/guard";
-import { completeSettings, newSettings, SETTINGS_FILE } from "./lib/hosting";
+import { CARD_SETTINGS, completeSettings, newSettings, SETTINGS_FILE } from "./lib/hosting";
 
 type Values = Record<string, string>;
 const say = (line: string) => console.log(line);
@@ -90,6 +92,40 @@ async function checkEmail(values: Values): Promise<string> {
   return "sender verified";
 }
 
+/** Opens a payment page for 1 EGP that nobody visits. It proves the secret key and the integration belong together. */
+async function checkCards(values: Values): Promise<string> {
+  if (values.PAYMENT_PROVIDER !== "paymob") return "off, Cash on Delivery only";
+  if (paymobKeyMode(values.PAYMOB_SECRET_KEY) !== "test")
+    return "not tried: only test keys are used for this check";
+  const answer = await fetch("https://accept.paymob.com/v1/intention/", {
+    method: "POST",
+    headers: {
+      Authorization: `Token ${values.PAYMOB_SECRET_KEY}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      amount: 100,
+      currency: "EGP",
+      payment_methods: [Number(values.PAYMOB_INTEGRATION_ID)],
+      items: [{ name: "Settings check", amount: 100, quantity: 1 }],
+      billing_data: {
+        first_name: "Test",
+        last_name: "Account",
+        email: "test@example.com",
+        phone_number: "+201000000000",
+      },
+      expiration: 300,
+    }),
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (answer.ok) return "test keys accepted (the HMAC secret is proven by the first payment)";
+  if (answer.status === 401 || answer.status === 403)
+    throw new Error("Paymob refused PAYMOB_SECRET_KEY; copy the test secret key again");
+  throw new Error(
+    `Paymob answered ${answer.status}; check that PAYMOB_INTEGRATION_ID is a TEST card integration of the same account`,
+  );
+}
+
 /** The part of a driver's message that helps. It never holds the password. */
 function plainReason(error: Error): string {
   if (/tenant.*not found/i.test(error.message))
@@ -106,6 +142,7 @@ async function check(values: Values): Promise<void> {
     ["Database", checkDatabase],
     ["Pictures", checkStorage],
     ["Email", checkEmail],
+    ["Cards", checkCards],
   ] as const;
   const results = await Promise.allSettled(parts.map(([, test]) => test(values)));
   results.forEach((r, i) => {
@@ -150,6 +187,14 @@ async function main(): Promise<void> {
     // `wx` refuses to replace a file: the pepper in it may already protect real accounts.
     writeFileSync(SETTINGS_FILE, newSettings(), { flag: "wx" });
     say(`${SETTINGS_FILE} written with new secrets. Fill in the five values at the top.`);
+  } else if (command === "cards") {
+    if (!existsSync(SETTINGS_FILE)) throw new Error(`There is no ${SETTINGS_FILE} yet.`);
+    if (/^PAYMOB_/m.test(readFileSync(SETTINGS_FILE, "utf8")))
+      say(`${SETTINGS_FILE} already has the card settings; it was not changed.`);
+    else {
+      appendFileSync(SETTINGS_FILE, CARD_SETTINGS);
+      say(`Four blanks for Paymob added at the end of ${SETTINGS_FILE}.`);
+    }
   } else if (command === "check") {
     await check(readSettings());
     say(`Everything answers. ${SETTINGS_FILE} is ready to import in Vercel.`);
@@ -167,7 +212,7 @@ async function main(): Promise<void> {
       "admin",
       "--production",
     ]);
-  } else throw new Error("Usage: npm run hosting -- init | check | setup | admin <email>");
+  } else throw new Error("Usage: npm run hosting -- init | check | setup | cards | admin <email>");
 }
 
 main().then(

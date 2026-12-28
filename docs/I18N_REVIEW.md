@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-2766 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+2767 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -1245,6 +1245,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Checkout.placeOrderCard | Continue to payment | المتابعة إلى الدفع |
 | messages: Checkout.placingCard | Opening the payment page… | جارٍ فتح صفحة الدفع… |
 | messages: Checkout.placeOrderNoteCard | Your order is placed when you press this button. You then go to the payment page. | يُسجَّل طلبك عند الضغط على هذا الزر، ثم تنتقل إلى صفحة الدفع. |
+| messages: Checkout.paymentTest | Test mode: no money is taken. Do not type a real card. Use the test card <v>{number}</v>, expiry <v>{expiry}</v>, CVV <v>{cvv}</v>, name <v>Test Account</v>. | وضع التجربة: لا يتم خصم أي مبلغ. لا تكتب بيانات بطاقة حقيقية. استخدم البطاقة التجريبية <v>{number}</v>، تاريخ الانتهاء <v>{expiry}</v>، رمز CVV <v>{cvv}</v>، الاسم <v>Test Account</v>. |
 | messages: Payment.opening | Opening the payment page… | جارٍ فتح صفحة الدفع… |
 | messages: Payment.payNow | Pay now | ادفع الآن |
 | messages: Payment.errors.closed | The payment time has run out for this order. | انتهت مهلة الدفع لهذا الطلب. |

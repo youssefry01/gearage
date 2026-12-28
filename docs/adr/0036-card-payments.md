@@ -11,7 +11,7 @@ Re-checked against Paymob's published developer documentation in December 2026:
 - `POST {base}/v1/intention/` with `Authorization: Token <secret key>` creates the payment (`amount` in cents, `currency`
   EGP, `payment_methods` = the card integration id, `items` summing to the amount, `billing_data`, `special_reference`,
   `expiration` in seconds, `notification_url`, `redirection_url`). The answer carries `client_secret` and `intention_order_id`.
-- The shopper pays on `{base}/unifiedcheckout/?publicKey=...&clientSecret=...`. No card data touches our servers (PCI scope
+- The shopper pays on `https://eg.checkout.paymob.com/?publicKey=...&clientSecret=...`. No card data touches our servers (PCI scope
   stays at the lowest level, SAQ A).
 - The outcome arrives as a **transaction processed** POST to `notification_url`. Its signature is an **HMAC-SHA512 over
   the concatenation of twenty fields** of the transaction object in a fixed order, hex, in the `hmac` query parameter
