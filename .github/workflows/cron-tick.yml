@@ -21,6 +21,22 @@ jobs:
           APP_URL: ${{ secrets.APP_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then echo "APP_URL/CRON_SECRET not configured; skipping"; exit 0; fi
-          curl --fail --silent --show-error --max-time 30 --retry 2 --retry-delay 5 \
-            -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/tick"
+          # Values are often pasted with a space, a line break or a final slash; none of those belongs to them.
+          trim() { printf '%s' "$1" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | sed '/^$/d'; }
+          url=$(trim "$APP_URL"); url=${url%/}
+          key=$(trim "$CRON_SECRET"); key=${key#CRON_SECRET=}
+          if [ -z "$url" ] || [ -z "$key" ]; then echo "APP_URL/CRON_SECRET not configured; skipping"; exit 0; fi
+          if ! printf '%s' "$url" | grep -qxE 'https://[A-Za-z0-9.-]+' || [ "$(printf '%s\n' "$url" | wc -l)" -ne 1 ]; then
+            echo "::error::APP_URL must be only the store's address, like https://your-domain"; exit 1
+          fi
+          case "$key" in *[[:space:]]*)
+            echo "::error::CRON_SECRET holds more than one line or word. Paste only the value after CRON_SECRET="; exit 1 ;;
+          esac
+          status=$(curl --silent --show-error --max-time 30 --retry 2 --retry-delay 5 \
+            --output answer.json --write-out '%{http_code}' \
+            -H "Authorization: Bearer $key" "$url/api/cron/tick") || exit 1
+          if [ "$status" = 401 ]; then
+            echo "::error::The store refused CRON_SECRET. It must equal the value in the store's own settings"; exit 1
+          fi
+          if [ "$status" != 200 ]; then echo "::error::The store answered $status"; exit 1; fi
+          cat answer.json
