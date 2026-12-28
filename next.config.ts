@@ -17,7 +17,7 @@ const securityHeaders = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   },
   // Browsers ignore this over plain http, so local development is not affected.
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },

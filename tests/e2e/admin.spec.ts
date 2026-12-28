@@ -114,7 +114,7 @@ test("an order goes from new to delivered, and the customer hears about it", asy
     .getByRole("button", { name: /shipped/i })
     .first()
     .click();
-  await expect(page.getByText("BOS12345").first()).toBeVisible();
+  await expect(page.getByLabel("Tracking number")).toHaveValue("BOS12345");
   await shopper.goto(`/en/account/orders/${orderId}`);
   await expect(shopper.getByText("BOS12345")).toBeVisible();
   await page.getByRole("button", { name: "Mark as delivered" }).click();

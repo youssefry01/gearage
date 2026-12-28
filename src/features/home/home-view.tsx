@@ -1,8 +1,10 @@
 import { useTranslations } from "next-intl";
+import { Fragment } from "react";
 import { DemoNotice } from "@/features/catalog/demo-notice";
 import { routes } from "@/config/routes";
 import { HOME_RAILS, type HomeRailKey, railViewAllQuery } from "@/domain/home";
 import type { HomeData } from "@/server/services/home.service";
+import { BuilderBand } from "./builder-band";
 import { BrandStrip } from "./brand-strip";
 import { CategoryTiles } from "./category-tiles";
 import { Hero } from "./hero";
@@ -49,15 +51,17 @@ export function HomeView({ data }: { data: HomeData }) {
         </section>
       ) : null}
       <CategoryTiles categories={data.categories} />
-      {HOME_RAILS.map((key) => (
-        <ProductRail
-          key={key}
-          id={RAIL_ID[key]}
-          title={t(RAIL_COPY[key].title)}
-          lead={t(RAIL_COPY[key].lead)}
-          products={data.rails[key]}
-          viewAllHref={`${routes.search}${railViewAllQuery(key)}`}
-        />
+      {HOME_RAILS.map((key, i) => (
+        <Fragment key={key}>
+          {i === 1 && hasProducts ? <BuilderBand /> : null}
+          <ProductRail
+            id={RAIL_ID[key]}
+            title={t(RAIL_COPY[key].title)}
+            lead={t(RAIL_COPY[key].lead)}
+            products={data.rails[key]}
+            viewAllHref={`${routes.search}${railViewAllQuery(key)}`}
+          />
+        </Fragment>
       ))}
       <RecentlyViewed />
       <BrandStrip brands={data.brands} />

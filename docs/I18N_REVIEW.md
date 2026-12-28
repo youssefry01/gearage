@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-2759 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+2763 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -47,6 +47,10 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Home.viewAll | View all | عرض الكل |
 | messages: Home.viewAllFor | View all: {title} | عرض الكل: {title} |
 | messages: Home.ctaBuilder | Build your own PC | جمّع جهازك بنفسك |
+| messages: Home.railBack | Show earlier products: {title} | عرض المنتجات السابقة: {title} |
+| messages: Home.railNext | Show more products: {title} | عرض المزيد من المنتجات: {title} |
+| messages: Home.builderTitle | Build a PC that fits together | جمّع جهازًا متوافق القطع |
+| messages: Home.builderLead | Pick your parts one by one. We check the socket, sizes, memory and power as you go. | اختر القطع واحدة تلو الأخرى، ونحن نفحص المقبس والمقاسات والذاكرة والطاقة أثناء الاختيار. |
 | messages: NotFound.title | Page not found | الصفحة غير موجودة |
 | messages: NotFound.body | That page doesn’t exist or has moved. | هذه الصفحة غير موجودة أو تم نقلها. |
 | messages: Error.title | Something went wrong | حدث خطأ ما |
@@ -2181,7 +2185,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Legal.openPage | Open the page | فتح الصفحة |
 | messages: Legal.accept | I accept the new version | أوافق على النسخة الجديدة |
 | messages: Legal.failed | That didn’t work. Please try again. | لم ينجح ذلك. حاول مرة أخرى. |
-| messages: Legal.refuse | Don’t agree? You can still see your orders, download your data or delete your account. | لا توافق؟ ما زال بإمكانك رؤية طلباتك أو تنزيل بياناتك أو حذف حسابك. |
+| messages: Legal.refuse | Don’t agree? You can still <orders>see your orders</orders>, or <data>download your data and delete your account</data>. | لا توافق؟ ما زال بإمكانك <orders>رؤية طلباتك</orders> أو <data>تنزيل بياناتك وحذف حسابك</data>. |
 | messages: Legal.notice | Our terms or privacy policy changed. Please read what’s new and accept it to keep managing your account. | تغيّرت شروطنا أو سياسة الخصوصية. يُرجى قراءة الجديد والموافقة عليه لمتابعة إدارة حسابك. |
 | messages: Legal.noticeAction | Review and accept | المراجعة والموافقة |
 | messages: Contact.title | Contact us | تواصل معنا |

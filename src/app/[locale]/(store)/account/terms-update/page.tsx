@@ -29,6 +29,7 @@ export default async function TermsUpdatePage({ params, searchParams }: Props) {
   if (pending.length === 0) return redirect({ href: next, locale });
   const t = await getTranslations({ locale, namespace: "Legal" });
   const r = await getTranslations({ locale, namespace: "Routes" });
+  const inline = "inline-link text-link hover:text-link-hover underline underline-offset-4";
   const docs = await Promise.all(
     pending.map(async (type) => ({ type, doc: await getPublicLegal(type, locale) })),
   );
@@ -63,7 +64,20 @@ export default async function TermsUpdatePage({ params, searchParams }: Props) {
         </section>
       ))}
       <AcceptTermsForm next={next} />
-      <p className="text-small text-muted-foreground">{t("refuse")}</p>
+      <p className="text-small text-muted-foreground">
+        {t.rich("refuse", {
+          orders: (text) => (
+            <Link href={accountRoutes.orders} className={inline}>
+              {text}
+            </Link>
+          ),
+          data: (text) => (
+            <Link href={accountRoutes.data} className={inline}>
+              {text}
+            </Link>
+          ),
+        })}
+      </p>
     </main>
   );
 }

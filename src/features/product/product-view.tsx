@@ -109,7 +109,7 @@ export function ProductView({
               <p className="text-muted-foreground font-medium">{product.brand.name[locale]}</p>
             ) : null}
             <h1
-              className="text-title font-bold text-balance break-words"
+              className="text-[clamp(1.5rem,1.25rem+1vw,2.125rem)] leading-tight font-bold text-balance break-words rtl:leading-snug"
               data-testid="product-title"
             >
               {title}

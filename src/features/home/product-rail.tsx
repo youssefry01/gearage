@@ -2,10 +2,11 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { ProductCardData } from "@/server/services/listing.service";
 import { ProductCard } from "@/features/catalog/product-card";
+import { RailScroller } from "./rail-scroller";
 
 /**
- * A titled row of product cards. Below `lg` it is a swipeable, scroll-snapped row that bleeds to the screen edges
- * (the scroll is inside the list, so the page itself never scrolls sideways); from `lg` it is a 4-column grid.
+ * A titled row of product cards: swipeable and scroll-snapped, bleeding to the screen edges below `lg` and four cards wide
+ * with paging buttons above it. The scroll is inside the list, so the page itself never scrolls sideways.
  * Renders nothing when there is nothing to show: a shelf with a heading and no products is worse than no shelf.
  */
 export function ProductRail({
@@ -48,19 +49,16 @@ export function ProductRail({
         ) : null}
         {action}
       </div>
-      <ul
-        data-testid="product-rail"
-        className="-mx-gutter px-gutter scroll-ps-gutter flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 lg:mx-0 lg:grid lg:snap-none lg:grid-cols-4 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0"
-      >
+      <RailScroller title={title}>
         {products.map((p) => (
           <li
             key={p.id}
-            className="w-[46%] max-w-64 min-w-40 shrink-0 snap-start sm:w-[30%] lg:w-auto lg:max-w-none lg:min-w-0"
+            className="w-[46%] max-w-64 min-w-40 shrink-0 snap-start sm:w-[30%] lg:w-[calc((100%-3rem)/4)] lg:max-w-none lg:min-w-0"
           >
             <ProductCard product={p} />
           </li>
         ))}
-      </ul>
+      </RailScroller>
     </section>
   );
 }

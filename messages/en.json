@@ -35,7 +35,11 @@
     "emptyBody": "Products will appear here as soon as they are added.",
     "viewAll": "View all",
     "viewAllFor": "View all: {title}",
-    "ctaBuilder": "Build your own PC"
+    "ctaBuilder": "Build your own PC",
+    "railBack": "Show earlier products: {title}",
+    "railNext": "Show more products: {title}",
+    "builderTitle": "Build a PC that fits together",
+    "builderLead": "Pick your parts one by one. We check the socket, sizes, memory and power as you go."
   },
   "NotFound": {
     "title": "Page not found",
@@ -2506,7 +2510,7 @@
     "openPage": "Open the page",
     "accept": "I accept the new version",
     "failed": "That didn’t work. Please try again.",
-    "refuse": "Don’t agree? You can still see your orders, download your data or delete your account.",
+    "refuse": "Don’t agree? You can still <orders>see your orders</orders>, or <data>download your data and delete your account</data>.",
     "notice": "Our terms or privacy policy changed. Please read what’s new and accept it to keep managing your account.",
     "noticeAction": "Review and accept"
   },
