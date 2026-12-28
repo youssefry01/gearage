@@ -271,3 +271,12 @@ export async function fetchBundlePartsMany(
     WHERE bi."bundleId" = ANY(${[...bundleIds]}::uuid[])
     ORDER BY bi."bundleId", bi."sortOrder", p."slug"`;
 }
+
+/** The current address of a product that used to live at `slug`, if it is still on sale. */
+export async function findRenamedSlug(slug: string, db: Db = getDb()): Promise<string | null> {
+  const row = await db.productSlugRedirect.findUnique({
+    where: { slug },
+    select: { product: { select: { slug: true, status: true, deletedAt: true } } },
+  });
+  return row && row.product.status === "ACTIVE" && !row.product.deletedAt ? row.product.slug : null;
+}

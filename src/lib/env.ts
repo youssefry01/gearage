@@ -16,8 +16,12 @@ const serverSchema = z.object({
   /** Shared secret for /api/cron/*; min 32 chars. */
   CRON_SECRET: z.string().min(32, "CRON_SECRET must be at least 32 characters"),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
-  /** Where product images live (src/server/storage). Only "local" is implemented; production uses a hosted provider (M10a). */
-  STORAGE_PROVIDER: z.enum(["local", "supabase", "cloudinary"]).default("local"),
+  /** Where product images live (src/server/storage): the local disk, or Supabase Storage in production. */
+  STORAGE_PROVIDER: z.enum(["local", "supabase"]).default("local"),
+  /** With `supabase`: the project address, its service key (server only, it can write) and a public bucket. */
+  SUPABASE_URL: optional(z.url()),
+  SUPABASE_SERVICE_KEY: optional(z.string().min(20)),
+  SUPABASE_BUCKET: withDefault(z.string().regex(/^[a-z0-9-]{3,63}$/), "images"),
   STORAGE_LOCAL_DIR: z.string().min(1).default("public/uploads"),
   STORAGE_PUBLIC_BASE_URL: z.string().min(1).default("/uploads"),
   /** "false" hides the illustrative-catalog banner. Launch only, after prices and specs are verified (HANDOFF). */

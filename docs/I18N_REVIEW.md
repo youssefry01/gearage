@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-2140 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+2336 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -1501,6 +1501,31 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.errors.amount | Enter an amount in EGP, for example 1250 or 1250.50. | أدخل مبلغًا بالجنيه، مثل 1250 أو 1250.50. |
 | messages: Admin.errors.NEGATIVE_STOCK | Stock can’t go below zero. | لا يمكن أن يقل المخزون عن صفر. |
 | messages: Admin.errors.BELOW_RESERVED | Some of these units are held for orders being paid. | بعض هذه القطع محجوزة لطلبات قيد الدفع. |
+| messages: Admin.errors.slug | Use lowercase letters, numbers and hyphens. | استخدم حروفًا إنجليزية صغيرة وأرقامًا وشرطات. |
+| messages: Admin.errors.sku | Use letters, numbers, dots, hyphens and underscores. | استخدم حروفًا إنجليزية وأرقامًا ونقاطًا وشرطات. |
+| messages: Admin.errors.ean | This barcode isn’t valid. Check the digits. | الباركود غير صحيح. راجع الأرقام. |
+| messages: Admin.errors.taken | Another one already uses this. | مستخدم من قبل. |
+| messages: Admin.errors.compare_at | It must be higher than the price. | يجب أن يكون أعلى من السعر. |
+| messages: Admin.errors.duplicate_part | A part is listed twice. Raise its quantity instead. | قطعة مكررة. زد كميتها بدلًا من ذلك. |
+| messages: Admin.errors.two_parts | A bundle on sale needs at least two parts. | التجميعة المعروضة تحتاج قطعتين على الأقل. |
+| messages: Admin.errors.spec | Check this specification. | راجع هذه المواصفة. |
+| messages: Admin.errors.type_fixed | A product can’t change its type. | لا يمكن تغيير نوع المنتج. |
+| messages: Admin.errors.in_bundle | A bundle still uses it. Change the bundle first. | ما زالت تجميعة تستخدمه. عدّل التجميعة أولًا. |
+| messages: Admin.errors.no_price | One of them has no price yet. | أحدها ليس له سعر بعد. |
+| messages: Admin.errors.pick_some | Select at least one product. | اختر منتجًا واحدًا على الأقل. |
+| messages: Admin.errors.bad_image | That file isn’t a picture we can use. | هذا الملف ليس صورة صالحة. |
+| messages: Admin.errors.image_size | That picture is larger than 5 MB. | الصورة أكبر من 5 ميجابايت. |
+| messages: Admin.errors.too_many_images | A product can have 12 images. | للمنتج 12 صورة كحد أقصى. |
+| messages: Admin.errors.video | Use a YouTube address. | استخدم رابط يوتيوب. |
+| messages: Admin.errors.url | Use an address that starts with https:// | استخدم رابطًا يبدأ بـ https:// |
+| messages: Admin.errors.own_child | A category can’t be inside itself. | لا يمكن وضع الفئة داخل نفسها. |
+| messages: Admin.errors.too_deep | Categories go three levels deep at most. | ثلاثة مستويات كحد أقصى. |
+| messages: Admin.errors.in_use | Something still uses it. | ما زال مستخدمًا. |
+| messages: Admin.errors.csv_header | The file needs a header row with a sku column. | يحتاج الملف صف عناوين به عمود sku. |
+| messages: Admin.errors.csv_rows | Import up to 2,000 rows at a time. | استورد 2000 صف كحد أقصى في المرة. |
+| messages: Admin.errors.duplicate | This SKU is in the file twice. | هذا الرمز مكرر في الملف. |
+| messages: Admin.errors.is_bundle | Bundles can’t be imported. | لا يمكن استيراد التجميعات. |
+| messages: Admin.errors.unknown_value | This value isn’t known. | هذه القيمة غير معروفة. |
 | messages: Admin.twoStep.verifyTitle | Enter your code | أدخل الرمز |
 | messages: Admin.twoStep.verifyBody | Open your authenticator app and type the 6-digit code. | افتح تطبيق المصادقة واكتب الرمز المكوّن من 6 أرقام. |
 | messages: Admin.twoStep.enrollTitle | Protect your staff access | أمّن دخولك كموظف |
@@ -1701,6 +1726,177 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.slip.quantity | Quantity | الكمية |
 | messages: Admin.slip.collect | Collect {amount} in cash | يُحصَّل {amount} نقدًا |
 | messages: Admin.slip.paid | Paid ({method}) | مدفوع ({method}) |
+| messages: Admin.products.title | Products | المنتجات |
+| messages: Admin.products.search | Name, SKU, part number or barcode | الاسم أو الرمز أو رقم القطعة أو الباركود |
+| messages: Admin.products.export | Export | تصدير |
+| messages: Admin.products.import | Import | استيراد |
+| messages: Admin.products.newProduct | New product | منتج جديد |
+| messages: Admin.products.newBundle | New bundle | تجميعة جديدة |
+| messages: Admin.products.newHint | Save it as a draft first; images and showcase blocks come next. | احفظه كمسودة أولًا، ثم أضف الصور وأقسام العرض. |
+| messages: Admin.products.anyStatus | Any status | أي حالة |
+| messages: Admin.products.type | Type | النوع |
+| messages: Admin.products.anyType | Parts and bundles | القطع والتجميعات |
+| messages: Admin.products.part | Parts | القطع |
+| messages: Admin.products.bundle | Bundles | التجميعات |
+| messages: Admin.products.anyCategory | Every category | كل الفئات |
+| messages: Admin.products.empty | No products match | لا توجد منتجات مطابقة |
+| messages: Admin.products.product | Product | المنتج |
+| messages: Admin.products.stock | Can be sold | متاح للبيع |
+| messages: Admin.products.sold | Sold | المباع |
+| messages: Admin.products.pick | Select {title} | اختر {title} |
+| messages: Admin.products.pickAll | Select everything on this page | اختر كل ما في الصفحة |
+| messages: Admin.products.bulk | Change the selected products | تعديل المنتجات المختارة |
+| messages: Admin.products.picked | {count, plural, one {# selected} other {# selected}} | {count, plural, one {منتج واحد مختار} two {منتجان مختاران} few {# منتجات مختارة} many {# منتجًا مختارًا} other {# منتج مختار}} |
+| messages: Admin.products.make.ACTIVE | Publish | نشر |
+| messages: Admin.products.make.DRAFT | Make draft | تحويل لمسودة |
+| messages: Admin.products.make.ARCHIVED | Archive | أرشفة |
+| messages: Admin.products.priceBy | Change price by | تغيير السعر بنسبة |
+| messages: Admin.products.applyPrice | Change prices | تغيير الأسعار |
+| messages: Admin.products.bulkDone | Products updated. | تم تحديث المنتجات. |
+| messages: Admin.product.basics | Basics | الأساسيات |
+| messages: Admin.product.titleEn | Name in English | الاسم بالإنجليزية |
+| messages: Admin.product.titleAr | Name in Arabic | الاسم بالعربية |
+| messages: Admin.product.category | Category | الفئة |
+| messages: Admin.product.brand | Brand | العلامة التجارية |
+| messages: Admin.product.choose | Choose… | اختر… |
+| messages: Admin.product.sku | SKU | رمز المنتج |
+| messages: Admin.product.model | Model | الموديل |
+| messages: Admin.product.mpn | Manufacturer part number | رقم القطعة من الشركة المصنّعة |
+| messages: Admin.product.ean | Barcode | الباركود |
+| messages: Admin.product.slug | Page address | عنوان الصفحة |
+| messages: Admin.product.slugHint | The old address keeps working if you change it. | العنوان القديم يظل يعمل إذا غيّرته. |
+| messages: Admin.product.parts | Parts | القطع |
+| messages: Admin.product.partsHint | A bundle’s stock comes from its parts. | مخزون التجميعة يأتي من قطعها. |
+| messages: Admin.product.noParts | No parts yet. | لا توجد قطع بعد. |
+| messages: Admin.product.inStock | {count} in stock | {count} في المخزون |
+| messages: Admin.product.quantity | Qty | الكمية |
+| messages: Admin.product.moveUp | Move up: {title} | انقل لأعلى: {title} |
+| messages: Admin.product.moveDown | Move down: {title} | انقل لأسفل: {title} |
+| messages: Admin.product.removePart | Remove: {title} | إزالة: {title} |
+| messages: Admin.product.removeItem | Remove: {title} | إزالة: {title} |
+| messages: Admin.product.addPart | Add a part | أضف قطعة |
+| messages: Admin.product.specs | Specifications | المواصفات |
+| messages: Admin.product.specsHint | Shoppers filter by these. * is needed to publish. | يستخدمها العملاء في الفلاتر. * مطلوب للنشر. |
+| messages: Admin.product.listHint | Separate with commas. | افصل بفواصل. |
+| messages: Admin.product.description | Description | الوصف |
+| messages: Admin.product.shortEn | Short text in English | نص قصير بالإنجليزية |
+| messages: Admin.product.shortAr | Short text in Arabic | نص قصير بالعربية |
+| messages: Admin.product.longEn | Full text in English | النص الكامل بالإنجليزية |
+| messages: Admin.product.longAr | Full text in Arabic | النص الكامل بالعربية |
+| messages: Admin.product.shippingFacts | Warranty, stock and size | الضمان والمخزون والحجم |
+| messages: Admin.product.warranty | Warranty in months | الضمان بالشهور |
+| messages: Admin.product.lowStock | Warn me at this stock | نبّهني عند هذا المخزون |
+| messages: Admin.product.weight | Weight in grams | الوزن بالجرام |
+| messages: Admin.product.length | Length in mm | الطول بالمليمتر |
+| messages: Admin.product.width | Width in mm | العرض بالمليمتر |
+| messages: Admin.product.height | Height in mm | الارتفاع بالمليمتر |
+| messages: Admin.product.seo | Search engines | محركات البحث |
+| messages: Admin.product.seoHint | Leave empty to use the name and short text. | اتركها فارغة لاستخدام الاسم والنص القصير. |
+| messages: Admin.product.seoTitleEn | Search title in English | عنوان البحث بالإنجليزية |
+| messages: Admin.product.seoTitleAr | Search title in Arabic | عنوان البحث بالعربية |
+| messages: Admin.product.seoDescriptionEn | Search text in English | نص البحث بالإنجليزية |
+| messages: Admin.product.seoDescriptionAr | Search text in Arabic | نص البحث بالعربية |
+| messages: Admin.product.publish | Publishing | النشر |
+| messages: Admin.product.status | Status | الحالة |
+| messages: Admin.product.statuses.DRAFT | Draft | مسودة |
+| messages: Admin.product.statuses.ACTIVE | On sale | معروض للبيع |
+| messages: Admin.product.statuses.ARCHIVED | Archived | مؤرشف |
+| messages: Admin.product.pricing | Price | السعر |
+| messages: Admin.product.priceMode | How it is priced | طريقة التسعير |
+| messages: Admin.product.modeFixed | One fixed price | سعر ثابت |
+| messages: Admin.product.modePercent | Parts minus a percentage | القطع ناقص نسبة |
+| messages: Admin.product.modeAmount | Parts minus an amount | القطع ناقص مبلغ |
+| messages: Admin.product.price | Price in EGP | السعر بالجنيه |
+| messages: Admin.product.percent | Percentage off | نسبة الخصم |
+| messages: Admin.product.amountOff | Amount off in EGP | مبلغ الخصم بالجنيه |
+| messages: Admin.product.compareAt | Price before the offer | السعر قبل العرض |
+| messages: Admin.product.compareAtHint | Shown crossed out. Use a price it really had. | يظهر مشطوبًا. استخدم سعرًا بيع به فعلًا. |
+| messages: Admin.product.cost | What it costs you | تكلفته عليك |
+| messages: Admin.product.costHint | Never shown to customers. | لا تظهر للعملاء أبدًا. |
+| messages: Admin.product.tax | Tax | الضريبة |
+| messages: Admin.product.taxes.STANDARD | VAT included (14%) | شامل الضريبة (14%) |
+| messages: Admin.product.taxes.ZERO | Zero-rated | ضريبة صفرية |
+| messages: Admin.product.taxes.EXEMPT | Exempt | معفى |
+| messages: Admin.product.separately | Bought separately | عند الشراء منفصلة |
+| messages: Admin.product.customerSaves | Customer saves | توفير العميل |
+| messages: Admin.product.margin | Your margin | هامش ربحك |
+| messages: Admin.product.canBuild | Can be built now | يمكن تجميعه الآن |
+| messages: Admin.product.compatibility | Parts fit together | توافق القطع |
+| messages: Admin.product.fits | Yes | نعم |
+| messages: Admin.product.fitsNotes | Yes, with notes | نعم، مع ملاحظات |
+| messages: Admin.product.clash | No, check the parts | لا، راجع القطع |
+| messages: Admin.product.condition | Condition | حالة المنتج |
+| messages: Admin.product.new | New | جديد |
+| messages: Admin.product.refurbished | Refurbished | مُجدَّد |
+| messages: Admin.product.tags | Tags | الوسوم |
+| messages: Admin.product.deleteProduct | Delete product | حذف المنتج |
+| messages: Admin.product.deleteQuestion | Take it out of the store for good? Past orders keep it. | إزالته من المتجر نهائيًا؟ تحتفظ به الطلبات السابقة. |
+| messages: Admin.product.view | View in store | عرض في المتجر |
+| messages: Admin.product.images | Images | الصور |
+| messages: Admin.product.noImages | No images yet. | لا توجد صور بعد. |
+| messages: Admin.product.image | image {number} | الصورة {number} |
+| messages: Admin.product.altEn | Description of the image in English | وصف الصورة بالإنجليزية |
+| messages: Admin.product.altAr | Description of the image in Arabic | وصف الصورة بالعربية |
+| messages: Admin.product.addImages | Add images | أضف صورًا |
+| messages: Admin.product.uploading | Uploading… | جارٍ الرفع… |
+| messages: Admin.product.saveImages | Save order and texts | حفظ الترتيب والأوصاف |
+| messages: Admin.product.imageRules | JPEG, PNG, WebP or AVIF up to 5 MB. The first image is the main one. Use only pictures you may use. | JPEG أو PNG أو WebP أو AVIF حتى 5 ميجابايت. الصورة الأولى هي الرئيسية. استخدم فقط صورًا يحق لك استخدامها. |
+| messages: Admin.product.showcase | Manufacturer showcase | عرض الشركة المصنّعة |
+| messages: Admin.product.showcaseHint | Extra pictures and text under the description. | صور ونصوص إضافية أسفل الوصف. |
+| messages: Admin.product.noShowcase | No showcase blocks yet. | لا توجد أقسام عرض بعد. |
+| messages: Admin.product.block | block {number} | القسم {number} |
+| messages: Admin.product.blockType | Kind of block | نوع القسم |
+| messages: Admin.product.blocks.IMAGE | Image | صورة |
+| messages: Admin.product.blocks.IMAGE_TEXT | Image with text | صورة مع نص |
+| messages: Admin.product.blocks.FEATURE | Feature | ميزة |
+| messages: Admin.product.blocks.VIDEO | Video | فيديو |
+| messages: Admin.product.addBlock | Add a block | أضف قسمًا |
+| messages: Admin.product.headingEn | Heading in English | العنوان بالإنجليزية |
+| messages: Admin.product.headingAr | Heading in Arabic | العنوان بالعربية |
+| messages: Admin.product.textEn | Text in English | النص بالإنجليزية |
+| messages: Admin.product.textAr | Text in Arabic | النص بالعربية |
+| messages: Admin.product.video | YouTube address | رابط يوتيوب |
+| messages: Admin.product.videoHint | For example https://www.youtube.com/watch?v=… | مثال: https://www.youtube.com/watch?v=… |
+| messages: Admin.product.pickImage | Choose an image | اختر صورة |
+| messages: Admin.product.imageReady | Uploaded. Save the block to use it. | تم الرفع. احفظ القسم لاستخدامها. |
+| messages: Admin.product.imageKept | It has an image. | له صورة. |
+| messages: Admin.product.imageNeeded | No image yet. | لا توجد صورة بعد. |
+| messages: Admin.product.captionEn | Caption in English | التعليق بالإنجليزية |
+| messages: Admin.product.captionAr | Caption in Arabic | التعليق بالعربية |
+| messages: Admin.product.credit | Credit or source | المصدر |
+| messages: Admin.product.license | Permission | الإذن |
+| messages: Admin.product.licenseHint | For example: media kit, permission by email on 5 March. | مثال: ملف إعلامي، إذن بالبريد بتاريخ 5 مارس. |
+| messages: Admin.product.priceHistory | Price history | سجل السعر |
+| messages: Admin.product.inBundles | Used in bundles | مستخدم في تجميعات |
+| messages: Admin.import.title | Import products | استيراد المنتجات |
+| messages: Admin.import.body | Export the list, edit it in a spreadsheet, and bring it back. Nothing changes until you have seen what would. | صدّر القائمة وعدّلها في جدول بيانات ثم أعدها. لا يتغير شيء قبل أن ترى ما سيتغير. |
+| messages: Admin.import.download | Download current products | تنزيل المنتجات الحالية |
+| messages: Admin.import.file | CSV file | ملف CSV |
+| messages: Admin.import.check | Check the file | فحص الملف |
+| messages: Admin.import.plan | {creates} new drafts, {updates} updates, {unchanged} unchanged. | {creates} مسودات جديدة، {updates} تحديثات، {unchanged} دون تغيير. |
+| messages: Admin.import.done | Done: {creates} new drafts and {updates} updates. | تم: {creates} مسودات جديدة و{updates} تحديثات. |
+| messages: Admin.import.errors | {count, plural, one {# problem. Fix it and check again.} other {# problems. Fix them and check again.}} | {count, plural, one {مشكلة واحدة. أصلحها وافحص مجددًا.} two {مشكلتان. أصلحهما وافحص مجددًا.} few {# مشكلات. أصلحها وافحص مجددًا.} many {# مشكلة. أصلحها وافحص مجددًا.} other {# مشكلة. أصلحها وافحص مجددًا.}} |
+| messages: Admin.import.line | Line {line} | السطر {line} |
+| messages: Admin.import.apply | Apply these changes | تطبيق التغييرات |
+| messages: Admin.import.columns | Columns | الأعمدة |
+| messages: Admin.import.columnsBody | Only sku is always needed. A missing column changes nothing. New SKUs become drafts and also need both names and a category. | العمود sku وحده مطلوب دائمًا. العمود الناقص لا يغيّر شيئًا. الرموز الجديدة تصبح مسودات وتحتاج الاسمين والفئة. |
+| messages: Admin.taxonomy.add.category | New category | فئة جديدة |
+| messages: Admin.taxonomy.add.brand | New brand | علامة جديدة |
+| messages: Admin.taxonomy.add.tag | New tag | وسم جديد |
+| messages: Admin.taxonomy.hint.category | The store menu follows this list. A category shows once it has products. | تتبع قائمة المتجر هذا الترتيب. تظهر الفئة عندما تحتوي منتجات. |
+| messages: Admin.taxonomy.hint.brand | Used in filters, product pages and the home page. | تُستخدم في الفلاتر وصفحات المنتجات والصفحة الرئيسية. |
+| messages: Admin.taxonomy.hint.tag | Short labels that shoppers can filter by. | تسميات قصيرة يستخدمها العملاء في الفلترة. |
+| messages: Admin.taxonomy.products | {count, plural, one {# product} other {# products}} | {count, plural, zero {لا منتجات} one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}} |
+| messages: Admin.taxonomy.nameEn | Name in English | الاسم بالإنجليزية |
+| messages: Admin.taxonomy.nameAr | Name in Arabic | الاسم بالعربية |
+| messages: Admin.taxonomy.slugWarning | Changing it changes the address of every page below. | تغييره يغيّر عناوين كل الصفحات التابعة. |
+| messages: Admin.taxonomy.parent | Inside | داخل |
+| messages: Admin.taxonomy.top | Top level | المستوى الأول |
+| messages: Admin.taxonomy.website | Website | الموقع |
+| messages: Admin.taxonomy.order | Position | الترتيب |
+| messages: Admin.taxonomy.orderHint | Lower comes first. | الأقل يظهر أولًا. |
+| messages: Admin.taxonomy.visible | Show in the store | إظهار في المتجر |
+| messages: Admin.taxonomy.deleteQuestion | Delete “{name}”? | حذف «{name}»؟ |
 
 ## Brand copy
 

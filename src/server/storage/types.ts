@@ -2,8 +2,7 @@
  * Image storage abstraction (brief: "behind an image abstraction so real images can be swapped in later").
  * Products store a provider-agnostic KEY (never a hotlinked URL); the provider turns it into a URL. Providers:
  *   local       implemented (development; also serves the generated placeholders)
- *   supabase    planned for production (M10a), Supabase Storage
- *   cloudinary  planned alternative, Cloudinary free tier
+ *   supabase    production, Supabase Storage
  * Adding one means implementing StorageProvider; nothing else in the app changes.
  */
 export type StoredObject = {

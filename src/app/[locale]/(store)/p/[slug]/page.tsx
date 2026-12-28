@@ -6,10 +6,11 @@ import { productHref } from "@/domain/catalog";
 import { parsePageParam } from "@/domain/order-view";
 import { parseReviewSort } from "@/domain/review";
 import { ProductView } from "@/features/product/product-view";
+import { permanentRedirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales";
 import { routing } from "@/i18n/routing";
 import { pageMetadata } from "@/lib/seo";
-import { getProductPage } from "@/server/services/product.service";
+import { getProductPage, getRenamedSlug } from "@/server/services/product.service";
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
@@ -54,7 +55,11 @@ export default async function ProductRoute({ params, searchParams }: Props) {
   const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   if (!hasLocale(routing.locales, locale)) notFound();
   const product = await loadProduct(slug);
-  if (!product) notFound();
+  if (!product) {
+    const renamed = await getRenamedSlug(slug);
+    if (renamed) permanentRedirect({ href: productHref(renamed), locale });
+    notFound();
+  }
   return (
     <ProductView
       product={product}

@@ -27,6 +27,7 @@ import {
   fetchPublicProductSlugs,
   type BundlePartRow,
   type ProductRow,
+  findRenamedSlug,
 } from "@/server/repositories/product.repository";
 import { publicImageUrl } from "@/server/storage/public-url";
 import {
@@ -355,3 +356,6 @@ export async function getProductPage(slug: string): Promise<ProductPage | null> 
 /** Slugs of every product a shopper can see (the sitemap). */
 export const listPublicProductSlugs = (): Promise<string[]> =>
   process.env.DATABASE_URL ? fetchPublicProductSlugs() : Promise.resolve([]);
+
+/** Where a renamed product lives now, or null. */
+export const getRenamedSlug = (slug: string) => findRenamedSlug(slug);
