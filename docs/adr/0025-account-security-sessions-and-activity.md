@@ -1,6 +1,6 @@
 # ADR 0025: Account area, sessions list and security activity (M5b-1)
 
-Status: accepted (owner decisions of 2026-11-04). Related: [0002](0002-auth-better-auth.md), [0003](0003-password-hashing.md),
+Status: accepted (decisions of 2026-11-04). Related: [0002](0002-auth-better-auth.md), [0003](0003-password-hashing.md),
 [0021](0021-rate-limiting.md), [0022](0022-email-and-outbox.md), [0024](0024-auth-flows-and-lockout.md).
 
 ## Context
@@ -55,7 +55,7 @@ below leans toward collecting less.
 
 - Two small hooks in `src/server/auth/auth.ts` are now part of the auth contract; `auth.db` tests exercise them with the
   real Better Auth.
-- A new migration (hand-written, `20261104000000_account_security`); the drift check is the owner's.
+- A new migration (hand-written, `20261104000000_account_security`); run the drift check after applying it.
 - Adding an event type later means `ALTER TYPE "SecurityEventType" ADD VALUE` in a migration.
 - Device detection is deliberately coarse. A client with an unrecognised User-Agent has no label; iPad in desktop mode
   reads as macOS.

@@ -1,6 +1,6 @@
 # M5b-2a changelog (email change with re-verification, and the M5b-1 follow-ups)
 
-M5b-2 was **split**: this delivery is M5b-2a; the address book is **M5b-2b** (next). Reasons: two independent features, each
+M5b-2 was **split**: this milestone is M5b-2a; the address book is **M5b-2b** (next). Reasons: two independent features, each
 with its own migration, drift check, tests and manual steps; a security change and a data feature are easier to review apart.
 
 - **Email change** (`/account/email`, linked from Profile): current password required; a 6-digit code goes to the NEW address;

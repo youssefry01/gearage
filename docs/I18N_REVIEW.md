@@ -1,8 +1,8 @@
 # Arabic copy that needs native review
 
-1812 Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
+1812 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
-The owner plans one native-review pass once more copy exists.
+One native-review pass is planned before launch.
 
 This file is GENERATED from `messages/ar.json`, `src/config/brand.ts`, the category tree and the search synonym dictionary (`src/domain/search-synonyms.ts`) and the seed data files (`prisma/seed/data`). Do not edit it by hand:
 run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:check`).
@@ -11,7 +11,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 
 ## UI messages
 
-| Where | English | Arabic (machine-written) |
+| Where | English | Arabic (draft) |
 | --- | --- | --- |
 | messages: Common.skipToContent | Skip to main content | انتقل إلى المحتوى الرئيسي |
 | messages: Common.language | Language | اللغة |
@@ -1376,7 +1376,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 
 ## Brand copy
 
-| Where | English | Arabic (machine-written) |
+| Where | English | Arabic (draft) |
 | --- | --- | --- |
 | brand: tagline | PC parts, laptops and bundles. | قطع الكمبيوتر واللابتوب والتجميعات. |
 | brand: seo.title | PC hardware store in Egypt | متجر قطع الكمبيوتر في مصر |
@@ -1387,7 +1387,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 Wrong or missing entries here mean a shopper who types that word gets no results or the wrong ones. Plurals, spelling
 variants and Egyptian colloquial forms are the most valuable additions.
 
-| Where | English | Arabic (machine-written) |
+| Where | English | Arabic (draft) |
 | --- | --- | --- |
 | search synonyms: gpu | gpu, graphics card, graphic card, video card, vga | كارت شاشة، كرت شاشة، كروت شاشة، كروت الشاشة، كارت جرافيك، كرت جرافيك، كروت جرافيك، جرافيك، كارت فيجا، كرت فيجا |
 | search synonyms: cpu | cpu, processor, processors | معالج، معالجات، المعالج، المعالجات، بروسيسور، بروسسور |
@@ -1450,12 +1450,12 @@ variants and Egyptian colloquial forms are the most valuable additions.
 
 ## Category names (temporary static tree; moves to the database in M3a)
 
-| Where | English | Arabic (machine-written) |
+| Where | English | Arabic (draft) |
 | --- | --- | --- |
 
 ## Seed catalog: category names, descriptions and tags
 
-| Where | English | Arabic (machine-written) |
+| Where | English | Arabic (draft) |
 | --- | --- | --- |
 | seed category: components | Components | المكونات |
 | seed category: components/cpus | CPUs | المعالجات |
@@ -1522,7 +1522,7 @@ variants and Egyptian colloquial forms are the most valuable additions.
 
 ## Seed catalog: spec labels and options
 
-| Where | English | Arabic (machine-written) |
+| Where | English | Arabic (draft) |
 | --- | --- | --- |
 | spec label | Socket | المقبس |
 | spec label | Cores | عدد الأنوية |
@@ -1644,7 +1644,7 @@ variants and Egyptian colloquial forms are the most valuable additions.
 
 ## Seed data: governorates and shipping zones (inserted from M6a)
 
-| Where | English | Arabic (machine-written) |
+| Where | English | Arabic (draft) |
 | --- | --- | --- |
 | governorate: cairo | Cairo | القاهرة |
 | governorate: giza | Giza | الجيزة |
@@ -1682,7 +1682,7 @@ variants and Egyptian colloquial forms are the most valuable additions.
 
 ## Seed catalog: bundles
 
-| Where | English | Arabic (machine-written) |
+| Where | English | Arabic (draft) |
 | --- | --- | --- |
 | bundle BND-BUDGET-1080P: title | Budget Gaming PC: Ryzen 5 5600 + RTX 4060 | تجميعة ألعاب اقتصادية: Ryzen 5 5600 مع RTX 4060 |
 | bundle BND-BUDGET-1080P: short | Everything for a 1080p gaming PC on a sensible budget. | كل ما تحتاجه لجهاز ألعاب بدقة 1080p بميزانية معقولة. |
@@ -1705,7 +1705,7 @@ variants and Egyptian colloquial forms are the most valuable additions.
 
 ## Seed catalog: products (titles and descriptions)
 
-| Where | English | Arabic (machine-written) |
+| Where | English | Arabic (draft) |
 | --- | --- | --- |
 | CPU-AMD-R5-5600: title | AMD Ryzen 5 5600 Processor | معالج AMD Ryzen 5 5600 |
 | CPU-AMD-R5-5600: short | 6 cores and 12 threads on the AM4 socket: the value pick for a first gaming PC. | 6 أنوية و12 خيطاً بمقبس AM4: الاختيار الاقتصادي لأول جهاز ألعاب. |

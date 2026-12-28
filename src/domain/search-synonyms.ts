@@ -8,7 +8,7 @@ import { normalizeSearchText } from "@/domain/search-normalize";
  * Members are written naturally and normalized when the module loads (alef forms, ta marbuta, the "ال" prefix...),
  * so "لوحة أم" and "لوحه ام" are the same member. A phrase may be up to SYNONYM_MAX_TOKENS words.
  *
- * Every Arabic spelling here is machine-written and NEEDS NATIVE REVIEW (docs/I18N_REVIEW.md lists them). Known
+ * Every Arabic spelling here is a draft and NEEDS NATIVE REVIEW (docs/I18N_REVIEW.md lists them). Known
  * limitation: the Arabic spelling of the brand Gigabyte is also how "gigabyte" (the unit) is transliterated; it is
  * treated as the brand, and the unit is written "جيجا".
  */

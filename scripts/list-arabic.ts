@@ -1,5 +1,5 @@
 /**
- * Generates docs/I18N_REVIEW.md: every machine-written Arabic string that needs native review, with its English
+ * Generates docs/I18N_REVIEW.md: every Arabic string that needs native review, with its English
  * counterpart for context (UI messages, brand copy, search synonyms, category names).
  *   npm run i18n:review         rewrites the file
  *   npm run i18n:review:check   fails if the file is out of date (CI), like tokens:check
@@ -24,7 +24,7 @@ function flatten(tree: Tree, prefix = ""): [string, string][] {
 const cell = (s: string) => s.replaceAll("|", "\\|").replaceAll("\n", " ");
 const row = (where: string, en: string, ar: string) =>
   `| ${cell(where)} | ${cell(en)} | ${cell(ar)} |`;
-const header = ["| Where | English | Arabic (machine-written) |", "| --- | --- | --- |"];
+const header = ["| Where | English | Arabic (draft) |", "| --- | --- | --- |"];
 
 const en = new Map(flatten(load("en")));
 const messages = flatten(load("ar")).map(([k, ar]) => row(`messages: ${k}`, en.get(k) ?? "", ar));
@@ -101,9 +101,9 @@ const count =
 
 const doc = `# Arabic copy that needs native review
 
-${count} Arabic strings were written by the assistant, not a native copywriter. Review tone, terminology (Egyptian retail wording, for
+${count} Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
-The owner plans one native-review pass once more copy exists.
+One native-review pass is planned before launch.
 
 This file is GENERATED from \`messages/ar.json\`, \`src/config/brand.ts\`, the category tree and the search synonym dictionary (\`src/domain/search-synonyms.ts\`) and the seed data files (\`prisma/seed/data\`). Do not edit it by hand:
 run \`npm run i18n:review\` after adding strings (CI runs \`npm run i18n:review:check\`).

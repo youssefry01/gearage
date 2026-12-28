@@ -15,7 +15,7 @@
 - Tests changed because the rules changed: paid orders are now cancellable (`order.test.ts`, `payment.db.test.ts`,
   `card-payment.spec.ts`, which also has `test.slow()` now that it covers both flows).
 
-## Verified in the sandbox (Linux, Node 22)
+## Verified on Linux (Node 22)
 
 - Gates (typecheck, lint, format, tokens, contrast, brand, i18n review, seed docs); unit 1123; test:db 714.
 - `npm audit --omit=dev`: 0 vulnerabilities. Build with no `.env` passes; normal build passes.

@@ -3,7 +3,7 @@ import { t } from "./helpers";
 
 /**
  * Category tree, parents before children (sibling order = display order). Depth is at most 3. The same shape the
- * storefront navigation uses; M3a serves the menu from these rows. Arabic names are machine-written (native review).
+ * storefront navigation uses; M3a serves the menu from these rows. Arabic names are drafts that need native review.
  */
 export const categories: readonly SeedCategory[] = [
   // 1. Components

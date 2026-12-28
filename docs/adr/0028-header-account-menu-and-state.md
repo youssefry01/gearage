@@ -1,11 +1,11 @@
 # ADR 0028: The header account menu, and how the header learns who is signed in (M5b-2b)
 
-Status: accepted (owner approved the account area layout and order on 2026-11-14).
+Status: accepted (layout and order approved 2026-11-14).
 Related: [0013](0013-server-side-structure.md), [0016](0016-listing-urls-seo-and-caching.md), [0024](0024-auth-flows-and-lockout.md).
 
 ## Context
 
-The owner wants a header account control that shows the signed-in state (name or initial, My account, Sign out) and a
+The store needs a header account control that shows the signed-in state (name or initial, My account, Sign out) and a
 tidier account area. The header sits in the layout of every page. Those pages are static or ISR (ADR 0016) and must
 stay so: reading the session cookie in the layout, or in any server component of the header, makes every page dynamic
 (no CDN cache, no ISR, a function run per page view).

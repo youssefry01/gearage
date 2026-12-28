@@ -8,4 +8,4 @@ Changed: `CartTotals` gained `subtotal` and `promoDiscount` (`goodsTotal` is aft
 
 Tests: 37 new unit (34 in `domain/promo.test.ts`, 3 for `withPromoDiscount`), 33 new DB (30 in `tests/db/promo.db.test.ts`, 3 promo seed tests), 62 new e2e (14 in `promo.spec.ts`, 48 matrix entries). Expected: unit 910, test:db 530, e2e 1044.
 
-Fixed after the owner's first full run (no new test count): the responsive and axe matrices now wait for the filled cart's content before measuring (`waitForPageContent`); product-title links in cart lines are 44px targets, the "Sign in" hint link is an `inline-link`, and the promo input no longer widens the summary on 320px and 360px screens. Expected counts unchanged: unit 910, test:db 530, e2e 1044.
+Fixed after the first full local run (no new test count): the responsive and axe matrices now wait for the filled cart's content before measuring (`waitForPageContent`); product-title links in cart lines are 44px targets, the "Sign in" hint link is an `inline-link`, and the promo input no longer widens the summary on 320px and 360px screens. Expected counts unchanged: unit 910, test:db 530, e2e 1044.

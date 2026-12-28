@@ -21,7 +21,7 @@ unchanged. No new environment variables.
 - **Fix: e2e global setup** restocks the whole budget bundle (every part), not only the GPU; the seed keeps a few units of
   some parts and a long-lived database ran out, leaving the place-order button disabled.
 - **Messages:** English and Arabic (`Listing.sort.rating`, `Filters.rating`, `Filters.ratingUp`, `ProductCard.ratingLabel`);
-  `docs/I18N_REVIEW.md` regenerated (Arabic machine-written).
+  `docs/I18N_REVIEW.md` regenerated (Arabic draft).
 - **Tests:** unit 1048 to 1056 (`review.test.ts` +3, `listing.test.ts` +5), test:db 642 to 651
   (`tests/db/listing-rating.db.test.ts` 9; the listing DB suite also covers the new sort and filter), e2e 1283 to 1344
   (`listing-rating.spec.ts` 12, `cart-merge.spec.ts` 1, two new matrix pages x 24 = 48 in the axe and responsive matrices).

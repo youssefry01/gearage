@@ -1,6 +1,6 @@
 # ADR 0003: Argon2id password hashing, pepper versions and password policy
 
-Status: Accepted (M5a-1). Parameters to be confirmed by the owner's `npm run auth:bench` on real hardware.
+Status: Accepted (M5a-1). Parameters to be confirmed by `npm run auth:bench` on real hardware.
 
 ## Decision
 
@@ -34,4 +34,4 @@ The boot validation fails when `PASSWORD_PEPPER_CURRENT_VERSION` has no matching
 
 ## Consequences
 
-`@node-rs/argon2` is a native addon: it ships a binary per platform as an optional dependency (Windows `win32-x64-msvc` included), and is listed in `serverExternalPackages` so Next does not bundle it. It was exercised inside a production Next server in the sandbox. 64 MiB per hash means concurrent logins hold memory: 20 at once is about 1.3 GB, which is why login has a per-IP and per-email rate limit (ADR 0021) and why `npm run auth:bench` exists.
+`@node-rs/argon2` is a native addon: it ships a binary per platform as an optional dependency (Windows `win32-x64-msvc` included), and is listed in `serverExternalPackages` so Next does not bundle it. It was exercised inside a production Next server on Linux. 64 MiB per hash means concurrent logins hold memory: 20 at once is about 1.3 GB, which is why login has a per-IP and per-email rate limit (ADR 0021) and why `npm run auth:bench` exists.

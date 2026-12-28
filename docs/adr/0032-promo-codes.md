@@ -1,6 +1,6 @@
 # ADR 0032: Promo codes (M6a-3)
 
-Status: accepted (built with the owner's standing rules; the open choices are in HANDOFF section 16, item 30).
+Status: accepted (built with the standing rules; the open choices are in HANDOFF section 16, item 30).
 Related: ADR 0008 (stock locks), ADR 0010 (bundles), ADR 0030 (shipping), ADR 0031 (cart).
 
 ## Context
@@ -17,7 +17,7 @@ cart makes, and the redemption functions the order transaction will call, and pr
    `promo_code_category` (restriction to categories and their descendants) and `promo_redemption` (one row per order that
    used a code). Money is integer piastres. Every invariant that can be a CHECK is one (code shape, value range, cap only
    on percentages, window, limits, amounts). Migration `20261129000000_promo_codes` is hand-written (the schema engine is
-   not downloadable in the sandbox): run the drift check.
+   not available when it was written): run the drift check.
 2. **One code per order.** No stacking. A code is a percentage (with an optional cap) or a fixed amount.
 3. **Eligibility** (`src/domain/promo.ts`, pure). PERCENT never discounts a BUNDLE (the bundle price already is a
    discount). FIXED is an order-level amount and may include bundles. Gift cards and digital goods are never discounted by

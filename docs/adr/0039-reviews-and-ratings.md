@@ -22,7 +22,7 @@ M9 to M11, so moderation can have a data model now but not a screen.
    the product as a line or as a component of a bundle line. So it follows the order (a return or cancellation removes
    it), and it cannot drift. Cost: two indexed `EXISTS` per row on a page of ten.
 4. **Anyone signed in with a verified email may review; the badge says who bought.** The alternative (only buyers may
-   review) would make a new store look empty and hide the badge's meaning. Hiding that would be the owner's call.
+   review) would make a new store look empty and hide the badge's meaning. Hiding that is a business decision.
 5. **Publish at once, moderate after.** A review is `PUBLISHED` on save. Staff can set `HIDDEN` (with `moderatedAt`; a
    CHECK requires it); a hidden review is invisible to everyone but its author, who sees a note, and an edit does not
    re-publish it. The moderation screen is M11; until then a hidden review is set with SQL. Held-for-approval would
@@ -45,7 +45,7 @@ M9 to M11, so moderation can have a data model now but not a screen.
 11. **Structured data.** `AggregateRating` is added to the product's JSON-LD only when there is at least one published
     review, from the counters. Individual `Review` objects are not emitted yet (the list is paged; add if wanted).
 12. **Bundles have their own reviews.** A bundle's reviews are not merged with its parts' and parts' reviews are not
-    shown on the bundle (decision carried from the brief's open bundle items; revisit with the owner).
+    shown on the bundle (decision carried from the brief's open bundle items; revisit later).
 
 ## Consequences
 

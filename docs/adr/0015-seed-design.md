@@ -45,4 +45,4 @@ database by mistake. M2a left open how specs are attached to categories and how 
 
 - Seeding is fast to re-run and cheap to extend (one file per family).
 - Spec accuracy still depends on a human check against manufacturer pages before launch.
-- Arabic seed copy is machine-written and listed in `docs/I18N_REVIEW.md` (generated, CI-checked).
+- Arabic seed copy is a draft and listed in `docs/I18N_REVIEW.md` (generated, CI-checked).

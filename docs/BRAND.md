@@ -39,5 +39,5 @@ Derived from the icon-only artwork on the brand dark surface: `src/app/favicon.i
 
 - No **wordmark-only** file (letters without the gear).
 - **Inline and stacked logos exist only as PNG** (no SVG); only the icon has SVG.
-- The logo artwork and the design tokens now share one orange, `#FF5A00` (the owner chose the exact logo value on 2026-10-12).
+- The logo artwork and the design tokens now share one orange, `#FF5A00` (the exact logo value, decided 2026-10-12).
 - The OG image has no text (icon only, as requested); a text version would need a decision on fonts and Arabic shaping.

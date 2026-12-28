@@ -23,7 +23,7 @@ environment variables. M8a-2 was split: this is 2a; the wishlist and back-in-sto
   the registration choice and every change of `marketingConsent`; a backfill of one row per existing account. Run
   `npx prisma migrate dev` and the drift check (commands in the delivery message).
 - **Messages:** English and Arabic (`Email.orderCancelled`, `Account.notifications`, `Account.nav.notifications`);
-  `docs/I18N_REVIEW.md` regenerated (Arabic machine-written).
+  `docs/I18N_REVIEW.md` regenerated (Arabic draft).
 - **Tests:** unit 1061 (`render-order-cancelled.test.ts` +5), test:db 662 of 662 (`notifications.db.test.ts` 9; cancel email cases in `order.db.test.ts`, an assertion in
   `payment.db.test.ts`), e2e 1372 listed (`notifications.spec.ts` 4, notifications page in the axe and responsive
   matrices 24, the cancel e2e now reads the email).

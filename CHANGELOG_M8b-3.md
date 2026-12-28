@@ -10,7 +10,7 @@ unchanged. No new environment variables. Rules: ADR 0045.
 - `npm run ops -- seller show | seller set <file.json>`.
 - Print styles: a page with a document prints it alone, in light colours (`src/design/css.ts`, `globals.css`).
 
-## Verified in the sandbox (Linux, Node 22)
+## Verified on Linux (Node 22)
 
 - Gates (typecheck, lint, format, tokens, contrast, brand, i18n review, seed docs); unit 1129; test:db 722.
 - `npm audit --omit=dev`: 0 vulnerabilities. Build with no `.env` and normal build pass.

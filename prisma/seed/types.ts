@@ -1,6 +1,6 @@
 import type { SpecDef, SpecOption } from "@/domain/specs";
 
-/** English + Arabic text. Arabic is machine-written and needs native review (docs/SEEDING.md, docs/I18N_REVIEW.md). */
+/** English + Arabic text. Arabic is a draft that needs native review (docs/SEEDING.md, docs/I18N_REVIEW.md). */
 export type Localized = { en: string; ar: string };
 
 export type SpecValue = string | number | boolean | string[];

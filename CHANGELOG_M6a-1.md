@@ -1,9 +1,9 @@
 # M6a-1 changelog (shipping zones, plus issue 124)
 
-M6a was split with your approval: M6a-1 shipping (this delivery), M6a-2 cart, M6a-3 promo engine.
-No new dependencies and no new env vars (`package.json` and the lockfile are unchanged; the `effect` override from your
-last message is recorded in HANDOFF issue 132). **One migration, hand-written (the Prisma schema engine cannot be
-downloaded in my sandbox): `20261126000000_shipping_zones`. Please run the drift check below.**
+M6a was split: M6a-1 shipping (this milestone), M6a-2 cart, M6a-3 promo engine.
+No new dependencies and no new env vars (`package.json` and the lockfile are unchanged; the `effect` override
+is recorded in HANDOFF issue 132). **One migration, hand-written (the Prisma schema engine was not
+available when it was written): `20261126000000_shipping_zones`. Run the drift check after applying it.**
 
 - **Shipping zones** (ADR 0030): tables `shipping_zone` and `shipping_zone_governorate` (a governorate is in at most one
   zone: its code is the primary key). Flat fee per zone in piastres, delivery estimate in working days, CHECK
@@ -15,8 +15,6 @@ downloaded in my sandbox): `20261126000000_shipping_zones`. Please run the drift
 - **Fixed**: the seed said `faiyum`, the address book `fayoum`; the seed list is now derived from the address book's.
 - **Issue 124**: the catalog filter rail and the product gallery use `--header-sticky-h` (1rem below the real header)
   instead of the fixed `lg:top-24`; new e2e `tests/e2e/sticky.spec.ts` (EN and AR, 1024/1280/1440px).
-- Docs: ADR 0030, SEEDING.md, HANDOFF (section 11i, items 126 to 134, owner items 24 to 26), manual tests section 20,
+- Docs: ADR 0030, SEEDING.md, HANDOFF (section 11i, items 126 to 134, items 24 to 26), manual tests section 20,
   `docs/MANUAL_TEST_BACKLOG.md`.
 - Not built on purpose: any UI for shipping (the cart in M6a-2 shows an estimate), the admin editor (M11).
-
-The commands are in the delivery message.

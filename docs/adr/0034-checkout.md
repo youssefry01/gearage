@@ -1,6 +1,6 @@
 # ADR 0034: Checkout, confirmation page and confirmation email (M6b-2a)
 
-Status: accepted (built with the recommended defaults; owner answers pending, HANDOFF section 16 item 32).
+Status: accepted (built with the recommended defaults; HANDOFF section 16 item 32).
 
 ## Context
 
@@ -26,7 +26,7 @@ must send exactly one confirmation email for exactly the orders that exist.
    reason (a client-side notice store, not persisted) and the new figures. Messages never reveal why a code failed
    (the generic code message of ADR 0032).
 5. **Delivery is priced for the chosen address**, not for the cart page's estimate choice: the priced cart request takes the
-   address's governorate. The estimate labelling stays until the owner confirms real zones and fees.
+   address's governorate. The estimate labelling stays until the store confirms real zones and fees.
 6. **The confirmation email is part of the order transaction.** `enqueueEmail` runs with the order's transaction client,
    so the row exists if and only if the order committed, and it is built from the stored figures (no second source of
    truth). Sending is after the commit and best effort (`dispatchAfterResponse`); the outbox job retries. The payload

@@ -53,7 +53,7 @@ Arabic/Latin, plural and singular).
 4. **A "2x32GB" kit matches `32gb`**: technically right (the modules are 32 GB), possibly not what the shopper meant.
 5. **Descriptions can match** a typed word (a fan's description mentions "case"), ranked below title matches.
 6. **No Arabic stemming beyond the article "ال"**: plurals and spelling variants are covered only by the synonym list
-   (`src/domain/search-synonyms.ts`, 51 groups). Machine-written; **needs native review** (listed in
+   (`src/domain/search-synonyms.ts`, 51 groups). Draft; **needs native review** (listed in
    `docs/I18N_REVIEW.md`). A missing Egyptian colloquial form means no results for that word.
 7. **Partial matches can be loosely related** (`rtx 4070` shows other RTX cards). They are labelled, and need at least
    one real word match; a model number alone never qualifies a product.

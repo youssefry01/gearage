@@ -1,6 +1,6 @@
 # ADR 0026: Email change with re-verification, the reset notice, and session announcements (M5b-2a)
 
-Status: accepted for review (owner decisions of 2026-11-05; the choices in "Open for the owner" need a yes).
+Status: accepted for review (decisions of 2026-11-05; the choices in "Open questions" need a yes).
 Related: [0002](0002-auth-better-auth.md), [0003](0003-password-hashing.md), [0021](0021-rate-limiting.md),
 [0022](0022-email-and-outbox.md), [0024](0024-auth-flows-and-lockout.md), [0025](0025-account-security-sessions-and-activity.md).
 
@@ -58,13 +58,13 @@ newEmail + code)`, so a database leak alone cannot replay it, and the code canno
    out, 0 when it was already gone). This narrows ADR 0025 item 6 ("identical answer"): a session id of another account
    still answers 0, exactly like an id that never existed, so it says nothing about other accounts. The Security page
    keeps one always-present polite live region ("Signed out of 2 devices.", "No other devices were signed in.") and
-   moves focus to the list, because the pressed button may be gone. There is still no confirmation step (owner, 2026-11-05).
-10. **A reset by email now sends the same notice** as a signed-in change (owner, 2026-11-05): the `password-changed`
+   moves focus to the list, because the pressed button may be gone. There is still no confirmation step (decided 2026-11-05).
+10. **A reset by email now sends the same notice** as a signed-in change (decided 2026-11-05): the `password-changed`
     template with `method: "reset"` ("every device was signed out", "someone may have access to your inbox"), in the language
     of the reset page, with the device that completed the reset. The event is logged as before. Best effort after the
     fact: a queueing failure never fails a reset that already succeeded. `method` is optional so rows queued earlier
     still render.
-11. **Marketing email rule (owner, 2026-11-05).** `EMAIL_CATEGORIES` classifies every template; a test fails if one is
+11. **Marketing email rule (decided 2026-11-05).** `EMAIL_CATEGORIES` classifies every template; a test fails if one is
     "marketing". No marketing email before marketing consent can be edited (M8a), and every marketing email needs an
     unsubscribe link.
 
@@ -80,7 +80,7 @@ newEmail + code)`, so a database leak alone cannot replay it, and the code canno
   (about 300 a day) bounds it further.
 - The code step shows the masked pending address to the signed-in owner (and the same for a taken address).
 
-## Open for the owner
+## Open questions
 
 (a) the notice shows the new address masked, not whole; (b) the extra `email-changed` notice to the old address after
 completion; (c) a taken address's owner is emailed; (d) the 30-minute lifetime; (e) cancelling does not sign sessions

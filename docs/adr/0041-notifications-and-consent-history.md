@@ -42,7 +42,7 @@ back-in-stock alerts (M8a-2b) need the same page and the same consent rules, so 
 
 ## Consequences
 
-- The migration is hand-written (the schema engine cannot be downloaded in the sandbox it was written in): the owner runs
+- The migration is hand-written (the schema engine was not available when it was written): run
   `migrate dev` and the drift check. The trigger and the CHECK are not modelled by Prisma and appear in the migration only.
 - The `source` column has two values today (`REGISTER`, `ACCOUNT`); the unsubscribe link (M11) adds a third.
 - Status page signals (separate finding, HANDOFF issue 216): the board's "down" is now explained by a server log line and by

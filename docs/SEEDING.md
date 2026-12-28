@@ -72,7 +72,7 @@ interface, so real images can replace them later without touching the data model
 
 ## Things to know
 
-- **Arabic copy is machine-written** and listed in [I18N_REVIEW.md](I18N_REVIEW.md) for native review.
+- **Arabic copy is a draft** and listed in [I18N_REVIEW.md](I18N_REVIEW.md) for native review.
 - **Barcodes (EAN/GTIN) are never seeded**, and MPNs only where the author is confident of them.
 - **Weights and dimensions** are seeded only for a few products; shipping fees are zone-based for now.
 - **Showcase blocks** exist on 7 items (images, text, feature and one video block) to test the layout. The video block embeds

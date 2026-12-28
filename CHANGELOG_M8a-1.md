@@ -14,7 +14,7 @@ the lockfile are unchanged. No new environment variables.
 - **Account:** `/account/reviews` ("My reviews"), added to the account menu (last item).
 - **Rules and limits:** `src/domain/review.ts` (pure), `review.service.ts`, `review.repository.ts`, three authed actions,
   rate-limit policies `review.write.user` (20/hour) and `review.vote.user` (120/hour).
-- **Messages:** `Reviews` and `Account.reviews` in English and Arabic (Arabic machine-written; `docs/I18N_REVIEW.md` regenerated).
+- **Messages:** `Reviews` and `Account.reviews` in English and Arabic (Arabic draft; `docs/I18N_REVIEW.md` regenerated).
 - **Tests:** unit 1028 to 1048 (`src/domain/review.test.ts` 20), test:db 617 to 642 (`tests/db/review.db.test.ts` 25),
   e2e 1252 to 1283 (`reviews.spec.ts` 7, plus `/account/reviews` in the axe and responsive matrices 24; seeded matrix reviews).
 - **Contrast:** stars sit on the page background (orange on the light card colour is 2.89:1, below 3:1), 62/62 pairs pass.

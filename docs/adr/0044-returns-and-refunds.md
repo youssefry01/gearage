@@ -1,6 +1,6 @@
 # ADR 0044: Returns, refunds and cancelling a paid order (M8b-2)
 
-Status: accepted (M8b defaults approved 2026-12-24); the items under "Added during the build" await the owner.
+Status: accepted (M8b defaults approved 2026-12-24); the items under "Added during the build" are open.
 One hand-written migration, `20261226000000_returns_refunds`. No new dependency.
 
 ## Decisions

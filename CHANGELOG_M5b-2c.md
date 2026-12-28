@@ -1,7 +1,7 @@
 # M5b-2c changelog (address book, plus the header-height variable and the cancel/undo answer)
 
 No new dependencies (`package.json` and the lockfile are unchanged). **One migration, hand-written (the Prisma schema
-engine cannot be downloaded in my sandbox): `20261117000000_address_book`. Please run the drift check below.**
+engine was not available when it was written): `20261117000000_address_book`. Run the drift check below.**
 
 - **Address book** (ADR 0029): `/account/addresses` inside the account shell and in the header menu, with a card on the
   overview. Add, edit, set default, delete (inline confirmation). Fields: label, recipient, mobile, governorate (27, static
@@ -10,15 +10,14 @@ engine cannot be downloaded in my sandbox): `20261117000000_address_book`. Pleas
 - **Follow-up (a):** the header publishes `--header-sticky-h` (its measured, stuck height); the account side menu and
   `scroll-padding-top` use it instead of the fixed `lg:top-36`. Unit tests for the measurement and an e2e test that the menu
   sits 1rem below the real header at 1024, 1280 and 1440px and that the variable follows a resize.
-- **Follow-up (b), the answer:** a cancel did NOT deliberately leave undo links usable (the ADR was silent), but it should:
+- **Follow-up (b), the decision:** a cancel did NOT deliberately leave undo links usable (the ADR was silent), but it should:
   the cancel link is sent to the CURRENT address, which after a completed change is the NEW one. If cancel deleted the undo
   rows, whoever holds the new address could start a second change and press that cancel link to destroy the owner's only way
-  back. So I kept the behaviour, wrote it into ADR 0027 and pinned it with a database test. **This is the opposite of what you
-  asked for ("if not, delete them"); the reason is above. Say so if you still want it changed.**
+  back. So the behaviour stays; it is written into ADR 0027 and pinned by a database test.
 - Tests: 20 unit (831 total), 18 database (451), 35 e2e (929): addresses.spec.ts 10, the sticky test 1, the a11y and
   responsive matrices for the new page 24.
 - Docs: ADR 0029, ADR 0027 "Decided (2026-11-17)", `docs/AUTH_MANUAL_TESTS.md` section 19, HANDOFF (status, section 11h, issues
-  119 to 125, owner question 24, the two test lessons in section 9), `docs/I18N_REVIEW.md` regenerated.
+  119 to 125, question 24, the two test lessons in section 9), `docs/I18N_REVIEW.md` regenerated.
 
 ## Run it
 

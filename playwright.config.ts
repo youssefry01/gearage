@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 import { E2E_AUTH_SECRET, E2E_PASSWORD_PEPPER } from "./tests/e2e/e2e-env";
 
 const port = Number(process.env.PORT ?? 3000);
-// Optional: run against a specific Chromium binary (used in restricted sandboxes where `playwright install` is blocked).
+// Optional: run against a specific Chromium binary (used in restricted environments where `playwright install` is blocked).
 const executablePath = process.env.PW_CHROMIUM_PATH;
 const args = process.env.PW_CHROMIUM_ARGS
   ? (JSON.parse(process.env.PW_CHROMIUM_ARGS) as string[])

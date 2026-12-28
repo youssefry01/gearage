@@ -71,7 +71,7 @@ In the Console, `document.cookie` must **not** contain the session token. After 
 
 ## 8. Arabic and RTL
 
-`/ar/register`, `/ar/login`: right-to-left, translated labels and errors, emails in Arabic (the Arabic text is machine-written, see docs/I18N_REVIEW.md). Email and phone inputs stay left-to-right.
+`/ar/register`, `/ar/login`: right-to-left, translated labels and errors, emails in Arabic (the Arabic text is a draft, see docs/I18N_REVIEW.md). Email and phone inputs stay left-to-right.
 
 ## 9. Housekeeping job
 
@@ -352,7 +352,7 @@ Items marked **[real Paymob]** need `docs/PAYMOB_SANDBOX.md`.
 6. In the address bar add `?success=true` to the payment-return page of an unpaid order: it still says waiting. **[required now]**
 7. Sign in as someone else and open the payment-return, mock-gateway and confirmation addresses of another person's order:
    404 for each. **[required now]**
-8. Arabic: every card page right to left, wording natural (machine-written, listed in docs/I18N_REVIEW.md). **[can wait for the
+8. Arabic: every card page right to left, wording natural (draft, listed in docs/I18N_REVIEW.md). **[can wait for the
    pre-launch pass]**
 9. Phone width 320 and landscape, light and dark: checkout radios, payment-return and order pages without sideways scroll,
    44px targets. **[can wait for the pre-launch pass]**
@@ -378,7 +378,7 @@ Use `npm run dev` (or a production build). Nothing here needs a real Brevo or Pa
    the pre-launch pass]**
 7. Phone width 320 and landscape, light and dark, Arabic: no sideways scroll, rows readable. **[can wait for the pre-launch pass]**
 8. Screen reader: the banner change is announced once, politely. **[can wait for the pre-launch pass]**
-9. Arabic wording of the page (machine-written, listed in docs/I18N_REVIEW.md). **[can wait for the pre-launch pass]**
+9. Arabic wording of the page (draft, listed in docs/I18N_REVIEW.md). **[can wait for the pre-launch pass]**
 
 ## 29. Reviews and ratings (M8a-1, ADR 0039)
 
@@ -463,7 +463,7 @@ an account you can lose; place a COD order first (budget bundle or a keyboard).
 10. Screen reader: the status line is announced after Save; the hint is read with the checkbox. **[can wait for the
     pre-launch pass]**
 11. Status page: with the app running, open `/en/status` a few times. If the overall state ever shows "Down" while the
-    site works, copy the `status_not_operational` line from the server log (reason per row) into the chat.
+    site works, copy the `status_not_operational` line from the server log (reason per row) into an issue.
     **[required now]**
 
 ## 32. Wishlist and back-in-stock alerts (M8a-2b, ADR 0042)

@@ -7,7 +7,7 @@ No new dependencies; `package.json` and the lockfile are unchanged (better-auth 
   had answered and the single `page.reload()` could render before the event commit. The action already awaits ONE
   transaction (sessions deleted plus the event). The test now waits for the notice TEXT; a structure test forbids the
   `toBeVisible()` pattern on that element. Proof: with a temporary 1.5 s delay in the action the old test fails exactly
-  as on your machine and the new one passes.
+  as on the development machine and the new one passes.
 - **E2E fix 2 (issue 108).** The warm-up now also signs out, signs in with an unknown address (dummy-hash path) and signs in
   for real, and loads the profile and security pages.
 - **Undo an email change** (ADR 0027): 7-day single-use link in the notice to the old address; the old address is reserved;

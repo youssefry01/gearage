@@ -1,6 +1,6 @@
 # ADR 0033: Orders, atomic Cash on Delivery checkout, cancellation (M6b-1)
 
-Status: accepted (built with the recommended defaults; owner answers in HANDOFF section 16 item 31).
+Status: accepted (built with the recommended defaults; answers in HANDOFF section 16 item 31).
 
 ## Context
 

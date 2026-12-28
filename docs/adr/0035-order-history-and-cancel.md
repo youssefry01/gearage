@@ -1,6 +1,6 @@
 # ADR 0035: Order history, order page, status timeline and customer cancel (M6b-2b)
 
-Status: accepted (built with the recommended defaults; owner answers pending, HANDOFF section 16 item 33).
+Status: accepted (built with the recommended defaults; HANDOFF section 16 item 33).
 
 ## Context
 

@@ -1,6 +1,6 @@
 # ADR 0037: Card payment screens (M7a-2)
 
-Status: Accepted (built in M7a-2; the first real Paymob sandbox payment is run by the owner with `docs/PAYMOB_SANDBOX.md`).
+Status: Accepted (built in M7a-2; the first real Paymob sandbox payment follows `docs/PAYMOB_SANDBOX.md`).
 Extends ADR 0036.
 
 ## What the shopper sees

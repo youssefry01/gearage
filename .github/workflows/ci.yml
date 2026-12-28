@@ -40,7 +40,7 @@ jobs:
       - name: Dependency audit
         run: npm audit --omit=dev --audit-level=high
 
-  # The owner develops on Windows: run the unit tests and the file-reading checks there too (path separators, line
+  # Development happens on Windows: run the unit tests and the file-reading checks there too (path separators, line
   # endings). `.gitattributes` pins LF; autocrlf is switched off before checkout so nothing rewrites line endings.
   unit-windows:
     runs-on: windows-latest

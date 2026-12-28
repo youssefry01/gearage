@@ -1,7 +1,6 @@
 # ADR 0029: The address book (M5b-2c)
 
-Status: accepted. The owner asked for decisions to be listed with a recommendation and for the recommendations to be
-built unless one needed their input; none did. Each is **confirm-or-change** (HANDOFF section 16, item 24).
+Status: accepted. Every open choice was built with its recommended default. Each is **confirm-or-change** (HANDOFF section 16, item 24).
 Related: [0013](0013-server-side-structure.md), [0024](0024-auth-flows-and-lockout.md),
 [0027](0027-email-change-revert.md), [0028](0028-header-account-menu-and-state.md).
 
@@ -52,7 +51,7 @@ another's addresses, and nothing may reveal whether an address id exists.
 11. **Inline add/edit on one page**, not separate routes: no second page to lose your place on, fewer URLs to keep in
     the matrices. The form component is standalone so checkout can reuse it.
 
-## Also in this milestone (follow-ups the owner asked for)
+## Also in this milestone (follow-ups)
 
 - `--header-sticky-h`: the site header measures itself (`HeaderOffset`, `lib/sticky-offset.ts`) and publishes the part
   of it that stays on screen; the account side menu sticks 1rem below it and `scroll-padding-top` follows it. A CSS
@@ -65,4 +64,4 @@ another's addresses, and nothing may reveal whether an address id exists.
 - Data export and account deletion (M8b) must include addresses; deleting the account cascades (tested).
 - The privacy policy (M12) states: saved addresses are kept until the person deletes them or the account.
 - M6b copies the chosen address into the order; this ADR's `AddressView` and `formatAddressLines` are what it reads.
-- Arabic strings are machine-written and on the review list.
+- Arabic strings are drafts and on the review list.

@@ -1,6 +1,6 @@
 # ADR 0030: Shipping zones and the delivery quote (M6a-1)
 
-Status: accepted (owner approved all defaults on 2026-11-26; HANDOFF section 16, item 25).
+Status: accepted (all defaults approved 2026-11-26; HANDOFF section 16, item 25).
 Related: [0008](0008-stock-and-reservations.md), [0029](0029-address-book.md).
 
 ## Context
@@ -18,7 +18,7 @@ fees, times and threshold are not known yet (launch blocker 2), so nothing here 
    `fayoum`; a Fayoum address would have had no fee.)
 2. **Flat fee per zone, in piastres, plus an estimate in WORKING days** (min and max, CHECK: min >= 1, max >= min,
    max <= 60). No calendar date: holidays and courier cut-offs are not modelled, and a date would be a promise. The UI
-   says "N to M working days" and only once the owner confirms the numbers.
+   says "N to M working days" and only once the store confirms the numbers.
 3. **Free shipping: one store-wide threshold** in StoreSetting `shipping` (`freeShippingThreshold`, piastres). Missing or
    invalid means NO free shipping (the safe direction: nobody is promised a waiver). A zone with fee 0 is simply free
    and is not reported as "waived".
@@ -28,7 +28,7 @@ fees, times and threshold are not known yet (launch blocker 2), so nothing here 
 5. **A fee never silently defaults.** `getShippingSettings` falls back (a display-style setting), but
    `quoteShippingFor` lets a database error THROW: the cart and checkout show "we could not calculate delivery" and do
    not continue. An unknown code is refused without a query; a real governorate with no ACTIVE zone is `no_zone`
-   ("we cannot deliver there yet"), which is how the owner can stop shipping to a region.
+   ("we cannot deliver there yet"), which is how the store can stop shipping to a region.
 6. **No cache.** The tables are tiny and one indexed read answers a quote. A cache would make a fee change appear late
    at checkout, which is worse than one cheap query.
 7. **Seed:** six zones and the setting, idempotent like the rest (a matching row is not rewritten; links are created or
@@ -40,7 +40,7 @@ fees, times and threshold are not known yet (launch blocker 2), so nothing here 
 ## Consequences
 
 - The claims test (`src/i18n/claims.test.ts`) and the neutral top bar, tagline and product delivery line STAY until the
-  owner confirms real zones, fees and times. M6a-2 may show a fee on the cart only for a chosen governorate, labelled as
+  store confirms real zones, fees and times. M6a-2 may show a fee on the cart only for a chosen governorate, labelled as
   an estimate with the demo notice while `CATALOG_DEMO_NOTICE` is on.
 - Orders (M6b) copy the zone code, fee, waiver flag and estimate into the order; nothing references a zone later.
 - Changing a zone's fee never changes a past order (snapshot) and changes every cart immediately (no cache).

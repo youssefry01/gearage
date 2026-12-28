@@ -1,6 +1,6 @@
 # ADR 0043: Data export and account deletion (M8b-1)
 
-Status: accepted (owner approved the M8b defaults, 2026-12-24). No migration, no new dependency.
+Status: accepted (M8b defaults approved 2026-12-24). No migration, no new dependency.
 
 ## Context
 
