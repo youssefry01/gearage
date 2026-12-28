@@ -55,6 +55,7 @@ describe("hosting settings", () => {
     ],
     ["DATABASE_URL", `postgresql://postgres.abc:[secret]@${host}:6543/postgres`, /square brackets/],
     ["DATABASE_URL", `postgresql://postgres.abc:a/b#c@${host}:6543/postgres`, /letters and digits/],
+    ["DATABASE_URL", `jdbc:postgresql://${host}:6543/postgres?user=u&password=x`, /postgresql:/],
     ["DATABASE_URL", "postgresql://postgres:x@db.abc.supabase.co:5432/postgres", /direct address/],
     ["DATABASE_URL", "postgresql://postgres:x@localhost:5432/store", /not a Supabase pooler/],
     ["DATABASE_URL", `postgresql://postgres.abc@${host}:6543/postgres`, /no password/],

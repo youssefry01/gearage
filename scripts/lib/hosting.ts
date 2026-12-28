@@ -94,6 +94,12 @@ export function completeSettings(text: string): {
 }
 
 function pooledAddress(address: string): { app: string; migrations: string } | { problem: string } {
+  // The dashboard offers several formats of the same address.
+  if (/^(jdbc:|psql\b)/i.test(address))
+    return {
+      problem:
+        "DATABASE_URL is in another program's format: in Connect, choose the URI type (it starts with postgresql://)",
+    };
   if (!URL.canParse(address))
     return {
       problem:
