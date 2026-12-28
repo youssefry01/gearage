@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { getEnv } from "./src/lib/env";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
+// A release with missing or unsafe settings must fail here, while the previous one stays online.
+if (process.env.VERCEL_ENV === "production") getEnv();
 
 /** Product images may live on another host (Supabase Storage). Only that host and folder may be resized. */
 const storage = process.env.STORAGE_PUBLIC_BASE_URL;

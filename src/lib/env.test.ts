@@ -34,6 +34,10 @@ describe("hosting checks", () => {
   it("refuses a read-only disk, plain http and half a storage setup", () => {
     expect(() => getEnv(withEnv({ ...live, STORAGE_PROVIDER: "local" }))).toThrow(/read-only/);
     expect(() => getEnv(withEnv({ ...live, APP_URL: "http://store.example" }))).toThrow(/APP_URL/);
+    expect(() => getEnv(withEnv({ ...live, APP_URL: "" }))).toThrow(/APP_URL/);
+    const own = { ...live, APP_URL: "", VERCEL_PROJECT_PRODUCTION_URL: "shop.vercel.app" };
+    expect(getEnv(withEnv(own)).APP_URL).toBe("https://shop.vercel.app");
+    expect(getEnv(withEnv({ ...own, APP_URL: live.APP_URL })).APP_URL).toBe(live.APP_URL);
     expect(() => getEnv(withEnv({ STORAGE_PROVIDER: "supabase" }))).toThrow(
       /SUPABASE_URL[\s\S]*SUPABASE_SERVICE_KEY[\s\S]*STORAGE_PUBLIC_BASE_URL/,
     );
@@ -135,6 +139,19 @@ describe("email provider", () => {
     expect(() => getEnv(withEnv({ ...live, RATE_LIMIT_SCALE: "10" }))).toThrowError(
       /RATE_LIMIT_SCALE/,
     );
+  });
+});
+
+it("treats every optional value left blank as not set", () => {
+  const names = ["APP_URL", "DIRECT_URL", "LOG_LEVEL", "STORAGE_PROVIDER", "STORAGE_LOCAL_DIR"];
+  const more = ["STORAGE_PUBLIC_BASE_URL", "ENABLE_STYLEGUIDE", "PAYMENT_PROVIDER", "SENTRY_DSN"];
+  const blank = Object.fromEntries([...names, ...more].map((name) => [name, ""]));
+  expect(getEnv(withEnv(blank))).toMatchObject({
+    APP_URL: "http://localhost:3000",
+    DIRECT_URL: undefined,
+    LOG_LEVEL: "info",
+    STORAGE_PROVIDER: "local",
+    STORAGE_PUBLIC_BASE_URL: "/uploads",
   });
 });
 

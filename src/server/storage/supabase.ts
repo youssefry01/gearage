@@ -2,6 +2,10 @@ import { assertSafeKey, validateImage } from "./images";
 import { publicImageUrl } from "./public-url";
 import { StorageError, type StorageProvider, type StoredObject } from "./types";
 
+/** New secret keys (sb_secret_...) go in `apikey` only; the older service_role key is a token and also needs Bearer. */
+export const supabaseHeaders = (key: string): Record<string, string> =>
+  key.startsWith("sb_") ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` };
+
 /**
  * Supabase Storage over its REST API (no SDK). The bucket is public to READ; only the server holds the service key that
  * writes. Keys are content hashes, so an object never changes and can be cached for a year.
@@ -29,8 +33,7 @@ export class SupabaseStorageProvider implements StorageProvider {
         method,
         signal: AbortSignal.timeout(20_000),
         headers: {
-          Authorization: `Bearer ${this.config.serviceKey}`,
-          apikey: this.config.serviceKey,
+          ...supabaseHeaders(this.config.serviceKey),
           ...init.headers,
         },
       },

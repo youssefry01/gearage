@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
-import { SupabaseStorageProvider } from "./supabase";
+import { supabaseHeaders, SupabaseStorageProvider } from "./supabase";
 
 const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
 const make = (status: number, body = "") => {
@@ -20,6 +20,13 @@ const make = (status: number, body = "") => {
 };
 
 describe("Supabase storage", () => {
+  it("sends a new secret key only where Supabase expects it", () => {
+    expect(supabaseHeaders("sb_secret_x")).toEqual({ apikey: "sb_secret_x" });
+    expect(supabaseHeaders("eyJ.x.y")).toEqual({
+      apikey: "eyJ.x.y",
+      Authorization: "Bearer eyJ.x.y",
+    });
+  });
   it("uploads with the server's key and returns the public address", async () => {
     const { http, s } = make(200, "{}");
     const done = await s.put({ key: "products/ab12.png", body: png, contentType: "image/png" });

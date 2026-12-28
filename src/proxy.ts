@@ -2,6 +2,7 @@ import createMiddleware from "next-intl/middleware";
 import { NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
 import { contentSecurityPolicy, needsNonce, originOf } from "./lib/csp";
+import { publicAddress } from "./lib/public-address";
 
 const intl = createMiddleware(routing);
 
@@ -15,7 +16,7 @@ export default function proxy(request: NextRequest) {
     nonce,
     dev: process.env.NODE_ENV === "development",
     imageOrigin: originOf(process.env.STORAGE_PUBLIC_BASE_URL),
-    https: process.env.APP_URL?.startsWith("https://"),
+    https: publicAddress()?.startsWith("https://"),
   });
   const headers = new Headers(request.headers);
   // Never trust a policy or nonce sent by the browser.

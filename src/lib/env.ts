@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { publicAddress } from "./public-address";
 
 /** An empty value in .env (`EMAIL_REPLY_TO=`) means "not set", never "set to the empty string". */
 const blankIsUnset = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
@@ -12,22 +13,22 @@ const serverSchema = z.object({
   /** Pooled connection (pgbouncer/Supabase pooler) used at runtime. */
   DATABASE_URL: z.string().min(1),
   /** Direct connection used only by Prisma migrations. */
-  DIRECT_URL: z.string().min(1).optional(),
+  DIRECT_URL: optional(z.string().min(1)),
   /** Shared secret for /api/cron/*; min 32 chars. */
   CRON_SECRET: z.string().min(32, "CRON_SECRET must be at least 32 characters"),
-  LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
+  LOG_LEVEL: withDefault(z.enum(["debug", "info", "warn", "error"]), "info"),
   /** Where product images live (src/server/storage): the local disk, or Supabase Storage in production. */
-  STORAGE_PROVIDER: z.enum(["local", "supabase"]).default("local"),
+  STORAGE_PROVIDER: withDefault(z.enum(["local", "supabase"]), "local"),
   /** With `supabase`: the project address, its service key (server only, it can write) and a public bucket. */
   SUPABASE_URL: optional(z.url()),
   SUPABASE_SERVICE_KEY: optional(z.string().min(20)),
   SUPABASE_BUCKET: withDefault(z.string().regex(/^[a-z0-9-]{3,63}$/), "images"),
-  STORAGE_LOCAL_DIR: z.string().min(1).default("public/uploads"),
-  STORAGE_PUBLIC_BASE_URL: z.string().min(1).default("/uploads"),
+  STORAGE_LOCAL_DIR: withDefault(z.string().min(1), "public/uploads"),
+  STORAGE_PUBLIC_BASE_URL: withDefault(z.string().min(1), "/uploads"),
   /** "false" hides the illustrative-catalog banner. Launch only, after prices and specs are verified (HANDOFF). */
   CATALOG_DEMO_NOTICE: z.string().optional(),
   /** "1" exposes /{locale}/styleguide outside `next dev` (e2e on a production build). Keep "0" in production. */
-  ENABLE_STYLEGUIDE: z.enum(["0", "1"]).default("0"),
+  ENABLE_STYLEGUIDE: withDefault(z.enum(["0", "1"]), "0"),
 
   // --- Authentication and security ---
   /** Signs sessions and derives the keys that hash identifiers for rate limits and view counts. `openssl rand -hex 32`. */
@@ -210,7 +211,7 @@ let cached: Env | undefined;
 /** Parse and cache server env. Throws a readable error listing every invalid variable. */
 export function getEnv(source: NodeJS.ProcessEnv = process.env): Env {
   if (source === process.env && cached) return cached;
-  const result = serverSchema.safeParse(source);
+  const result = serverSchema.safeParse({ ...source, APP_URL: publicAddress(source) });
   const lines: string[] = result.success
     ? crossChecks(source, result.data).map((p) => `  - ${p}`)
     : result.error.issues.map((i) => `  - ${i.path.join(".") || "(root)"}: ${i.message}`);
