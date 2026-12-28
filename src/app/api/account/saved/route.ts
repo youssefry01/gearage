@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 const PRIVATE = { "Cache-Control": "private, no-store", Vary: "Cookie" } as const;
 
 /**
- * Which products the signed-in person saved and waits for (M8a-2b, ADR 0042): product ids only, at most 200 and 50, so
+ * Which products the signed-in person saved and waits for (ADR 0042): product ids only, at most 200 and 50, so
  * the (static, cached) product and listing pages can mark their hearts and alert buttons after load. A visitor without a
  * session cookie gets an empty answer at once, without the rate limiter or the database; the answer for a signed-in
  * person is their own and nothing else. Per-IP rate limited, fail open (ADR 0021).

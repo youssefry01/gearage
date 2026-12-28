@@ -29,7 +29,7 @@ import { enforceLimit } from "@/server/services/enforce-limit";
 import { assessPassword } from "@/server/services/password-policy.service";
 
 /**
- * Authentication flows (M5a-2a, ADR 0002 and 0024). Called by the Server Actions, which have already applied the
+ * Authentication flows (ADR 0002 and 0024). Called by the Server Actions, which have already applied the
  * per-IP policy and validated the shape of the input. Rules every function here keeps:
  *  - Anything that differs by "this email has an account" answers the same words and takes at least
  *    ENUMERATION_FLOOR_MS, and sends its email through the outbox (a queued row, never a network call).

@@ -3,7 +3,7 @@ import type { RatingDistribution, ReviewSort } from "@/domain/review";
 import { getDb } from "@/server/db";
 
 /**
- * Review reads and writes (M8a-1, ADR 0039). The list is ONE statement (author, helpful count, the viewer's own vote
+ * Review reads and writes (ADR 0039). The list is ONE statement (author, helpful count, the viewer's own vote
  * and the verified-purchase flag are computed in it), so a page of reviews never costs a query per row.
  */
 

@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /**
  * A short summary, not a second copy of the profile: who is signed in (the one place the address is shown here) and a
- * card per section with what is worth knowing at a glance. Details live on their own pages (M5b-2b).
+ * card per section with what is worth knowing at a glance. Details live on their own pages.
  */
 export default async function AccountPage({ params }: Props) {
   const { locale } = await params;

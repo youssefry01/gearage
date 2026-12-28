@@ -127,7 +127,7 @@ describe("helpers", () => {
   });
 });
 
-describe("rating in listings (M8a-1b)", () => {
+describe("rating in listings", () => {
   it("rounds the average half up in integers, so exact halves never go the wrong way", () => {
     expect(averageTenths(20, 87)).toBe(44); // 4.35 -> 4.4
     expect(averageTenths(20, 79)).toBe(40); // 3.95 -> 4.0

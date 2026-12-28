@@ -1,48 +1,46 @@
-# Security (expanded in M5a, again in M13a)
+# Security
 
-Implemented in M0:
+**Foundations**
 
 - Env validated at boot; secrets only from environment variables, never committed (`.env*` ignored except `.env.example`).
 - Cron endpoints: constant-time Bearer check (SHA-256 digests compared with `timingSafeEqual`), `401` otherwise, `no-store`.
 - Error responses never leak internals; unknown errors return a generic `INTERNAL` message and are logged server-side.
 - `X-Powered-By` disabled. `npm audit` (high+) blocks CI; see [ADR 0011](adr/0011-dependency-pins-and-overrides.md).
 
-Added in M1a:
+**Interface**
 
 - `prisma/guard.ts`: destructive Prisma commands and the seed refuse any non-local database host (no override); production only runs `migrate deploy`.
 - Settings URLs (social links) are validated as `https` only, so `javascript:` and `data:` can never reach an `href`.
 - The theme script is a constant string: a future CSP can allow it by SHA-256 hash (no nonce, pages stay static).
 
-Added in M1b:
+**Interface**
 
-- `/api/status` exposes only three coarse states and a fixed component list (no versions, hosts, latencies or errors); one DB probe per 30s per instance, CDN-cacheable, 200 for normal visits, 429 only for a client over its per-IP limit (M5a-1).
+- `/api/status` exposes only three coarse states and a fixed component list (no versions, hosts, latencies or errors); one DB probe per 30s per instance, CDN-cacheable, 200 for normal visits, 429 only for a client over its per-IP limit (M5).
 - Cookie consent is recorded first-party (version + timestamp); non-essential storage stays off until the visitor opts in. Search input is length-limited and submitted by plain GET.
 
-Added in M2a:
+**Database**
 
 - Database-level integrity (CHECK constraints, triggers, append-only stock history) means no code path, including hand-run SQL, can create negative stock, nested bundles or edit stock history.
 - `npm run test:db` can only ever touch a local database whose name ends in `_test` and that is not the development database (three layers of checks).
 - Image uploads are validated by content (magic bytes), never by the client's declared type; SVG uploads are refused; storage keys cannot traverse directories; writes are confined to the storage root.
 
-Added in M5a-1 (infrastructure; the sign-in flows follow in M5a-2):
+**Sign-in infrastructure**
 
 - **Passwords:** Argon2id (64 MiB, t=3, p=1) with a per-hash random salt and a versioned server-side pepper, NFKC-normalized, 12 to 128 characters, no composition rules, rejected if in the Pwned Passwords corpus (k-anonymity, fails open). **Losing or changing `PASSWORD_PEPPER` invalidates every stored password**; rotation procedure in [ADR 0003](adr/0003-password-hashing.md).
 - **Rate limiting:** Upstash with a Postgres fallback, per-endpoint fail-open/fail-closed, keys are keyed hashes (no raw IP or email stored). Client IP only from a trusted proxy. See [ADR 0021](adr/0021-rate-limiting.md).
 - **Email:** an outbox so a request never waits on, or reveals, whether an address exists; secrets in queued messages are cleared as soon as they are sent or expire; tests can never send real email. See [ADR 0022](adr/0022-email-and-outbox.md).
 - **View counting:** cookieless, no identifier stored. See [ADR 0023](adr/0023-view-tracking.md).
 - **Server Actions** are defined only through `publicAction` (rate limit first, then input validation; unexpected errors reach the client as a generic message). SDKs for Argon2, Upstash and next-safe-action can each be imported in one place only (ESLint).
-- **No account enumeration** is a design rule for M5a-2 (same message and comparable timing for login, register, forgot password and resend code); the building blocks (`verifyAgainstDummy`, `withMinimumDuration`, the outbox) are tested here.
+- **No account enumeration** is a design rule (same message and comparable timing for login, register, forgot password and resend code); the building blocks (`verifyAgainstDummy`, `withMinimumDuration`, the outbox) are tested here.
 
-Planned: audit log (M5b), webhook HMAC (M7), security headers + CSP (M13a).
-
-Added in M5a-2 (sign-in flows; [ADR 0024](adr/0024-auth-flows-and-lockout.md)):
+**Sign-in** ([ADR 0024](adr/0024-auth-flows-and-lockout.md)):
 
 - Better Auth's HTTP handler is **not mounted**; all flows are rate-limited Server Actions. Sessions are HttpOnly, SameSite=Lax, Secure over https, host-only, 7 days, checked in the database on every request.
 - No account enumeration in register, login, verify, resend or forgot password (same text, a 1.2 s floor, per-email limits keyed by the typed address). Progressive lockout is keyed by a hash of the address, so unknown addresses lock too.
 - Reset tokens live in the URL fragment and are consumed by a POST; a reset revokes all sessions.
 - Daily job deletes unverified accounts after 7 days and expired codes, tokens, sessions and lockout rows.
 
-Added in M5b-1 (account area; [ADR 0025](adr/0025-account-security-sessions-and-activity.md)):
+**Account area** ([ADR 0025](adr/0025-account-security-sessions-and-activity.md)):
 
 - Sessions record only a coarse device label (`chrome/windows`); the raw User-Agent and any IP are never stored, and the database refuses anything but that shape. A security activity log keeps event type and time (and the label on sign-ins) for about 12 months.
 - Changing a password needs the current one, is limited per account, keeps this session, signs out the rest in the same transaction and emails a notice. The sessions list can sign out one other device or all others; it only ever acts on the signed-in account's own sessions.
@@ -79,13 +77,13 @@ Re-check this list whenever auth code changes. "Test" names the automated proof;
 | Double submit / address taken meanwhile | The request is consumed first (one wins); the unique index refuses a taken address                                                                                                  | email-change.db "simultaneous", "someone takes the address" |
 | Forgotten authorization on mutations    | `authedAction` checks the session first; every action declares a policy                                                                                                             | structure test                                              |
 
-Residual after M5b-2a: an email change that finished cannot be undone by the owner (support only, launch blocker 11).
+An email change can be undone from the old mailbox for 7 days (ADR 0027); after that it takes a message to support.
 
-Not yet covered (later milestones): security headers and CSP (M13a), account deletion and data export (M8b), admin TOTP (M9), webhook HMAC (M7), an admin audit log (M9).
+Headers, the back office and hosted files are at the end of this page.
 
 Report vulnerabilities privately to the repository owner; do not open public issues for security problems.
 
-## Card payments (M7a-1, ADR 0036)
+## Card payments (ADR 0036)
 
 - No card data is ever seen, stored or logged: the shopper pays on the gateway's page. Gateway secrets (`PAYMOB_SECRET_KEY`, `PAYMOB_HMAC_SECRET`) are server-only environment variables.
 - The only way an order becomes paid is a gateway callback whose signature verified (Paymob: HMAC-SHA512 over twenty ordered fields, constant-time compare; checked before the body is read) AND whose amount and currency equal the stored attempt. The browser's return is never trusted.
@@ -93,7 +91,7 @@ Report vulnerabilities privately to the repository owner; do not open public iss
 - The callback route reveals nothing: 401 with an empty body for a bad signature, 404 for an unconfigured gateway, 200 for everything verified.
 - The mock gateway is selected by test mode and refused in production by the environment checks.
 
-## Wishlist and back-in-stock alerts (M8a-2b, ADR 0042)
+## Wishlist and back-in-stock alerts (ADR 0042)
 
 - Every wishlist and alert query is scoped by the signed-in session's user id; the Server Actions take a product id and an
   on/off choice and never an owner. A product id alone reaches nothing of another account (DB-tested).
@@ -107,16 +105,38 @@ Report vulnerabilities privately to the repository owner; do not open public iss
 - Alert emails are queued in the same transaction that finishes the alert (never twice, never lost half-way) and carry no
   token or link that grants access: the links are the public product page and the sign-in-protected notifications page.
 
-## Returns and refunds (M8b-2, ADR 0044)
+## Returns and refunds (ADR 0044)
 
 - Every shopper operation is scoped to the session's account; another person's order or return is NOT_FOUND.
 - Amounts are never taken from the client. Quantities are checked under the order's row lock.
-- Staff operations are CLI only. Anyone holding `DATABASE_URL` can run them, so treat it as an admin credential; there
-  is no per-person audit of who ran a command until M9.
+- Staff can also work from the command line. Anyone holding `DATABASE_URL` can run them, so treat it as an admin credential; the
+  activity log does not cover it. The back office is the normal way and is logged per person (ADR 0046).
 - Refund references refuse long digit runs, so account and card numbers are not stored.
 
-## Invoices and credit notes (M8b-3, ADR 0045)
+## Invoices and credit notes (ADR 0045)
 
 - Owner only; another account's order answers 404, as an unknown one does. Pages are per request and noindex.
 - Issued rows cannot be changed or deleted (database trigger). Seller details are validated and set by staff only.
 - Documents keep the name and delivery address from the order after account deletion, like the order itself.
+
+## Back office (ADR 0046)
+
+| Threat                                                            | Defence                                                                                     | Proof                                             |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| A stolen staff password                                           | A code app is required, again every 12 hours; codes work once; wrong codes are rate limited | `staff.db.test.ts`                                |
+| A customer or a lower role opens an admin page or calls an action | Every page and action checks the capability itself; the answer is a 404                     | `return-staff.structure.test.ts`, `admin.spec.ts` |
+| Someone denies or hides a change                                  | Append-only log in the same transaction, enforced by a trigger                              | `staff.db.test.ts`                                |
+| A former employee keeps access                                    | Changing or removing a role deletes every session at once                                   | `staff.db.test.ts`                                |
+| A harmful file is uploaded as a picture                           | Type read from the bytes, re-encoded, SVG refused, served with a policy that runs nothing   | `storage.test.ts`, `admin-catalog.db.test.ts`     |
+| A spreadsheet formula hides in an export                          | Cells that start like a formula are quoted                                                  | `csv.test.ts`                                     |
+
+## Pages and headers (ADR 0049)
+
+- Personal pages run only scripts with a one-time value; public pages none from another site. `security-headers.spec.ts` also fails on any violation in the browser.
+- No page can be framed, forms can only be sent to the store itself, and plugins are off.
+- **Accepted limit:** cached public pages allow inline scripts, so a script injected into one would run. Nothing a visitor writes is rendered as HTML there: reviews are text, and structured data is escaped.
+
+## Public forms (ADR 0047)
+
+- Contact and newsletter are limited per address and per connection, contain a trap field for robots, and answer the same whether an address is known or not.
+- The newsletter link's code sits in the part of the address that browsers never send, is stored only as a hash, and is used on a press, not on opening.

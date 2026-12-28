@@ -6,7 +6,7 @@ import { expect, test } from "./fixtures";
 import { whenHydrated } from "./helpers";
 import { registerAndVerify, uniqueEmail } from "./order-ui";
 
-// Notification choices (M8a-2a, ADR 0041). Every test registers its own throw-away account: consent is per account and
+// Notification choices (ADR 0041). Every test registers its own throw-away account: consent is per account and
 // these tests change it. The rules (history written by a trigger, idempotence, CHECKs) are proven against real
 // PostgreSQL in tests/db/notifications.db.test.ts; here the same rules are seen through the page, in both languages.
 const axe = async (page: Page) =>

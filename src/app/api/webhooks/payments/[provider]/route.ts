@@ -16,7 +16,7 @@ const NO_STORE = { "Cache-Control": "no-store" } as const;
 const reply = (status: number) => new Response(null, { status, headers: NO_STORE });
 
 /**
- * The gateway's server-to-server callback (M7a-1, ADR 0036). The ONLY way an order becomes paid.
+ * The gateway's server-to-server callback (ADR 0036). The ONLY way an order becomes paid.
  *
  *  - 404 for a gateway that is not the configured one (and for every gateway when card payment is off).
  *  - The adapter checks the signature BEFORE anything is read from the body: 401 when it is wrong or missing. The answer

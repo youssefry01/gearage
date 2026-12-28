@@ -7,7 +7,7 @@ import { authedAction } from "@/server/actions/client";
 import * as reviews from "@/server/services/review.service";
 
 /**
- * Review Server Actions (M8a-1, ADR 0039). Each is an `authedAction`: the session is proved before any work, the author
+ * Review Server Actions (ADR 0039). Each is an `authedAction`: the session is proved before any work, the author
  * is the session's account (never a client value), and each declares its rate-limit policy.
  */
 

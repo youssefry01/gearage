@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * The stand-in for the card gateway's own page (M7a-2, ADR 0037), for development and tests only. In any deployment
+ * The stand-in for the card gateway's own page (ADR 0037), for development and tests only. In any deployment
  * whose gateway is not the mock this is a 404, exactly like an unknown address; the mock itself is refused in
  * production by the environment checks. It is owner-only like every order page, and it moves no money: its buttons ask
  * the server to answer the attempt as a gateway would, through the same signed path a real callback takes.

@@ -34,7 +34,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       # The build with no environment at all: proves nothing reads a secret or the database while prerendering
-      # (M5a-3: getSession() calls headers() first, per-user pages are `dynamic = "force-dynamic"`).
+      # (getSession() calls headers() first, per-user pages are `dynamic = "force-dynamic"`).
       - run: npm run build
       - run: npm test
       - name: Dependency audit

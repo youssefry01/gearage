@@ -1,4 +1,4 @@
-// Shipping zones (M6a-1, ADR 0030). A zone is a group of governorates that share one flat delivery fee and one delivery
+// Shipping zones (ADR 0030). A zone is a group of governorates that share one flat delivery fee and one delivery
 // estimate. Every governorate belongs to AT MOST one zone (the governorate code is the primary key of the link table, so
 // the database refuses a second zone). A governorate with no active zone is "not deliverable" and checkout says so.
 // Money is integer piastres. The free-shipping threshold is NOT here: it is one store-wide StoreSetting ("shipping").

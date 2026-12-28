@@ -1,6 +1,6 @@
 # ADR 0013: Server-side structure inside Next.js (actions, handlers, public API)
 
-Status: Accepted (2026-10-11). Decided before M2a, as requested.
+Status: Accepted (2026-10-11). Decided before M2, as requested.
 
 ## Context
 
@@ -35,7 +35,7 @@ Hono mounts in Next with `hono/vercel` and an optional catch-all route; `@hono/z
 
 ## Decision
 
-- **Adopt next-safe-action for Server Actions** (surface 1), created in M5a together with auth, because that is when the first real mutations appear.
+- **Adopt next-safe-action for Server Actions** (surface 1), created in M5 together with auth, because that is when the first real mutations appear.
   Two base clients: `publicAction` (rate limit, logging, error mapping) and `authedAction`/`adminAction` (adds session lookup, role check, audit context).
   An action file contains no business logic: validate (declared once on the client), call one service function, return.
 - **Keep plain Route Handlers** for surface 2 (webhooks, cron, health, status, OG). They already use `handle()` and the response envelope.
@@ -49,7 +49,7 @@ Hono mounts in Next with `hono/vercel` and an optional catch-all route; `@hono/z
    Services take plain arguments plus an `Actor` (`{ userId, role } | null`) and throw `AppError`.
 2. **Zod schemas live in `domain/`** (shared with React Hook Form on the client). The action layer references them; it does not define them.
 3. **One import site**: `next-safe-action` is imported only by `src/server/actions/client.ts` (the base clients) and by `*.actions.ts` files under `src/features/*/`.
-   ESLint `no-restricted-imports` enforces this when the library is added (M5a). Same rule for `hono` if it is ever adopted.
+   ESLint `no-restricted-imports` enforces this when the library is added (M5). Same rule for `hono` if it is ever adopted.
 4. **Swap cost**: replacing the library means rewriting the thin `*.actions.ts` wrappers and `client.ts`. Services, schemas, tests and UI forms' schemas are untouched.
    A hand-written `action()` wrapper (about 60 lines: parse, auth, try/catch, envelope) is the fallback if the library is ever abandoned.
 

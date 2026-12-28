@@ -1,6 +1,6 @@
-# ADR 0041: Cancellation email, notification choices and consent history (M8a-2a)
+# ADR 0041: Cancellation email, notification choices and consent history
 
-Status: Accepted (built in M8a-2a). Builds on the email outbox (ADR 0003 and the outbox notes in HANDOFF), orders and cancel
+Status: Accepted (built in M8). Builds on the email outbox (ADR 0003 and the outbox notes in HANDOFF), orders and cancel
 (ADR 0033, 0035) and card payments (ADR 0036).
 
 ## Context
@@ -8,7 +8,7 @@ Status: Accepted (built in M8a-2a). Builds on the email outbox (ADR 0003 and the
 Three small things landed together because they share the email rules. A shopper who cancels an order (or whose unpaid card
 order is closed by the expiry job) was told nothing by email. A person could not change the marketing choice they made at
 registration. And the account had no place that says which emails exist and which can be switched off. A wishlist and
-back-in-stock alerts (M8a-2b) need the same page and the same consent rules, so the groundwork is built first.
+back-in-stock alerts (M8) need the same page and the same consent rules, so the groundwork is built first.
 
 ## Decisions
 
@@ -25,12 +25,12 @@ back-in-stock alerts (M8a-2b) need the same page and the same consent rules, so 
    closes (a payment after close becomes REFUND_DUE, ADR 0036), so card orders say "we had not received a payment" and tell the
    person to contact us with the order number if they paid. Only a COD order says nothing was charged.
 4. **Not built: the email for a PAID order that is cancelled because stock ran out.** It promises money back, so it belongs
-   with the refund flow (M8b).
+   with the refund flow (M8).
 5. **Consent history is written by a database trigger.** `consent_event` (user, kind, granted, source, time) gets a row when
    an account is created (granted or not) and whenever `marketingConsent` changes, whatever code path changed it. A write
    that leaves the flag as it was records nothing, so saving the same choice twice is one event, and two saves at once are
    one event (the update is conditional on the value changing). The history therefore cannot disagree with the flag. No IP
-   address and no text are stored; the legal-documents model (HANDOFF section 15) will tie a version of the consent text to
+   address and no text are stored; the legal-documents model (docs/HISTORY.md section 15) will tie a version of the consent text to
    each row. History is deleted with the account (cascade), like every other personal record.
 6. **`marketingConsentAt` means "when consent was last granted".** A CHECK keeps it in step with the flag: set while consent is
    on, empty while it is off. The migration first repairs any row that disagreed.
@@ -45,5 +45,5 @@ back-in-stock alerts (M8a-2b) need the same page and the same consent rules, so 
 - The migration is hand-written (the schema engine was not available when it was written): run
   `migrate dev` and the drift check. The trigger and the CHECK are not modelled by Prisma and appear in the migration only.
 - The `source` column has two values today (`REGISTER`, `ACCOUNT`); the unsubscribe link (M11) adds a third.
-- Status page signals (separate finding, HANDOFF issue 216): the board's "down" is now explained by a server log line and by
+- Status page signals (separate finding, docs/HISTORY.md issue 216): the board's "down" is now explained by a server log line and by
   the failing test's message; see the HANDOFF record for what was and was not established.

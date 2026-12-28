@@ -1,4 +1,4 @@
-// Catalog schema (M2a). Money is Int piastres everywhere (never floats). Soft delete via `deletedAt` on Product.
+// Catalog schema. Money is Int piastres everywhere (never floats). Soft delete via `deletedAt` on Product.
 // Invariants that Prisma cannot express (CHECK constraints, triggers, partial unique indexes, the
 // `product_availability` view) live in the hand-written migration SQL; see docs/adr/0014-catalog-schema.md.
 
@@ -196,15 +196,15 @@ model Product {
   searchDocument     ProductSearch?
   reservations       StockReservation[]
   adjustments        InventoryAdjustment[]
-  /// Anonymous per-day view counts (M5a-1, ADR 0023).
+  /// Anonymous per-day view counts (ADR 0023).
   dailyViews         ProductViewDaily[]
-  /// Carts holding this product (M6a-2). A hard delete of a product removes its cart lines.
+  /// Carts holding this product. A hard delete of a product removes its cart lines.
   cartItems          CartItem[]
-  /// Order lines and parts that came from this product (M6b-1); SET NULL on a hard delete, the snapshot stays.
+  /// Order lines and parts that came from this product; SET NULL on a hard delete, the snapshot stays.
   orderItems         OrderItem[]
   orderComponents    OrderItemComponent[]
   reviews            Review[]
-  /// Saved by shoppers and waiting alerts (M8a-2b); both go with a hard delete of the product.
+  /// Saved by shoppers and waiting alerts; both go with a hard delete of the product.
   wishlistItems      WishlistItem[]
   stockAlerts        StockAlert[]
   stockAlertDispatch StockAlertDispatch?
@@ -240,7 +240,7 @@ model ProductImage {
 }
 
 /// "Manufacturer showcase" content block shown below the description. Images are uploaded to our own storage and
-/// always carry alt text in both languages, a credit and a license note (docs/ASSETS.md arrives in M2b).
+/// always carry alt text in both languages, a credit and a license note (docs/ASSETS.md).
 model ShowcaseBlock {
   id          String            @id @default(uuid(7)) @db.Uuid
   productId   String            @db.Uuid

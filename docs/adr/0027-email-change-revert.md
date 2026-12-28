@@ -1,11 +1,11 @@
-# ADR 0027: The way back after an email change, and a harder cancel (M5b-2a follow-up)
+# ADR 0027: The way back after an email change, and a harder cancel (M5 follow-up)
 
 Status: accepted (decisions of 2026-11-10; the three open choices were answered yes on 2026-11-14, see "Decided").
 Related: [0022](0022-email-and-outbox.md), [0024](0024-auth-flows-and-lockout.md), [0026](0026-email-change-and-reset-notice.md).
 
 ## Context
 
-ADR 0026 left a completed email change irreversible by the owner (HANDOFF issue 101, launch blocker 11). Anyone who
+ADR 0026 left a completed email change irreversible by the owner (docs/HISTORY.md issue 101, launch blocker 11). Anyone who
 stole a session and knew the password could move the account to an address they control; the real owner was told, but
 could only ask support. The requirement was a time-limited undo, and for the cancel link to treat a started change as
 a sign that the password is exposed.
@@ -68,4 +68,4 @@ a sign that the password is exposed.
    their own inbox, and destroy the owner's only way back (the undo link sent to the OLD address). So a cancel closes the
    pending request, signs everything out and disables the password, and nothing else; an undo (which proves control of
    the OLD address) is the operation that resets the account's history. Pinned by a test in
-   `tests/db/email-revert.db.test.ts`. Written down in M5b-2c.
+   `tests/db/email-revert.db.test.ts`. Written down in M5.

@@ -473,7 +473,7 @@ describe("search URL grammar (q, category, relevance)", () => {
   });
 });
 
-describe("rating filter and sort (M8a-1b)", () => {
+describe("rating filter and sort", () => {
   const parse = (raw: RawParams) => parseListingParams(raw, []);
 
   it("reads rating=4 and drops every other value", () => {

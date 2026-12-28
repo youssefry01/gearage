@@ -3,7 +3,7 @@ import { phoneSchema } from "@/domain/auth";
 import { GOVERNORATE_CODES, governorateName } from "@/domain/egypt-governorates";
 
 /**
- * The address book (M5b-2c, ADR 0029). Pure: no I/O, no framework. Zod messages are CODES the UI translates under
+ * The address book (ADR 0029). Pure: no I/O, no framework. Zod messages are CODES the UI translates under
  * `Auth.errors`, like every account form.
  */
 
@@ -80,7 +80,7 @@ export type CreateAddressInput = z.input<typeof createAddressSchema>;
 export const addressIdSchema = z.object({ addressId: z.uuid({ error: "invalid_address" }) });
 export const updateAddressSchema = addressSchema.extend(addressIdSchema.shape);
 
-/** An address as the pages and (in M6b) the checkout see it. */
+/** An address as the pages and the checkout see it. */
 /** `governorate` is a plain string here: it is stored data, and a code removed from the list must still display. */
 export type AddressView = Omit<AddressData, "governorate"> & {
   governorate: string;

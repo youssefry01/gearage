@@ -1,5 +1,5 @@
 /**
- * What the order pages need that involves no I/O (M6b-2b, ADR 0035): the status timeline, the page number of the order
+ * What the order pages need that involves no I/O (ADR 0035): the status timeline, the page number of the order
  * list, and what the cancel button tells the shopper for each way a cancel can end. Pure and framework-free, so the
  * rules are unit-tested without a browser.
  */

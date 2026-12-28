@@ -11,7 +11,7 @@ export const HOME_RAIL_SIZE = 8;
 /** Featured products fetched to find a hero bundle among them, and to fill the Featured rail after it. */
 export const HOME_FEATURED_POOL = 12;
 export const HOME_BRAND_LIMIT = 14;
-/** The editorial tag that marks a product as featured (seed tag; admin-editable from M10a). */
+/** The editorial tag that marks a product as featured (staff set it in the product editor). */
 export const FEATURED_TAG = "featured";
 
 export type HomeRailKey = "featured" | "deals" | "bestSellers" | "newArrivals" | "mostViewed";

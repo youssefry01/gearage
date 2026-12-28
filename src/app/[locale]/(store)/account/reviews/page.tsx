@@ -35,7 +35,7 @@ const pageHref = (page: number) =>
   page <= 1 ? accountRoutes.reviews : `${accountRoutes.reviews}?page=${page}`;
 
 /**
- * The reviews this account wrote, newest first, ten to a page (M8a-1, ADR 0039). A hidden review is listed with a plain
+ * The reviews this account wrote, newest first, ten to a page (ADR 0039). A hidden review is listed with a plain
  * note (only its author sees it). Editing and deleting happen on the product page, where the review lives.
  */
 export default async function MyReviewsPage({ params, searchParams }: Props) {

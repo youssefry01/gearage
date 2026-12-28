@@ -13,9 +13,9 @@ import * as repo from "@/server/repositories/promo.repository";
 import { enforceLimit } from "@/server/services/enforce-limit";
 
 /**
- * Promo codes (M6a-3, ADR 0032). Two jobs, kept apart on purpose:
+ * Promo codes (ADR 0032). Two jobs, kept apart on purpose:
  *  - `checkPromo`: the READ-ONLY check the cart makes (apply and every refresh). It counts nothing and reserves nothing.
- *  - `redeemPromo`: the WRITE the order transaction makes (M6b): lock the code, re-evaluate, count, record the use.
+ *  - `redeemPromo`: the WRITE the order transaction makes: lock the code, re-evaluate, count, record the use.
  *    The limits are decided here, under the lock, never at apply.
  * Whatever the reason, a shopper is told ONE thing when a code does not work (`rejected`): the reason (unknown, inactive,
  * not yet, expired, used up, used by you already, below the minimum, nothing eligible) is logged as a reason code only
@@ -90,8 +90,7 @@ function reject(reason: string): PromoCheck {
 }
 
 /**
- * Takes one use of a code for an order, INSIDE the order's transaction (M6b calls this; nothing calls it yet but the
- * tests). Locks the code's row, re-reads it, re-evaluates against the lines that are being bought, counts the uses that
+ * Takes one use of a code for an order, INSIDE the order's transaction. Locks the code's row, re-reads it, re-evaluates against the lines that are being bought, counts the uses that
  * are not released, and records this order's use with the discount it received. Two orders racing for the last use
  * are serialized by the lock: exactly one wins. `orderId` is unique, so an order cannot take two uses (one code per
  * order) and a retried transaction cannot double-count.

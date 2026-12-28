@@ -1,4 +1,4 @@
-/// A product the signed-in person saved (M8a-2b, ADR 0042). One row per person and product; at most MAX_WISHLIST per
+/// A product the signed-in person saved (ADR 0042). One row per person and product; at most MAX_WISHLIST per
 /// person (checked under the owner's row lock). The row stays when a product is archived or hidden, so the person can
 /// still see and remove it; it goes with the account (ON DELETE CASCADE).
 model WishlistItem {
@@ -14,7 +14,7 @@ model WishlistItem {
   @@map("wishlist_item")
 }
 
-/// "Tell me when this is back in stock" (M8a-2b, ADR 0042): one row per person and product, sent once. `notifiedAt` is
+/// "Tell me when this is back in stock" (ADR 0042): one row per person and product, sent once. `notifiedAt` is
 /// empty while the alert waits; once the email is queued it is set and the alert is over (a later request for the same
 /// product reopens the same row). Not marketing: the person asked for exactly this one email.
 model StockAlert {

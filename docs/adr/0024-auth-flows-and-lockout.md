@@ -1,6 +1,6 @@
 # ADR 0024: Authentication flows, anti-enumeration and progressive lockout
 
-Status: accepted (M5a-2). Builds on [0002](0002-auth-better-auth.md), [0003](0003-password-hashing.md), [0021](0021-rate-limiting.md) and [0022](0022-email-and-outbox.md).
+Status: accepted (M5). Builds on [0002](0002-auth-better-auth.md), [0003](0003-password-hashing.md), [0021](0021-rate-limiting.md) and [0022](0022-email-and-outbox.md).
 
 ## Decisions
 
@@ -31,7 +31,7 @@ Status: accepted (M5a-2). Builds on [0002](0002-auth-better-auth.md), [0003](000
 10. **The page language is an action input**, validated against the supported locales (`getLocale()` does not work in
     Server Actions). It only chooses the language of emails.
 
-11. **The pending address lives in a signed cookie, not in the URL** (M5a-3). The verify page used to carry
+11. **The pending address lives in a signed cookie, not in the URL** (M5). The verify page used to carry
     `?email=`, which reaches browser history, server logs and screenshots. Register and login (unverified account) now set
     `auth.pending`: HttpOnly, SameSite=Lax, Secure over https, 30 minutes, signed (HMAC-SHA256, key derived from
     `AUTH_SECRET`), holding only the address and an expiry. The verify and resend actions take the address from the
@@ -52,17 +52,17 @@ Status: accepted (M5a-2). Builds on [0002](0002-auth-better-auth.md), [0003](000
 15. **Verification code UX**: numeric keyboard, `autocomplete="one-time-code"`, `maxLength` 6, paste is stripped to digits
     (done in `onPaste`, because `maxLength` would cut "123 456" before the spaces are removed), and six digits submit
     themselves.
-16. **Passwords are unrestricted in content** (decided 2026-11-04, M5b-1). Any language, spaces and any characters are
+16. **Passwords are unrestricted in content** (decided 2026-11-04, M5). Any language, spaces and any characters are
     allowed; there are no composition rules; the only rules are length (12 to 128 characters after NFKC), "not in a known
     breach" and, when changing a password, "different from the current one". The forms say so: "You can use any
     language." The same hint is shown on registration, reset and change-password.
-17. **Phone field** (M5b-1): the typing limit is 17 characters (the longest ordinary form is `0020 10 1234 5678`), and an
+17. **Phone field** (M5): the typing limit is 17 characters (the longest ordinary form is `0020 10 1234 5678`), and an
     invalid number shows "Enter an Egyptian mobile number like 01012345678".
 
 ## Launch list additions (legal review)
 
 The minimum registration age (16) and the versions of the consent texts (`termsVersion`, `privacyVersion`) are legal
-decisions: they go on the legal-review launch list (HANDOFF section 10, launch blocker 9).
+decisions: they go on the legal-review launch list (HANDOFF launch checklist).
 
 ## Known limits
 

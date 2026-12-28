@@ -13,7 +13,7 @@ import type { OrderDocuments } from "@/server/services/invoice.service";
 type CreditNoteView = OrderDocuments["creditNotes"][number];
 
 /**
- * An invoice (`note` absent) or one credit note, with English AND Arabic labels on the same sheet (M8b-3, ADR 0045).
+ * An invoice (`note` absent) or one credit note, with English AND Arabic labels on the same sheet (ADR 0045).
  * The page language leads; the other follows. Amounts and dates are written once, in the page language.
  */
 export async function InvoiceDocument({

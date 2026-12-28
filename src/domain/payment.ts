@@ -1,5 +1,5 @@
 /**
- * Online payments (M7a-1, ADR 0036). Pure: no I/O, no framework, no gateway names beyond the provider ids.
+ * Online payments (ADR 0036). Pure: no I/O, no framework, no gateway names beyond the provider ids.
  *
  * Three small things live here:
  *  1. The vocabulary every gateway adapter translates its callbacks into (`GatewayEvent`), so nothing outside an adapter

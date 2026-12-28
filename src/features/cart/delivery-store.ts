@@ -5,7 +5,7 @@ import { isGovernorateCode } from "@/domain/egypt-governorates";
 /**
  * The governorate the shopper picked for the cart's delivery estimate. Device-only (localStorage `cart.governorate`),
  * a code from the fixed list of 27, never sent anywhere except as the `gov` query of the estimate. Anything else in
- * storage is ignored. Needs a line in the cookie policy with the other device lists (HANDOFF launch blocker 8).
+ * storage is ignored. Needs a line in the cookie policy with the other device lists (HANDOFF launch checklist).
  */
 export type DeliveryChoice = {
   governorate: string | null;

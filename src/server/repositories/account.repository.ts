@@ -146,7 +146,7 @@ export async function listSecurityEvents(
   });
 }
 
-// --- Notification choices (M8a-2a, ADR 0041) -----------------------------------------------------------------------
+// --- Notification choices (ADR 0041) -----------------------------------------------------------------------
 
 export async function readMarketingConsent(
   userId: string,

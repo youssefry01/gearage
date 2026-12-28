@@ -20,7 +20,7 @@ import { enqueueEmail } from "@/server/services/email.service";
 import { assessPassword } from "@/server/services/password-policy.service";
 
 /**
- * The signed-in person's own account (M5b-1, ADR 0025): profile, password, sessions, security activity. Called by
+ * The signed-in person's own account (ADR 0025): profile, password, sessions, security activity. Called by
  * `authedAction`s, which have already proved there IS a session and passed its user id and session id here. Rules:
  *  - Every query is scoped by that user id: a session id from another account deletes nothing (no IDOR).
  *  - The session `token` (the cookie secret) never leaves the repository.
@@ -247,7 +247,7 @@ export async function revokeOtherSessions(
   return { status: "revoked", count };
 }
 
-// --- Notification choices (M8a-2a, ADR 0041) -----------------------------------------------------------------------
+// --- Notification choices (ADR 0041) -----------------------------------------------------------------------
 
 export async function getNotificationSettings(userId: string): Promise<NotificationSettings> {
   const [marketing, events] = await Promise.all([

@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * The page after "Place order" (M6b-2, ADR 0034). Owner-only: the order is fetched with the signed-in person's id, and
+ * The page after "Place order" (ADR 0034). Owner-only: the order is fetched with the signed-in person's id, and
  * another person's order id (or an unknown one) is a 404 that reveals nothing. It shows what the ORDER stored (its
  * snapshot), never the live catalog, so it reads the same after later price edits.
  */
@@ -50,7 +50,7 @@ export default async function ConfirmationPage({ params }: Props) {
     throw e;
   });
   if (!order) notFound();
-  // A card order that is not paid is not "placed" yet: the payment page says where it stands (M7a-2).
+  // A card order that is not paid is not "placed" yet: the payment page says where it stands.
   const card = order.paymentMethod === "CARD";
   if (card && returnState(order, new Date()) !== "paid")
     redirect({ href: checkoutRoutes.paymentReturn(order.id), locale });

@@ -6,7 +6,7 @@ import { clearCategoryCaches } from "@/server/services/category.service";
 import { getListing } from "@/server/services/listing.service";
 import { db, makeProduct, resetData } from "./helpers";
 
-// Rating in listings (M8a-1b): the SQL filter, facet count and sort are checked against their TypeScript twins
+// Rating in listings: the SQL filter, facet count and sort are checked against their TypeScript twins
 // (`meetsMinRating`, `ratingSortScore`). The counters are written directly here (the trigger that keeps them is
 // tested in review.db.test.ts); the product CHECK still applies, so every pair below is a legal one.
 

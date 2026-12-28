@@ -1,6 +1,6 @@
 /**
  * PC build compatibility rules. PURE and shared by three consumers: bundle pages (compatibility badge), the PC Builder
- * (M10b) and the seed test that every seeded bundle must pass. It reads only product SPECS, using the spec keys below
+ * and the seed test that every seeded bundle must pass. It reads only product SPECS, using the spec keys below
  * (they are the canonical SpecDefinition keys of each category), and returns i18n message KEYS plus parameters, never
  * display text, so the UI translates them.
  *

@@ -30,7 +30,7 @@ function StateMark({ state }: { state: ComponentState }) {
 }
 
 /**
- * The live board of the /status page (M7b, ADR 0038). It reads the same cached, rate-limited, coarse `/api/status` as
+ * The live board of the /status page (ADR 0038). It reads the same cached, rate-limited, coarse `/api/status` as
  * the footer dot, once on load and then once a minute while the tab is visible. Nothing here can show more than the
  * three states: the parser drops every other field. The server-rendered shell around it holds the page's text, and the
  * skeleton keeps the board's height so nothing jumps when the answer arrives.

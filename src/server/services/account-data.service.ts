@@ -18,7 +18,7 @@ import { enforceLimit } from "@/server/services/enforce-limit";
 import { enqueueEmail } from "@/server/services/email.service";
 
 /**
- * Export and deletion (M8b-1, ADR 0043). Both ask for the password again: a stolen session must not be able to take a
+ * Export and deletion (ADR 0043). Both ask for the password again: a stolen session must not be able to take a
  * copy of everything or destroy the account. The user id always comes from the session. Nothing personal is logged.
  */
 type Deps = { now?: () => Date };

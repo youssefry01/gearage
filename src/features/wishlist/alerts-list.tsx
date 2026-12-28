@@ -19,7 +19,7 @@ export type AlertListItem = {
 };
 
 /**
- * The person's stock alerts on the notifications page (M8a-2b, ADR 0042): waiting ones with a Cancel button, finished
+ * The person's stock alerts on the notifications page (ADR 0042): waiting ones with a Cancel button, finished
  * ones as a plain dated line. Cancelling is announced in this list's own live region, which stays on the page while the
  * row disappears.
  */

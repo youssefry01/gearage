@@ -11,7 +11,7 @@ import {
 } from "./order-ui";
 import { advanceOrderForE2E, cloneOrderForE2E, restockForE2E } from "./restock";
 
-// Order history, order detail and cancel (M6b-2b, ADR 0035). Every test registers its own throw-away account, because
+// Order history, order detail and cancel (ADR 0035). Every test registers its own throw-away account, because
 // an order is permanent and a cancel changes it. Stock for the two products used is topped up once per file.
 test.beforeAll(async () => {
   await restockForE2E(KEYBOARD);
@@ -103,7 +103,7 @@ test.describe("order history", () => {
     await expect(page.getByTestId("order-cancel-notice")).toHaveText("Your order was cancelled.");
     await expect(page.getByTestId("order-cancel-open")).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
-    // The shopper is told by email (M8a-2a): the newest message is the cancellation, with the number and a link to the order.
+    // The shopper is told by email: the newest message is the cancellation, with the number and a link to the order.
     const mail = await waitForEmail(email, 3); // verification code, order placed, order cancelled
     expect(mail.subject).toContain(String(number));
     expect(mail.subject).toMatch(/cancelled/i);

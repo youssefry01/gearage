@@ -1,10 +1,10 @@
 # Gearage
 
-A PC hardware store for the Egyptian market: a full e-commerce platform in one Next.js application. Bilingual (English and Arabic, right-to-left), priced in EGP, with Cash on Delivery and card payments, PC bundles whose stock comes from their parts, and accounts, orders, returns and invoices behind it.
+A PC hardware store for the Egyptian market: storefront, checkout and back office in one Next.js application. Bilingual (English and Arabic, right-to-left), priced in EGP, with Cash on Delivery and card payments, a PC Builder that checks whether parts fit, and everything that follows a sale: tracking, returns, refunds, invoices and warranty.
 
 [![CI](https://github.com/youssefry01/gearage/actions/workflows/ci.yml/badge.svg)](https://github.com/youssefry01/gearage/actions/workflows/ci.yml)
 
-> **Status:** the storefront, checkout, accounts, orders, returns and invoices are built and tested. The admin dashboard is next (see [Roadmap](#roadmap)). The app is not deployed yet, prices are illustrative, and product images are generated placeholders.
+> **Status:** complete and tested, not deployed yet. The catalog is sample data with drawn placeholder pictures, and the legal texts are drafts until a lawyer has read them.
 
 **Contents:** [Highlights](#highlights) · [Features](#features) · [Stack](#stack) · [Architecture](#architecture) · [Data model](#data-model) · [Getting started](#getting-started) · [Environment variables](#environment-variables) · [Scripts](#scripts) · [Testing](#testing) · [Migrations](#migrations) · [Security](#security) · [Deployment](#deployment) · [Roadmap](#roadmap) · [Documentation](#documentation)
 
@@ -19,18 +19,21 @@ A PC hardware store for the Egyptian market: a full e-commerce platform in one N
 
 ## Features
 
-| Area              | What works today                                                                                                                                                    |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Catalog           | Nested categories, filters built from each category's specs, URL-synced sorting and paging, product pages with gallery zoom, specs and manufacturer showcase blocks |
-| Bundles           | Parts table, compatibility check (socket, RAM type, PSU wattage and more), savings against buying the parts separately                                              |
-| Search            | Postgres full-text and trigram search in English and Arabic, synonyms, suggestions, model numbers matched however they are typed                                    |
-| Discovery         | Compare up to four products, recently viewed, best sellers, most viewed, deals, new arrivals                                                                        |
-| Cart and checkout | Guest cart merged at sign-in, live price and stock notes, promo codes, shipping zones by governorate, Cash on Delivery and card payment (Paymob)                    |
-| Orders            | Status timeline, tracking, cancellation, returns per component, refunds, bilingual invoices and credit notes                                                        |
-| Accounts          | Email verification by code, password reset, email change with undo, address book, device list, security activity, data export, account deletion                     |
-| Engagement        | Reviews with verified-purchase badge and helpful votes, wishlist, back-in-stock alerts, notification choices with consent history                                   |
-| Operations        | Public status page, health endpoints, email outbox with retries, scheduled jobs, staff command line until the admin dashboard exists                                |
-| Interface         | Light and dark themes, WCAG 2.2 AA checks, layouts from 320px to ultra-wide, localized metadata, sitemap and JSON-LD                                                |
+| Area              | What works today                                                                                                                                                                                                            |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Catalog           | Nested categories, filters built from each category's specs, URL-synced sorting and paging, product pages with gallery zoom, specs and manufacturer showcase blocks                                                         |
+| Bundles           | Parts table, compatibility check (socket, RAM type, PSU wattage and more), savings against buying the parts separately                                                                                                      |
+| PC Builder        | Shows only parts that fit the ones already chosen, estimates power use, keeps the build in a link that can be shared, fills the cart in one step                                                                            |
+| Search            | Postgres full-text and trigram search in English and Arabic, synonyms, suggestions, model numbers matched however they are typed                                                                                            |
+| Discovery         | Compare up to four products, recently viewed, best sellers, most viewed, deals, new arrivals                                                                                                                                |
+| Cart and checkout | Guest cart merged at sign-in, live price and stock notes, promo codes, shipping zones by governorate, Cash on Delivery and card payment (Paymob)                                                                            |
+| Orders            | Status timeline, tracking, cancellation, returns per component, refunds, bilingual invoices and credit notes, serial numbers and warranty end dates                                                                         |
+| Accounts          | Email verification by code, password reset, email change with undo, address book, device list, security activity, data export, account deletion                                                                             |
+| Engagement        | Reviews with verified-purchase badge and helpful votes, wishlist, back-in-stock alerts, notification choices with consent history                                                                                           |
+| Back office       | Two roles with a second sign-in step, orders and returns, refunds, stock counts, products and bundles with live margin, picture uploads, CSV import, promo codes, shipping, reviews, messages, sales overview, activity log |
+| Trust             | Versioned legal texts that staff edit and customers agree to again after every change, contact form, questions, branches with a map, newsletter with confirmation                                                           |
+| Operations        | Public status page, health endpoints, email outbox with retries, scheduled jobs, error reporting, product feed for Google Merchant Center, staff command line for emergencies                                               |
+| Interface         | Light and dark themes, WCAG 2.2 AA checks, layouts from 320px to ultra-wide, localized metadata, sitemap and JSON-LD                                                                                                        |
 
 ## Stack
 
@@ -89,12 +92,16 @@ erDiagram
   PRODUCT ||--o| INVENTORY : "stock of"
   PRODUCT ||--o{ REVIEW : receives
   USER ||--o{ ADDRESS : saves
+  USER ||--o{ LEGAL_ACCEPTANCE : agrees
+  LEGAL_VERSION ||--o{ LEGAL_ACCEPTANCE : "agreed to in"
   USER ||--o| CART : has
   CART ||--o{ CART_ITEM : holds
   USER |o--o{ ORDER : places
   ORDER ||--o{ ORDER_ITEM : contains
   ORDER_ITEM ||--o{ ORDER_ITEM_COMPONENT : "snapshot of parts"
+  ORDER_ITEM_COMPONENT ||--o{ ORDER_ITEM_SERIAL : "sent as"
   ORDER ||--o{ ORDER_STATUS_EVENT : records
+  ORDER ||--o{ ORDER_NOTE : "discussed in"
   ORDER ||--o{ PAYMENT : "paid by"
   ORDER ||--o{ STOCK_RESERVATION : holds
   ORDER ||--o{ RETURN_REQUEST : "returned by"
@@ -126,7 +133,9 @@ npm run dev                # http://localhost:3000
 
 Everything runs without outside accounts: emails are written to `.emails/` and their text, with the code or link, is printed in the server log. Set `PAYMENT_PROVIDER=mock` to try card payment.
 
-**Demo data.** The seed creates 53 categories, 21 brands, 79 products and 6 PC bundles, and is safe to run again. It creates no users, orders or reviews. Prices are illustrative and some specs are flagged for checking ([docs/SEEDING.md](docs/SEEDING.md)). Images are generated placeholders; the system accepts official brand images used with permission ([docs/ASSETS.md](docs/ASSETS.md)).
+**The back office** is at `/en/admin`. Register an account, then make it the first administrator with `npm run ops -- staff grant you@example.com admin` and sign in again. It asks you to set up a code app such as Google Authenticator.
+
+**Demo data.** The seed creates 53 categories, 21 brands, 79 products and 6 PC bundles, and is safe to run again. It creates 3 sample branches and no users, orders or reviews. Prices are illustrative and some specs are flagged for checking ([docs/SEEDING.md](docs/SEEDING.md)). Images are generated placeholders; the system accepts official brand images used with permission ([docs/ASSETS.md](docs/ASSETS.md)).
 
 **Safety.** `prisma migrate dev`, `migrate reset`, `db push`, `db seed`, `db execute` and `prisma studio` refuse to run against a database that is not local (`prisma/guard.ts`).
 
@@ -134,31 +143,34 @@ Everything runs without outside accounts: emails are written to `.emails/` and t
 
 All variables are validated at startup (`src/lib/env.ts`). Real values never go into the repository; [`.env.example`](.env.example) documents each one.
 
-| Variable                                                                                   | Required           | Purpose                                                                                                                                                                                                                 |
-| ------------------------------------------------------------------------------------------ | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                                                                             | yes                | Runtime Postgres URL (pooled in production)                                                                                                                                                                             |
-| `DIRECT_URL`                                                                               | no                 | Direct URL for migrations (falls back to `DATABASE_URL`)                                                                                                                                                                |
-| `CRON_SECRET`                                                                              | yes                | Bearer secret for `/api/cron/*`, min 32 chars                                                                                                                                                                           |
-| `APP_URL`                                                                                  | no                 | Public base URL for metadata and absolute links (default `http://localhost:3000`)                                                                                                                                       |
-| `LOG_LEVEL`                                                                                | no                 | `debug` / `info` / `warn` / `error`                                                                                                                                                                                     |
-| `ENABLE_STYLEGUIDE`                                                                        | no                 | `1` exposes `/{locale}/styleguide` outside `next dev` (e2e on a production build). Keep `0` in production                                                                                                               |
-| `TEST_DATABASE_URL`                                                                        | no                 | Database for `npm run test:db`. Must be local and end in `_test`. Default: `DATABASE_URL` with the database `gearage_test`                                                                                              |
-| `STORAGE_PROVIDER`                                                                         | no                 | `local` (default). `supabase` and `cloudinary` are planned                                                                                                                                                              |
-| `STORAGE_LOCAL_DIR` / `STORAGE_PUBLIC_BASE_URL`                                            | no                 | Where the local provider writes (`public/uploads`) and serves (`/uploads`)                                                                                                                                              |
-| `CATALOG_DEMO_NOTICE`                                                                      | no                 | `true` (default) shows a "demo catalog" notice because the seed is illustrative. Set `false` only at launch, after real prices and verified specs (see HANDOFF launch blockers)                                         |
-| `AUTH_SECRET`                                                                              | yes                | `openssl rand -hex 32` (32+ chars). Derives the keys that hash IPs/emails for rate limits and view counts; signs sessions. Local and production                                                                         |
-| `PASSWORD_PEPPER`                                                                          | yes                | `openssl rand -hex 32`, a different value. Argon2 pepper, version 1. **Losing or changing it invalidates every stored password**; back it up before the first real user ([ADR 0003](docs/adr/0003-password-hashing.md)) |
-| `PASSWORD_PEPPER_V2`, `PASSWORD_PEPPER_CURRENT_VERSION`                                    | no                 | Pepper rotation only (default current version `1`). Never remove an old pepper while hashes use it                                                                                                                      |
-| `TRUST_PROXY_HEADERS`                                                                      | no                 | `1` only behind exactly one proxy that sets the client IP. Vercel is detected automatically. Default `0`                                                                                                                |
-| `EMAIL_PROVIDER`                                                                           | no                 | `log` (writes to `.emails/`, no account) or `brevo`. Blank: brevo if `BREVO_API_KEY` is set, else log. Production refuses `log`                                                                                         |
-| `BREVO_API_KEY`                                                                            | prod               | Brevo, SMTP & API, API keys. Optional locally (use `log`)                                                                                                                                                               |
-| `EMAIL_FROM`                                                                               | with brevo         | A sender verified in Brevo (Senders, domains). **Launch blocker:** authenticate your own domain (DKIM/DMARC) and send from it                                                                                           |
-| `EMAIL_FROM_NAME` / `EMAIL_REPLY_TO`                                                       | no                 | Display name (default: the store name from the brand config) / reply address                                                                                                                                            |
-| `EMAIL_LOG_DIR`                                                                            | no                 | Where the log provider writes (default `.emails`, gitignored)                                                                                                                                                           |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`                                      | prod (recommended) | Upstash console, REST API (not the `redis://` URL). Both or neither. Without them the Postgres limiter is used alone ([ADR 0021](docs/adr/0021-rate-limiting.md))                                                       |
-| `PAYMENT_PROVIDER`                                                                         | optional           | `paymob`, `mock` (development only, refused in production) or `none`/blank for Cash on Delivery only. Tests always use the mock ([ADR 0036](docs/adr/0036-card-payments.md))                                            |
-| `PAYMOB_SECRET_KEY` / `PAYMOB_PUBLIC_KEY` / `PAYMOB_HMAC_SECRET` / `PAYMOB_INTEGRATION_ID` | with `paymob`      | Paymob dashboard (use sandbox keys until launch). All four are required when `PAYMENT_PROVIDER=paymob`; `PAYMOB_BASE_URL` defaults to `https://accept.paymob.com`                                                       |
-| `TEST_MODE`, `RATE_LIMIT_SCALE`                                                            | never by hand      | Set by vitest and Playwright: force the log email provider, disable Upstash and Brevo, and scale rate limits for parallel e2e. Refused in production                                                                    |
+| Variable                                                                                   | Required             | Purpose                                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------ | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                                             | yes                  | Runtime Postgres URL (pooled in production)                                                                                                                                                                             |
+| `DIRECT_URL`                                                                               | no                   | Direct URL for migrations (falls back to `DATABASE_URL`)                                                                                                                                                                |
+| `CRON_SECRET`                                                                              | yes                  | Bearer secret for `/api/cron/*`, min 32 chars                                                                                                                                                                           |
+| `APP_URL`                                                                                  | no                   | Public base URL for metadata and absolute links (default `http://localhost:3000`)                                                                                                                                       |
+| `LOG_LEVEL`                                                                                | no                   | `debug` / `info` / `warn` / `error`                                                                                                                                                                                     |
+| `ENABLE_STYLEGUIDE`                                                                        | no                   | `1` exposes `/{locale}/styleguide` outside `next dev` (e2e on a production build). Keep `0` in production                                                                                                               |
+| `TEST_DATABASE_URL`                                                                        | no                   | Database for `npm run test:db`. Must be local and end in `_test`. Default: `DATABASE_URL` with the database `gearage_test`                                                                                              |
+| `STORAGE_PROVIDER`                                                                         | prod                 | `local` (default) or `supabase`. Vercel needs `supabase`: its disk is read-only ([ADR 0048](docs/adr/0048-image-storage.md))                                                                                            |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_KEY` / `SUPABASE_BUCKET`                                | with `supabase`      | Project address, secret key (server only) and a public bucket (default `images`)                                                                                                                                        |
+| `STORAGE_LOCAL_DIR` / `STORAGE_PUBLIC_BASE_URL`                                            | no / with `supabase` | Where the local provider writes (`public/uploads`), and the address pictures are served from (`/uploads`, or the bucket's public https address). Also read at build time                                                |
+| `CATALOG_DEMO_NOTICE`                                                                      | no                   | `true` (default) shows a "demo catalog" notice because the seed is illustrative. Set `false` only at launch, after real prices and verified specs (see the launch checklist in HANDOFF.md)                              |
+| `AUTH_SECRET`                                                                              | yes                  | `openssl rand -hex 32` (32+ chars). Derives the keys that hash IPs/emails for rate limits and view counts; signs sessions. Local and production                                                                         |
+| `PASSWORD_PEPPER`                                                                          | yes                  | `openssl rand -hex 32`, a different value. Argon2 pepper, version 1. **Losing or changing it invalidates every stored password**; back it up before the first real user ([ADR 0003](docs/adr/0003-password-hashing.md)) |
+| `PASSWORD_PEPPER_V2`, `PASSWORD_PEPPER_CURRENT_VERSION`                                    | no                   | Pepper rotation only (default current version `1`). Never remove an old pepper while hashes use it                                                                                                                      |
+| `TRUST_PROXY_HEADERS`                                                                      | no                   | `1` only behind exactly one proxy that sets the client IP. Vercel is detected automatically. Default `0`                                                                                                                |
+| `EMAIL_PROVIDER`                                                                           | no                   | `log` (writes to `.emails/`, no account) or `brevo`. Blank: brevo if `BREVO_API_KEY` is set, else log. Production refuses `log`                                                                                         |
+| `BREVO_API_KEY`                                                                            | prod                 | Brevo, SMTP & API, API keys. Optional locally (use `log`)                                                                                                                                                               |
+| `EMAIL_FROM`                                                                               | with brevo           | A sender verified in Brevo (Senders, domains). **Launch blocker:** authenticate your own domain (DKIM/DMARC) and send from it                                                                                           |
+| `EMAIL_FROM_NAME` / `EMAIL_REPLY_TO`                                                       | no                   | Display name (default: the store name from the brand config) / reply address                                                                                                                                            |
+| `EMAIL_LOG_DIR`                                                                            | no                   | Where the log provider writes (default `.emails`, gitignored)                                                                                                                                                           |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`                                      | prod (recommended)   | Upstash console, REST API (not the `redis://` URL). Both or neither. Without them the Postgres limiter is used alone ([ADR 0021](docs/adr/0021-rate-limiting.md))                                                       |
+| `PAYMENT_PROVIDER`                                                                         | optional             | `paymob`, `mock` (development only, refused in production) or `none`/blank for Cash on Delivery only. Tests always use the mock ([ADR 0036](docs/adr/0036-card-payments.md))                                            |
+| `PAYMOB_SECRET_KEY` / `PAYMOB_PUBLIC_KEY` / `PAYMOB_HMAC_SECRET` / `PAYMOB_INTEGRATION_ID` | with `paymob`        | Paymob dashboard (use sandbox keys until launch). All four are required when `PAYMENT_PROVIDER=paymob`; `PAYMOB_BASE_URL` defaults to `https://accept.paymob.com`                                                       |
+| `SENTRY_DSN`                                                                               | no                   | Reports server errors to Sentry, without personal data. Blank: log only                                                                                                                                                 |
+| `NEXT_PUBLIC_ANALYTICS`                                                                    | no                   | `vercel` loads Vercel Web Analytics for visitors who agreed. Default `none`                                                                                                                                             |
+| `TEST_MODE`, `RATE_LIMIT_SCALE`                                                            | never by hand        | Set by vitest and Playwright: force the log email provider, disable Upstash and Brevo, and scale rate limits for parallel e2e. Refused in production                                                                    |
 
 **Never lose or change `PASSWORD_PEPPER`** once real accounts exist: every stored password would stop working.
 
@@ -182,7 +194,8 @@ All variables are validated at startup (`src/lib/env.ts`). Real values never go 
 | `npm run search:try -- "query"`                    | Run the real search pipeline against `DATABASE_URL` (read-only): tier, matches, top results                                                                                              |
 | `npm run auth:bench`                               | Argon2id timing on THIS machine (hash and verify medians, p95) and which native binary loaded. `-- --runs 30 --memory 65536 --time 3` to try other parameters                            |
 | `npm run email:test -- you@example.com`            | Send one real test email through the configured provider (`--locale ar` for Arabic) and print Brevo's message id or the exact failure; with `EMAIL_PROVIDER=log` it writes to `.emails/` |
-| `npm run ops -- <command>`                         | Staff tasks until M9: approve and receive returns, record refunds, move orders along (see `scripts/ops.ts`; a non-local database needs `--production`)                                   |
+| `npm run ops -- <command>`                         | Staff work from a terminal: `staff grant <email> admin`, returns, refunds, order steps (see `scripts/ops.ts`; a non-local database needs `--production`)                                 |
+| `npm run db:seed:demo -- <host>`                   | Fill an EMPTY hosted database with the sample catalog                                                                                                                                    |
 | `npm run seed:docs` / `seed:docs:check`            | Regenerate / verify the generated block of docs/SEEDING.md (specs to verify)                                                                                                             |
 
 ## Testing
@@ -211,35 +224,39 @@ The second command exits with 0 when they match and 2 when they differ. If `migr
 
 ## Security
 
-Authorization is checked in every mutation, and an id that belongs to someone else answers like one that does not exist. Emailed links are consumed only on submit, never on open. Rate limits store hashed addresses, sessions store no IP or raw browser string, and database triggers block edits to placed order lines and issued invoices. The threat table and the proof for each row are in [docs/SECURITY.md](docs/SECURITY.md).
+Account, checkout and back office pages run only scripts that carry a one-time value. Staff sign in with a second step, and everything they change is logged. Authorization is checked in every mutation, and an id that belongs to someone else answers like one that does not exist. Emailed links are consumed only on submit, never on open. Rate limits store hashed addresses, sessions store no IP or raw browser string, and database triggers block edits to placed order lines and issued invoices. The threat table and the proof for each row are in [docs/SECURITY.md](docs/SECURITY.md).
 
 Please report vulnerabilities privately to the repository owner, not in a public issue.
 
 ## Deployment
 
-The target is Vercel for the app and Supabase for PostgreSQL.
+The target is Vercel for the app and Supabase for PostgreSQL and pictures. Both have a free plan that is enough for a demo.
 
-1. Create the database. Use the pooled URL (port 6543, `?pgbouncer=true`) as `DATABASE_URL` and the direct URL (port 5432) as `DIRECT_URL`.
-2. Set the production variables in Vercel. Production refuses the `log` email provider, the mock gateway and test mode.
-3. Run `npx prisma migrate deploy` with the production `DIRECT_URL`.
-4. Activate [cron-tick.yml](.github/workflows/cron-tick.yml) with the `APP_URL` and `CRON_SECRET` repository secrets. Email retries and unpaid-order expiry depend on it.
+1. **Supabase.** Create a project and a **public** Storage bucket named `images`. Note the pooled address (port 6543, add `?pgbouncer=true`) for `DATABASE_URL` and the direct one (port 5432) for `DIRECT_URL`.
+2. **Tables.** With both addresses set in your terminal: `npx prisma migrate deploy`.
+3. **Sample catalog** (demo only). With `DATABASE_URL` set to the direct address and the `SUPABASE_*` and `STORAGE_PUBLIC_BASE_URL` values set: `npm run db:seed:demo -- <database host>`. It refuses a database that is not empty.
+4. **Vercel.** Import the repository and set the variables marked "yes" or "prod" [above](#environment-variables), with new secrets rather than your local ones. The app refuses to start with an incomplete or unsafe setup and says why.
+5. **Schedule.** Add the repository secrets `APP_URL` and `CRON_SECRET` and uncomment the schedule in [cron-tick.yml](.github/workflows/cron-tick.yml). Email retries, unpaid orders, stock alerts and clean-up depend on it.
+6. **First administrator.** Register on the site, then run `npm run ops -- staff grant <email> admin --production` with the production `DATABASE_URL`.
+7. **Check.** `/api/health/ready` answers, `/en/status` is green, a test order arrives in the back office, and its email arrives in a real inbox.
 
-Vercel's free plan is for non-commercial use. Before selling for real, clear the launch blockers in [HANDOFF.md](HANDOFF.md) (section 10): real prices and verified specs, legal and native Arabic review, an authenticated email domain and live payment credentials.
+A server of your own works too: Node 22, PostgreSQL, `npm run build`, `npm run start` behind one HTTPS proxy, with `TRUST_PROXY_HEADERS=1`. `STORAGE_PROVIDER=local` is then fine.
+
+Vercel's free plan is for non-commercial use. Before selling for real, clear the [launch checklist](HANDOFF.md#6-launch-checklist): real prices and photos, verified specs, legal and native Arabic review, an authenticated email domain and live payment credentials.
 
 ## Roadmap
 
-- [x] Storefront: catalog, search, bundles, compare
-- [x] Accounts, cart, promo codes, checkout, card payments
-- [x] Orders, returns, refunds, invoices, reviews, wishlist, status page
+The planned scope is built; [HANDOFF.md](HANDOFF.md#2-milestones) lists the milestones and [CHANGELOG.md](CHANGELOG.md) what each added. Open:
+
+- [ ] Real product photos in place of the drawn placeholders
 - [ ] First real payment in Paymob's test environment
-- [ ] Admin dashboard: roles, orders, inventory, catalog, content, promo codes, moderation
-- [ ] Trust pages: legal texts, FAQ, contact, branch locator
-- [ ] Hardening: error monitoring, performance and security audit
-- [ ] Public deployment with real product images
+- [ ] Public deployment
+
+Ideas for later: installments, abandoned cart reminders, questions on product pages, gift cards.
 
 ## Documentation
 
-[Architecture](docs/ARCHITECTURE.md) · [Decisions (ADRs)](docs/adr) · [Security](docs/SECURITY.md) · [Seeding](docs/SEEDING.md) · [Images and assets](docs/ASSETS.md) · [Brand](docs/BRAND.md) · [Search quality](docs/SEARCH_QUALITY.md) · [Paymob test payment](docs/PAYMOB_SANDBOX.md) · [Arabic review list](docs/I18N_REVIEW.md) · [Project status](HANDOFF.md) · [Milestone history](docs/MILESTONE_HISTORY.md)
+[Architecture](docs/ARCHITECTURE.md) · [Decisions (ADRs)](docs/adr) · [Security](docs/SECURITY.md) · [Seeding](docs/SEEDING.md) · [Images and assets](docs/ASSETS.md) · [Brand](docs/BRAND.md) · [Search quality](docs/SEARCH_QUALITY.md) · [Paymob test payment](docs/PAYMOB_SANDBOX.md) · [Arabic review list](docs/I18N_REVIEW.md) · [Project status](HANDOFF.md) · [Changelog](CHANGELOG.md) · [History](docs/HISTORY.md)
 
 The store name is a working name kept in one place, [`src/config/brand.ts`](src/config/brand.ts).
 

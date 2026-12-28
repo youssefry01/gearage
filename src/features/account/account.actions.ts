@@ -16,7 +16,7 @@ import * as auth from "@/server/services/auth.service";
 import * as emailChange from "@/server/services/email-change.service";
 
 /**
- * Account-area Server Actions (M5b-1, ADR 0025). Every one is an `authedAction`: the session is proved BEFORE any work
+ * Account-area Server Actions (ADR 0025). Every one is an `authedAction`: the session is proved BEFORE any work
  * runs, the person's id and session id come from that session and never from the client, and each declares its
  * rate-limit policy (a structure test enforces both).
  */
@@ -55,7 +55,7 @@ export const revokeOtherSessionsAction = authedAction
     account.revokeOtherSessions(ctx.session.user.id, ctx.session.sessionId),
   );
 
-// --- Email change (M5b-2a, ADR 0026) -------------------------------------------------------------------------------
+// --- Email change (ADR 0026) -------------------------------------------------------------------------------
 
 export const requestEmailChangeAction = authedAction
   .metadata({ policy: policies.emailChangeIp.name })
@@ -96,7 +96,7 @@ export const discardEmailChangeAction = authedAction
   .inputSchema(z.object({}))
   .action(async ({ ctx }) => emailChange.discardEmailChange(ctx.session.user.id));
 
-// --- Notification choices (M8a-2a, ADR 0041) -----------------------------------------------------------------------
+// --- Notification choices (ADR 0041) -----------------------------------------------------------------------
 
 export const setMarketingConsentAction = authedAction
   .metadata({ policy: policies.authSession.name })
@@ -105,7 +105,7 @@ export const setMarketingConsentAction = authedAction
     account.setMarketingConsent(ctx.session.user.id, parsedInput.marketing),
   );
 
-// --- Data export and account deletion (M8b-1, ADR 0043) -------------------------------------------------------------
+// --- Data export and account deletion (ADR 0043) -------------------------------------------------------------
 
 export const exportDataAction = authedAction
   .metadata({ policy: policies.accountDataIp.name })

@@ -18,7 +18,7 @@ export async function resetData(): Promise<void> {
 }
 
 // --- Order ids for tests that exercise stock and promo code without placing real orders -----------------------------
-// `stock_reservation`, `inventory_adjustment` and `promo_redemption` have a foreign key to the order table (M6b-1), so a
+// `stock_reservation`, `inventory_adjustment` and `promo_redemption` have a foreign key to the order table, so a
 // test that used to make up an order id needs a real row. `seedOrderPool` inserts a pool of minimal, valid orders in ONE
 // statement (the deferred totals check runs at commit), and `poolOrderId()` hands out one id per call. Opt in per file
 // (`beforeEach(async () => { await resetData(); await seedOrderPool(); })`): suites that assert "no orders" must not call it.

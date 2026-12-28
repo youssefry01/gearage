@@ -9,7 +9,7 @@ const EVERY_MS = 3_000;
 const MAX_CHECKS = 40;
 
 /**
- * Re-reads the order while the payment-return page waits for the gateway's verified callback (M7a-2, ADR 0037).
+ * Re-reads the order while the payment-return page waits for the gateway's verified callback (ADR 0037).
  * `router.refresh()` re-runs the server page, which re-reads the order from the database: the browser never decides
  * that a payment happened. It checks only while the tab is visible, stops after about two minutes, and announces in a
  * polite live region, so a screen-reader user hears "still checking" once rather than every three seconds.

@@ -17,5 +17,5 @@ Status: Accepted (2026-10-11)
 
 ## Consequences
 
-- Unit tests cannot see CSS: the logo-swap and metadata bugs of M1a were found only by the real-browser suite. Keep e2e in CI.
+- Unit tests cannot see CSS: the logo-swap and metadata bugs of M1 were found only by the real-browser suite. Keep e2e in CI.
 - `typedRoutes` is off (conflicts with locale-prefixed hrefs).

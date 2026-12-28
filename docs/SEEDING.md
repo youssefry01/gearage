@@ -16,7 +16,7 @@ npm run db:seed        # safe to run as often as you like
 - **Idempotent.** Every row is matched on a natural key (category path, brand/tag slug, SKU) and written only when it differs
   from the data files, so a second run changes nothing: same ids, same `updatedAt`. A test runs the seed three times and
   compares every row of every table (`tests/db/seed.db.test.ts`).
-- **Additive.** It adds and updates; it never deletes rows. Remove a product by archiving it in the admin (M10) or reset your
+- **Additive.** It adds and updates; it never deletes rows. Remove a product by archiving it in the back office or reset your
   dev database. (A seeded bundle's composition is the one exception: it is restored to match the data file.)
 - **Stock and counters are created once.** Initial stock (with one `RECEIVED` adjustment) and the view/sold counters are set when
   a product is first created and never touched again, so re-seeding cannot undo sales or inventory adjustments you made.
@@ -28,26 +28,25 @@ npm run db:seed        # safe to run as often as you like
 
 ## What is in `prisma/seed/`
 
-| Path                                 | Contents                                                                                                        |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `data/categories.ts`                 | The category tree (3 levels, 9 top-level; `gift-cards` is inactive and reserved for later).                     |
-| `data/brands.ts`, `data/tags.ts`     | Brands and editorial tags.                                                                                      |
-| `data/catalog/*.ts`                  | One file per product family: its **spec definitions** and its **products** (en + ar).                           |
-| `data/bundles.ts`                    | Six fixed-price bundles and the `pc-bundles` spec definitions.                                                  |
-| `data/shipping-zones.ts`             | 27 governorates in 6 zones, fees, delivery estimates, free-shipping threshold (inserted since M6a-1, ADR 0030). |
-| `data/promo-codes.ts`                | Sample promo codes: valid, expired, usage-limited, category-restricted (**data only**).                         |
-| `data/branches.ts`                   | Three fictional sample branches for the store locator (**data only**).                                          |
-| `placeholders/`                      | The SVG generator (glyphs, layouts).                                                                            |
-| `validate.ts`, `derive.ts`, `run.ts` | Validation, derived values (slugs, prices, storage keys), the sync itself.                                      |
+| Path                                 | Contents                                                                                    |
+| ------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `data/categories.ts`                 | The category tree (3 levels, 9 top-level; `gift-cards` is inactive and reserved for later). |
+| `data/brands.ts`, `data/tags.ts`     | Brands and editorial tags.                                                                  |
+| `data/catalog/*.ts`                  | One file per product family: its **spec definitions** and its **products** (en + ar).       |
+| `data/bundles.ts`                    | Six fixed-price bundles and the `pc-bundles` spec definitions.                              |
+| `data/shipping-zones.ts`             | 27 governorates in 6 zones, fees, delivery estimates, free-shipping threshold (ADR 0030).   |
+| `data/promo-codes.ts`                | Sample promo codes: valid, expired, usage-limited, category-restricted (**data only**).     |
+| `data/branches.ts`                   | Three fictional sample branches for the store locator (**data only**).                      |
+| `placeholders/`                      | The SVG generator (glyphs, layouts).                                                        |
+| `validate.ts`, `derive.ts`, `run.ts` | Validation, derived values (slugs, prices, storage keys), the sync itself.                  |
 
 ### Data-only files
 
-**Shipping zones are inserted since M6a-1** (six zones, 27 governorate links, and the StoreSetting `shipping` with the
+**Shipping zones are inserted** (six zones, 27 governorate links, and the StoreSetting `shipping` with the
 free-shipping threshold; ADR 0030). The seed repairs a seed-managed field that drifted but never deletes a governorate link,
 so a re-run cannot undo a later admin edit. Their governorate codes are the address book's (`fayoum`, not `faiyum`).
-Promo codes have no table yet (M6a-3) and branches neither (M12): the seed **validates** those files (promo dates consistent,
-branch coordinates inside Egypt) so they cannot rot, but does **not** insert them. The milestone that adds each table also
-adds its seed step, reading the same file. All fees, delivery times and the threshold are illustrative.
+Sample promo codes and branches are inserted too, and validated first (dates consistent, coordinates inside Egypt).
+Branches are only ever added, never overwritten, because staff edit them. All fees, delivery times and the threshold are illustrative.
 
 ## Spec definitions and inheritance
 
@@ -61,7 +60,7 @@ as strings ("360") until a `NUMBER_LIST` type is justified; the compatibility mo
 
 Every price in the data files is an **illustrative sample in EGP**, not a live market price, and cost is a flat 88% of the price
 unless a product sets `costEgp`. Shipping fees, delivery estimates, warranty periods and the free-shipping threshold are
-illustrative too. Set real values in the admin dashboard (M10) before launch. Money is stored as integer piastres.
+illustrative too. Set real values in the back office before launch. Money is stored as integer piastres.
 
 ## Images
 
@@ -77,7 +76,7 @@ interface, so real images can replace them later without touching the data model
 - **Weights and dimensions** are seeded only for a few products; shipping fees are zone-based for now.
 - **Showcase blocks** exist on 7 items (images, text, feature and one video block) to test the layout. The video block embeds
   an open-licence film (Big Buck Bunny, CC BY 3.0) purely to test the layout; its id was written from memory, so check that it
-  plays (M3b renders it behind a click-to-play button, from `www.youtube-nocookie.com`).
+  plays (the page shows it behind a click-to-play button, from `www.youtube-nocookie.com`).
 - **Bundles** carry only editorial specs (`use_case`, `target_resolution`); CPU, GPU, memory and storage summaries are derived
   from the components so they cannot drift. All six pass the compatibility rules with zero warnings (tested).
 - **Intel TDP**: `tdp_w` is Intel's base power (125 W for K-series); real turbo draw reaches 253 W. The PSU rule uses the listed

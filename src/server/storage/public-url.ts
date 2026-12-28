@@ -3,7 +3,7 @@ import { assertSafeKey } from "./images";
 /**
  * Public URL of a stored image key, as a pure string function (no filesystem, no network), so pages can import it
  * without pulling provider code into the server bundle. Same result as LocalStorageProvider.urlFor (tested).
- * Hosted providers (M10a) will derive their URL from their own base the same way.
+ * Hosted storage works the same way from its own base address.
  */
 export function publicImageUrl(
   key: string,

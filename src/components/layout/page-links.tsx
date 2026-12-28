@@ -10,7 +10,7 @@ const current = `${item} bg-primary text-primary-foreground`;
 const disabled = `${item} text-muted-foreground opacity-50`;
 
 /**
- * Classic numbered pagination, shared by the catalog and the order list (M6b-2b). Every page is a plain link built by
+ * Classic numbered pagination, shared by the catalog and the order list. Every page is a plain link built by
  * `href`; `nofollow` adds rel="nofollow" to the links (filtered sets, private pages). Renders nothing for one page.
  */
 export function PageLinks({

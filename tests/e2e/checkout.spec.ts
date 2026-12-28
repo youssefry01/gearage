@@ -6,7 +6,7 @@ import { codeFrom, emailsFor, waitForEmail } from "./emails";
 import { expect, test } from "./fixtures";
 import { whenHydrated } from "./helpers";
 
-// Checkout (M6b-2a, ADR 0034). Every test registers its own throw-away account: an order empties the account's cart
+// Checkout (ADR 0034). Every test registers its own throw-away account: an order empties the account's cart
 // and uses stock. Orders use the keyboard (50 in stock); one run places about six units.
 const PASSWORD = "correct-horse-battery-staple-91";
 const KEYBOARD = "redragon-k552-kumara-mechanical-gaming-keyboard-tkl";

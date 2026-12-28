@@ -24,12 +24,12 @@ export const policies = {
   searchSuggest: policy("search.suggest", 120, 60, "open"),
   productCards: policy("products.cards", 60, 60, "open"),
   status: policy("status", 60, 60, "open"),
-  // The header asks who is signed in once per page load of anyone holding a session cookie (M5b-2b, ADR 0028).
+  // The header asks who is signed in once per page load of anyone holding a session cookie (ADR 0028).
   accountState: policy("account.state", 120, 60, "open"),
   // View tracking (fail open: the event is dropped, the shopper never notices).
   viewIp: policy("product.view.ip", 120, 60, "open"),
   viewDedupe: policy("product.view.dedupe", 1, 30 * 60, "open"),
-  // Authentication (fail closed). Used from M5a-2; declared here so the failure policy is decided once, in one place.
+  // Authentication (fail closed). Declared here so the failure policy is decided once, in one place.
   loginIp: policy("auth.login.ip", 20, 5 * 60, "closed"),
   loginEmail: policy("auth.login.email", 10, 15 * 60, "closed"),
   registerIp: policy("auth.register.ip", 10, 60 * 60, "closed"),
@@ -42,14 +42,14 @@ export const policies = {
   authSession: policy("auth.session.ip", 60, 60, "closed"),
   resetConfirmIp: policy("auth.reset.confirm.ip", 10, 15 * 60, "closed"),
   // Changing the password asks for the current one, so it is a password-guessing oracle for anyone holding a stolen
-  // session: few tries per account (counted on every attempt, right or wrong) and per IP (M5b-1, ADR 0025).
+  // session: few tries per account (counted on every attempt, right or wrong) and per IP (ADR 0025).
   passwordChangeUser: policy("auth.password.change.user", 6, 15 * 60, "closed"),
   passwordChangeIp: policy("auth.password.change.ip", 20, 15 * 60, "closed"),
-  // Export and deletion (M8b-1, ADR 0043) ask for the password again: the same guessing budget as a password change.
+  // Export and deletion (ADR 0043) ask for the password again: the same guessing budget as a password change.
   accountDataUser: policy("auth.account.data.user", 6, 15 * 60, "closed"),
   accountDataIp: policy("auth.account.data.ip", 20, 15 * 60, "closed"),
   dataExportUser: policy("auth.account.export.user", 3, 24 * 60 * 60, "closed"),
-  // Email change (M5b-2a, ADR 0026). Starting one asks for the current password, so, like a password change, it is a
+  // Email change (ADR 0026). Starting one asks for the current password, so, like a password change, it is a
   // guessing oracle for a stolen session: few tries per account (counted on every attempt, right or wrong).
   emailChangeUser: policy("auth.email.change.user", 6, 15 * 60, "closed"),
   emailChangeIp: policy("auth.email.change.ip", 20, 15 * 60, "closed"),
@@ -63,48 +63,48 @@ export const policies = {
   staffCodeUser: policy("auth.staff.code.user", 6, 10 * 60, "closed"),
   // Every admin action, per IP, on top of the role and second-step checks.
   staffAction: policy("auth.staff.action.ip", 300, 60, "closed"),
-  // Address book writes (M5b-2c, ADR 0029): create, edit, delete and set-default share one budget per account, so a
+  // Address book writes (ADR 0029): create, edit, delete and set-default share one budget per account, so a
   // script holding a session cannot churn rows; reads are free. Counted before any work.
   addressWriteUser: policy("auth.address.write.user", 60, 60 * 60, "closed"),
   emailChangeRevertIp: policy("auth.email.change.revert.ip", 10, 15 * 60, "closed"),
-  // The cart (M6a-2, ADR 0031). A cart is not a security boundary, so all of these fail OPEN: a down counter store must
+  // The cart (ADR 0031). A cart is not a security boundary, so all of these fail OPEN: a down counter store must
   // not stop someone from shopping. Reads and the Server Actions are limited per IP; writes also per signed-in account
   // so a script holding a session cannot churn rows (the cart holds at most 50 lines, but add/remove loops are cheap).
   cartRead: policy("cart.read.ip", 120, 60, "open"),
   cartWriteIp: policy("cart.write.ip", 120, 60, "open"),
   cartWriteUser: policy("cart.write.user", 300, 60 * 60, "open"),
   cartMergeUser: policy("cart.merge.user", 20, 60 * 60, "open"),
-  // Promo code checks (M6a-3, ADR 0032). EVERY priced-cart request that carries a code counts, right or wrong, because
+  // Promo code checks (ADR 0032). EVERY priced-cart request that carries a code counts, right or wrong, because
   // the limiter has no "count failures only"; the numbers leave room for a shopper changing quantities with a code on.
   // Fail OPEN like the rest of the cart: a code carries a capped value and the limits are enforced at order creation
-  // (M6b) whatever happens here. Over the limit the cart still loads; only the code check is refused.
+  // whatever happens here. Over the limit the cart still loads; only the code check is refused.
   promoCheckIp: policy("cart.promo.ip", 60, 10 * 60, "open"),
   promoCheckUser: policy("cart.promo.user", 200, 60 * 60, "open"),
-  // Orders (M6b, ADR 0033). Fail OPEN like the rest of the shop: a counter outage must not stop a paying customer. What
+  // Orders (ADR 0033). Fail OPEN like the rest of the shop: a counter outage must not stop a paying customer. What
   // protects stock is not this limiter but the account requirement (verified email), the idempotency key, the one-click
   // cancel that restocks, and the per-account budget below. Placing an order costs a database transaction, so the budgets
   // are small: ten orders an hour per account is far above a real shopper.
   checkoutIp: policy("checkout.ip", 30, 60 * 60, "open"),
   checkoutUser: policy("checkout.user", 10, 60 * 60, "open"),
   orderCancelUser: policy("order.cancel.user", 20, 60 * 60, "open"),
-  // Returns (M8b-2, ADR 0044): each request writes rows and sends an email. Open like the rest of the shop.
+  // Returns (ADR 0044): each request writes rows and sends an email. Open like the rest of the shop.
   returnRequestUser: policy("return.request.user", 10, 60 * 60, "open"),
   returnCancelUser: policy("return.cancel.user", 20, 60 * 60, "open"),
-  // Card payments (M7a-1, ADR 0036). Starting a payment costs a call to the gateway, so it is limited per account. The
+  // Card payments (ADR 0036). Starting a payment costs a call to the gateway, so it is limited per account. The
   // gateway callback is limited per IP generously (a real gateway retries, and several callbacks can arrive together);
   // its protection is the signature, not this limit, so it fails OPEN: a counter outage must never drop a real payment.
   paymentStartUser: policy("payment.start.user", 20, 60 * 60, "open"),
   paymentWebhookIp: policy("payment.webhook.ip", 600, 60, "open"),
-  // Reviews (M8a-1, ADR 0039). Writing costs a row and moves a product's rating, so it is limited per account: far above
+  // Reviews (ADR 0039). Writing costs a row and moves a product's rating, so it is limited per account: far above
   // a real shopper (a handful of reviews a day) and far below a script. Votes are cheaper, with a bigger budget. Like every
   // non-auth policy they fail OPEN: a counter outage must not take reviews down, and the one-review-per-account unique
   // index, the length CHECKs and the verified-email requirement bound what a script could do meanwhile.
   reviewWriteUser: policy("review.write.user", 20, 60 * 60, "open"),
   reviewVoteUser: policy("review.vote.user", 120, 60 * 60, "open"),
-  // Changing a notification choice (M8a-2a, ADR 0041): a person flips a switch a few times; each real change is one
+  // Changing a notification choice (ADR 0041): a person flips a switch a few times; each real change is one
   // history row, so the budget is small. Fails OPEN like every non-auth policy; the trigger only records real changes.
   consentWriteUser: policy("consent.write.user", 20, 60 * 60, "open"),
-  // Wishlist and stock alerts (M8a-2b, ADR 0042). Saving and removing are one cheap row each, so the wishlist budget is
+  // Wishlist and stock alerts (ADR 0042). Saving and removing are one cheap row each, so the wishlist budget is
   // generous (a person tidying a list does dozens in a row); alerts are tighter because each can become an email. The
   // saved-state read is per IP. All fail OPEN like every non-auth policy: the caps of 200 and 50 rows and the unique
   // indexes bound what a script could do while the counter store is down.

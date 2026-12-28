@@ -38,7 +38,7 @@ import { redeemPromo, releasePromo } from "@/server/services/promo.service";
 import { quoteShippingFor } from "@/server/services/shipping.service";
 
 /**
- * Orders (M6b-1, ADR 0033). Cash on Delivery: placing an order takes the stock, counts the promo use, snapshots
+ * Orders (ADR 0033). Cash on Delivery: placing an order takes the stock, counts the promo use, snapshots
  * everything and empties the cart in ONE transaction, so there is never an order without its stock or a taken stock
  * without its order.
  *
@@ -100,7 +100,7 @@ export async function placeCodOrder(
 
 /**
  * Card: the order is created AWAITING payment and its stock is HELD for the payment window; nothing is emailed and no
- * stock is taken until the gateway's verified callback arrives (M7a-1, ADR 0036). The caller then starts the payment
+ * stock is taken until the gateway's verified callback arrives (ADR 0036). The caller then starts the payment
  * with `startCardPayment`. Refused with `card_unavailable` when no gateway is configured.
  */
 export async function placeCardOrder(
@@ -445,7 +445,7 @@ export async function cancelOrderByCustomer(
 /**
  * Closes a PENDING order the caller has already locked and checked: gives back what it held (stock taken by COD,
  * stock merely held by an unpaid card order), gives the promo use back, cancels it, records the event. Shared by the
- * shopper's cancel, the expiry sweep and (later) staff (M9).
+ * shopper's cancel, the expiry sweep and (later) staff.
  */
 async function closeOrder(
   tx: Parameters<typeof releasePromo>[0],
@@ -502,7 +502,7 @@ export async function cancelLockedOrderByStaff(
 }
 
 /**
- * The "order cancelled" email (M8a-2a, ADR 0041; refunds M8b-2, ADR 0044), queued in the SAME transaction that closes the order, so it exists if and
+ * The "order cancelled" email (ADR 0041; refunds, ADR 0044), queued in the SAME transaction that closes the order, so it exists if and
  * only if the cancellation committed. It goes to the address the order was placed with, in the order's language, and
  * carries only the number, the reason and the link: no money figure and no address.
  */

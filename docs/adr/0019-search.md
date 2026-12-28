@@ -1,4 +1,4 @@
-# ADR 0019: Search and discovery (M4a)
+# ADR 0019: Search and discovery
 
 Status: Accepted (refines [ADR 0005](0005-search.md))
 
@@ -53,7 +53,7 @@ Latin. The catalog is small today (85 products) and must stay correct, not just 
    (307) to the deals view. Search results are never indexed (`noindex, follow`, self canonical, no hreflang).
 10. **Suggestions** (`/api/search/suggest`): products (same ranking and tiers), categories and brands (matched in
     memory from the cached tree and brand list), cacheable at the CDN, 2-character minimum, debounced and aborted by the
-    client. No shared rate limiter exists until M5a (HANDOFF issue 15 applies).
+    client. No shared rate limiter exists until M5 (docs/HISTORY.md issue 15 applies).
 11. **Zero-result analytics without personal data:** one row per day and normalized term with a count; no user,
     session or address; terms with an "@" or long digit runs are never stored; at most 5,000 distinct terms a day;
     pruned after 90 days by a daily job. The write runs after the response (`after()`).
@@ -61,7 +61,7 @@ Latin. The catalog is small today (85 products) and must stay correct, not just 
 ## Not done (and why)
 
 - **No TanStack Query yet.** The one client-side fetch (suggestions) uses `fetch` + `AbortController` and a session
-  cache; adding a library to every page for it is not worth it. Revisit in M6a with cart mutations.
+  cache; adding a library to every page for it is not worth it. Revisit in M6 with cart mutations.
 - **No external search engine.** Revisit (Meilisearch/Typesense behind a `SearchProvider`) only if measured quality or
   latency at real catalog size requires it.
 - **No Arabic stemming beyond the article.** Plurals and spelling variants are handled by the synonym list; a real
@@ -71,4 +71,4 @@ Latin. The catalog is small today (85 products) and must stay correct, not just 
 
 - Any new text that should be searchable must be added to `search_build_vector` (a migration), and the no-drift test
   will fail until it is.
-- A hand-written migration: run `prisma migrate diff` after `migrate dev` (HANDOFF issue 21).
+- A hand-written migration: run `prisma migrate diff` after `migrate dev` (docs/HISTORY.md issue 21).

@@ -1,4 +1,4 @@
-# First real Paymob sandbox payment (M7a-2)
+# First real Paymob sandbox payment
 
 Run this on a development machine. Never put a key in an issue, commit or message. Keys live only in `.env`.
 

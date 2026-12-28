@@ -3,7 +3,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { whenHydrated } from "./helpers";
 
-// Rating on cards, the rating sort and the "4 stars and up" filter (M8a-1b, ADR 0040). The matrix seeds reviews for
+// Rating on cards, the rating sort and the "4 stars and up" filter (ADR 0040). The matrix seeds reviews for
 // the budget bundle (4 and 5 stars) and the RTX 5080 (5, 4 and 2) on the LOCAL database (reviews-seed.ts); the rules
 // themselves (the SQL against its TypeScript twins) are proven on real PostgreSQL in tests/db/listing-rating.db.test.ts.
 // Here the same rules are seen through the page. Totals are never asserted: reviews persist on a long-lived database.

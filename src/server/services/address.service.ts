@@ -13,7 +13,7 @@ import { assertTermsAccepted } from "@/server/services/legal.service";
 import { enforceLimit } from "@/server/services/enforce-limit";
 
 /**
- * The signed-in person's address book (M5b-2c, ADR 0029). Called by `authedAction`s, which pass the user id from the
+ * The signed-in person's address book (ADR 0029). Called by `authedAction`s, which pass the user id from the
  * session. Rules:
  *  - Every query is scoped by that user id. An id that is not theirs behaves EXACTLY like an id that does not exist
  *    (the same NOT_FOUND), so the book is not a way to probe for other people's rows (no IDOR).
@@ -97,7 +97,7 @@ export async function setDefaultAddress(
 }
 
 /**
- * Deletes one address (a real delete: orders will hold their own copy, M6b). When it was the default, the most
+ * Deletes one address (a real delete: orders hold their own copy). When it was the default, the most
  * recently updated remaining address becomes the default, so a person with addresses always has exactly one.
  */
 export async function deleteAddress(

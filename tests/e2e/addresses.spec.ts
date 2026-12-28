@@ -4,7 +4,7 @@ import { codeFrom, waitForEmail } from "./emails";
 import { expect, test } from "./fixtures";
 import { whenHydrated } from "./helpers";
 
-// Address book (M5b-2c, ADR 0029). Every test registers its own throw-away account (an address book is per account and
+// Address book (ADR 0029). Every test registers its own throw-away account (an address book is per account and
 // these tests change it). Rules that need two accounts at once (no cross-account access, the limit under concurrency)
 // are proven against real PostgreSQL in tests/db/address.db.test.ts; here the same rules are seen through the page.
 const PASSWORD = "correct-horse-battery-staple-91";

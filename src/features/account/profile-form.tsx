@@ -33,7 +33,7 @@ export type ProfileFormValues = {
 
 /**
  * One form, one Save: name, mobile, date of birth and gender. The email is shown read-only, with a pointer to where it is
- * changed (Security, M5b-2b): that needs the password and a code sent to the new address, so it is not a field here.
+ * changed (Security): that needs the password and a code sent to the new address, so it is not a field here.
  */
 export function ProfileForm({ initial }: { initial: ProfileFormValues }) {
   const t = useTranslations("Account.profile");

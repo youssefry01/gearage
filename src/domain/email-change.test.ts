@@ -55,10 +55,10 @@ describe("email change schemas", () => {
 });
 
 describe("email templates and policies", () => {
-  it("every template is transactional until marketing consent can be edited (M8a)", () => {
+  it("every template is transactional until marketing consent can be edited", () => {
     for (const t of EMAIL_TEMPLATES) expect(EMAIL_CATEGORIES[t], t).toBe("transactional");
   });
-  it("a password-changed payload without `method` still validates (rows queued before M5b-2a)", () => {
+  it("a password-changed payload without `method` still validates (rows queued by an older version)", () => {
     expect(
       emailPayloads["password-changed"].safeParse({
         device: null,

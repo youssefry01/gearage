@@ -98,7 +98,7 @@ export type AuthPruneResult = {
  * Deletes what is dead: accounts whose email was never verified, expired one-time values, expired sessions, old
  * throttle rows, expired email-change requests (ADR 0026) and security events past their retention (`eventsBefore`,
  * about 12 months, ADR 0025). Unverified
- * accounts are removed so a squatted address cannot stay claimed (HANDOFF issue 81).
+ * accounts are removed so a squatted address cannot stay claimed (docs/HISTORY.md issue 81).
  */
 export async function pruneAuthData(
   now: Date,

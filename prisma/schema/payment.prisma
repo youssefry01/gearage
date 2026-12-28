@@ -1,4 +1,4 @@
-// Card payments (M7a-1, ADR 0036). A `Payment` is one ATTEMPT to pay an order through a gateway; an order can have several
+// Card payments (ADR 0036). A `Payment` is one ATTEMPT to pay an order through a gateway; an order can have several
 // (the shopper retries) and at most one should ever succeed. `PaymentEvent` is the append-only record of every VERIFIED
 // gateway callback; its unique (provider, eventId) is the idempotency key, so a callback delivered twice changes nothing.
 //

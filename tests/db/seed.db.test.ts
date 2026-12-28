@@ -128,10 +128,10 @@ describe("seed: catalog data only", () => {
         "product_price_history", // written by a trigger with every price
         "product_search", // derived: the search triggers build it from the catalog rows above
         "product_tag",
-        "promo_code", // sample test codes since M6a-3 (illustrative)
+        "promo_code", // sample test codes since M6 (illustrative)
         "promo_code_category",
         "search_vocab", // derived, same
-        "shipping_zone", // store configuration since M6a-1 (illustrative fees)
+        "shipping_zone", // store configuration since M6 (illustrative fees)
         "shipping_zone_governorate",
         "showcase_block",
         "spec_definition",
@@ -268,7 +268,7 @@ describe("seed: nothing crosses a bundle part boundary by accident", () => {
   });
 });
 
-describe("seed: shipping zones and the free-shipping setting (M6a-1)", () => {
+describe("seed: shipping zones and the free-shipping setting", () => {
   it("covers all 27 address-book governorates with active zones, each exactly once", async () => {
     expect(first.entities.shippingZones.created).toBeGreaterThan(0);
     expect(await findUncoveredGovernorates()).toEqual([]);
@@ -311,7 +311,7 @@ describe("seed: shipping zones and the free-shipping setting (M6a-1)", () => {
   });
 });
 
-describe("seed: promo codes (M6a-3)", () => {
+describe("seed: promo codes", () => {
   it("inserts every sample code, in piastres and basis points, and no redemption", async () => {
     expect(await db().promoCode.count()).toBe(promoCodes.length);
     expect(await db().promoRedemption.count()).toBe(0);

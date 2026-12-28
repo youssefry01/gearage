@@ -5,7 +5,7 @@ import { codeFrom, waitForEmail } from "./emails";
 import { expect, test } from "./fixtures";
 import { whenHydrated } from "./helpers";
 
-// Reviews and ratings (M8a-1, ADR 0039). Every test registers its own throw-away account (a review is per account and
+// Reviews and ratings (ADR 0039). Every test registers its own throw-away account (a review is per account and
 // these tests write, edit and delete). Rules that need many accounts or odd data (sorting, paging, counters, verified
 // purchase, the database refusing bad rows) are proven against real PostgreSQL in tests/db/review.db.test.ts; here the
 // same rules are seen through the page. Reviews persist on a long-lived development database, so the tests look for

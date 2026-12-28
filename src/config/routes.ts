@@ -31,30 +31,30 @@ export const accountRoutes = {
   profile: "/account/profile",
   security: "/account/security",
   addresses: "/account/addresses",
-  /** The reviews the person wrote (M8a-1); `?page=N` for the numbered pages. */
+  /** The reviews the person wrote; `?page=N` for the numbered pages. */
   reviews: "/account/reviews",
-  /** The saved products (M8a-2b); `?page=N` for the numbered pages. `/wishlist` (the header icon) leads here. */
+  /** The saved products; `?page=N` for the numbered pages. `/wishlist` (the header icon) leads here. */
   wishlist: "/account/wishlist",
-  /** Which emails the person gets (M8a-2a): marketing consent on or off, and its history. */
+  /** Which emails the person gets: marketing consent on or off, and its history. */
   notifications: "/account/notifications",
   /** Accept an important change to the terms or the privacy policy. */
   termsUpdate: "/account/terms-update",
-  /** Export the account's data, or delete the account (M8b-1). */
+  /** Export the account's data, or delete the account. */
   data: "/account/data",
-  /** The order list (M6b-2b); `?page=N` for the numbered pages. */
+  /** The order list; `?page=N` for the numbered pages. */
   orders: "/account/orders",
   /** One order, addressed by its uuid and only ever shown to its owner. */
   order: (orderId: string) => `/account/orders/${orderId}`,
-  /** The return request form for a delivered order (M8b-2). */
+  /** The return request form for a delivered order. */
   orderReturn: (orderId: string) => `/account/orders/${orderId}/return`,
-  /** The bilingual invoice of a delivered order, and the credit note of a received return (M8b-3). */
+  /** The bilingual invoice of a delivered order, and the credit note of a received return. */
   invoice: (orderId: string) => `/account/orders/${orderId}/invoice`,
   creditNote: (orderId: string, returnNumber: number) =>
     `/account/orders/${orderId}/credit-note/${returnNumber}`,
-  /** Change the email address (M5b-2a). Needs a session. */
+  /** Change the email address. Needs a session. */
   email: "/account/email",
   /**
-   * The page the "cancel" link in the notice to the CURRENT address opens (M5b-2a). It needs no session on purpose: the
+   * The page the "cancel" link in the notice to the CURRENT address opens. It needs no session on purpose: the
    * person reading that mailbox may be on another device. It does nothing until its button is pressed (a POST).
    */
   cancelEmailChange: "/email-change/cancel",
@@ -69,7 +69,7 @@ export const accountRoutes = {
 export const checkoutRoutes = {
   checkout: "/checkout",
   confirmation: (orderId: string) => `/checkout/confirmation/${orderId}`,
-  /** Where the browser comes back from the card gateway (M7a-2). Re-reads the order; the query string is never trusted. */
+  /** Where the browser comes back from the card gateway. Re-reads the order; the query string is never trusted. */
   paymentReturn: (orderId: string) => `/checkout/payment-return/${orderId}`,
   /** The stand-in gateway page for development and tests only (404 anywhere else). */
   mockGateway: (paymentId: string) => `/checkout/mock-gateway/${paymentId}`,

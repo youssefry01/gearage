@@ -6,7 +6,7 @@ import { EMPTY_SAVED, parseSavedState, type SavedState } from "@/domain/wishlist
 import { useAccountStateStore } from "@/features/account/account-state-store";
 
 /**
- * What the signed-in person has saved, as product ids (M8a-2b, ADR 0042). The product and listing pages are static and
+ * What the signed-in person has saved, as product ids (ADR 0042). The product and listing pages are static and
  * cached for everyone, so hearts and alert buttons are marked here, after load, from /api/account/saved: one request per
  * page however many cards it shows (TanStack Query shares it). A guest never asks.
  */

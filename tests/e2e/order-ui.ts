@@ -61,7 +61,7 @@ export async function placeOrderAsNewAccount(
 
 /**
  * Registers, fills the cart, saves the Cairo address and leaves the page ON the checkout of `locale` with the address
- * selected and the terms ticked, ready to choose a payment method and place (M7a-2). The address is added on the English
+ * selected and the terms ticked, ready to choose a payment method and place. The address is added on the English
  * page (the form's labels are the same helper everywhere) and the checkout is then opened in the wanted language.
  */
 export async function reachCheckoutReady(

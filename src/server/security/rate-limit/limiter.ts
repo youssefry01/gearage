@@ -28,7 +28,7 @@ const UNAVAILABLE_RETRY_SEC = 30;
 /**
  * The limiter chain (ADR 0021): primary store (Upstash) -> Postgres fallback -> the policy's failMode.
  * Counters of the two stores are separate, so a switch restarts the window; that is accepted. The account lockout
- * (M5a-2) lives in Postgres only and does not depend on this.
+ * lives in Postgres only and does not depend on this.
  */
 export function createLimiter(deps: LimiterDeps): Limiter {
   const now = deps.now ?? Date.now;

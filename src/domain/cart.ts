@@ -1,10 +1,10 @@
 /**
- * The cart (M6a-2, ADR 0031). Pure: no I/O, no framework.
+ * The cart (ADR 0031). Pure: no I/O, no framework.
  *
  * A cart line is a product id and a wanted quantity. Everything else (price, title, stock) is read fresh when the cart
  * is shown, and `priceCart` turns that fresh data into what the shopper sees: a status per line, honest totals and
  * the notes that explain every change (a price that moved, a quantity that was reduced, a product that is gone).
- * Nothing is reserved: a cart is a wish list with arithmetic; checkout (M6b) re-validates and decrements stock
+ * Nothing is reserved: a cart is a wish list with arithmetic; checkout re-validates and decrements stock
  * atomically (ADR 0008). Money is integer piastres, only through `domain/money`.
  */
 import { cardSavings } from "./listing";
@@ -101,7 +101,7 @@ export type MergeSummary = {
 };
 
 /**
- * Combines the account's cart with the guest's cart at sign-in (owner decision, HANDOFF 16 item 25):
+ * Combines the account's cart with the guest's cart at sign-in (owner decision, docs/HISTORY.md 16 item 25):
  *  - per product the LARGER quantity wins, never the sum (signing in twice, or on two devices, must not double a cart);
  *  - a line the guest touched is capped by what is available and by 10; a sold-out product keeps one unit so the line
  *    stays visible as "out of stock" instead of vanishing; the account's own untouched lines are never changed;

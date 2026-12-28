@@ -50,7 +50,7 @@ describe("logo files", () => {
 });
 
 describe("brand copy makes no unverified delivery or coverage claims", () => {
-  // Shipping zones and fees are not confirmed until M6a (HANDOFF issue 47). Default SEO copy and the tagline appear
+  // Shipping zones and fees are illustrative until launch (docs/HISTORY.md issue 47). Default SEO copy and the tagline appear
   // on every page and in search results, so they must stay neutral until the owner confirms coverage.
   const CLAIM =
     /deliver|shipping|nationwide|across egypt|all over egypt|cash on delivery|free\s|توصيل|شحن|أنحاء|انحاء|جميع محافظات|الدفع عند الاستلام|ready-built|ready built|جاهز/i;

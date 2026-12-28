@@ -1,6 +1,6 @@
-# ADR 0042: Wishlist and back-in-stock alerts (M8a-2b)
+# ADR 0042: Wishlist and back-in-stock alerts
 
-Status: Accepted (built in M8a-2b). Builds on the notifications page and consent rules (ADR 0041), the email outbox (ADR 0022),
+Status: Accepted (built in M8). Builds on the notifications page and consent rules (ADR 0041), the email outbox (ADR 0022),
 rate limiting (ADR 0021), the address-book ownership pattern (ADR 0029) and the shared product visibility rule (ADR 0016).
 
 ## Context
@@ -60,7 +60,7 @@ an expired reservation, the last missing part of a bundle).
     Server Actions also sit behind the per-IP `authSession` policy like the other account actions.
 11. **Privacy.** Both tables are personal data tied to the account: cascade-deleted with it, scoped by the session's user id in
     every query (a product id alone reaches nothing of another person), never logged (the job logs counts only, never an
-    address or a name), and listed in the privacy checklist. The data export (M8b) must include them.
+    address or a name), and listed in the privacy checklist. The data export (M8) must include them.
 12. **Accessibility.** The card heart is a 44px toggle button with a constant name ("Save <product> to your wishlist") and
     `aria-pressed`, filled when saved so state never depends on colour; the product-page button's visible words change. Every
     outcome is announced in a polite live region; on the wishlist page the region lives outside the list and focus moves to the

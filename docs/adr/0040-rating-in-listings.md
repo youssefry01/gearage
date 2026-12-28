@@ -1,12 +1,12 @@
-# ADR 0040: Rating in listings (M8a-1b)
+# ADR 0040: Rating in listings
 
-Status: Accepted (built in M8a-1b). Builds on reviews and the counters (ADR 0039) and the listing URL contract (ADR 0016).
+Status: Accepted (built in M8). Builds on reviews and the counters (ADR 0039) and the listing URL contract (ADR 0016).
 
 ## Context
 
-M8a-1 put `reviewCount` and `ratingSum` on every product, kept by a trigger. This milestone reads them in listings and
+M8 put `reviewCount` and `ratingSum` on every product, kept by a trigger. This milestone reads them in listings and
 search: a rating line on product cards, a "Top rated" sort and a "4 stars and up" filter. It was kept apart from
-M8a-1 so that the URL contract, the SEO rules and their tests change once, on purpose.
+M8 so that the URL contract, the SEO rules and their tests change once, on purpose.
 
 ## Decisions
 

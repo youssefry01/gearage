@@ -1,4 +1,4 @@
-/** Western digits for Arabic too (ADR 0006): numberingSystem is pinned to latn. Money is EGP; prices come from domain/money (M2a). */
+/** Western digits for Arabic too (ADR 0006): numberingSystem is pinned to latn. Money is EGP; prices come from domain/money. */
 export const formats = {
   number: {
     integer: { maximumFractionDigits: 0, numberingSystem: "latn" },

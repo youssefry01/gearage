@@ -13,7 +13,7 @@ import { useSignInRedirect } from "./use-sign-in-redirect";
 type Message = "added" | "removed" | "full" | "unavailable" | "error";
 
 /**
- * Save / remove a product on the wishlist (M8a-2b, ADR 0042). Two looks, one behaviour:
+ * Save / remove a product on the wishlist (ADR 0042). Two looks, one behaviour:
  *  - `icon` on product cards: a 44px heart that is a toggle button (constant name "Save <product> to your wishlist",
  *    state in `aria-pressed`, filled heart when saved, so the state never depends on colour);
  *  - `full` on the product page: a text button whose visible words say what pressing does.

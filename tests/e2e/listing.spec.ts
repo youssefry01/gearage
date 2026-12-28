@@ -98,7 +98,7 @@ test.describe("category listing", () => {
     );
     // The canonical is checked on a fresh, server-rendered load of page 2, which is what a crawler fetches.
     // (After a client-side navigation some browsers briefly keep the previous page's <link rel=canonical> next to
-    // the new one: seen with one test Chromium, also on the unmodified M3a-1; see HANDOFF known issues.)
+    // the new one: seen with one test Chromium, also on the unmodified M3; see docs/HISTORY.md known issues.)
     await page.goto("/en/c/components?page=2");
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\?page=2$/);
   });

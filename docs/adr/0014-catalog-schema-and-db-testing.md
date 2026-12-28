@@ -1,6 +1,6 @@
 # ADR 0014: Catalog and inventory schema, database-enforced invariants, DB testing
 
-Status: Accepted (2026-10-15). Implements ADR 0008 (stock), 0009 (specs) and 0010 (bundles) in M2a.
+Status: Accepted (2026-10-15). Implements ADR 0008 (stock), 0009 (specs) and 0010 (bundles) in M2.
 
 ## Schema decisions
 
@@ -23,7 +23,7 @@ Prisma stores `DateTime` as UTC in `timestamp` (no zone) columns. Comparing such
 
 ## Stock operations
 
-Every operation that can change availability first locks the affected inventory rows with `SELECT … ORDER BY "productId" FOR UPDATE` (ascending id, deadlock-free), then re-measures availability under the lock, then writes. Multi-product operations are one transaction and all-or-nothing. Bundle lines expand into components and demand is aggregated across the whole cart before checking. `convertReservations` is idempotent (webhook retries) and reports `UNFULFILLABLE` (changing nothing) when a late payment finds its stock gone. Functions accept an optional `tx` so M6b can create the order and take stock in one transaction.
+Every operation that can change availability first locks the affected inventory rows with `SELECT … ORDER BY "productId" FOR UPDATE` (ascending id, deadlock-free), then re-measures availability under the lock, then writes. Multi-product operations are one transaction and all-or-nothing. Bundle lines expand into components and demand is aggregated across the whole cart before checking. `convertReservations` is idempotent (webhook retries) and reports `UNFULFILLABLE` (changing nothing) when a late payment finds its stock gone. Functions accept an optional `tx` so M6 can create the order and take stock in one transaction.
 
 ## Hand-written migration
 
@@ -35,7 +35,7 @@ A separate Vitest config runs `tests/db/**/*.db.test.ts` serially against a data
 
 ## Image storage
 
-`StorageProvider` interface (`put/delete/exists/urlFor`), keys not URLs in the database, content-addressed keys, content sniffing by magic bytes (the declared type is never trusted), SVG refused for uploads, 5 MB cap, atomic local writes confined to the root. Only `local` is implemented; `supabase` and `cloudinary` throw a clear "not implemented" error until M10a.
+`StorageProvider` interface (`put/delete/exists/urlFor`), keys not URLs in the database, content-addressed keys, content sniffing by magic bytes (the declared type is never trusted), SVG refused for uploads, 5 MB cap, atomic local writes confined to the root. Only `local` is implemented; `supabase` and `cloudinary` throw a clear "not implemented" error until M10.
 
 ## Consequences
 

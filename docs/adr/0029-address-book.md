@@ -1,12 +1,12 @@
-# ADR 0029: The address book (M5b-2c)
+# ADR 0029: The address book
 
-Status: accepted. Every open choice was built with its recommended default. Each is **confirm-or-change** (HANDOFF section 16, item 24).
+Status: accepted. Every open choice was built with its recommended default. Each is **confirm-or-change** (docs/HISTORY.md section 16, item 24).
 Related: [0013](0013-server-side-structure.md), [0024](0024-auth-flows-and-lockout.md),
 [0027](0027-email-change-revert.md), [0028](0028-header-account-menu-and-state.md).
 
 ## Context
 
-A signed-in person saves delivery addresses (Egypt). Checkout (M6b) will pick one; shipping zones (M6a) will price by
+A signed-in person saves delivery addresses (Egypt). Checkout (M6) will pick one; shipping zones (M6) will price by
 governorate; orders must never change when an address is edited. Nothing here may let one account see or change
 another's addresses, and nothing may reveal whether an address id exists.
 
@@ -16,15 +16,15 @@ another's addresses, and nothing may reveal whether an address id exists.
    street (120), building (40), optional floor (20), apartment (20), landmark (120). The brief's list plus a recipient
    name (a courier hands a cash-on-delivery parcel to a named person, often not the account holder) and a label (so ten
    addresses stay tellable apart). No postal code (rarely used in Egypt, and couriers ignore it), no map pin, no
-   delivery notes (an order-level field, M6b).
+   delivery notes (an order-level field, M6).
 2. **Governorate source: static data, stored as a code.** `src/domain/egypt-governorates.ts`, 27 entries with English
    and Arabic names. Not a table: it changes by decree, every consumer needs it at once, a query adds nothing. The code
-   (`kafr-el-sheikh`) is stored, never a name, so renaming a display string never touches data and M6a shipping zones
+   (`kafr-el-sheikh`) is stored, never a name, so renaming a display string never touches data and M6 shipping zones
    key on the same code. The database checks the SHAPE of the code; the application checks membership (a new
    governorate is then one line, not a migration).
 3. **City and area: free text.** There is no free, authoritative, maintained list of Egyptian cities and districts at
    the depth couriers use (Nasr City's seventh district, a new compound), and a wrong dropdown is worse than a text
-   box. Revisit if a courier integration (M6c) brings its own area list; the columns would stay.
+   box. Revisit if a courier integration (M6) brings its own area list; the columns would stay.
 4. **Default address.** Exactly one when there is at least one. The first is the default automatically; a later one is
    only when asked ("use as my default", or the card's "Set as default"). Enforced by a partial unique index
    (`address_user_default_uq`), so the database refuses a second default whatever the code does. Deleting the default
@@ -35,7 +35,7 @@ another's addresses, and nothing may reveal whether an address id exists.
 6. **Phone: the same Egyptian mobile rules as the profile**, stored `+20...`, pre-filled from the profile but editable
    per address (the recipient can be someone else). Mobile numbers only for now: a landline delivery contact is rare and
    couriers call mobiles. A CHECK repeats the pattern in the database.
-7. **Deletion: a real delete after an inline confirmation.** Orders will hold their own COPY of the address (M6b), so a
+7. **Deletion: a real delete after an inline confirmation.** Orders will hold their own COPY of the address (M6), so a
    saved address has no dependants, and an address is personal data best removed when asked. No soft delete, no
    "archived" state. The confirmation is inline (not a modal): the safe button ("Keep it") has focus.
 8. **No IDOR, no enumeration.** The owner's id comes from the session, never from the client. Every query carries it
@@ -61,7 +61,7 @@ another's addresses, and nothing may reveal whether an address id exists.
 
 ## Consequences
 
-- Data export and account deletion (M8b) must include addresses; deleting the account cascades (tested).
+- Data export and account deletion (M8) must include addresses; deleting the account cascades (tested).
 - The privacy policy (M12) states: saved addresses are kept until the person deletes them or the account.
-- M6b copies the chosen address into the order; this ADR's `AddressView` and `formatAddressLines` are what it reads.
+- M6 copies the chosen address into the order; this ADR's `AddressView` and `formatAddressLines` are what it reads.
 - Arabic strings are drafts and on the review list.

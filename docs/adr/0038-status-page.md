@@ -1,6 +1,6 @@
-# ADR 0038: The public status page (M7b)
+# ADR 0038: The public status page
 
-Status: Accepted (built in M7b). Extends the footer dot and `/api/status` of M1b and the limiter of ADR 0021.
+Status: Accepted (built in M7). Extends the footer dot and `/api/status` of M1 and the limiter of ADR 0021.
 
 ## Context
 

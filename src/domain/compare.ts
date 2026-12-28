@@ -2,9 +2,9 @@ import { isValidSlug } from "./catalog";
 import type { Bilingual, SpecDisplay } from "./product-page";
 
 /**
- * Product comparison rules (M4b). Pure: no I/O, no React.
+ * Product comparison rules. Pure: no I/O, no React.
  *
- * Decision (HANDOFF section 16): at most four products; only products of the SAME GROUP are compared, because specs
+ * Decision (docs/HISTORY.md section 16): at most four products; only products of the SAME GROUP are compared, because specs
  * are defined per category family and a table of a GPU next to a case would be mostly blank. A group is the family
  * that owns the spec definitions (all graphics cards, whatever the brand sub-category) or "bundle" (bundles compare
  * with bundles only, ADR 0010 open decision).

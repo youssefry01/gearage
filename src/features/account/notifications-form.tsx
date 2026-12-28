@@ -9,7 +9,7 @@ import { setMarketingConsentAction } from "./account.actions";
 import { useAccountActionError } from "./use-account-action-error";
 
 /**
- * The one choice a person can make about email (M8a-2a, ADR 0041): news and offers, on or off, with one Save. The saved
+ * The one choice a person can make about email (ADR 0041): news and offers, on or off, with one Save. The saved
  * result is announced in a status region and the history list below re-reads on refresh. Order and security email is
  * not a choice and is not a field here (the page says so in words).
  */

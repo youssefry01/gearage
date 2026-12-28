@@ -1,6 +1,6 @@
-# ADR 0036: Card payments (M7a)
+# ADR 0036: Card payments
 
-Status: Accepted (M7a-1 built; sandbox run against real Paymob is the first step of M7a-2). Supersedes the "re-verify docs at M7"
+Status: Accepted (M7 built; sandbox run against real Paymob is the first step of M7). Supersedes the "re-verify docs at M7"
 note of ADR 0004. Extends ADR 0008 (stock) and ADR 0033 (orders).
 
 ## Gateway
@@ -53,21 +53,21 @@ the interface, and card payment is OFF unless `PAYMENT_PROVIDER` is set, so the 
 - A declined card keeps the order waiting (the shopper retries inside the same gateway session); only expiry or cancel ends it.
 - **Late payment** (ADR 0008 refined): inside the grace period (10 minutes after the 30-minute window) a success whose hold
   lapsed re-acquires stock and is honoured; if stock is gone, or the order was already swept or cancelled, the order is
-  cancelled/kept cancelled with `paymentStatus = REFUND_DUE` (staff refund it in M8b/M9; an error is logged). ADR 0008
+  cancelled/kept cancelled with `paymentStatus = REFUND_DUE` (staff refund it in M8/M9; an error is logged). ADR 0008
   said "re-acquire if possible"; we stop doing so once the order is closed, because reviving a cancelled order would break
   the "CANCELLED is final" rule for little gain (the gateway session itself expires with the hold).
 - A second successful attempt on a paid order is `double_payment`: the attempt is recorded, the order and stock untouched,
   an error is logged for a human refund.
 - The shopper can cancel an unpaid card order (releases the hold, restocks **nothing** because nothing was taken; the order
-  becomes `ABANDONED`) but **not a paid one**: money is held and refunds arrive with M8b.
+  becomes `ABANDONED`) but **not a paid one**: money is held and refunds arrive with M8.
 - Expiry sweep (`expire-unpaid-card-orders`, tick cadence): closes AWAITING orders older than window + grace.
-- The browser's return page (M7a-2) must re-read the order and never trust the redirect's query.
+- The browser's return page (M7) must re-read the order and never trust the redirect's query.
 
 ## Known limits (tracked in HANDOFF)
 
 - The signature field set and order come from Paymob's documentation and two independent guides; **it has not yet been
   run against a real Paymob sandbox payload.** An unsigned-field difference fails closed (callbacks refused, nothing paid).
 - `merchant_order_id` (our attempt id) is not part of the signed fields, so matching uses the gateway order id we stored.
-- No status inquiry (reconciliation) call yet, and refunds made in the Paymob dashboard are only recorded, not applied (M8b).
+- No status inquiry (reconciliation) call yet, and refunds made in the Paymob dashboard are only recorded, not applied (M8).
 - The mock gateway (`PAYMENT_PROVIDER=mock`, always selected in test mode, refused in production) signs its callbacks with
   an HMAC-SHA256 of the body keyed from `AUTH_SECRET`.

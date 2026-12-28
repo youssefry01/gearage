@@ -5,7 +5,7 @@ import { whenHydrated } from "./helpers";
 import { BUNDLE, KEYBOARD, placeOrderAsNewAccount, uniqueEmail } from "./order-ui";
 import { advanceOrderForE2E, restockForE2E } from "./restock";
 
-// Returns (M8b-2, ADR 0044). Each test places its own order; delivery is written as staff will do it.
+// Returns (ADR 0044). Each test places its own order; delivery is written as staff will do it.
 test.beforeAll(async () => {
   await restockForE2E(KEYBOARD);
   await restockForE2E(BUNDLE);

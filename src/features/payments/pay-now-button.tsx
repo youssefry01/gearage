@@ -10,7 +10,7 @@ import { useRouter } from "@/i18n/navigation";
 import { payNowAction } from "./payments.actions";
 
 /**
- * "Pay now" for an order waiting for its card payment (M7a-2, ADR 0037). Asks the server to open a payment page and
+ * "Pay now" for an order waiting for its card payment (ADR 0037). Asks the server to open a payment page and
  * then leaves for it. The address is checked once more here (HTTPS, or this site for the stand-in page) before the
  * browser follows it. A refusal that means the order's state changed (the time ran out, it was paid in another tab)
  * is one calm sentence and a refresh, never an error screen. The button stays disabled while we leave, so a double

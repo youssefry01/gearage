@@ -8,7 +8,7 @@ import { placeCardOrder, placeCodOrder } from "@/server/services/order.service";
 import { startCardPayment } from "@/server/services/payment.service";
 
 /**
- * Places an order (M6b-2, ADR 0034; card added in M7a-2, ADR 0037). An `authedAction`: the session is proved BEFORE any
+ * Places an order (ADR 0034; card, ADR 0037). An `authedAction`: the session is proved BEFORE any
  * work runs and the buyer is that session's user, never an id from the client. The IP budget (`checkout.ip`) is
  * enforced by the action client before the input is even validated; the per-account budget (`checkout.user`) is inside
  * the service. The browser sends only the address id, the code as stored on the device, the total it saw, a key

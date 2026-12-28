@@ -1,5 +1,5 @@
 /**
- * Invoices and credit notes (M8b-3, ADR 0045). Pure: no I/O, no framework. Money is integer piastres.
+ * Invoices and credit notes (ADR 0045). Pure: no I/O, no framework. Money is integer piastres.
  *
  * The invoice is the sale as it was made and never changes. Each received return gets a credit note. Where the order
  * stands now is the invoice total minus the credit notes, and is shown beside the invoice, never written into it.

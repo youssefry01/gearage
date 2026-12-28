@@ -1,4 +1,4 @@
-# ADR 0028: The header account menu, and how the header learns who is signed in (M5b-2b)
+# ADR 0028: The header account menu, and how the header learns who is signed in
 
 Status: accepted (layout and order approved 2026-11-14).
 Related: [0013](0013-server-side-structure.md), [0016](0016-listing-urls-seo-and-caching.md), [0024](0024-auth-flows-and-lockout.md).
@@ -37,7 +37,7 @@ name, initial}` (first name and its first character; no email, no id). `Cache-Co
    by a measured amount so it stays inside the viewport in both directions at any width.
 6. **Contents.** Signed in: My account, Profile, Security, Sign out. Signed out: Sign in, Create account. Only sections
    that exist are listed; the list comes from `src/config/account-sections.ts`, shared with the account pages' own menu,
-   so Addresses (M5b-2c), Orders (M6b) and Wishlist (M8a) are added in one place.
+   so Addresses (M5), Orders (M6) and Wishlist (M8) are added in one place.
 7. **Account pages.** One shell: a column beside the content from `lg`, a wrapping row of 44px links above it below `lg`
    with Sign out last (wrapping rather than scrolling, so Sign out is never hidden at 320px). Overview is a summary (who
    is signed in, device count) and does not repeat profile fields; Profile is one form with one Save (email read-only with a

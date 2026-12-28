@@ -1,11 +1,11 @@
-# ADR 0025: Account area, sessions list and security activity (M5b-1)
+# ADR 0025: Account area, sessions list and security activity
 
 Status: accepted (decisions of 2026-11-04). Related: [0002](0002-auth-better-auth.md), [0003](0003-password-hashing.md),
 [0021](0021-rate-limiting.md), [0022](0022-email-and-outbox.md), [0024](0024-auth-flows-and-lockout.md).
 
 ## Context
 
-M5a made registration and sign-in work. The signed-in person also needs to see and control their account: profile,
+M5 made registration and sign-in work. The signed-in person also needs to see and control their account: profile,
 password, which devices are signed in, and what happened recently. These features handle sensitive data, so each choice
 below leans toward collecting less.
 
@@ -44,9 +44,9 @@ below leans toward collecting less.
    (the cookie secret) is never selected; the list uses the session `id`. Revoking is scoped by the user id, so another
    account's session id deletes nothing, and the answer is the same whether or not the id existed.
 7. **Profile.** Name, Egyptian mobile, optional date of birth (minimum age 16, as at registration) and gender. Empty
-   optional fields clear the stored value. Email is shown read-only (changing it needs re-verification, M5b-2). Marketing
-   consent is not edited here; it moves with the notification preferences (M8a).
-8. **Account deletion and data export stay in M8b** and are a legal requirement on the launch checklist (HANDOFF section
+   optional fields clear the stored value. Email is shown read-only (changing it needs re-verification, M5). Marketing
+   consent is not edited here; it moves with the notification preferences (M8).
+8. **Account deletion and data export stay in M8** and are a legal requirement on the launch checklist (HANDOFF section
    10, blocker 10). Admin TOTP moves to M9 (no roles exist before it).
 9. **Times** are shown in Africa/Cairo with Western digits, formatted on the server and passed to client components as
    text, so server and browser can never disagree.

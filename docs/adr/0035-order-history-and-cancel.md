@@ -1,10 +1,10 @@
-# ADR 0035: Order history, order page, status timeline and customer cancel (M6b-2b)
+# ADR 0035: Order history, order page, status timeline and customer cancel
 
-Status: accepted (built with the recommended defaults; HANDOFF section 16 item 33).
+Status: accepted (built with the recommended defaults; docs/HISTORY.md section 16 item 33).
 
 ## Context
 
-After M6b-2a a shopper can place an order but cannot see it again. The account area needs a list, a page per order and a
+After M6 a shopper can place an order but cannot see it again. The account area needs a list, a page per order and a
 way to cancel an order that has not been touched yet, without opening any way to see or change someone else's order and
 without the page ever disagreeing with what was bought.
 
@@ -47,7 +47,7 @@ without the page ever disagreeing with what was bought.
 
 ## Not in this milestone
 
-A cancellation email (fits M8a notifications), staff changing status or tracking (M9), returns (later), an orders card on
+A cancellation email (fits M8 notifications), staff changing status or tracking (M9), returns (later), an orders card on
 the account overview, and invoice PDF (M9/M10).
 
 ## Consequences

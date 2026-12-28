@@ -3,7 +3,7 @@ import pg from "pg";
 import { assertLocalDatabaseUrl } from "../../prisma/guard";
 
 /**
- * Plain SQL against the LOCAL development database, for e2e specs only (M6b-2b). The Playwright process has none of the
+ * Plain SQL against the LOCAL development database, for e2e specs only. The Playwright process has none of the
  * app's environment, so it cannot import the services; these helpers write what the services would write, in one
  * transaction, and refuse any database that is not on this machine. In CI the database is fresh every run, and without
  * `DATABASE_URL` they do nothing.
@@ -172,7 +172,7 @@ export async function cloneOrderForE2E(orderId: string, copies: number): Promise
 
 /**
  * Puts a card order in the state a late payment leaves it in (cancelled, money owed back), so the payment-return page
- * can be looked at in that state (M7a-2). The real path to it (a signed callback after the order closed) is covered by
+ * can be looked at in that state. The real path to it (a signed callback after the order closed) is covered by
  * the database tests; the guard allows exactly these three columns to change. Touches no stock and no promo use.
  */
 export async function markRefundDueForE2E(orderId: string): Promise<void> {

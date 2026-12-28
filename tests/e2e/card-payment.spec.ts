@@ -13,7 +13,7 @@ import {
 import { KEYBOARD } from "./order-ui";
 import { markRefundDueForE2E, restockForE2E } from "./restock";
 
-// Card payment (M7a-2, ADR 0037). Test mode always selects the stand-in gateway, so these specs pay on its page: the
+// Card payment (ADR 0037). Test mode always selects the stand-in gateway, so these specs pay on its page: the
 // button asks the SERVER to answer as a gateway would (a signed message to the real handler), so the signature check,
 // the amount check, the stock conversion and the "Paid by card" email all run for real. Each test registers its own
 // account; one run holds or takes about seven keyboards.

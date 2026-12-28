@@ -6,12 +6,12 @@ run `npm run brand:assets`, run the tests.
 
 ## Where things live
 
-| What                                                 | Where                                                                      |
-| ---------------------------------------------------- | -------------------------------------------------------------------------- |
-| Store name per locale, tagline, SEO text, logo paths | `src/config/brand.ts` (typed)                                              |
-| Colors (brand orange `#FF5A00`, dark `#0D1114`)      | `src/design/tokens.ts` (generates `src/styles/tokens.css`)                 |
-| Contact and social details (editable)                | `StoreSetting` key `contact` (`domain/store-settings.ts`, admin UI in M11) |
-| Placeholders in UI text                              | `{brand}` and `{tagline}` in `messages/*.json`, resolved at load time      |
+| What                                                 | Where                                                                                               |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Store name per locale, tagline, SEO text, logo paths | `src/config/brand.ts` (typed)                                                                       |
+| Colors (brand orange `#FF5A00`, dark `#0D1114`)      | `src/design/tokens.ts` (generates `src/styles/tokens.css`)                                          |
+| Contact and social details (editable)                | `StoreSetting` key `contact` (`domain/store-settings.ts`, edited under Settings in the back office) |
+| Placeholders in UI text                              | `{brand}` and `{tagline}` in `messages/*.json`, resolved at load time                               |
 
 ## Logo files
 

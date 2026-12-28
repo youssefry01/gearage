@@ -7,7 +7,7 @@ import { answerMockPayment } from "@/server/services/mock-gateway.service";
 import { startCardPayment } from "@/server/services/payment.service";
 
 /**
- * "Pay now" for an order that is waiting for its card payment (M7a-2, ADR 0037). The owner is the session's user, never
+ * "Pay now" for an order that is waiting for its card payment (ADR 0037). The owner is the session's user, never
  * an id from the client; every state rule (is the order payable, is the stock hold alive, the per-account budget) is in
  * `startCardPayment`. The answer is only the address of the gateway's page.
  */

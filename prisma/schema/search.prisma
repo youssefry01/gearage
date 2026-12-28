@@ -1,4 +1,4 @@
-// Search schema (M4a, ADR 0019). The text functions, the document builder, the refresh triggers and the vocabulary's
+// Search schema (ADR 0019). The text functions, the document builder, the refresh triggers and the vocabulary's
 // trigram EXPRESSION index live in the hand-written migration SQL (Prisma cannot express them).
 
 /// One search document per non-deleted product, maintained by triggers (never written by application code).

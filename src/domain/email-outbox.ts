@@ -30,7 +30,7 @@ export type EmailTemplate = (typeof EMAIL_TEMPLATES)[number];
 
 /**
  * Every template is TRANSACTIONAL: sent because of something the account holder did or that happened to the account.
- * No marketing email may be sent before marketing consent can be edited and withdrawn (M8a; decided 2026-11-05), and
+ * No marketing email may be sent before marketing consent can be edited and withdrawn, and
  * every marketing email needs an unsubscribe link. A test fails if a template is declared "marketing" before then;
  * adding the first one means building consent editing, the unsubscribe link and that test's replacement together.
  */
@@ -50,7 +50,7 @@ export const EMAIL_CATEGORIES = {
   "order-shipped": "transactional",
   "return-update": "transactional",
   "refund-sent": "transactional",
-  // Asked for by the person, sent once, never marketing (M8a-2b, ADR 0042).
+  // Asked for by the person, sent once, never marketing (ADR 0042).
   "back-in-stock": "transactional",
   "account-deleted": "transactional",
   "contact-received": "transactional",
@@ -102,7 +102,7 @@ export const emailPayloads = {
      */
     method: z.enum(["change", "reset"]).optional(),
   }),
-  // To the NEW address: the 6-digit code that proves the person controls it (M5b-2a, ADR 0026).
+  // To the NEW address: the 6-digit code that proves the person controls it (ADR 0026).
   "email-change-code": z.object({
     code: z.string().regex(/^\d{6}$/),
     expiresMinutes: z.number().int().min(1).max(60),
@@ -129,7 +129,7 @@ export const emailPayloads = {
   // To an address that already has an account, when someone asks to move another account to it. Reveals nothing but
   // that THIS inbox's own account exists, which the inbox owner is entitled to know (same rule as "account-exists").
   "email-change-taken": z.object({}),
-  // The order confirmation (M6b-2, ADR 0034). Built INSIDE the order transaction from the order's own snapshot, so it
+  // The order confirmation (ADR 0034). Built INSIDE the order transaction from the order's own snapshot, so it
   // can never disagree with what was stored. Titles are already in the order's language; money is integer piastres.
   // No card data exists (the shopper pays on the gateway's page) and no phone number: the address is the delivery place
   // the shopper chose. A Cash on Delivery order is emailed when placed; a card order when the gateway confirms payment.
@@ -166,7 +166,7 @@ export const emailPayloads = {
     etaMinDays: z.number().int().min(0).max(60),
     etaMaxDays: z.number().int().min(0).max(60),
   }),
-  // An order was closed without being fulfilled (M8a-2a, ADR 0041). `customer`: the shopper cancelled it. `unpaid`: a card
+  // An order was closed without being fulfilled (ADR 0041). `customer`: the shopper cancelled it. `unpaid`: a card
   // order whose payment window ran out. Built from the order's own snapshot inside the closing transaction; no money
   // figure, no address: nothing was taken, and the page behind the link says the rest.
   "order-cancelled": z.object({
@@ -205,7 +205,7 @@ export const emailPayloads = {
     productUrl: httpUrl,
     alertsUrl: httpUrl,
   }),
-  // Confirms that an account was deleted (M8b-1). Nothing personal in it: the address is the row's recipient.
+  // Confirms that an account was deleted. Nothing personal in it: the address is the row's recipient.
   "account-deleted": z.object({}),
   "contact-received": z.object({
     number: z.number().int().min(1),

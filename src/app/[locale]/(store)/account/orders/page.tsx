@@ -36,7 +36,7 @@ const pageHref = (page: number) =>
   page <= 1 ? accountRoutes.orders : `${accountRoutes.orders}?page=${page}`;
 
 /**
- * The person's orders, newest first, ten to a page (M6b-2b, ADR 0035). Numbered pages in the URL (`?page=N`), so the
+ * The person's orders, newest first, ten to a page (ADR 0035). Numbered pages in the URL (`?page=N`), so the
  * back button and a shared link behave; a page past the end redirects to the last one instead of showing nothing.
  * Each card is ONE link (the order number) stretched over the whole card, so there is a single tab stop per order.
  */

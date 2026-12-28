@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 import { preparePage } from "./page-setup";
 import { FILLED_CHECKOUT_PAGE } from "./viewports";
 
-// Signing in with a guest cart (M8a-1b). The browser's cart is merged into the account's by a server action; the priced
+// Signing in with a guest cart. The browser's cart is merged into the account's by a server action; the priced
 // cart the page shows is fetched from the server. A priced-cart request that was sent BEFORE the merge finished came
 // back with the pre-merge (empty) cart, and the invalidation after the merge landed on that request while it was still
 // in flight, so the page kept the empty answer until a reload. The fix: a signed-in person's cart is not fetched until

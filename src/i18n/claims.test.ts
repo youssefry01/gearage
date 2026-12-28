@@ -3,7 +3,7 @@ import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 
 /**
- * Shipping zones are not confirmed until M6a (HANDOFF launch blocker 2), so no shopper-facing message may claim
+ * Shipping zones are illustrative until launch (HANDOFF launch checklist), so no shopper-facing message may claim
  * delivery coverage, speed or free delivery. The product page's delivery line only says that the fee and time are
  * shown at checkout. When real zones exist, relax this test deliberately, in the same change as the copy.
  */

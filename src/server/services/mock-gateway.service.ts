@@ -7,7 +7,7 @@ import * as paymentRepo from "@/server/repositories/payment.repository";
 import { applyGatewayEvent } from "@/server/services/payment.service";
 
 /**
- * The stand-in gateway's behaviour (M7a-2, ADR 0037). It exists for development and tests only: every function refuses
+ * The stand-in gateway's behaviour (ADR 0037). It exists for development and tests only: every function refuses
  * (NOT_FOUND, like an unknown page) unless the configured gateway IS the mock, and the mock itself is refused in
  * production by the environment checks.
  *

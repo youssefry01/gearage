@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * Editable store details kept in the StoreSetting table (key "contact"), so the owner can change them without a
- * deploy. Admin editing UI lands in M11; reading with safe defaults is available now. Every field is optional.
+ * deploy. Staff edit them under Settings; reading falls back to safe defaults. Every field is optional.
  */
 const phone = z
   .string()

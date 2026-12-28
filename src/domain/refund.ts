@@ -1,5 +1,5 @@
 /**
- * What the store still owes on one order (M8b-2, ADR 0044). Pure. Money is integer piastres.
+ * What the store still owes on one order (ADR 0044). Pure. Money is integer piastres.
  *
  * One function answers it, so the account-deletion blocker, the staff refund command and the order page cannot disagree.
  */

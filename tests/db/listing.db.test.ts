@@ -470,7 +470,7 @@ describe("listing: sorting and pagination", () => {
 });
 
 describe("category tree (DB-served menu)", () => {
-  it("hides inactive categories (Gift Cards) and includes the M2b additions", async () => {
+  it("hides inactive categories (Gift Cards) and includes the M2 additions", async () => {
     const tree = buildCategoryTree(await fetchActiveCategories());
     const tops = tree.map((c) => c.slug);
     expect(tops).not.toContain("gift-cards");

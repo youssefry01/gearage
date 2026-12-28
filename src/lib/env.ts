@@ -29,8 +29,8 @@ const serverSchema = z.object({
   /** "1" exposes /{locale}/styleguide outside `next dev` (e2e on a production build). Keep "0" in production. */
   ENABLE_STYLEGUIDE: z.enum(["0", "1"]).default("0"),
 
-  // --- Authentication and security (M5a-1) ---
-  /** Signs sessions (M5a-2) and derives the keys that hash identifiers for rate limits and view counts. `openssl rand -hex 32`. */
+  // --- Authentication and security ---
+  /** Signs sessions and derives the keys that hash identifiers for rate limits and view counts. `openssl rand -hex 32`. */
   AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
   /**
    * Pepper VERSION 1, used as the Argon2 secret. LOSING OR CHANGING IT INVALIDATES EVERY STORED PASSWORD (ADR 0003).
@@ -53,7 +53,7 @@ const serverSchema = z.object({
   /** Where the `log` provider writes emails. Gitignored. */
   EMAIL_LOG_DIR: withDefault(z.string().min(1), ".emails"),
 
-  // --- Card payments (M7a-1, ADR 0036) ---
+  // --- Card payments (ADR 0036) ---
   /**
    * `paymob` charges cards through Paymob (sandbox keys give a sandbox); `mock` is a fake gateway for development and
    * tests; `none` (the default) turns card payment off and the store takes Cash on Delivery only. Test mode ALWAYS

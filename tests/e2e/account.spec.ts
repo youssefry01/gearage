@@ -3,7 +3,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { codeFrom, emailsFor, waitForEmail } from "./emails";
 import { whenHydrated } from "./helpers";
 
-// Account area (M5b-1): profile, change password, sessions, security activity. Every test registers its own throw-away
+// Account area: profile, change password, sessions, security activity. Every test registers its own throw-away
 // account; "another browser" is a second browser context with a different User-Agent (a real second device as far as
 // the server can tell: its own cookie jar and its own session).
 const PASSWORD = "correct-horse-battery-staple-91";
@@ -287,7 +287,7 @@ test.describe("account area", () => {
     // Wait for the notice TEXT, never for the element to be "visible": the live region is always in the page (an sr-only
     // box of 1 px), so Playwright counts it visible before the action has even answered. The action answers only after
     // its one transaction (sessions deleted + OTHER_SESSIONS_REVOKED event) has committed, so once the text is there
-    // a single fresh load must contain the event. (HANDOFF issue 107.)
+    // a single fresh load must contain the event. (docs/HISTORY.md issue 107.)
     await expect(page.getByTestId("sessions-notice")).toHaveText("Signed out of 1 device.");
     await page.reload();
 

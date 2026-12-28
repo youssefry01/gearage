@@ -30,7 +30,7 @@ export const THEMES = ["dark", "light"] as const;
 export const VERIFY_PAGE = "/verify-email";
 /** The cart page with a seeded guest cart (every line state). The query is ignored by the app; the specs key off it. */
 export const FILLED_CART_PAGE = "/cart?filled=1";
-/** The same cart with the sample code SAVE200 applied (M6a-3), and with a code the server refuses (the one generic message). */
+/** The same cart with the sample code SAVE200 applied, and with a code the server refuses (the one generic message). */
 export const FILLED_CART_PROMO_PAGE = "/cart?filled=1&promo=ok";
 export const FILLED_CART_PROMO_BAD_PAGE = "/cart?filled=1&promo=bad";
 export const FILLED_CART_PAGES = [
@@ -39,7 +39,7 @@ export const FILLED_CART_PAGES = [
   FILLED_CART_PROMO_BAD_PAGE,
 ] as string[];
 /**
- * The checkout page (M6b-2) for the signed-in matrix account, which has one saved address (global setup). The page
+ * The checkout page for the signed-in matrix account, which has one saved address (global setup). The page
  * seeds a guest cart that merges into the account at sign-in; the query is ignored by the app.
  */
 export const FILLED_CHECKOUT_PAGE = "/checkout?filled=1";
@@ -58,17 +58,17 @@ export const ORDER_DETAIL_PAGE = "/account/orders/matrix-order";
 export const CARD_ORDER_DETAIL_PAGE = "/account/orders/matrix-card-order";
 export const PAYMENT_RETURN_PAGE = "/checkout/payment-return/matrix-card-order";
 export const MOCK_GATEWAY_PAGE = "/checkout/mock-gateway/matrix-card-payment";
-/** The public status page (M7b). Its board is drawn after a client fetch of `/api/status`. */
+/** The public status page. Its board is drawn after a client fetch of `/api/status`. */
 export const STATUS_PAGE = "/status";
-/** The reviews the matrix account wrote (M8a-1); the list or the empty note, depending on whether the local database could be seeded. */
+/** The reviews the matrix account wrote; the list or the empty note, depending on whether the local database could be seeded. */
 export const MY_REVIEWS_PAGE = "/account/reviews";
-/** The notification choices (M8a-2a): two cards and the consent history (the matrix account has its registration row). */
+/** The notification choices: two cards and the consent history (the matrix account has its registration row). */
 export const NOTIFICATIONS_PAGE = "/account/notifications";
-/** The saved products (M8a-2b): two cards from the seed (part and bundle) with Remove under each, or the empty state without a local database. */
+/** The saved products: two cards from the seed (part and bundle) with Remove under each, or the empty state without a local database. */
 export const WISHLIST_PAGE = "/account/wishlist";
-/** Export and deletion (M8b-1): two password forms, or the blocked list (the matrix account has open orders). */
+/** Export and deletion: two password forms, or the blocked list (the matrix account has open orders). */
 export const DATA_PAGE = "/account/data";
-/** A sold-out part: the page that offers "Email me when it's back in stock" (M8a-2b). */
+/** A sold-out part: the page that offers "Email me when it's back in stock". */
 export const SOLD_OUT_PAGE = "/p/gigabyte-radeon-rx-7600-gaming-oc-8gb";
 export const SIGNED_IN_PAGES = [
   "/account",
@@ -98,56 +98,56 @@ export const PAGES = [
   "/c/components/graphics-cards",
   "/c/components/graphics-cards?in_stock=1&sort=price-asc",
   "/c/pc-bundles",
-  // Rating in listings (M8a-1b): the "4 stars and up" filter with its chip, and the rating sort (rated cards first).
+  // Rating in listings: the "4 stars and up" filter with its chip, and the rating sort (rated cards first).
   "/c/pc-bundles?rating=4",
   "/c/components/graphics-cards?sort=rating",
   "/c/components/cpus?brand=nvidia",
   // Product pages: a part (low stock, showcase with video) and a bundle (parts table, compatibility badge).
   "/p/nvidia-geforce-rtx-5080-founders-edition-16gb",
   "/p/budget-gaming-pc-ryzen-5-5600-rtx-4060",
-  // A sold-out part (M8a-2b): the stock alert button and the wishlist button.
+  // A sold-out part: the stock alert button and the wishlist button.
   SOLD_OUT_PAGE,
-  // The header heart for a visitor (M8a-2b): a plain sign-in page.
+  // The header heart for a visitor: a plain sign-in page.
   "/wishlist",
-  // Search results (M4a): matches, the all-products view (also deals / best sellers), a corrected search, no results.
+  // Search results: matches, the all-products view (also deals / best sellers), a corrected search, no results.
   "/search?q=rtx%204060",
   "/search?in_stock=1&sale=1&sort=discount",
   "/search?q=ryzn%205%205600",
   "/search?q=xyzzy",
-  // Compare (M4b): three graphics cards of different brands, two bundles, and the empty state.
+  // Compare: three graphics cards of different brands, two bundles, and the empty state.
   "/compare?p=asus-dual-geforce-rtx-4060-oc-edition-8gb,asus-prime-geforce-rtx-5070-oc-edition-12gb,gigabyte-geforce-rtx-5060-ti-windforce-oc-16gb",
   "/compare?p=budget-gaming-pc-ryzen-5-5600-rtx-4060,high-end-gaming-pc-ryzen-7-7800x3d-rtx-5080",
   "/compare",
-  // Authentication (M5a-2): every public form page, the verify page runs with a signed pending-verification cookie (the specs add it).
+  // Authentication: every public form page, the verify page runs with a signed pending-verification cookie (the specs add it).
   "/login",
   "/register",
   VERIFY_PAGE,
   "/forgot-password",
   "/reset-password#token=abcdefghijklmnopqrstuvwx",
-  // Account (M5a-2, M5b-1): need the signed-in session.
+  // Account: need the signed-in session.
   "/account",
   "/account/profile",
   "/account/security",
   "/account/addresses",
   "/account/email",
-  // Order history (M6b-2b): the list (one order) and that order's page (a bundle with parts, a part, the timeline).
+  // Order history: the list (one order) and that order's page (a bundle with parts, a part, the timeline).
   "/account/orders",
   ORDER_DETAIL_PAGE,
-  // My reviews (M8a-1): the matrix account's own review of the bundle (or the empty note without a seeded database).
+  // My reviews: the matrix account's own review of the bundle (or the empty note without a seeded database).
   MY_REVIEWS_PAGE,
-  // Notifications (M8a-2a): always-sent list, the one choice, its history.
+  // Notifications: always-sent list, the one choice, its history.
   NOTIFICATIONS_PAGE,
-  // The wishlist (M8a-2b): saved part and bundle with Remove, signed in.
+  // The wishlist: saved part and bundle with Remove, signed in.
   WISHLIST_PAGE,
-  // Your data (M8b-1).
+  // Your data.
   DATA_PAGE,
-  // Card payment (M7a-2): the order waiting for payment, where the shopper returns to, and the stand-in gateway page.
+  // Card payment: the order waiting for payment, where the shopper returns to, and the stand-in gateway page.
   CARD_ORDER_DETAIL_PAGE,
   PAYMENT_RETURN_PAGE,
   MOCK_GATEWAY_PAGE,
-  // Checkout (M6b-2a): signed in, one saved address, two purchasable lines.
+  // Checkout: signed in, one saved address, two purchasable lines.
   FILLED_CHECKOUT_PAGE,
-  // The status page (M7b): a static shell whose board fills after a client fetch (waitForPageContent waits for it).
+  // The status page: a static shell whose board fills after a client fetch (waitForPageContent waits for it).
   STATUS_PAGE,
   // Trust and content pages: one legal text (they share a template), and each page with its own layout.
   "/terms",
@@ -159,7 +159,7 @@ export const PAGES = [
   // The PC Builder: empty, and with two parts that do not fit together.
   "/pc-builder",
   "/pc-builder?cpu=amd-ryzen-5-5600&motherboard=msi-pro-b760m-a-wifi-ddr4-motherboard-lga1700&gpu=asus-dual-geforce-rtx-4060-oc-edition-8gb",
-  // Email change (M5b-2a): the public cancel page opened from the notice, with a token-shaped fragment.
+  // Email change: the public cancel page opened from the notice, with a token-shaped fragment.
   "/email-change/cancel#token=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
   // The undo link after a completed change (ADR 0027): the public revert page.
   "/email-change/revert#token=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",

@@ -513,7 +513,7 @@ async function syncBundle(ctx: Ctx, b: SeedBundle) {
 const SHIPPING_SEED_CREATED_AT = new Date("2026-01-01T00:00:00Z");
 
 /**
- * Shipping zones, their governorate links and the free-shipping setting (M6a-1). Idempotent like every sync here: a row
+ * Shipping zones, their governorate links and the free-shipping setting. Idempotent like every sync here: a row
  * that already matches is left alone. Values are ILLUSTRATIVE (see data/shipping-zones.ts). Links are only created or
  * moved, never deleted, so a re-run cannot undo a zone edited later in the admin.
  */
@@ -581,7 +581,7 @@ async function syncShipping({ tx, report }: Ctx) {
 const PROMO_SEED_CREATED_AT = new Date("2026-01-01T00:00:00Z");
 
 /**
- * Sample promo codes (M6a-3) from `data/promo-codes.ts`: ILLUSTRATIVE test codes, not real campaigns (launch blocker 2
+ * Sample promo codes from `data/promo-codes.ts`: ILLUSTRATIVE test codes, not real campaigns (launch blocker 2
  * covers deleting or deactivating them before launch). Idempotent like every sync here: a row that already matches is
  * left alone, a drifted seed-managed field is repaired. Category links are only created, never deleted, and
  * redemptions are never touched (the seed writes no orders, so there are none).

@@ -1,4 +1,4 @@
-# ADR 0020: Product comparison and recently viewed (M4b)
+# ADR 0020: Product comparison and recently viewed
 
 Status: Accepted
 
@@ -6,7 +6,7 @@ Status: Accepted
 
 The brief asks for comparison of up to four products, and a "recently viewed" shelf. Neither needs an account, and
 both must work for guests. View COUNTING (best sellers, most viewed) is a different feature that needs a write
-endpoint and the rate limiter from M5a; it is not part of this milestone.
+endpoint and the rate limiter from M5; it is not part of this milestone.
 
 ## Decisions
 
@@ -45,7 +45,7 @@ endpoint and the rate limiter from M5a; it is not part of this milestone.
    the product page and the home page, fetches the cards fresh from `GET /api/products/cards?slugs=` (bounded to 12
    valid slugs, 422 otherwise, `Cache-Control: public, max-age=30, s-maxage=60, stale-while-revalidate=300`), and
    drops products that came back missing. "Clear history" is on the shelf. The endpoint has no per-IP rate limit until
-   M5a (HANDOFF issue 64).
+   M5 (docs/HISTORY.md issue 64).
 8. **Where "Compare" is offered**: on cards in listings, search results and related/included-in products, and on
    the product page; not on the home shelves (clutter, and 40 more client components to hydrate there). It is a
    checkbox whose real input fills the 44px label. Refusals (list full, other family) are shown and announced in
@@ -56,7 +56,7 @@ endpoint and the rate limiter from M5a; it is not part of this milestone.
 ## Consequences
 
 - Privacy: the two lists are stored in the browser only. The cookie policy and consent text (M12) must describe
-  them as functional storage and the legal review must confirm that no consent is needed for them (HANDOFF issue 65).
+  them as functional storage and the legal review must confirm that no consent is needed for them (docs/HISTORY.md issue 65).
 - The tray shows thumbnails only for own-origin images; with Supabase Storage URLs it falls back to an icon until a
   remote image host is configured for `next/image`.
-- Add-to-cart from the comparison page is not offered: the cart lands in M6a, and cards have no add-to-cart either.
+- Add-to-cart from the comparison page is not offered: the cart lands in M6, and cards have no add-to-cart either.

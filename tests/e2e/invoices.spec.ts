@@ -5,7 +5,7 @@ import { whenHydrated } from "./helpers";
 import { BUNDLE, KEYBOARD, placeOrderAsNewAccount, uniqueEmail } from "./order-ui";
 import { advanceOrderForE2E, receiveReturnForE2E, restockForE2E } from "./restock";
 
-// Invoices and credit notes (M8b-3, ADR 0045).
+// Invoices and credit notes (ADR 0045).
 test.beforeAll(async () => {
   await restockForE2E(KEYBOARD);
   await restockForE2E(BUNDLE);

@@ -1,7 +1,7 @@
 /**
  * Public system status. Deliberately COARSE: three states and a fixed component list. No versions, hostnames,
  * latencies or error text ever leave the server (the /status page and footer dot only show these values).
- * Email and payments (M7b) are DERIVED from our own records (the outbox and the payment tables), never from a live call to
+ * Email and payments are DERIVED from our own records (the outbox and the payment tables), never from a live call to
  * Brevo or the gateway, so a visit to /status costs no third-party request and cannot burn their quota.
  */
 export const COMPONENT_STATES = ["operational", "degraded", "down"] as const;
@@ -35,7 +35,7 @@ export function stateFromProbe(probe: { up: boolean; latencyMs: number }): Compo
   return probe.latencyMs > SLOW_PROBE_MS ? "degraded" : "operational";
 }
 
-// --- Derived components (M7b, ADR 0038) -----------------------------------------------------------------------------
+// --- Derived components (ADR 0038) -----------------------------------------------------------------------------
 
 /** How far back the derived components look. Long enough to see a pattern, short enough to recover within the hour. */
 export const SIGNAL_WINDOW_MINUTES = 60;

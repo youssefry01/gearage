@@ -3,7 +3,7 @@ import { selectCartCount, useCartStore } from "./store";
 
 const state = () => useCartStore.getState();
 
-describe("cart store (M1b minimal)", () => {
+describe("cart store", () => {
   beforeEach(() => {
     localStorage.clear();
     state().clear();
@@ -54,7 +54,7 @@ describe("cart store (M1b minimal)", () => {
 const A = "00000000-0000-4000-8000-000000000001";
 const B = "00000000-0000-4000-8000-000000000002";
 
-describe("cart store (M6a-2)", () => {
+describe("cart store", () => {
   beforeEach(() => {
     localStorage.clear();
     state().clear();

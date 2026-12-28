@@ -1,6 +1,6 @@
-# ADR 0016: Listing URLs, filters, SEO policy and caching (M3a-1)
+# ADR 0016: Listing URLs, filters, SEO policy and caching
 
-Status: accepted (M3a-1, 2026-10-21; not-found decision amended 2026-10-22)
+Status: accepted (M3, 2026-10-21; not-found decision amended 2026-10-22)
 
 ## Context
 
@@ -34,11 +34,11 @@ Only `filterable` definitions with a `facet` are honoured; ENUM values must be r
 
 ### Sorting
 
-`popular` (default; in-stock first, then views, then units sold), `best-selling`, `newest`, `price-asc`, `price-desc`, `discount`. `rating` ("Top rated", M8a-1b, see ADR 0040). Every sort ends with the product id so pagination is stable. Bundle prices come from the `product_pricing` view, never `product.price`.
+`popular` (default; in-stock first, then views, then units sold), `best-selling`, `newest`, `price-asc`, `price-desc`, `discount`. `rating` ("Top rated", M8, see ADR 0040). Every sort ends with the product id so pagination is stable. Bundle prices come from the `product_pricing` view, never `product.price`.
 
 ### Caching
 
-`unstable_cache` is superseded by Cache Components (`use cache`) in Next 16, and Cache Components removes the `revalidate` segment config the locale layout relies on. Adopting it is an app-wide change, so M3a does not: listing pages are dynamic (they read `searchParams`), and only reference data (category tree, spec definitions) is cached in-process for 60 s with single-flight loading (`src/server/cache/ttl.ts`). On serverless that is per warm instance: it smooths bursts, it is not a shared cache. Measure in M13a (Lighthouse, TTFB) and decide then whether to migrate to Cache Components.
+`unstable_cache` is superseded by Cache Components (`use cache`) in Next 16, and Cache Components removes the `revalidate` segment config the locale layout relies on. Adopting it is an app-wide change, so M3 does not: listing pages are dynamic (they read `searchParams`), and only reference data (category tree, spec definitions) is cached in-process for 60 s with single-flight loading (`src/server/cache/ttl.ts`). On serverless that is per warm instance: it smooths bursts, it is not a shared cache. Measure in M13 (Lighthouse, TTFB) and decide then whether to migrate to Cache Components.
 With a configured database, a failing tree load propagates (a static page keeps its last good version); with no `DATABASE_URL` (the CI verify build) the tree is empty.
 
 ### Not-found status
@@ -53,7 +53,7 @@ While the catalog is the illustrative seed, every listing shows a demo-catalog n
 
 Filters, URL grammar and policy are unit-tested without a browser; SQL is tested on real PostgreSQL. The `jsonb ->>` comparisons do not use the GIN index on `specs`; fine at this scale, revisit with thousands of products (the `@>` form is index-friendly).
 
-## Amendment (M8a-1b)
+## Amendment (M8)
 
 One filter and one sort were added: `rating=4` ("4 stars and up", only the values in `RATING_FILTER_OPTIONS`) and `sort=rating`.
 Both fall under the existing index policy (filter or non-default sort: `noindex, follow`, self canonical, no hreflang, not in

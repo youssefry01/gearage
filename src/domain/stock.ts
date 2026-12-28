@@ -93,7 +93,7 @@ export function stockLevel(available: number | null, lowStockThreshold: number):
   return available <= lowStockThreshold ? "low" : "in";
 }
 
-/** Most units of one product a shopper can put in a cart line at once (a sanity cap; checkout re-validates, M6). */
+/** Most units of one product a shopper can put in a cart line at once (a sanity cap; checkout re-validates). */
 export const MAX_LINE_QUANTITY = 10;
 
 /** How many units the quantity picker may offer: the stock on hand, capped; 0 when out of stock. null = not stock-tracked. */

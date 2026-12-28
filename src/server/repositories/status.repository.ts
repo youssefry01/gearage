@@ -9,7 +9,7 @@ export type PaymentCounts = { attempts: number; sessionFailures: number; anomali
 export const ANOMALY_OUTCOMES = ["amount_mismatch", "unexpected_order"] as const;
 
 /**
- * Three small indexed counts over the last window, for the derived email state (M7b). Counts only: no row, address or
+ * Three small indexed counts over the last window, for the derived email state. Counts only: no row, address or
  * error text is read. `overdueBefore` is "now minus the grace": a PENDING message whose next attempt passed before it, or
  * a SENDING one whose lease ran out (a worker that died), has been waiting for somebody to pick it up.
  */

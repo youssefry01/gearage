@@ -5,7 +5,7 @@ import type { Tx } from "@/server/repositories/inventory.repository";
 type Db = Tx | ReturnType<typeof getDb>;
 
 /**
- * Pending email changes (M5b-2a, ADR 0026). Every function that takes a `userId` only ever touches that account's row;
+ * Pending email changes (ADR 0026). Every function that takes a `userId` only ever touches that account's row;
  * the one function keyed by a secret (`takeByCancelHash`) returns nothing but the account id. The code hash and the
  * cancel hash never leave the service layer (they are read here and compared there).
  */

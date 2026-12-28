@@ -7,7 +7,7 @@ import { expect, test } from "./fixtures";
 import { whenHydrated } from "./helpers";
 import { PASSWORD, registerAndVerify, uniqueEmail } from "./order-ui";
 
-// Export and deletion (M8b-1, ADR 0043). Every test registers its own throw-away account. The blocking rules and what
+// Export and deletion (ADR 0043). Every test registers its own throw-away account. The blocking rules and what
 // is kept are proven against real PostgreSQL in tests/db/account-data.db.test.ts.
 const axe = async (page: Page) => {
   // From the top, like the page matrix: further down, the side menu slides under the sticky header as any content does.

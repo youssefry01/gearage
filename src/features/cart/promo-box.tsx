@@ -8,7 +8,7 @@ import type { PromoView } from "@/server/services/promo.service";
 import { usePromoChoice, usePromoNotice } from "./promo-store";
 
 /**
- * The promo code box of the cart summary (M6a-3, ADR 0032). The stored code is re-checked by the server on every view;
+ * The promo code box of the cart summary (ADR 0032). The stored code is re-checked by the server on every view;
  * what is shown comes ONLY from that answer. Every failure shows the same sentence (the server never says why), so the
  * box cannot be used to find out which codes exist. Applied: the code, the discount row is in the summary, and Remove.
  */

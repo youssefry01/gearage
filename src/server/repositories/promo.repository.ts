@@ -32,7 +32,7 @@ export async function findPromoByCode(code: string, db: Db = getDb()): Promise<P
 
 /**
  * Locks the code's row for the rest of the transaction and returns its id (null when there is no such code). Order
- * creation (M6b) takes this lock AFTER the inventory locks (ADR 0008, ascending product id) and before counting, so two
+ * creation takes this lock AFTER the inventory locks (ADR 0008, ascending product id) and before counting, so two
  * orders cannot both take the last use. Every transaction that locks both must take them in that order.
  */
 export async function lockPromoByCode(code: string, tx: Tx): Promise<string | null> {

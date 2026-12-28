@@ -6,7 +6,7 @@ import { signOut, whenHydrated } from "./helpers";
 import { preparePage } from "./page-setup";
 import { LOCALES, THEMES, VIEWPORTS } from "./viewports";
 
-// M5b-2b: the header's account menu (ADR 0028) and the account shell. Tests that only LOOK use the session saved by the
+// the header's account menu (ADR 0028) and the account shell. Tests that only LOOK use the session saved by the
 // global setup (read-only); tests that sign out or edit register their own throw-away account.
 const PASSWORD = "correct-horse-battery-staple-91";
 let counter = 0;

@@ -1,10 +1,10 @@
-# ADR 0034: Checkout, confirmation page and confirmation email (M6b-2a)
+# ADR 0034: Checkout, confirmation page and confirmation email
 
-Status: accepted (built with the recommended defaults; HANDOFF section 16 item 32).
+Status: accepted (built with the recommended defaults; docs/HISTORY.md section 16 item 32).
 
 ## Context
 
-M6b-1 made `placeCodOrder` correct under concurrency but gave it no screen. The checkout page must never let the browser
+M6 made `placeCodOrder` correct under concurrency but gave it no screen. The checkout page must never let the browser
 decide money, must survive double clicks and retries, must refuse (not silently reprice) when the figures changed, and
 must send exactly one confirmation email for exactly the orders that exist.
 
@@ -39,7 +39,7 @@ must send exactly one confirmation email for exactly the orders that exist.
 
 ## Consequences
 
-- Order history, detail, the status timeline and the cancel button (M6b-2b) read the same service functions.
+- Order history, detail, the status timeline and the cancel button (M6) read the same service functions.
 - Real e2e orders consume seeded stock; a restock helper is planned.
 - Card payments (M7) will add a second `paymentMethod` and a payment state machine; the email schema's `COD` literal is
   the place to widen then.

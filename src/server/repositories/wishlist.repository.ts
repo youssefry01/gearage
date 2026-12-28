@@ -8,7 +8,7 @@ export { lockOwner } from "@/server/repositories/address.repository";
 type Db = Tx | ReturnType<typeof getDb>;
 
 /**
- * Wishlist and stock-alert reads and writes (M8a-2b, ADR 0042). Every query that belongs to a person is scoped by that
+ * Wishlist and stock-alert reads and writes (ADR 0042). Every query that belongs to a person is scoped by that
  * person's id, so a product id alone can never reach another account's rows.
  */
 

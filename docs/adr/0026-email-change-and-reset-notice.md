@@ -1,4 +1,4 @@
-# ADR 0026: Email change with re-verification, the reset notice, and session announcements (M5b-2a)
+# ADR 0026: Email change with re-verification, the reset notice, and session announcements
 
 Status: accepted for review (decisions of 2026-11-05; the choices in "Open questions" need a yes).
 Related: [0002](0002-auth-better-auth.md), [0003](0003-password-hashing.md), [0021](0021-rate-limiting.md),
@@ -9,8 +9,8 @@ Related: [0002](0002-auth-better-auth.md), [0003](0003-password-hashing.md), [00
 The email address is the account's recovery channel: whoever controls it can reset the password. Changing it is
 therefore the most security-sensitive account change after the password itself. An attacker who steals a session should
 not be able to move the account to an address they control, and the legitimate owner should be able to notice and stop
-an attempt. The address book (the other half of the original M5b-2) is a separate milestone, M5b-2b, with its own
-migration; see HANDOFF section 6.
+an attempt. The address book (the other half of the original M5) is a separate milestone, M5, with its own
+migration; see docs/HISTORY.md section 6.
 
 ## Decisions
 
@@ -65,7 +65,7 @@ newEmail + code)`, so a database leak alone cannot replay it, and the code canno
     fact: a queueing failure never fails a reset that already succeeded. `method` is optional so rows queued earlier
     still render.
 11. **Marketing email rule (decided 2026-11-05).** `EMAIL_CATEGORIES` classifies every template; a test fails if one is
-    "marketing". No marketing email before marketing consent can be edited (M8a), and every marketing email needs an
+    "marketing". No marketing email before marketing consent can be edited (M8), and every marketing email needs an
     unsubscribe link.
 
 ## Consequences and limits (honest list)

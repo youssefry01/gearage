@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { parseAccountState } from "@/domain/account-state";
 
 /**
- * What the header knows about the visitor (M5b-2b, ADR 0028). Not persisted: it is asked from /api/account/state after
+ * What the header knows about the visitor (ADR 0028). Not persisted: it is asked from /api/account/state after
  * the page loads (the pages themselves stay static and cacheable) and again when a session may have started or ended.
  * `unknown` is the state before the first answer and after a failed one; the header then shows a plain link to /account,
  * which works for both a signed-in and a signed-out visitor.

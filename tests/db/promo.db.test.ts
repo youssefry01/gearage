@@ -451,7 +451,7 @@ describe("limits are read at apply and counted at order creation", () => {
   });
 });
 
-describe("redeemPromo (the order transaction, used by M6b)", () => {
+describe("redeemPromo (the order transaction, used by M6)", () => {
   const lines = [line({ unitPrice: 200_000, quantity: 2 })];
   const redeem = (rawCode: string, userId: string | null, orderId = poolOrderId()) =>
     db().$transaction((tx) => promo.redeemPromo(tx, { rawCode, userId, orderId, lines }));

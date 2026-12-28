@@ -1,10 +1,10 @@
-# ADR 0017: Product and bundle pages (M3b)
+# ADR 0017: Product and bundle pages
 
-Status: accepted (M3b, 2026-10-24)
+Status: accepted (M3, 2026-10-24)
 
 ## Context
 
-M3b ships the page behind every card: parts and fixed bundles at `/p/<slug>`. It must be correct under the bundle rules (derived stock, snapshot-ready pricing), safe with admin-entered media, indexable, accessible and responsive in LTR and RTL, and honest while the catalog is the illustrative demo seed.
+M3 ships the page behind every card: parts and fixed bundles at `/p/<slug>`. It must be correct under the bundle rules (derived stock, snapshot-ready pricing), safe with admin-entered media, indexable, accessible and responsive in LTR and RTL, and honest while the catalog is the illustrative demo seed.
 
 ## Decisions
 
@@ -29,24 +29,24 @@ Images are our own stored copies, rendered with alt text and `loading="lazy"` (S
 
 ### Structured data
 
-`BreadcrumbList` on category and product pages (absolute URLs, the current page's canonical). `Product` on product pages. While `CATALOG_DEMO_NOTICE` is on, the Product JSON-LD OMITS `offers`: illustrative prices must not be published to search engines. No `aggregateRating` until real reviews exist (M8a). JSON-LD is serialized with `<` escaped so a title cannot close the script element. SVG images are left out of structured data and Open Graph (platforms ignore them); the brand image is the fallback.
+`BreadcrumbList` on category and product pages (absolute URLs, the current page's canonical). `Product` on product pages. While `CATALOG_DEMO_NOTICE` is on, the Product JSON-LD OMITS `offers`: illustrative prices must not be published to search engines. No `aggregateRating` until real reviews exist (M8). JSON-LD is serialized with `<` escaped so a title cannot close the script element. SVG images are left out of structured data and Open Graph (platforms ignore them); the brand image is the fallback.
 
 ### Zoom, gallery, cart button
 
-Zoom is a Radix dialog viewer (focus trap, Escape, focus returns to the real `Dialog.Trigger`, arrow keys follow what is on screen in RTL), not hover magnification, so it works with touch, keyboard and screen readers. The first image is server-rendered. The add button uses the existing minimal cart store, with the picker capped by stock and 10 per line (`purchasableLimit`, `clampQuantity`); this is a convenience limit only and checkout (M6) re-validates. M6a replaces the line model but keeps `useCartStore`.
+Zoom is a Radix dialog viewer (focus trap, Escape, focus returns to the real `Dialog.Trigger`, arrow keys follow what is on screen in RTL), not hover magnification, so it works with touch, keyboard and screen readers. The first image is server-rendered. The add button uses the existing minimal cart store, with the picker capped by stock and 10 per line (`purchasableLimit`, `clampQuantity`); this is a convenience limit only and checkout (M6) re-validates. M6 replaces the line model but keeps `useCartStore`.
 
 ### Rendering and caching
 
-Dynamic, like the listings (stock and price per request, a handful of indexed statements; `cache()` shares one load between metadata and page). Cache Components / ISR is a measured decision for M13a. `/sitemap.xml` is dynamic too, with its own last-good cache (below).
+Dynamic, like the listings (stock and price per request, a handful of indexed statements; `cache()` shares one load between metadata and page). Cache Components / ISR is a measured decision for M13. `/sitemap.xml` is dynamic too, with its own last-good cache (below).
 
 ### Sitemap resilience
 
 `lastGood()` (`src/server/cache/last-good.ts`): fresh for an hour; on a failed refresh it serves the last good list, or the static pages only on a cold start, never throws, retries after 30 s, and does not remember a degraded answer as good. The route is `force-dynamic` because with `revalidate` Next would have cached the degraded answer for the full hour.
 
-## Not in M3b
+## Not in M3
 
-Reviews and rating distribution (M8a), recently viewed and view tracking (M4), "frequently bought together" (needs order data), dynamic OG images (M13a), delivery estimates from shipping zones (M6a: the page says the fee and time are shown at checkout), customize/swap parts (M14+).
+Reviews and rating distribution (M8), recently viewed and view tracking (M4), "frequently bought together" (needs order data), dynamic OG images (M13), delivery estimates from shipping zones (M6: the page says the fee and time are shown at checkout), customize/swap parts (M14+).
 
 ## Consequences
 
-Seed prices and the 88%-of-price costs remain illustrative, so everything price-derived on these pages carries the demo notice. The seeded video id is still unverified (HANDOFF issue 34).
+Seed prices and the 88%-of-price costs remain illustrative, so everything price-derived on these pages carries the demo notice. The seeded video id is still unverified (docs/HISTORY.md issue 34).

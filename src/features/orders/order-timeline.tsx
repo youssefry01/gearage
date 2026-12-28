@@ -24,7 +24,7 @@ const STOPPED: Partial<Record<OrderStatus, string>> = {
 };
 
 /**
- * The order's progress as a vertical list (M6b-2b): one ordered list, so a screen reader hears "list, 5 items" and
+ * The order's progress as a vertical list: one ordered list, so a screen reader hears "list, 5 items" and
  * each step's state in words (the icon and colour are decoration). The present step carries aria-current="step".
  * Vertical at every width: nothing to scroll sideways on a 320px phone, and nothing to mirror for right-to-left
  * beyond logical properties.

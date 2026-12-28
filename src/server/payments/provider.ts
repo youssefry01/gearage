@@ -1,7 +1,7 @@
 import type { GatewayEvent, PaymentProviderName } from "@/domain/payment";
 
 /**
- * The one door to a card gateway (M7a-1, ADR 0036). Nothing outside `src/server/payments/` knows a gateway's field names,
+ * The one door to a card gateway (ADR 0036). Nothing outside `src/server/payments/` knows a gateway's field names,
  * URLs or signature scheme: an adapter turns a payment into a hosted-page link, and a raw callback into a `GatewayEvent`
  * ONLY after proving it came from the gateway. Adding Kashier or another gateway later means one new adapter.
  *

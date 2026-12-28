@@ -1,5 +1,5 @@
 /**
- * How much of the sticky site header stays on screen while the page scrolls (M5b-2c). The header's height depends on
+ * How much of the sticky site header stays on screen while the page scrolls. The header's height depends on
  * its content (the search row wraps on a phone, the category row appears from lg) and its top bar scrolls away on
  * purpose (`top` is negative there), so no constant is right everywhere. The header measures itself and publishes
  * the result as the CSS variable `--header-sticky-h`; everything that sticks BELOW the header (the account side menu,

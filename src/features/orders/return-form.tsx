@@ -35,7 +35,7 @@ const control =
   "border-input bg-background rounded-control focus-visible:outline-ring min-h-11 border px-3 focus-visible:outline-2 focus-visible:outline-offset-2 hover:border-foreground";
 
 /**
- * Reason, then units (M8b-2). A change of mind takes whole bundles, so a bundle shows one number; for a fault each part
+ * Reason, then units. A change of mind takes whole bundles, so a bundle shows one number; for a fault each part
  * can be chosen alone. The estimate uses the same pure rule as the server, which decides the real amounts.
  */
 export function ReturnForm({

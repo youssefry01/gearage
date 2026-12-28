@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 const PRIVATE = { "Cache-Control": "private, no-store", Vary: "Cookie" } as const;
 
 /**
- * Who is signed in, for the header's account menu (M5b-2b, ADR 0028). The header lives in the layout of every page, and
+ * Who is signed in, for the header's account menu (ADR 0028). The header lives in the layout of every page, and
  * reading the session cookie there would make every page dynamic (no ISR, no CDN cache), so the page stays static and
  * this endpoint is asked once from the browser instead. A visitor without a session cookie gets "signed out" at once,
  * without the rate limiter or the database; a visitor with one costs a limiter hit and the usual session lookup, and

@@ -1,6 +1,6 @@
-# ADR 0018: Home page (M3a-2)
+# ADR 0018: Home page
 
-Status: accepted (M3a-2, 2026-10-24)
+Status: accepted (M3, 2026-10-24)
 
 ## Context
 
@@ -29,7 +29,7 @@ All rails reuse the listing engine (`queryListing` with `withFacets: false`), so
 
 One featured bundle shown as a **parts list** (quantity × part, then price and "you save"), because a parts list at one price is the most characteristic thing this store sells. All numbers are the bundle's view values; the parts come from one statement (`fetchBundleParts`). The measurement-grid motif (the same graph paper as the generated placeholder art) sits only behind the image, never behind text, so contrast is always measured against a solid surface. With no featured bundle the hero is text only.
 
-The hero copy makes no claims about delivery, authenticity, warranty or compatibility: those are not verified facts yet (HANDOFF launch blockers). The brand tagline ("PC hardware, delivered across Egypt.") is NOT used on the page for the same reason (see HANDOFF known issue 47).
+The hero copy makes no claims about delivery, authenticity, warranty or compatibility: those are not verified facts yet (HANDOFF launch checklist). The brand tagline ("PC hardware, delivered across Egypt.") is NOT used on the page for the same reason (see HANDOFF known issue 47).
 
 ### Category tiles and brand strip
 
@@ -56,4 +56,4 @@ Below `lg` each rail is a swipeable scroll-snap row that bleeds to the screen ed
 
 - A shared `ProductCard` defect was found by the new page and fixed: the title link was only as tall as one line of text on wide cards (28px, below the 44px target rule). The link now has a 44px box with the line clamp inside it. Listings are unaffected visually except one-line titles, which get a taller hit area.
 - Two older e2e specs assumed the placeholder home (h1 = logo; instant hydration). They now assert the new contract and wait for hydration (`whenHydrated`).
-- Open for later: an all-products/deals listing and brand pages (so rails and brand chips can link to a full view), real brand logos, admin-editable featured selection (M10a).
+- Open for later: an all-products/deals listing and brand pages (so rails and brand chips can link to a full view), real brand logos, admin-editable featured selection (M10).

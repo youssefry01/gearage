@@ -213,7 +213,7 @@ describe("lockoutDelaySeconds", () => {
   });
 });
 
-describe("input sanitizers (M5a-3)", () => {
+describe("input sanitizers", () => {
   it("sanitizeCodeInput keeps six digits and converts Arabic-Indic digits", () => {
     expect(sanitizeCodeInput("123 456")).toBe("123456");
     expect(sanitizeCodeInput(" 12-34ab56 78")).toBe("123456");
@@ -232,7 +232,7 @@ describe("input sanitizers (M5a-3)", () => {
   });
 });
 
-describe("toLocalMobile (M5b-1)", () => {
+describe("toLocalMobile", () => {
   it("shows a stored +20 number the way people write it, and round-trips through the parser", () => {
     expect(toLocalMobile("+201012345678")).toBe("01012345678");
     expect(parseEgyptianMobile(toLocalMobile("+201512345678"))).toBe("+201512345678");

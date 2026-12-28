@@ -27,7 +27,7 @@ import {
  *    order (deadlock-free) and then re-checks availability under the lock, so concurrent buyers can never oversell;
  *  - multi-product operations are all-or-nothing (one transaction; a shortage writes nothing);
  *  - bundle lines expand into their components and demand is aggregated across the whole cart BEFORE checking.
- * Functions take an optional `tx` so M6b can run "create order + take stock" in ONE transaction. All times are
+ * Functions take an optional `tx` so order creation can run "create order + take stock" in ONE transaction. All times are
  * explicit and UTC (`now` is injectable for tests).
  */
 export type StockRequestLine = { productId: string; quantity: number };

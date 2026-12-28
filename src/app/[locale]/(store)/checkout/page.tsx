@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * Checkout (M6b-2, ADR 0034). Guests are sent to sign in and brought back here (the cart is kept and merges at
+ * Checkout (ADR 0034). Guests are sent to sign in and brought back here (the cart is kept and merges at
  * sign-in). The server reads only what is the signed-in person's own: their addresses and their name and phone for a
  * new address. Everything about the cart is priced by the browser's `/api/cart` request, like the cart page, and the
  * order itself is created by a Server Action that re-reads all of it.

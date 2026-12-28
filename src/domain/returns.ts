@@ -1,5 +1,5 @@
 /**
- * Returns (M8b-2, ADR 0044). Pure: no I/O, no framework. Money is integer piastres.
+ * Returns (ADR 0044). Pure: no I/O, no framework. Money is integer piastres.
  *
  * A return is made of units of order PARTS (`order_item_component`), so a defective GPU inside a bundle can come back on
  * its own. The windows and rules below are the owner-approved defaults and still need a lawyer's review.

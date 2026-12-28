@@ -7,7 +7,7 @@ import { whenHydrated } from "./helpers";
 import { registerAndVerify, uniqueEmail } from "./order-ui";
 import { SOLD_OUT_SLUG } from "./wishlist-seed";
 
-// Wishlist and back-in-stock alerts (M8a-2b, ADR 0042). Every test registers its own throw-away account (the saved list
+// Wishlist and back-in-stock alerts (ADR 0042). Every test registers its own throw-away account (the saved list
 // is per account and these tests change it). The rules (limits, idempotence, ownership, the job and its daily slot) are
 // proven against real PostgreSQL in tests/db; here the same behaviour is seen through the pages, in both languages.
 const axe = async (page: Page) =>

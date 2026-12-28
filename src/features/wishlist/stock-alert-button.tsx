@@ -15,7 +15,7 @@ type Message =
   "alertAdded" | "alertRemoved" | "alertLimit" | "alertInStock" | "alertUnavailable" | "alertError";
 
 /**
- * "Email me when it's back in stock" on the product page of a sold-out product (M8a-2b, ADR 0042). One email, once;
+ * "Email me when it's back in stock" on the product page of a sold-out product (ADR 0042). One email, once;
  * the button says so, and while an alert waits it turns into a plain note with a button to cancel it. A visitor who is
  * not signed in is sent to sign in and brought back. The outcome is announced in a polite live region.
  */

@@ -2399,7 +2399,7 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | search synonyms: brand-lian-li | lian li, lianli | ليان لي |
 | search synonyms: brand-thinkpad | thinkpad | ثينك باد، ثينكباد |
 
-## Category names (temporary static tree; moves to the database in M3a)
+## Category names
 
 | Where | English | Arabic (draft) |
 | --- | --- | --- |
@@ -2593,7 +2593,7 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | spec option | Office and home | المكتب والمنزل |
 | spec label | Target resolution | الدقة المستهدفة |
 
-## Seed data: governorates and shipping zones (inserted from M6a)
+## Seed data: governorates and shipping zones
 
 | Where | English | Arabic (draft) |
 | --- | --- | --- |

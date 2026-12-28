@@ -1,12 +1,12 @@
 # ADR 0015: Catalog seed design
 
-Status: accepted (M2b)
+Status: accepted (M2)
 
 ## Context
 
 The brief asks for an idempotent seed of realistic catalog data (categories, spec definitions, brands, products, bundles,
 shipping zones, promo codes, branches) with generated placeholder images, safe to re-run and safe to point at the wrong
-database by mistake. M2a left open how specs are attached to categories and how numeric lists are stored.
+database by mistake. M2 left open how specs are attached to categories and how numeric lists are stored.
 
 ## Decisions
 
@@ -32,7 +32,7 @@ database by mistake. M2a left open how specs are attached to categories and how 
    they cannot drift. All seeded bundles use `FIXED` pricing (approved default) and must pass the compatibility rules with
    zero warnings and zero unknowns (tested against the real DB services).
 8. **Data-only files for tables that do not exist yet.** Shipping zones, promo codes and branches are typed, validated and
-   documented but not inserted until M6a / M12 add their tables. Inventing placeholder tables now would pre-empt those designs.
+   documented but not inserted until M6 / M12 add their tables. Inventing placeholder tables now would pre-empt those designs.
 9. **Placeholders are generated SVG, written through the storage provider.** Deterministic (same input, same bytes), labelled
    "ILLUSTRATIVE PLACEHOLDER", no real products or logos, escaped text, no scripts. The seed is the only SVG writer
    (`allowSvg`); admin uploads still refuse SVG. Keys live under `seed/` so they are easy to find and replace.

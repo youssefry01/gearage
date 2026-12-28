@@ -1,5 +1,5 @@
 /**
- * Orders (M6b-1, ADR 0033). Pure: no I/O, no framework. Money is integer piastres, only through `domain/money`.
+ * Orders (ADR 0033). Pure: no I/O, no framework. Money is integer piastres, only through `domain/money`.
  *
  * Two things live here:
  *  1. The STATUS MACHINE: which status may follow which, and what a shopper may do on their own.
@@ -52,14 +52,14 @@ export const isFinalStatus = (status: OrderStatus): boolean => NEXT[status].leng
 export const isCancellableStatus = (status: OrderStatus): boolean =>
   canTransition(status, "CANCELLED");
 
-/** The order's payment state (M7a-1: AWAITING, ABANDONED and REFUND_DUE belong to card orders). */
+/** The order's payment state (AWAITING, ABANDONED and REFUND_DUE belong to card orders). */
 export type PaymentStatus =
   "UNPAID" | "PAID" | "AWAITING" | "ABANDONED" | "REFUND_DUE" | "REFUNDED";
 
 /**
  * What the SHOPPER may cancel on their own: only an order nobody has started working on (PENDING). A paid card order can
- * be cancelled too: it becomes REFUND_DUE and the money is sent back (M8b-2, ADR 0044).
- * After PENDING, staff decide (M9), because a confirmed order may already be picked from a shelf or promised to a courier.
+ * be cancelled too: it becomes REFUND_DUE and the money is sent back (ADR 0044).
+ * After PENDING, staff decide, because a confirmed order may already be picked from a shelf or promised to a courier.
  */
 export const customerCanCancel = (
   status: OrderStatus,

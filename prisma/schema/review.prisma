@@ -1,9 +1,9 @@
-/// Reviews and ratings (M8a-1, ADR 0039). One review per product per account; a published review counts toward the
+/// Reviews and ratings (ADR 0039). One review per product per account; a published review counts toward the
 /// product's `reviewCount` / `ratingSum` (kept by a trigger, never by application code). "Verified purchase" is NOT
 /// stored: it is read from the account's orders each time, so it cannot drift.
 enum ReviewStatus {
   PUBLISHED
-  /// Hidden by staff (moderation UI arrives in M11). A hidden review is invisible to everyone but its author.
+  /// Hidden by staff (back office, Reviews). A hidden review is invisible to everyone but its author.
   HIDDEN
 }
 
@@ -11,7 +11,7 @@ model Review {
   id          String       @id @default(uuid(7)) @db.Uuid
   productId   String       @db.Uuid
   product     Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
-  /// Deleting an account deletes its reviews (erasure, M8b).
+  /// Deleting an account deletes its reviews (erasure).
   userId      String       @db.Uuid
   user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// 1 to 5 whole stars.

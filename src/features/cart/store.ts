@@ -4,7 +4,7 @@ import { MAX_CART_LINES, isProductId, sanitizeLines, type CartLineInput } from "
 import { MAX_LINE_QUANTITY } from "@/domain/stock";
 
 /**
- * The GUEST cart (M6a-2, ADR 0031): product ids and wanted quantities, plus the price the shopper last saw per line
+ * The GUEST cart (ADR 0031): product ids and wanted quantities, plus the price the shopper last saw per line
  * (display only, for the "Price changed" note; it never feeds a total). Titles, prices and stock are never stored here:
  * the cart page asks the server for them every time. A signed-in person's cart lives in the database; this store then
  * only holds what the browser has not merged yet, and is emptied by the merge. Persisted to localStorage; hydration is

@@ -37,7 +37,7 @@ const pageHref = (page: number) =>
   page <= 1 ? accountRoutes.wishlist : `${accountRoutes.wishlist}?page=${page}`;
 
 /**
- * The signed-in person's saved products, newest first, in numbered pages (M8a-2b, ADR 0042). Each product is the same
+ * The signed-in person's saved products, newest first, in numbered pages (ADR 0042). Each product is the same
  * card as in a listing (live price and stock) with a Remove button under it. A product that is not sold any more stays
  * in the list as a plain note, so it can still be removed and does not use up a slot unseen.
  */

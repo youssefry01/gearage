@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Reviews and ratings (M8a-1, ADR 0039). Pure: no I/O, no framework. Zod messages are CODES the UI translates under
+ * Reviews and ratings (ADR 0039). Pure: no I/O, no framework. Zod messages are CODES the UI translates under
  * `Reviews.errors`, like every form.
  */
 

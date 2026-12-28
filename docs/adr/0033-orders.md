@@ -1,10 +1,10 @@
-# ADR 0033: Orders, atomic Cash on Delivery checkout, cancellation (M6b-1)
+# ADR 0033: Orders, atomic Cash on Delivery checkout, cancellation
 
-Status: accepted (built with the recommended defaults; answers in HANDOFF section 16 item 31).
+Status: accepted (built with the recommended defaults; answers in docs/HISTORY.md section 16 item 31).
 
 ## Context
 
-M6a gave us a priced cart, shipping quotes, promo evaluation and stock operations, but nothing that turns a cart into a
+M6 gave us a priced cart, shipping quotes, promo evaluation and stock operations, but nothing that turns a cart into a
 sale. The order must be correct under concurrency (no overselling, no promo overuse, no double orders), must survive
 later catalog edits unchanged, and must work per component for bundles (returns, refunds, invoices).
 
@@ -51,9 +51,9 @@ later catalog edits unchanged, and must work per component for bundles (returns,
 11. **Only PHYSICAL and BUNDLE lines can be bought** here; gift cards and digital goods refuse (`unsupported_product`)
     until they have their own flow. The account must have a verified email.
 12. **Rate limits** (all fail open like the rest of the shop, enforced by a test): `checkout.user` 10 per hour,
-    `checkout.ip` 30 per hour (used by the Server Action in M6b-2), `order.cancel.user` 20 per hour.
-13. **Not here (M6b-2 and later):** checkout screens, the Server Action, confirmation page and email, order history
-    pages, invoice PDF (M8), staff status changes (M9), refunds and returns (M8b), online payments (M7).
+    `checkout.ip` 30 per hour (used by the Server Action in M6), `order.cancel.user` 20 per hour.
+13. **Not here (M6 and later):** checkout screens, the Server Action, confirmation page and email, order history
+    pages, invoice PDF (M8), staff status changes (M9), refunds and returns (M8), online payments (M7).
 
 ## Consequences
 

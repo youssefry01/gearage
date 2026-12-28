@@ -27,7 +27,7 @@ export type AddressCard = {
 type Mode = { kind: "list" } | { kind: "add" } | { kind: "edit"; id: string };
 
 /**
- * The address book page body (M5b-2c, ADR 0029). The add and edit form opens in place above the list, so there is no
+ * The address book page body (ADR 0029). The add and edit form opens in place above the list, so there is no
  * second page to lose your place on; the result of every action is announced in one always-present polite live region
  * and focus is put back deliberately (the list heading after a save or a delete, the button after a cancelled delete),
  * because the button that was pressed can be gone after the refresh. Deleting asks first, inline.

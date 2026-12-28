@@ -28,7 +28,7 @@ photos will be raster and optimized.
 
 ## Swapping placeholders for real images
 
-1. Upload through the admin (M10b) or write the file with the storage provider.
+1. Upload in the product editor or write the file with the storage provider.
 2. Replace the product's image rows (`ProductImage.storageKey`) and alt texts. The placeholders live under the `seed/` key prefix,
    so they are easy to find and delete.
 3. Re-running `npm run db:seed` restores placeholders for seeded products (it owns their image rows); remove a product from the

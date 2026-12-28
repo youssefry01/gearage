@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 /**
- * Checkout rules that need no I/O (M6b-2, ADR 0034). Two things live here:
+ * Checkout rules that need no I/O (ADR 0034). Two things live here:
  *  - the shape of what the browser may send when placing an order (everything else is read on the server), and
- *  - what the shopper is told and where they go for each way `placeCodOrder` can refuse (HANDOFF item 154).
+ *  - what the shopper is told and where they go for each way `placeCodOrder` can refuse (docs/HISTORY.md item 154).
  */
 
 export const IDEMPOTENCY_KEY_LENGTH = { min: 8, max: 80 } as const;

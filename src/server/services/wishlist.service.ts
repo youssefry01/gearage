@@ -9,7 +9,7 @@ import { getCardsBySlugs } from "@/server/services/cards.service";
 import type { ProductCardData } from "@/server/services/listing.service";
 
 /**
- * The signed-in person's wishlist (M8a-2b, ADR 0042). Called by `authedAction`s and by pages that already proved the
+ * The signed-in person's wishlist (ADR 0042). Called by `authedAction`s and by pages that already proved the
  * session, with the user id from that session. Rules:
  *  - every query is scoped by that user id (no way to reach another account's list);
  *  - saving takes the owner's row lock first, so the limit of MAX_WISHLIST holds under concurrent requests;

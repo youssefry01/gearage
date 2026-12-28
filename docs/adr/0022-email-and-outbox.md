@@ -1,6 +1,6 @@
 # ADR 0022: Transactional email through Brevo, with an outbox
 
-Status: Accepted (M5a-1)
+Status: Accepted (M5)
 
 ## Decisions
 
@@ -14,4 +14,4 @@ Status: Accepted (M5a-1)
 
 ## Consequences
 
-Brevo's free plan has a daily send cap (about 300). The jobs only run when the cron workflow is activated (HANDOFF section 14); until then retries need the cron endpoint called by hand.
+Brevo's free plan has a daily send cap (about 300). The jobs only run when the cron workflow is activated (docs/HISTORY.md section 14); until then retries need the cron endpoint called by hand.

@@ -1,12 +1,12 @@
 import { z } from "zod";
 
 /**
- * Notification choices (M8a-2a, ADR 0041). Pure.
+ * Notification choices (ADR 0041). Pure.
  *
  * Two kinds of email exist. TRANSACTIONAL email (order confirmations and updates, sign-in codes, security notices) is
  * sent because of something the person did or that happened to the account; it cannot be switched off, and the page
  * says so. MARKETING email (news and offers) needs a consent the person can give and withdraw at any time; it is off
- * until they say yes. No marketing email exists yet (the first one arrives with M11, together with its unsubscribe link).
+ * until they say yes. The store sends none itself: staff export the list for a sending service.
  */
 export const marketingChoiceSchema = z.object({ marketing: z.boolean() });
 export type MarketingChoice = z.infer<typeof marketingChoiceSchema>;

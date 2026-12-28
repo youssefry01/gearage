@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * Where the browser lands after the card gateway (M7a-2, ADR 0037). It NEVER believes the address it was opened with:
+ * Where the browser lands after the card gateway (ADR 0037). It NEVER believes the address it was opened with:
  * the gateway's `success=true` or any other query parameter is ignored, and the page re-reads the order from the
  * database. An order is paid only after the gateway's signed server-to-server callback has been verified (ADR 0036), so:
  *  - paid (or not a card order): on to the confirmation page;

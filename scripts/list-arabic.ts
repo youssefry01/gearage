@@ -45,7 +45,7 @@ const synonymRows = SYNONYM_GROUPS.map((g) =>
   ),
 );
 
-// Category names come from the seed (the storefront menu is served from those database rows since M3a).
+// Category names come from the seed (the storefront menu is served from those database rows).
 const categories: string[] = [];
 
 // Seed catalog copy (prisma/seed): everything a shopper reads that the seed writes in Arabic.
@@ -125,7 +125,7 @@ variants and Egyptian colloquial forms are the most valuable additions.
 
 ${[...header, ...synonymRows].join("\n")}
 
-## Category names (temporary static tree; moves to the database in M3a)
+## Category names
 
 ${[...header, ...categories].join("\n")}
 
@@ -137,7 +137,7 @@ ${[...header, ...seedCategories, ...seedCategoryDescriptions, ...seedTags].join(
 
 ${[...header, ...seedSpecs].join("\n")}
 
-## Seed data: governorates and shipping zones (inserted from M6a)
+## Seed data: governorates and shipping zones
 
 ${[...header, ...seedShipping].join("\n")}
 

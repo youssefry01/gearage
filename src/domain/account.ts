@@ -3,7 +3,7 @@ import { blankToUndefined, personName, phoneSchema } from "@/domain/auth";
 import { passwordSchema } from "@/domain/password";
 
 /**
- * Account-area rules (M5b-1, ADR 0025). Pure: no I/O, no framework. Zod messages are CODES the UI translates under
+ * Account-area rules (ADR 0025). Pure: no I/O, no framework. Zod messages are CODES the UI translates under
  * `Auth.errors`, exactly like the sign-in forms.
  */
 
@@ -29,8 +29,8 @@ export type SecurityEventKind = (typeof SECURITY_EVENT_TYPES)[number];
 
 // --- Profile ------------------------------------------------------------------------------------------------------
 /**
- * What the profile form sends. Email is not here (changing it has its own page and needs re-verification, M5b-2a) and neither is marketing
- * consent (it moves with the notification preferences, M8a). An empty optional field means "clear it".
+ * What the profile form sends. Email is not here (changing it has its own page and needs re-verification) and neither is marketing
+ * consent (it moves with the notification preferences). An empty optional field means "clear it".
  */
 export const profileSchema = z.object({
   firstName: personName,

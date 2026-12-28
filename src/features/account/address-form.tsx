@@ -54,7 +54,7 @@ export const emptyAddressValues = (
 type FormInput = CreateAddressInput;
 
 /**
- * Add or edit one address. The same component will serve checkout (M6b). Every field has a visible label and a
+ * Add or edit one address. The same component will serve checkout. Every field has a visible label and a
  * translated error; the governorate is a native select (works on every phone, keyboard and screen reader); a server
  * refusal (limit reached, address gone) shows in the form alert. The first address is always the default, so the
  * "make default" box only appears when there is already one.

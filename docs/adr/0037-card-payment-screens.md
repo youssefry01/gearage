@@ -1,6 +1,6 @@
-# ADR 0037: Card payment screens (M7a-2)
+# ADR 0037: Card payment screens
 
-Status: Accepted (built in M7a-2; the first real Paymob sandbox payment follows `docs/PAYMOB_SANDBOX.md`).
+Status: Accepted (built in M7; the first real Paymob sandbox payment follows `docs/PAYMOB_SANDBOX.md`).
 Extends ADR 0036.
 
 ## What the shopper sees
@@ -19,7 +19,7 @@ Extends ADR 0036.
    the grace is still honoured; `closed` (cancelled or swept, never paid); `refund_due` (money arrived after close).
 5. **Order pages.** An unpaid card order wears the badge "Waiting for payment" (not "Received") and shows a payment panel
    instead of the fulfilment timeline; Pay now sits under the badge. A paid card order has no cancel button and a "contact us"
-   note (refunds are M8b). An unpaid one can be cancelled and the text says nothing was charged.
+   note (refunds are M8). An unpaid one can be cancelled and the text says nothing was charged.
 6. The **confirmation page** of an unpaid card order redirects to the payment-return page; a paid one says "Paid by card".
 
 ## The stand-in gateway
@@ -34,7 +34,7 @@ the order waiting, as a real declined card does.
 
 - The badge, wording and "Pay now" rules live in `src/domain/payment-view.ts` (13 unit tests), not in components.
 - "Pay now" needs at least `PAYMENT_MIN_SESSION_SECONDS` (120) left in the hold; the server re-checks (`startCardPayment`).
-- No cancellation email and no "contact us" link yet (M8a and M12).
+- No cancellation email and no "contact us" link yet (M8 and M12).
 - No Content-Security-Policy exists yet (launch work); when it is added, top-level navigation to the gateway is not blocked by
   it, but any `form-action` directive must be checked against the Paymob host.
 - Not covered by e2e: the `window_closed` page (an order's `placedAt` cannot be changed, the database guard forbids it); it is

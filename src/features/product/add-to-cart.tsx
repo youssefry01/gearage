@@ -15,7 +15,7 @@ import { Link } from "@/i18n/navigation";
  * Quantity picker + add button. The picker offers at most min(stock, per-order cap); adding clamps against what is
  * already in the cart. A signed-in shopper's cart is the server's (the action re-checks stock and the 10-per-line cap
  * itself); a guest's is the browser's. `price` is what the page showed: it is remembered only so the cart can say
- * "Price changed" if it moves. Stock is re-validated at checkout (M6b); a client can never be trusted with it. The
+ * "Price changed" if it moves. Stock is re-validated at checkout; a client can never be trusted with it. The
  * outcome is announced in a polite live region.
  */
 export function AddToCart({

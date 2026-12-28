@@ -1,5 +1,5 @@
 /**
- * What the card-payment screens need that involves no I/O (M7a-2, ADR 0037): how an order is described to the shopper,
+ * What the card-payment screens need that involves no I/O (ADR 0037): how an order is described to the shopper,
  * what the payment-return page says for each state, whether "Pay now" is offered, and which gateway links the browser
  * may follow. Pure and framework-free so every rule is unit-tested without a browser.
  */

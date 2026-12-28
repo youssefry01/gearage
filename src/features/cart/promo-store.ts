@@ -6,7 +6,7 @@ import { normalizePromoCode } from "@/domain/promo";
  * The promo code the shopper applied to the cart. Device-only (localStorage `cart.promo`), the code in its stored
  * (upper-case) form and nothing else; it is sent only as the `promo` query of the priced cart, which re-checks it on
  * every view (a code is never trusted from the browser). Anything in storage that is not a possible code is ignored.
- * Needs a line in the cookie policy with the other device lists (HANDOFF launch blocker 8).
+ * Needs a line in the cookie policy with the other device lists (HANDOFF launch checklist).
  */
 export type PromoChoice = {
   code: string | null;

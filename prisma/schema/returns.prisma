@@ -1,4 +1,4 @@
-// Returns and refunds (M8b-2, ADR 0044). A `ReturnRequest` asks to send units of ORDER PARTS back; it never edits the
+// Returns and refunds (ADR 0044). A `ReturnRequest` asks to send units of ORDER PARTS back; it never edits the
 // order's snapshot. A `Refund` records money the store has already sent back outside the app (no bank details are ever
 // stored), and is append-only. Money is integer piastres. Hand-written migration `20261226000000_returns_refunds`.
 

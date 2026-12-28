@@ -4,7 +4,7 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 /**
- * Interaction states cannot be forgotten (M5a-3). Two rules, enforced on the source of every component:
+ * Interaction states cannot be forgotten. Two rules, enforced on the source of every component:
  *
  *  1. Every native control a shopper presses (`<button>`, `<summary>`, anything with `role="button"`) must show a hover
  *     state: its class names (resolved through same-file constants) contain a `hover:` utility. Controls that render

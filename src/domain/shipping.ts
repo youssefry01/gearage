@@ -1,10 +1,10 @@
 /**
- * Shipping zones and the delivery quote (M6a-1, ADR 0030). Pure: no I/O, no framework.
+ * Shipping zones and the delivery quote (ADR 0030). Pure: no I/O, no framework.
  *
  * A zone is a set of governorates with one flat fee and one delivery estimate in WORKING days. One store-wide
  * free-shipping threshold (a StoreSetting) waives the fee when the goods total reaches it. Money is integer piastres.
  * All fees, estimates and the threshold are ILLUSTRATIVE seed values until the owner confirms them with the delivery
- * partner (HANDOFF launch blocker 2): the UI must never state them as a promise before then.
+ * partner (HANDOFF launch checklist): the UI must never state them as a promise before then.
  */
 import { z } from "zod";
 import { GOVERNORATE_CODES, isGovernorateCode } from "./egypt-governorates";

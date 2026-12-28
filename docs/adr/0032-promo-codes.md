@@ -1,13 +1,13 @@
-# ADR 0032: Promo codes (M6a-3)
+# ADR 0032: Promo codes
 
-Status: accepted (built with the standing rules; the open choices are in HANDOFF section 16, item 30).
+Status: accepted (built with the standing rules; the open choices are in docs/HISTORY.md section 16, item 30).
 Related: ADR 0008 (stock locks), ADR 0010 (bundles), ADR 0030 (shipping), ADR 0031 (cart).
 
 ## Context
 
 The cart (ADR 0031) prices lines and estimates delivery. Promo codes must reduce the goods total, feed the discounted
-figure to the free-shipping threshold, and later (M6b) be redeemed inside the order transaction without ever letting
-two orders take the last use. Orders do not exist yet, so M6a-3 builds the rules, the tables, the read-only check the
+figure to the free-shipping threshold, and later (M6) be redeemed inside the order transaction without ever letting
+two orders take the last use. Orders do not exist yet, so M6 builds the rules, the tables, the read-only check the
 cart makes, and the redemption functions the order transaction will call, and proves all of it against real PostgreSQL.
 
 ## Decisions
@@ -37,19 +37,19 @@ cart makes, and the redemption functions the order transaction will call, and pr
    free-shipping threshold (`>=`, ADR 0030) is compared after the code. Tested at the threshold, one piastre either side.
 8. **Discount arithmetic.** Percentage of the eligible subtotal (basis points, half away from zero), capped, then never
    more than the eligible subtotal, never zero. The discount is split across the eligible lines by `allocate` (largest
-   remainder) so the shares add up exactly; M6b snapshots a share per line, and a bundle line's share is then allocated to
+   remainder) so the shares add up exactly; M6 snapshots a share per line, and a bundle line's share is then allocated to
    its components for refunds and invoices.
 9. **Limits are read at apply and COUNTED at order creation.** Applying counts and reserves nothing. `redeemPromo(tx, ...)`
-   (called by M6b, today only by tests) locks the code row `FOR UPDATE`, re-reads the code, counts the uses that are not
+   (called by M6, today only by tests) locks the code row `FOR UPDATE`, re-reads the code, counts the uses that are not
    released, re-evaluates against the lines being bought, and inserts the redemption (`orderId` is unique: one code per
    order and a retry cannot double count). Concurrency tests prove exactly N of many succeed. A per-person limit applies
    to a signed-in person only (the apply check skips it for a guest; checkout requires an account, so it always runs
    there). `releasePromo(tx, orderId)` gives a use back when an order is cancelled or never paid; it is idempotent.
-   **Lock order for M6b: inventory rows first (ADR 0008, ascending product id), then the promo row.**
+   **Lock order for M6: inventory rows first (ADR 0008, ascending product id), then the promo row.**
 10. **Where the code lives.** Device-only `localStorage` key `cart.promo` (the code in upper-case form), for guests and
     signed-in people alike, like `cart.governorate`; it is sent as the `promo` query of `GET /api/cart` and re-checked on
     every view. A code the server refuses is dropped from the browser (so it is not re-checked on every refresh) and the
-    one generic message stays until the shopper types or removes. M6b takes the code from the client again and
+    one generic message stays until the shopper types or removes. M6 takes the code from the client again and
     re-evaluates inside the order transaction; nothing here is trusted.
 11. **Rate limits.** Every priced-cart request carrying a code counts against `cart.promo.ip` (60 per 10 minutes) and,
     for a signed-in person, `cart.promo.user` (200 per hour). The limiter has no "count failures only", so successes count
@@ -65,12 +65,12 @@ cart makes, and the redemption functions the order transaction will call, and pr
 ## Not built (on purpose)
 
 - Admin screens for codes (M11); the seed or SQL is the only way to create one until then.
-- Calling `redeemPromo` and `releasePromo` (M6b and the cancel flow).
+- Calling `redeemPromo` and `releasePromo` (M6 and the cancel flow).
 - A code in the cookie policy (launch blocker 8 now lists `cart.promo`).
 - Stacking, buy-X-get-Y, free-shipping codes, per-product restrictions (only categories), first-order-only codes.
 
 ## Consequences
 
 The cart view type gained `promo` and the totals gained `subtotal` and `promoDiscount`; `CartProduct` gained
-`categoryPath`. Redemption and release are tested but unused until M6b, so their first real exercise is the order
-transaction: M6b must call them in the order above and snapshot the per-line shares.
+`categoryPath`. Redemption and release are tested but unused until M6, so their first real exercise is the order
+transaction: M6 must call them in the order above and snapshot the per-line shares.

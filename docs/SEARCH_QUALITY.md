@@ -1,4 +1,4 @@
-# Search quality report (M4a)
+# Search quality report (M4)
 
 Measured on the seeded catalog (79 products, 6 bundles) with the real pipeline, PostgreSQL 18.4, 2026-10-25.
 **This is a small, synthetic catalog: it proves the rules work, not how search will feel at 10,000 products.**
@@ -61,7 +61,7 @@ Arabic/Latin, plural and singular).
    the brand (the unit is written "جيجا").
 9. **Scale is unmeasured.** GIN-indexed full-text search and a trigram index over a vocabulary are standard at tens of
    thousands of products, but nothing was benchmarked beyond 85. Measure with `EXPLAIN ANALYZE` on real volume
-   (HANDOFF issue 56).
+   (docs/HISTORY.md issue 56).
 
 ## Locale independence
 

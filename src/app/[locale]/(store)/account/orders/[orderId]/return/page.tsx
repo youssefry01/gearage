@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : {};
 }
 
-/** The return request form (M8b-2). Owner-only; an order with nothing left to return goes back to its own page. */
+/** The return request form. Owner-only; an order with nothing left to return goes back to its own page. */
 export default async function ReturnPage({ params }: Props) {
   const { locale, orderId } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();

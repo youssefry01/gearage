@@ -1,6 +1,6 @@
 # ADR 0045: Invoices and credit notes
 
-Status: accepted (M8b-3, 2026-12-27).
+Status: accepted (M8, 2026-12-27).
 
 ## Decision
 

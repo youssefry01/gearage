@@ -12,7 +12,7 @@ import * as repo from "@/server/repositories/invoice.repository";
 import * as orderRepo from "@/server/repositories/order.repository";
 
 /**
- * Invoices and credit notes (M8b-3, ADR 0045). Documents are issued when the order is delivered and when a return
+ * Invoices and credit notes (ADR 0045). Documents are issued when the order is delivered and when a return
  * arrives, inside the same transaction. An order delivered before this existed gets its documents on first view.
  */
 type Deps = { now?: () => Date };

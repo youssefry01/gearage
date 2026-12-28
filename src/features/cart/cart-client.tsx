@@ -18,7 +18,7 @@ import { usePromoChoice, usePromoNotice } from "./promo-store";
 import { guestLines, selectCartCount, useCartStore } from "./store";
 
 /**
- * Client side of the cart (M6a-2, ADR 0031). TanStack Query holds the server's answers (the priced cart and the badge
+ * Client side of the cart (ADR 0031). TanStack Query holds the server's answers (the priced cart and the badge
  * count); the guest cart lives in the zustand store (`store.ts`); a signed-in person's cart lives on the server. Prices
  * and stock are never kept: the cart view is refetched on mount, on window focus and after every change.
  */
@@ -46,7 +46,7 @@ export function CartProviders({ children }: { children: ReactNode }) {
 }
 
 /**
- * Why checkout sent the shopper back to the cart (M6b-2): nothing was ordered, the figures changed. Not persisted: it
+ * Why checkout sent the shopper back to the cart: nothing was ordered, the figures changed. Not persisted: it
  * is about this visit, like the merge notice. `key` is a `Checkout.errors` message key.
  */
 export const useCheckoutNotice = create<{
@@ -67,8 +67,7 @@ let merging: Promise<void> | null = null;
  * or the merge failed, which leaves the browser's list for the next page load). A signed-in person's priced cart and
  * badge count are not fetched before that: a request sent while the merge was still running came back with the
  * pre-merge (empty) cart, and the invalidation that followed the merge landed on that in-flight request without
- * starting a new one, so the page kept showing an empty cart until a reload (found in M8a-1b; it also reproduced on
- * M8a-1). Guests never wait.
+ * starting a new one, so the page kept showing an empty cart until a reload (found by a test). Guests never wait.
  */
 const useMergeSettled = create<{ settled: boolean; set: (settled: boolean) => void }>((set) => ({
   settled: false,

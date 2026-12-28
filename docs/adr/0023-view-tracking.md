@@ -1,6 +1,6 @@
 # ADR 0023: Anonymous view tracking
 
-Status: Accepted (M5a-1)
+Status: Accepted (M5)
 
 ## Decisions
 

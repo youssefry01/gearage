@@ -23,7 +23,7 @@ const item =
 const RECHECK_AFTER_MS = 60_000;
 
 /**
- * The account entry of the header (M5b-2b, ADR 0028). The page itself is static, so who is signed in is asked from
+ * The account entry of the header (ADR 0028). The page itself is static, so who is signed in is asked from
  * /api/account/state after load; until the answer arrives, and whenever it cannot be had, this is a plain link to
  * /account (which sends a signed-out visitor to sign-in and returns them), exactly what the header had before.
  *

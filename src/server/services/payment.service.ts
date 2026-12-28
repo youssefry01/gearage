@@ -27,7 +27,7 @@ import {
 import { giveBackStockAndPromo, queueCancellationNotice } from "@/server/services/order.service";
 
 /**
- * Card payments (M7a-1, ADR 0036).
+ * Card payments (ADR 0036).
  *
  *  - `startCardPayment`: the shopper pays an order that is waiting. Creates an attempt row, asks the gateway for a hosted
  *    payment page, stores the gateway's id. The shopper's browser is then sent to the page. NO card data touches us.

@@ -34,7 +34,7 @@ import { useCartStore } from "./store";
 type Announce = "announceQuantity" | "announceRemoved" | "announceAcknowledged";
 
 /**
- * The cart page body (M6a-2, ADR 0031): lines with honest notes, an order summary with a delivery estimate per
+ * The cart page body (ADR 0031): lines with honest notes, an order summary with a delivery estimate per
  * governorate, and a polite live region that announces every change. Everything here is fetched fresh from
  * `/api/cart`; a guest's lines come from the browser, a signed-in person's from the server (their changes go through
  * Server Actions). No stock is reserved. Nothing about a note disappears until the shopper presses "Got it".
@@ -220,7 +220,7 @@ function MergeNotice() {
   );
 }
 
-/** Why checkout sent the shopper back here (M6b-2): nothing was ordered, so the figures below are the new ones. */
+/** Why checkout sent the shopper back here: nothing was ordered, so the figures below are the new ones. */
 function CheckoutNotice() {
   const t = useTranslations("Checkout.errors");
   const tc = useTranslations("Cart");

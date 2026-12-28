@@ -28,7 +28,7 @@ import { enforceLimit } from "@/server/services/enforce-limit";
 import { enqueueEmail } from "@/server/services/email.service";
 
 /**
- * Changing the email address of a signed-in account (M5b-2a, ADR 0026). Called by `authedAction`s (and, for the cancel
+ * Changing the email address of a signed-in account (ADR 0026). Called by `authedAction`s (and, for the cancel
  * link, by one public action), which have already proved the session and applied the per-IP policy. Rules:
  *  - The CURRENT password is required to start (a stolen session alone is not enough) and every attempt is counted.
  *  - A code goes to the NEW address; the CURRENT address is told, with a link that cancels the request.

@@ -5,7 +5,7 @@ import {
 } from "@/domain/store-settings";
 import { getDb } from "@/server/db";
 
-/** Staff only (`npm run ops`), until the admin screens exist (M11). */
+/** Staff only (`npm run ops`), until the admin screens exist. */
 export async function readSeller(): Promise<SellerSettings | null> {
   const row = await getDb().storeSetting.findUnique({ where: { key: SELLER_SETTINGS_KEY } });
   return row ? sellerSettingsSchema.parse(row.value) : null;

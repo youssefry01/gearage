@@ -14,7 +14,7 @@ import { cancelOrderAction } from "./orders.actions";
 export const ORDER_HEADING_ID = "order-heading";
 
 /**
- * Cancel button for a PENDING order, with an inline confirmation (M6b-2b, ADR 0035).
+ * Cancel button for a PENDING order, with an inline confirmation (ADR 0035).
  *
  * The component stays mounted when the order stops being cancellable (the server re-renders the page with a new
  * `canCancel`), so its live region and its message survive the refresh: a screen reader still hears the result after

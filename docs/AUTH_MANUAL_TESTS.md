@@ -1,4 +1,4 @@
-# Manual test guide: authentication and account (M5a-2, M5b-1, M5b-2a)
+# Manual test guide: authentication and account (M5)
 
 Use a **private window** per scenario. Run `npm run dev` (or a production build with `npm run build && npm start`).
 Emails: with `EMAIL_PROVIDER=log` they are files in the folder named by `EMAIL_LOG_DIR` (default `.emails/`); with
@@ -13,7 +13,7 @@ Brevo, check the inbox and Brevo's Transactional log. Use `+` addresses (`you+t1
 5. Database check (psql): `select "emailVerified","termsAcceptedAt","termsVersion","privacyAcceptedAt","marketingConsent","marketingConsentAt","phone" from "user" order by "createdAt" desc limit 1;` shows `false`, both timestamps set, `+20...` phone; `marketingConsentAt` is null unless you ticked marketing.
 6. `select left(password,40) from account order by "createdAt" desc limit 1;` starts with `pv1:$argon2id$v=19$m=65536,t=3,p=1$`.
 
-## 1b. Form fields (M5a-3)
+## 1b. Form fields (M5)
 
 1. Phone field on `/en/register` (try it on a phone too): the telephone keypad opens, the placeholder is `01012345678`, you cannot type more than 20 characters or any letters, and Arabic digits (`٠١٠١٢٣٤٥٦٧٨`) turn into `01012345678` as you type. `01012345678`, `201012345678` and `+201012345678` all register; `select phone from "user" order by "createdAt" desc limit 1;` shows `+201012345678` for all three.
 2. Cursor (desktop): hover "Create account", the theme and language switches, the footer links, the checkbox and its label: all show the hand. Hover a disabled button (for example "Create account" while it is sending): not-allowed.
@@ -77,7 +77,7 @@ In the Console, `document.cookie` must **not** contain the session token. After 
 
 `curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/daily` then check the log line `auth_pruned`. To see it delete something, set an unverified user's `createdAt` to 8 days ago first.
 
-## 10. Profile (M5b-1)
+## 10. Profile (M5)
 
 1. Sign in, open `/en/account`: a greeting, "Signed in as" your email (once), and two cards: Profile and Security ("You're signed in on N devices"). The mobile number is not repeated here; it is on Profile (as `01012345678`).
 2. Open Profile. Change the first name and the mobile number, set a date of birth and a gender, **Save changes**. "Your details were saved." appears; reload and the values are still there; `/en/account` greets you by the new name.
@@ -86,7 +86,7 @@ In the Console, `document.cookie` must **not** contain the session token. After 
 5. Edit a field and try to close or reload the tab: the browser asks first. After saving it does not.
 6. The email field is read-only, with "Your email address is changed under Security" and a **Go to Security** link. There is exactly one **Save changes** button on the page.
 
-## 11. Change password (M5b-1)
+## 11. Change password (M5)
 
 Use **two browsers** (A and B, for example Chrome and Firefox) signed in to the same account.
 
@@ -98,7 +98,7 @@ Use **two browsers** (A and B, for example Chrome and Firefox) signed in to the 
 6. The email "Your ... password was changed" arrives (Brevo inbox, or `.emails/`): it names the device ("Chrome on Windows") and has a **Reset password** button to the forgot-password page. Check it in Arabic too (`/ar/account/security`).
 7. Rate limit: five or six wrong attempts in a row end with "Too many attempts" (the limit is 6 per 15 minutes per account).
 
-## 12. Signed-in devices (M5b-1)
+## 12. Signed-in devices (M5)
 
 1. With A and B signed in, A's Security page lists two devices: this one marked "This device" (no button) and the other, such as "Firefox on macOS", with a **Sign out** button, the sign-in time and the last-active date. Times are in Cairo time.
 2. **Sign out** the other device in A. The list updates and "Signed out of 1 device." appears (a screen reader reads it once; focus moves to the list); reload B: it is signed out.
@@ -106,7 +106,7 @@ Use **two browsers** (A and B, for example Chrome and Firefox) signed in to the 
 4. The normal **Sign out** (account page) ends only the device you press it on.
 5. Everything above in Arabic (`/ar/account/security`): right-to-left, "Chrome على Windows" style labels.
 
-## 13. Security activity (M5b-1)
+## 13. Security activity (M5)
 
 At the bottom of the Security page, newest first: "Signed in on Chrome on Windows" for sign-ins, "Password changed", "Password reset by email", "One device was signed out", "Other devices were signed out". No IP addresses appear anywhere. In the database check that sessions have no raw User-Agent or IP:
 
@@ -117,13 +117,13 @@ SELECT type, device, "createdAt" FROM security_event ORDER BY "createdAt" DESC L
 
 To see the 12-month cleanup: set an event's `createdAt` to 400 days ago, then run the housekeeping job (section 9); the log line `auth_pruned` includes `securityEvents`.
 
-## 14. Reset by email sends the password-changed notice (M5b-2a)
+## 14. Reset by email sends the password-changed notice (M5)
 
 1. Forgot password for a real account, open the link, set a new password.
 2. An email "Your ... password was changed" arrives at that address (Brevo inbox or `.emails/`), in the language of the page you used. It names the device and says that **every device was signed out** (not "this device stayed signed in"), with a **Reset password** button. Try once from `/ar/forgot-password`: the email is Arabic.
 3. The activity list shows "Password reset by email". A wrong or used link sends no notice.
 
-## 15. Change email address (M5b-2a)
+## 15. Change email address (M5)
 
 Use **two browsers** (A and B) signed in to the same account, and two real mailboxes you can read: the current one (OLD) and another one (NEW, for example a `+` alias).
 
@@ -139,7 +139,7 @@ Use **two browsers** (A and B) signed in to the same account, and two real mailb
 10. Arabic (`/ar/account/email`): right-to-left, the address stays left-to-right and in the right place in the emails.
 11. Expiry (optional): start a change and wait 30+ minutes, or set `expiresAt` in the past: `update email_change_request set "expiresAt" = now() - interval '1 minute';` then enter the code: "That code has expired. Request a new one." The page returns to the start.
 
-## 16. Cancel link and an address that already has an account (M5b-2a)
+## 16. Cancel link and an address that already has an account (M5)
 
 1. Start a change (section 15, steps 1 to 3) but do not enter the code. Open the **Cancel the change** link from the OLD mailbox in a **private window with no session**: the page only shows one button (opening the link changes nothing; the address bar shows `#token=...`).
 2. Press **Cancel the email change**: "The email change was cancelled... every device was signed out", advice that a reset link was emailed, and the token is gone from the address bar. **Every browser is signed out, including A** (reload A: sign-in page); the OLD mailbox gets a "Reset your password" email; **the old password no longer works** (the cancel disables it like an undo, ADR 0027): signing in with it says "Incorrect email or password" until you set a new one through the emailed link. In A, the code from the NEW mailbox now says "There's no email change in progress. Start again." Pressing the button again (or opening a used link) says the link is invalid or has expired.
@@ -169,7 +169,7 @@ select "oldEmail", "newEmail", left("tokenHash",8) as token_hash, "expiresAt" fr
 select type, "createdAt" from security_event order by "createdAt" desc limit 6;
 ```
 
-## 18. Header account menu and the account shell (M5b-2b, ADR 0028)
+## 18. Header account menu and the account shell (M5, ADR 0028)
 
 1. Signed out, any page (try the home page and a product): the header shows the person icon. After a moment it is a button; press it: a panel with **Sign in** and **Create account**. Escape closes it and focus is back on the button; clicking elsewhere closes it; Tab through both links and out closes it. DevTools, Network: one `GET /api/account/state` per page load, response `{"signedIn":false}`, headers `Cache-Control: private, no-store` and `Vary: Cookie`; with no `auth.session_token` cookie it is answered without touching the database.
 2. Sign in (use `?next=/en/cart` on the login page to land somewhere other than the account): on the page you land on, the button now shows your initial in an orange circle (at 1280px and wider also "Hello, <first name>"). Press it: "Signed in as <name>", **My account**, **Profile**, **Security**, **Sign out**. Choosing a link goes there and closes the panel.
@@ -180,7 +180,7 @@ select type, "createdAt" from security_event order by "createdAt" desc limit 6;
 7. Security shows, in order: Change password, Email address (your address and **Change email address**), Where you're signed in, Recent security activity. **Change email address** opens `/en/account/email`, where **Security** is the highlighted section and **Back to Security** returns. With a change waiting for its code, the Email section says so and the button reads **Continue the change**.
 8. Phone: open the menu at 320px and in Arabic: the panel never goes past either screen edge. With the keyboard: Tab to the button, Enter opens, Tab moves into the panel, Escape closes.
 
-## 19. Address book (M5b-2c, ADR 0029)
+## 19. Address book (M5, ADR 0029)
 
 1. Signed in, open the header menu: **Addresses** is listed (also in the side menu on the account pages, current page filled orange). Signed out, `/en/account/addresses` sends you to sign-in and back.
 2. First visit: "You haven't saved an address yet." and **Add your first address**. The form is pre-filled with your name and mobile, says the first address becomes your default, and focus is on its heading. Choose a governorate, fill city, area, street, building, **Save address**: the card appears with a **Default** badge, "Address added." is shown and focus is on "Saved addresses". The overview says "You have 1 saved address."
@@ -195,9 +195,9 @@ select type, "createdAt" from security_event order by "createdAt" desc limit 6;
 11. Header height: on Security at 1024, 1280 and 1440px scroll down: the side menu sits one rem under the header (no overlap, no big gap), including when you resize the window with the page scrolled.
 12. Real Brevo: no email is sent for address changes (none is planned); confirm none arrives.
 
-## 20. Sticky offsets on the catalog and product pages (M6a-1, issue 124)
+## 20. Sticky offsets on the catalog and product pages (M6, issue 124)
 
-Needs the seeded catalog. Shipping zones have no screen yet, so this is the only visual check of M6a-1.
+Needs the seeded catalog. Shipping zones have no screen yet, so this is the only visual check of M6.
 
 1. `/en/c/components/cpus` at 1024, 1280 and 1440px, scroll down: the **filter rail** stays one rem under the header (no overlap, no big gap) and its last control is reachable (the rail scrolls inside itself if the window is short). **[required now]**
 2. Resize the window with the page scrolled: the rail follows the header's height (it does not jump under it). **[required now]**
@@ -206,7 +206,7 @@ Needs the seeded catalog. Shipping zones have no screen yet, so this is the only
 5. At 320px, 768px and a phone in landscape the rail and gallery are NOT sticky (normal flow) and nothing scrolls sideways. **[can wait for the pre-launch pass]**
 6. Dark and light theme: no change to colours, shadows or borders around the rail and gallery. **[can wait for the pre-launch pass]**
 
-## 21. The cart (M6a-2, ADR 0031)
+## 21. The cart (M6, ADR 0031)
 
 Needs the seeded catalog and a real mailbox (or the log email provider) for the sign-in steps. The demo notice should be ON, so delivery is labelled an estimate.
 
@@ -221,9 +221,9 @@ Needs the seeded catalog and a real mailbox (or the log email provider) for the 
 9. 1280px: scroll a long cart; the summary stays one rem under the header (no overlap, no gap). At 320px, a phone in landscape and 768px it is in normal flow and nothing scrolls sideways. **[can wait for the pre-launch pass]**
 10. Keyboard: Tab reaches each picker, Remove, Got it, the governorate list and the disabled checkout button in a sensible order; focus is always visible. Light and dark theme: notes and the summary are readable. **[can wait for the pre-launch pass]**
 11. Edit localStorage `cart` by hand to garbage: the cart page shows an empty cart and no error. **[can wait for the pre-launch pass]**
-12. The checkout button says "Checkout opens soon" and is disabled (M6b). **[required now]**
+12. The checkout button says "Checkout opens soon" and is disabled (M6). **[required now]**
 
-## 22. Promo codes in the cart (M6a-3, ADR 0032)
+## 22. Promo codes in the cart (M6, ADR 0032)
 
 Needs the seeded catalog (`npm run db:seed`). Sample codes (illustrative): **SAVE200** (200 EGP off, minimum 3,000 EGP), **WELCOME10** (10%, cap 500, minimum 2,000, one use per person), **PERIPHERALS15** (15% off peripherals, cap 800), **SUMMER2026** (expired). Use a cart of about 3,300 to 6,600 EGP.
 
@@ -240,9 +240,9 @@ Needs the seeded catalog (`npm run db:seed`). Sample codes (illustrative): **SAV
 11. Rate limit (production-like setup with real Upstash): about 60 code checks in 10 minutes from one address show "Too many code checks. Wait a few minutes and try again." and the cart itself keeps working. **[can wait for the pre-launch pass]**
 12. Hand-edit `cart.promo` in Local Storage to garbage: the cart loads normally with no code and no error. **[can wait for the pre-launch pass]**
 
-## 23. Orders core (M6b-1, ADR 0033)
+## 23. Orders core (M6, ADR 0033)
 
-There is no checkout screen yet (M6b-2), so there is nothing to click. The behaviour is proven by 30 database tests (`npm run test:db`). Two quick checks by hand against your local database prove the guards are really installed. Use `psql` or any SQL client on the `gearage` database; these only read, or try a change that must be refused.
+There is no checkout screen yet (M6), so there is nothing to click. The behaviour is proven by 30 database tests (`npm run test:db`). Two quick checks by hand against your local database prove the guards are really installed. Use `psql` or any SQL client on the `gearage` database; these only read, or try a change that must be refused.
 
 1. After `npx prisma migrate dev`, run `SELECT last_value FROM customer_order_number_seq;` : expect `100001` (nothing has been ordered yet). **[required now]**
 2. `SELECT conname FROM pg_constraint WHERE conname IN ('promo_redemption_orderId_fkey','stock_reservation_orderId_fkey','inventory_adjustment_orderId_fkey');` : expect three rows. **[required now]**
@@ -250,7 +250,7 @@ There is no checkout screen yet (M6b-2), so there is nothing to click. The behav
 4. `npx prisma migrate diff --from-config-datasource --to-schema prisma/schema --exit-code` : expect exit code 0 (no drift). **[required now]**
 5. Open the seeded store, add to cart and sign in as before: nothing about the cart or checkout changed in this milestone (the checkout button is still disabled). **[can wait for the pre-launch pass]**
 
-## 24. Checkout, confirmation page and email (M6b-2a, ADR 0034)
+## 24. Checkout, confirmation page and email (M6, ADR 0034)
 
 Use a signed-in account with a verified email, the seeded store, and a cart with one in-stock product (for example the
 keyboard). Open Prisma Studio (`npx prisma studio`) for the database steps.
@@ -281,7 +281,7 @@ keyboard). Open Prisma Studio (`npx prisma studio`) for the database steps.
 13. The order email in Gmail and Outlook (desktop and phone), including Arabic. **[can wait for the pre-launch pass]**
 14. The per-IP checkout limit with real Upstash. **[can wait for the pre-launch pass]**
 
-## 25. Order history, order page and cancel (M6b-2b, ADR 0035)
+## 25. Order history, order page and cancel (M6, ADR 0035)
 
 Use a signed-in, verified account with the seeded store. Prisma Studio (`npx prisma studio`) is needed for steps 7 and 8.
 
@@ -313,9 +313,9 @@ Use a signed-in, verified account with the seeded store. Prisma Studio (`npx pri
     result is announced and focus is on the heading. **[can wait for the pre-launch pass]**
 13. The cancel limit with real Upstash (`order.cancel.user`). **[can wait for the pre-launch pass]**
 
-## 26. Card payments core (M7a-1)
+## 26. Card payments core (M7)
 
-There is no checkout UI for cards yet (M7a-2), so these checks are about configuration and the callback door. Use a
+There is no checkout UI for cards yet (M7), so these checks are about configuration and the callback door. Use a
 development database and `npm run dev` (or a production build with `E2E_PROD`-style env).
 
 1. In `.env` leave `PAYMENT_PROVIDER` blank and start the app. Send an unsigned POST:
@@ -329,11 +329,11 @@ development database and `npm run dev` (or a production build with `E2E_PROD`-st
    with "mock is not allowed in production". **[required now]**
 5. Paymob sandbox account: create it, find the Secret key, Public key, HMAC secret and the CARD integration id (do not paste
    them anywhere), and set the transaction processed callback of that integration to
-   `https://<your tunnel>/api/webhooks/payments/paymob`. **[can wait: the real sandbox payment is the first test of M7a-2]**
+   `https://<your tunnel>/api/webhooks/payments/paymob`. **[can wait: the real sandbox payment is the first test of M7]**
 6. `npm run dev`, then in Prisma Studio check the new tables `payment` and `payment_event` exist and that editing a
    payment's `amount` is refused by the database. **[required now]**
 
-## 27. Card payment screens (M7a-2, ADR 0037)
+## 27. Card payment screens (M7, ADR 0037)
 
 Use `npm run dev` with `PAYMENT_PROVIDER=mock` (or any value: test mode is not needed, the mock is allowed outside production).
 Items marked **[real Paymob]** need `docs/PAYMOB_SANDBOX.md`.
@@ -361,7 +361,7 @@ Items marked **[real Paymob]** need `docs/PAYMOB_SANDBOX.md`.
 11. **[real Paymob]** The first real sandbox payment (docs/PAYMOB_SANDBOX.md) end to end, including a declined card and Pay now.
     **[required now]** (it is the point of this milestone)
 
-## 28. The status page (M7b, ADR 0038)
+## 28. The status page (M7, ADR 0038)
 
 Use `npm run dev` (or a production build). Nothing here needs a real Brevo or Paymob key.
 
@@ -380,7 +380,7 @@ Use `npm run dev` (or a production build). Nothing here needs a real Brevo or Pa
 8. Screen reader: the banner change is announced once, politely. **[can wait for the pre-launch pass]**
 9. Arabic wording of the page (draft, listed in docs/I18N_REVIEW.md). **[can wait for the pre-launch pass]**
 
-## 29. Reviews and ratings (M8a-1, ADR 0039)
+## 29. Reviews and ratings (M8, ADR 0039)
 
 Use `npm run dev` (or a production build) with the seeded catalog. Nothing here needs a real Brevo or Paymob key; the
 sign-up code comes from the dev outbox as usual. Use a product that has no review of yours yet.
@@ -409,7 +409,7 @@ sign-up code comes from the dev outbox as usual. Use a product that has no revie
 10. Screen reader on the star group ("N stars, k of 5"), the helpful toggle and the status line. **[can wait for the
     pre-launch pass]**
 
-## 30. Rating in listings and search (M8a-1b, ADR 0040)
+## 30. Rating in listings and search (M8, ADR 0040)
 
 Use the seeded catalog and the sample reviews that the e2e global setup writes (budget bundle, RTX 5080), or write a
 review or two yourself (section 29). Nothing here needs a real Brevo or Paymob key.
@@ -433,7 +433,7 @@ review or two yourself (section 29). Nothing here needs a real Brevo or Paymob k
 8. Screen reader on a rated card: one sentence ("Rated 4.5 out of 5 from 2 reviews"), no repeated figures. **[can wait for
    the pre-launch pass]**
 
-## 31. Notification choices and the cancellation email (M8a-2a, ADR 0041)
+## 31. Notification choices and the cancellation email (M8, ADR 0041)
 
 Use the real Brevo key for steps 1 and 2 (`EMAIL_PROVIDER=brevo`), or the log transport and the `.emails` folder. Sign in as
 an account you can lose; place a COD order first (budget bundle or a keyboard).
@@ -466,7 +466,7 @@ an account you can lose; place a COD order first (budget bundle or a keyboard).
     site works, copy the `status_not_operational` line from the server log (reason per row) into an issue.
     **[required now]**
 
-## 32. Wishlist and back-in-stock alerts (M8a-2b, ADR 0042)
+## 32. Wishlist and back-in-stock alerts (M8, ADR 0042)
 
 Use the real Brevo key for step 6 (`EMAIL_PROVIDER=brevo`), or the log transport and the `.emails` folder. Sign in as an
 account you can lose. The seed has sold-out products, for example `/en/p/gigabyte-radeon-rx-7600-gaming-oc-8gb`.
@@ -504,9 +504,9 @@ account you can lose. The seed has sold-out products, for example `/en/p/gigabyt
 11. Screen reader: the card heart is announced as a toggle button with the product name and "pressed" when saved; the
     outcome lines are read out. **[can wait for the pre-launch pass]**
 12. Delete the account (SQL: `DELETE FROM "user" WHERE email = '...'`): its wishlist and alerts rows are gone too (the real
-    deletion flow comes in M8b). **[can wait for the pre-launch pass]**
+    deletion flow comes in M8). **[can wait for the pre-launch pass]**
 
-## 33. Your data: export and account deletion (M8b-1, ADR 0043)
+## 33. Your data: export and account deletion (M8, ADR 0043)
 
 Use a throw-away account on real Brevo.
 
@@ -518,7 +518,7 @@ Use a throw-away account on real Brevo.
 6. [required] In `npx prisma studio`, the cancelled order still exists with an empty `userId`.
 7. [can wait] Arabic page and email read naturally; 320px and phone landscape, light and dark.
 
-## 34. Returns, refunds and cancelling a paid order (M8b-2, ADR 0044)
+## 34. Returns, refunds and cancelling a paid order (M8, ADR 0044)
 
 Use a throw-away account. `ops` sends through the provider in `.env`; keep the dev server running so links open.
 
@@ -535,7 +535,7 @@ Use a throw-away account. `ops` sends through the provider in `.env`; keep the d
 7. [required] "Your data": the file lists the return and refund; with a refund still owed, deletion is blocked.
 8. [can wait] Arabic form, page and emails read naturally; 320px and phone landscape, light and dark.
 
-## 35. Invoices and credit notes (M8b-3, ADR 0045)
+## 35. Invoices and credit notes (M8, ADR 0045)
 
 Use a throw-away account. Save a `seller.json` OUTSIDE the repo with `legalName` and `address` (each `en` and `ar`).
 

@@ -6,7 +6,7 @@ import { authedAction } from "@/server/actions/client";
 import * as addresses from "@/server/services/address.service";
 
 /**
- * Address-book Server Actions (M5b-2c, ADR 0029). Every one is an `authedAction`: the session is proved BEFORE any work
+ * Address-book Server Actions (ADR 0029). Every one is an `authedAction`: the session is proved BEFORE any work
  * runs, the owner's id comes from that session and never from the client, and each declares its rate-limit policy
  * (a structure test enforces both). The writes also share a per-account budget inside the service.
  */

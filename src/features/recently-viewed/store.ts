@@ -4,7 +4,7 @@ import { RECENT_MAX, parseStoredRecent, pushRecent } from "@/domain/recently-vie
 
 /**
  * Recently viewed products, kept on this device only (localStorage; no server record, no account link). View
- * COUNTING for best-seller / most-viewed ranking is a different thing and ships with the rate limiter (M5a).
+ * COUNTING for best-seller / most-viewed ranking is a different thing and ships with the rate limiter.
  */
 export type RecentState = {
   slugs: string[];

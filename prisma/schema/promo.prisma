@@ -1,11 +1,10 @@
-// Promo codes (M6a-3, ADR 0032). A code is either a percentage (basis points, with an optional cap) or a fixed amount.
+// Promo codes (ADR 0032). A code is either a percentage (basis points, with an optional cap) or a fixed amount.
 // ONE code per order. Money is integer piastres; a percentage is basis points (1000 = 10%). All times are UTC and are
 // set by code (HANDOFF "Time zones"). A code is stored UPPER-CASE (a CHECK enforces the shape).
 //
 // Limits are COUNTED AT ORDER CREATION, never at apply: `PromoRedemption` rows are written by the order transaction
-// (M6b) under a row lock on the code, so two orders cannot both take the last use. An order that is cancelled or never
-// paid releases its use (`releasedAt`). `orderId` has no foreign key yet (there is no order table until M6b), the same
-// as `StockReservation.orderId`; M6b adds it.
+// under a row lock on the code, so two orders cannot both take the last use. An order that is cancelled or never
+// paid releases its use (`releasedAt`).
 //
 // A code that is restricted to categories lists them in `PromoCodeCategory` (the category and all its descendants
 // qualify). The category foreign key is RESTRICT on purpose: if a link vanished, a restricted code would silently
@@ -61,7 +60,7 @@ model PromoRedemption {
   /// RESTRICT: a code that has been used is deactivated, never deleted, so the history stays true.
   promoCodeId String    @db.Uuid
   promoCode   PromoCode @relation(fields: [promoCodeId], references: [id], onDelete: Restrict)
-  /// SET NULL when the account is deleted (M8b): the global count stays right, the per-person count is gone with them.
+  /// SET NULL when the account is deleted: the global count stays right, the per-person count is gone with them.
   userId      String?   @db.Uuid
   user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
   /// The order that used the code. One code per order (unique). RESTRICT: an order that used a code is never hard-deleted.

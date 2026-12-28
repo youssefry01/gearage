@@ -1,5 +1,5 @@
-// Cross-cutting infrastructure (M5a-1): the Postgres rate-limit fallback (ADR 0021), the email outbox (ADR 0022) and
-// anonymous daily view counts (ADR 0023). The authentication tables (user, session, account...) arrive in M5a-2.
+// Cross-cutting infrastructure: the Postgres rate-limit fallback (ADR 0021), the email outbox (ADR 0022) and
+// anonymous daily view counts (ADR 0023). The authentication tables (user, session, account...) are in auth.prisma.
 
 enum EmailOutboxStatus {
   PENDING

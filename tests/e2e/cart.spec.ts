@@ -4,7 +4,7 @@ import { SLUGS, guestCartJson, seedGuestCart, seededCards, setStoredCart } from 
 import { expect, test } from "./fixtures";
 import { whenHydrated } from "./helpers";
 
-// The cart (M6a-2, ADR 0031). Guest carts live in localStorage, signed-in carts in the database. Rules that need the
+// The cart (ADR 0031). Guest carts live in localStorage, signed-in carts in the database. Rules that need the
 // database (limits under concurrency, no access to another person's cart, merge arithmetic) are proven against real
 // PostgreSQL in tests/db/cart.db.test.ts; here the same behaviour is seen through the page.
 const PASSWORD = "correct-horse-battery-staple-91";

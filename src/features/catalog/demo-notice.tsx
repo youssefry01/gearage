@@ -4,7 +4,7 @@ import { isDemoCatalog } from "@/lib/demo-catalog";
 
 /**
  * Honesty banner: while the catalog is the illustrative seed, no price, discount, stock level or specification on the
- * page may read as a fact. Switched off only by setting CATALOG_DEMO_NOTICE=false at launch (HANDOFF: launch blockers).
+ * page may read as a fact. Switched off only by setting CATALOG_DEMO_NOTICE=false at launch (HANDOFF launch checklist).
  */
 export function DemoNotice() {
   const t = useTranslations("Listing");

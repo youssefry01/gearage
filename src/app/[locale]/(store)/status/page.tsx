@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * The public status page (M7b, ADR 0038). A static, localized shell: it holds no data and touches no database at build
+ * The public status page (ADR 0038). A static, localized shell: it holds no data and touches no database at build
  * or render time. The live board reads the cached, rate-limited `/api/status` in the browser.
  */
 function Page() {

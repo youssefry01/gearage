@@ -4,7 +4,7 @@ import { SLUGS, seedGuestCart, seededCards } from "./cart-fixtures";
 import { expect, test } from "./fixtures";
 import { whenHydrated } from "./helpers";
 
-// Promo codes in the cart (M6a-3, ADR 0032). The rules (dates to the instant, limits under concurrency, redemption in
+// Promo codes in the cart (ADR 0032). The rules (dates to the instant, limits under concurrency, redemption in
 // the order transaction) are proven against real PostgreSQL in tests/db/promo.db.test.ts and in the pure unit tests;
 // here the same behaviour is seen through the page. The sample codes come from the seed and are ILLUSTRATIVE:
 // SAVE200 (200 EGP off 3,000+), WELCOME10 (10%, cap 500, min 2,000), PERIPHERALS15 (15% off peripherals, cap 800),

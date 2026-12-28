@@ -2,7 +2,7 @@ import { z } from "zod";
 import { refundBalance, type RefundFacts } from "./refund";
 
 /**
- * The person's data rights (M8b-1, ADR 0043): export and account deletion. Pure: no I/O, no framework.
+ * The person's data rights (ADR 0043): export and account deletion. Pure: no I/O, no framework.
  */
 export const EXPORT_FORMAT_VERSION = 1;
 

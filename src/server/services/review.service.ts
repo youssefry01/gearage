@@ -13,7 +13,7 @@ import * as repo from "@/server/repositories/review.repository";
 import { enforceLimit } from "@/server/services/enforce-limit";
 
 /**
- * Reviews (M8a-1, ADR 0039). Rules:
+ * Reviews (ADR 0039). Rules:
  *  - Only a signed-in account with a verified email writes or votes; the author is always the session's account.
  *  - One review per product per account (database unique index). Saving again EDITS it (and says "edited").
  *  - Anyone signed in may review; "verified purchase" is read from the account's DELIVERED orders each time.

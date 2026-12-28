@@ -3,7 +3,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { codeFrom, emailsFor, resetLinkFrom, waitForEmail } from "./emails";
 import { whenHydrated } from "./helpers";
 
-// Email change (M5b-2a, ADR 0026). Each test registers its own throw-away account.
+// Email change (ADR 0026). Each test registers its own throw-away account.
 const PASSWORD = "correct-horse-battery-staple-91";
 const FIREFOX_MAC =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:132.0) Gecko/20100101 Firefox/132.0";

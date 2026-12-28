@@ -17,7 +17,7 @@ import { enforceLimit } from "@/server/services/enforce-limit";
 import { enqueueEmail } from "@/server/services/email.service";
 
 /**
- * Back-in-stock alerts (M8a-2b, ADR 0042). One request = "email me ONCE when this is available again":
+ * Back-in-stock alerts (ADR 0042). One request = "email me ONCE when this is available again":
  *  - only a product that is visible and sold out right now can be asked for (an in-stock product needs no alert);
  *  - one alert per person and product; asking again after it was sent reopens the same row;
  *  - at most MAX_STOCK_ALERTS waiting per person, enforced under the owner's row lock;

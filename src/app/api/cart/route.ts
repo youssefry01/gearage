@@ -14,7 +14,7 @@ const PRIVATE = { "Cache-Control": "private, no-store", Vary: "Cookie" } as cons
 const GOVERNORATE = /^[a-z]+(-[a-z]+)*$/;
 
 /**
- * The priced cart (M6a-2, ADR 0031), fresh on every call: prices and stock are read now, never cached.
+ * The priced cart (ADR 0031), fresh on every call: prices and stock are read now, never cached.
  *  - signed in: the account's own cart; `lines` is ignored (the browser's list is never trusted over the account);
  *  - guest: the cart in the query string (`lines=<id>.<qty>[.<seenPrice>],...`, product ids only, at most 50, parsed
  *    strictly), priced and thrown away; nothing about a guest is stored.

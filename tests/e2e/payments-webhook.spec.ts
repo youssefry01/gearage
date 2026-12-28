@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 import { expect, test } from "./fixtures";
 import { E2E_AUTH_SECRET } from "./e2e-env";
 
-// The card gateway's callback route on a production build (M7a-1, ADR 0036). Test mode always selects the MOCK gateway,
+// The card gateway's callback route on a production build (ADR 0036). Test mode always selects the MOCK gateway,
 // so these never reach a real one. The signing helper mirrors src/server/payments/mock.ts on purpose: if the server's
 // scheme changes, this spec must fail.
 

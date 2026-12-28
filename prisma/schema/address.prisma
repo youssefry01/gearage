@@ -1,7 +1,7 @@
-// The address book (M5b-2c, ADR 0029): the delivery addresses a signed-in person saves. At most MAX_ADDRESSES per
+// The address book (ADR 0029): the delivery addresses a signed-in person saves. At most MAX_ADDRESSES per
 // person (enforced by the service under a row lock) and exactly one default when there is at least one (a partial
 // unique index in the migration). The governorate is a stable CODE from `src/domain/egypt-governorates.ts`, never a
-// name. Orders (M6b) will COPY an address into the order, so editing or deleting a saved address never changes a past
+// name. Orders will COPY an address into the order, so editing or deleting a saved address never changes a past
 // order. Timestamps are set by code (HANDOFF "Time zones").
 
 model Address {

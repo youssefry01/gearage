@@ -20,7 +20,7 @@ import { enforceLimit } from "@/server/services/enforce-limit";
 import { balanceOf, returnableLines } from "@/server/services/return-ledger";
 
 /**
- * Returns as the shopper uses them (M8b-2, ADR 0044). Owner-only: another person's order or return is NOT_FOUND like an
+ * Returns as the shopper uses them (ADR 0044). Owner-only: another person's order or return is NOT_FOUND like an
  * unknown one. Quantities, amounts and the window are all decided under the order's row lock, so two tabs cannot return
  * the same unit twice.
  */

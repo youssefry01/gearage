@@ -2,7 +2,7 @@ import { z } from "zod";
 import { passwordSchema } from "@/domain/password";
 
 /**
- * Authentication rules (M5a-2, ADR 0002 and 0024). Pure: no I/O, no framework. Zod messages are CODES (for example
+ * Authentication rules (ADR 0002 and 0024). Pure: no I/O, no framework. Zod messages are CODES (for example
  * `invalid_email`); the UI maps them to translated text under `Auth.errors`, so one schema serves the form and the server.
  */
 
@@ -24,7 +24,7 @@ export const ENUMERATION_FLOOR_MS = 1_200;
 
 // --- Consent -------------------------------------------------------------------------------------------------------
 /**
- * Versions of the texts the shopper accepts. The legal pages are DRAFTS until the legal review (HANDOFF launch blocker 4);
+ * Versions of the texts the shopper accepts. The legal pages are DRAFTS until the legal review (HANDOFF launch checklist);
  * when the reviewed text replaces them, change these strings so the record shows which text each account accepted.
  */
 export const CONSENT_VERSIONS = { terms: "draft-2026-11", privacy: "draft-2026-11" } as const;
@@ -62,7 +62,7 @@ export function toWesternDigits(value: string): string {
  * Egyptian mobile numbers are `+20` then 10 digits: `1` followed by 0, 1, 2 or 5 (the 010, 011, 012 and 015 ranges) and
  * eight more digits. Accepts `01012345678`, `+20 101 234 5678`, `0020 10 1234 5678`, `201012345678` and Arabic digits.
  * Returns E.164 (`+201012345678`) or null. Whether the number exists is not checked (nothing is sent to it).
- * The prefixes follow Egypt's numbering plan; verify before launch (HANDOFF issue 80).
+ * The prefixes follow Egypt's numbering plan; verify before launch (docs/HISTORY.md issue 80).
  */
 export function parseEgyptianMobile(input: string): string | null {
   const compact = toWesternDigits(input).replace(/[\s\-().]/g, "");
@@ -189,7 +189,7 @@ export function sanitizeCodeInput(raw: string): string {
 
 /**
  * The phone field never needs more: `+20 101 234 5678` is 16 characters and `0020 10 1234 5678` is 17, the longest
- * ordinary way to write a number with spaces. (It was 20 until M5b-1; the extra room only invited long junk.)
+ * ordinary way to write a number with spaces.
  */
 export const PHONE_INPUT_MAX_LENGTH = 17;
 

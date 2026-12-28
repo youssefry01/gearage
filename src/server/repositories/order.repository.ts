@@ -115,7 +115,7 @@ export type NewOrder = {
   customerPhone: string;
   locale: "en" | "ar";
   paymentMethod: "COD" | "CARD";
-  /** UNPAID for Cash on Delivery, AWAITING for a card order (M7a-1). */
+  /** UNPAID for Cash on Delivery, AWAITING for a card order. */
   paymentStatus?: "UNPAID" | "AWAITING";
   ship: {
     name: string;

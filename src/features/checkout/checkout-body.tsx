@@ -44,14 +44,14 @@ type Props = {
   addresses: CheckoutAddress[];
   max: number;
   defaults: Pick<AddressFormValues, "recipientName" | "phone">;
-  /** Card payment is offered only when a gateway is configured (M7a-2). Cash on Delivery is always offered. */
+  /** Card payment is offered only when a gateway is configured. Cash on Delivery is always offered. */
   cardEnabled: boolean;
 };
 
 type Method = "COD" | "CARD";
 
 /**
- * The checkout page body (M6b-2, ADR 0034): address, payment (Cash on Delivery only), the items as the server priced
+ * The checkout page body (ADR 0034): address, payment (Cash on Delivery only), the items as the server priced
  * them, the terms, and "Place order". Nothing here decides money: the totals are the server's priced cart for the
  * ADDRESS picked, and the order is created by `placeOrderAction`, which reads the cart and every price again, so the
  * only figure the browser sends is the total it SAW (`expectedTotal`). A key generated once per page load makes a

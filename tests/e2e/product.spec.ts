@@ -58,7 +58,7 @@ test.describe("product page", () => {
     expect(product).toMatchObject({ "@context": "https://schema.org", sku: expect.any(String) });
     // Illustrative prices are never published as structured data.
     expect(product).not.toHaveProperty("offers");
-    // A rating is published only when real reviews exist (M8a-1), and then it must match what the page shows: the
+    // A rating is published only when real reviews exist, and then it must match what the page shows: the
     // matrix seeds reviews on this product on a local database, a fresh CI database has none.
     const summary = page.getByTestId("rating-summary");
     if ((await summary.count()) === 0) {

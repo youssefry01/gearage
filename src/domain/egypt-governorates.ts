@@ -1,6 +1,6 @@
 /**
- * The 27 governorates of Egypt (M5b-2c, ADR 0029). Static data, not a table: the list changes by decree, a few times a
- * decade at most, and every consumer (the address form, shipping zones in M6a, the order snapshot in M6b) needs it
+ * The 27 governorates of Egypt (ADR 0029). Static data, not a table: the list changes by decree, a few times a
+ * decade at most, and every consumer (the address form, shipping zones, the order snapshot) needs it
  * at once and without a query. The `code` is the stable key stored on addresses and used by shipping zones; the names
  * are for display only and never stored. A new governorate is one line here (plus a test update).
  *

@@ -1,4 +1,4 @@
-// Inventory (M2a), ADR 0008. There is NO stored `reserved` counter: availability is
+// Inventory, ADR 0008. There is NO stored `reserved` counter: availability is
 //   onHand - SUM(quantity of ACTIVE reservations that have not expired)
 // computed in SQL (view product_availability), so nothing can drift and no sweeper is needed for correctness.
 
@@ -37,7 +37,7 @@ model StockReservation {
   quantity   Int
   status     ReservationStatus @default(ACTIVE)
   expiresAt  DateTime
-  /// The order this reservation belongs to (foreign key added in M6b-1; RESTRICT).
+  /// The order this reservation belongs to (RESTRICT).
   orderId    String?           @db.Uuid
   order      Order?            @relation(fields: [orderId], references: [id], onDelete: Restrict)
   createdAt  DateTime          @default(now())
@@ -58,7 +58,7 @@ model InventoryAdjustment {
   onHandAfter Int
   reason      AdjustmentReason
   note        String?
-  /// Staff member who made a manual adjustment (users arrive in M5a, so no foreign key yet).
+  /// Staff member who made a manual adjustment (no foreign key, so the history outlives the account).
   actorId     String?          @db.Uuid
   orderId     String?          @db.Uuid
   order       Order?           @relation(fields: [orderId], references: [id], onDelete: Restrict)

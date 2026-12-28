@@ -31,7 +31,7 @@ import { currentAuthContext } from "./context";
  *  - Sessions are database rows addressed by an opaque token in an HttpOnly, SameSite=Lax cookie (Secure over https);
  *    the session is looked up on every request (no cookie cache), so revoking it takes effect at once.
  *  - Better Auth's own rate limiter is off (it only guards the handler we do not mount); ours applies.
- *  - Data minimization on sessions (M5b-1, ADR 0025): Better Auth never sees the request's User-Agent or IP (we call it
+ *  - Data minimization on sessions (ADR 0025): Better Auth never sees the request's User-Agent or IP (we call it
  *    without request headers). The only thing recorded about the device is the coarse label the calling service derived
  *    (`chrome/windows`), handed over through the per-call context. The create hooks below store that label on the
  *    session, force the raw `userAgent` and `ipAddress` columns to NULL, and write the SIGN_IN security event.

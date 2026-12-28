@@ -1,5 +1,5 @@
 /**
- * Coarse device labels (M5b-1, ADR 0025). A sign-in is described only as "Chrome on Windows": a browser family and an
+ * Coarse device labels (ADR 0025). A sign-in is described only as "Chrome on Windows": a browser family and an
  * operating system, derived from the User-Agent at the moment of sign-in. The raw User-Agent is never stored (it is a
  * fingerprinting aid and says more than the shopper needs); only two short codes are, as `<browser>/<os>`.
  * Pure: no I/O. The codes are language-neutral, so the list shows "Chrome on Windows" in English and the Arabic

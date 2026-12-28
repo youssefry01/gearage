@@ -1,5 +1,5 @@
 /**
- * What the header may learn about the visitor (M5b-2b, ADR 0028): whether a session exists and the first name for the
+ * What the header may learn about the visitor (ADR 0028): whether a session exists and the first name for the
  * greeting, and whether new terms wait. Nothing else (no email, no id) leaves the server through this shape.
  */
 export type AccountState =

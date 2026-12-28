@@ -1,12 +1,12 @@
-# ADR 0030: Shipping zones and the delivery quote (M6a-1)
+# ADR 0030: Shipping zones and the delivery quote
 
-Status: accepted (all defaults approved 2026-11-26; HANDOFF section 16, item 25).
+Status: accepted (all defaults approved 2026-11-26; docs/HISTORY.md section 16, item 25).
 Related: [0008](0008-stock-and-reservations.md), [0029](0029-address-book.md).
 
 ## Context
 
 Delivery cost and time depend on where the parcel goes. The address book (ADR 0029) stores a governorate CODE; the cart
-(M6a-2) shows an estimate before sign-in; checkout (M6b) must price the order and copy the figure into the order. The
+(M6) shows an estimate before sign-in; checkout (M6) must price the order and copy the figure into the order. The
 fees, times and threshold are not known yet (launch blocker 2), so nothing here may present them as a promise.
 
 ## Decisions
@@ -23,7 +23,7 @@ fees, times and threshold are not known yet (launch blocker 2), so nothing here 
    invalid means NO free shipping (the safe direction: nobody is promised a waiver). A zone with fee 0 is simply free
    and is not reported as "waived".
 4. **What the threshold is compared with: the goods total after item-level discounts, before delivery.** A promo code
-   that lowers the goods below the threshold removes the waiver; M6a-3 passes the discounted figure. The comparison is
+   that lowers the goods below the threshold removes the waiver; M6 passes the discounted figure. The comparison is
    `>=`, so a total exactly at the threshold ships free (tested at threshold and threshold minus one piastre).
 5. **A fee never silently defaults.** `getShippingSettings` falls back (a display-style setting), but
    `quoteShippingFor` lets a database error THROW: the cart and checkout show "we could not calculate delivery" and do
@@ -40,7 +40,7 @@ fees, times and threshold are not known yet (launch blocker 2), so nothing here 
 ## Consequences
 
 - The claims test (`src/i18n/claims.test.ts`) and the neutral top bar, tagline and product delivery line STAY until the
-  store confirms real zones, fees and times. M6a-2 may show a fee on the cart only for a chosen governorate, labelled as
+  store confirms real zones, fees and times. M6 may show a fee on the cart only for a chosen governorate, labelled as
   an estimate with the demo notice while `CATALOG_DEMO_NOTICE` is on.
-- Orders (M6b) copy the zone code, fee, waiver flag and estimate into the order; nothing references a zone later.
+- Orders (M6) copy the zone code, fee, waiver flag and estimate into the order; nothing references a zone later.
 - Changing a zone's fee never changes a past order (snapshot) and changes every cart immediately (no cache).

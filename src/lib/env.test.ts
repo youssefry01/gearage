@@ -179,7 +179,7 @@ describe("pepper versions", () => {
   });
 });
 
-describe("card payment environment (M7a-1)", () => {
+describe("card payment environment", () => {
   const base = {
     NODE_ENV: "development",
     DATABASE_URL: "postgresql://x",

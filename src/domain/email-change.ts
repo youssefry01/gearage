@@ -2,7 +2,7 @@ import { z } from "zod";
 import { CODE_MAX_ATTEMPTS, codeSchema, emailSchema } from "@/domain/auth";
 
 /**
- * Email change with re-verification (M5b-2a, ADR 0026). Pure: no I/O, no framework. Zod messages are CODES the UI
+ * Email change with re-verification (ADR 0026). Pure: no I/O, no framework. Zod messages are CODES the UI
  * translates under `Auth.errors`, exactly like the other account forms.
  */
 

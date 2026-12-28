@@ -11,7 +11,7 @@ import type {
 
 /**
  * A fake gateway for development and tests (ADR 0036). It behaves like a real one where it matters: the "gateway page"
- * (built in M7a-2) is a separate step from our server, the outcome arrives as a SIGNED server-to-server callback to the
+ * is a separate step from our server, the outcome arrives as a SIGNED server-to-server callback to the
  * same webhook route, and the browser return is not trusted. It is refused in production by the environment checks and
  * test mode always selects it, so a test run can never reach a real gateway.
  *
@@ -41,7 +41,7 @@ export function createMockProvider(opts: { authSecret: string; appUrl: string })
     async createSession(r: SessionRequest): Promise<SessionResult> {
       return {
         providerRef: `mock_${r.paymentId}`,
-        // The page is part of the app (M7a-2). It holds no secret: the signed callback is what pays.
+        // The page is part of the app. It holds no secret: the signed callback is what pays.
         redirectUrl: `${opts.appUrl.replace(/\/+$/, "")}/${r.locale}/checkout/mock-gateway/${r.paymentId}`,
       };
     },

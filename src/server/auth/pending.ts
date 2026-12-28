@@ -10,7 +10,7 @@ import {
 } from "./pending-token";
 
 /**
- * "Which address is the verify page waiting for?" (ADR 0024). Before M5b the address travelled in the URL
+ * "Which address is the verify page waiting for?" (ADR 0024). Earlier the address travelled in the URL
  * (`/verify-email?email=`), where it reached browser history, server logs and screenshots. Now it lives in a short-lived
  * cookie signed with a key derived from AUTH_SECRET: HttpOnly (scripts cannot read it), SameSite=Lax, Secure over https,
  * 30 minutes. The signature stops a person from pointing the page, or the verify action, at somebody else's address.

@@ -30,7 +30,7 @@ const jobs: Job[] = [
   },
   {
     // Closes card orders that were never paid, once the payment window and a grace period have passed: releases the held
-    // stock and the promo use and cancels the order (M7a-1, ADR 0036). Idempotent; a payment that lands later is owed back.
+    // stock and the promo use and cancels the order (ADR 0036). Idempotent; a payment that lands later is owed back.
     name: "expire-unpaid-card-orders",
     cadence: "tick",
     run: async () => {
@@ -75,7 +75,7 @@ const jobs: Job[] = [
   },
   {
     // Deletes accounts never verified within a week (so a squatted address is freed), expired codes and reset tokens,
-    // expired sessions, old lockout rows (M5a-2, ADR 0024) and security events older than about 12 months (M5b-1,
+    // expired sessions, old lockout rows (ADR 0024) and security events older than about 12 months (
     // ADR 0025). Safe to run twice.
     name: "prune-auth-data",
     cadence: "daily",
@@ -91,7 +91,7 @@ const jobs: Job[] = [
   },
   {
     // Queues "back in stock" emails for waiting alerts whose product is available again; at most one batch a day per
-    // product (M8a-2b, ADR 0042). Idempotent: an alert is finished in the same transaction that queues its email.
+    // product (ADR 0042). Idempotent: an alert is finished in the same transaction that queues its email.
     name: "send-stock-alerts",
     cadence: "tick",
     run: async () => {

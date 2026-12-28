@@ -1,4 +1,4 @@
-/** Argument parsing for `npm run ops` (M8b-2). Pure, so it is unit-tested; money is parsed as text, never as a float. */
+/** Argument parsing for `npm run ops`. Pure, so it is unit-tested; money is parsed as text, never as a float. */
 
 export function parseEgp(text: string): number {
   const m = /^(\d{1,8})(?:\.(\d{1,2}))?$/.exec(text.trim());

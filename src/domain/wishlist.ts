@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Wishlist and back-in-stock alerts (M8a-2b, ADR 0042). Pure: no I/O, no framework.
+ * Wishlist and back-in-stock alerts (ADR 0042). Pure: no I/O, no framework.
  *
  * A wishlist is a person's private list of products, kept on the account (signed in only, decided 2026-12-18). A
  * back-in-stock alert is one request, "email me once when this is available again". It is NOT marketing: the person asked

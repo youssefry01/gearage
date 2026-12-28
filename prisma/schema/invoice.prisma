@@ -1,4 +1,4 @@
-// Invoices and credit notes (M8b-3, ADR 0045). A row is the ISSUE of a document: its number, date and the seller details
+// Invoices and credit notes (ADR 0045). A row is the ISSUE of a document: its number, date and the seller details
 // of that day. The lines are not copied: they are read from the order snapshot and the return items, which never change.
 // Neither document is an Egyptian tax e-invoice. Hand-written migration `20261227000000_invoices`.
 

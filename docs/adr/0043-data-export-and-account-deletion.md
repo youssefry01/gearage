@@ -1,6 +1,6 @@
-# ADR 0043: Data export and account deletion (M8b-1)
+# ADR 0043: Data export and account deletion
 
-Status: accepted (M8b defaults approved 2026-12-24). No migration, no new dependency.
+Status: accepted (M8 defaults approved 2026-12-24). No migration, no new dependency.
 
 ## Context
 
@@ -22,8 +22,8 @@ Law 151/2020 gives people access to and erasure of their data. Orders must be ke
 
 ## Consequences
 
-- A double-charged order blocks deletion until M8b-2 can record the refund.
+- A double-charged order blocks deletion until M8 can record the refund.
 - After deletion a delivered order can only be returned through support.
 - Retention of kept orders is not limited yet (needs an accountant and a lawyer). The order snapshot trigger forbids
   editing them, so later anonymising needs a migration.
-- M8b-2 must add returns to the export, the registry and the blockers.
+- M8 must add returns to the export, the registry and the blockers.

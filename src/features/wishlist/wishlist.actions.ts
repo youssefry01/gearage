@@ -7,7 +7,7 @@ import * as alerts from "@/server/services/stock-alert.service";
 import * as wishlist from "@/server/services/wishlist.service";
 
 /**
- * Wishlist and stock-alert Server Actions (M8a-2b, ADR 0042). Each is an `authedAction`: the session is proved before any
+ * Wishlist and stock-alert Server Actions (ADR 0042). Each is an `authedAction`: the session is proved before any
  * work, the owner is the session's account (never a client value), and each declares its rate-limit policy (a structure
  * test enforces both). The services add a per-account write budget of their own.
  */

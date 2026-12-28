@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * One order (M6b-2b, ADR 0035). Owner-only: it is read with the signed-in person's id, and another person's id or an
+ * One order (ADR 0035). Owner-only: it is read with the signed-in person's id, and another person's id or an
  * unknown one is the same 404. Everything shown is what the ORDER stored (its snapshot), never the live catalog, so
  * it reads the same after later price, title or address edits. A bundle is one line with its parts listed under it.
  */

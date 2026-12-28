@@ -1,4 +1,4 @@
-// The signed-in cart (M6a-2, ADR 0031). One cart per person (unique userId); a guest's cart lives in the browser and is
+// The signed-in cart (ADR 0031). One cart per person (unique userId); a guest's cart lives in the browser and is
 // merged here at sign-in. A cart line stores the PRODUCT id and the wanted quantity only: prices, titles and stock are
 // always read fresh, so nothing in a cart can go stale. `seenPrice` is the price (piastres) the shopper last SAW for the
 // line; it exists only to show a "Price changed" note and never feeds a total. A cart does NOT reserve stock (ADR 0008).

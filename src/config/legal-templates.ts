@@ -4,7 +4,7 @@ import type { LegalType } from "@/domain/store-content";
  * Draft legal texts for a store in Egypt, written to match what this software really does. THEY ARE NOT LEGAL ADVICE and are
  * shown with a "draft" notice until the store publishes its own reviewed version (admin area, Legal texts). They refer to
  * the Consumer Protection Law 181/2018 and the Personal Data Protection Law 151/2020; a lawyer must confirm every period,
- * fee and duty, and which language prevails (HANDOFF, launch blockers).
+ * fee and duty, and which language prevails (HANDOFF launch checklist).
  */
 export const legalTemplates: Record<LegalType, { bodyEn: string; bodyAr: string }> = {
   TERMS: {

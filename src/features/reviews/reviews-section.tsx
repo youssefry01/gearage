@@ -22,7 +22,7 @@ const reviewsHref = (slug: string, sort: ReviewSort, page: number) => {
 };
 
 /**
- * The reviews block of a product page (M8a-1, ADR 0039): summary, the reviewer's own panel, the sort links and ten
+ * The reviews block of a product page (ADR 0039): summary, the reviewer's own panel, the sort links and ten
  * reviews. It reads the session, so it streams behind Suspense on a page that is already rendered per request. The
  * list is plain links (`?rsort=` and `?rpage=`), so it works without script, and the page's canonical URL ignores them.
  */

@@ -224,7 +224,7 @@
   }
 }
 
-/* A page holding a document (invoice, credit note) prints the document alone (M8b-3). */
+/* A page holding a document (invoice, credit note) prints the document alone. */
 @media print {
   /* Smaller root size on paper: the sheet is laid out in rem, so everything scales together. */
   html:has([data-print-document]) {

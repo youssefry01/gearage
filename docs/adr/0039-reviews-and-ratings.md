@@ -1,6 +1,6 @@
-# ADR 0039: Reviews and ratings (M8a-1)
+# ADR 0039: Reviews and ratings
 
-Status: Accepted (built in M8a-1). Builds on the catalog (ADR 0014), orders (ADR 0033) and the limiter (ADR 0021).
+Status: Accepted (built in M8). Builds on the catalog (ADR 0014), orders (ADR 0033) and the limiter (ADR 0021).
 
 ## Context
 
@@ -35,7 +35,7 @@ M9 to M11, so moderation can have a data model now but not a screen.
    highest, lowest, each with a stable tie-break. Sort and page are plain links (`?rsort=`, `?rpage=`, `#reviews`).
    The product page's canonical URL ignores them.
 8. **Privacy.** Reviews show the first name and the first letter of the last name ("Mona H."), never an email.
-   Deleting an account deletes its reviews and votes (`ON DELETE CASCADE`), so erasure (M8b) needs no extra step.
+   Deleting an account deletes its reviews and votes (`ON DELETE CASCADE`), so erasure (M8) needs no extra step.
    Deleting one's own review is a hard delete. Review text is public once published.
 9. **Rate limits per account:** 20 writes (save or delete) and 120 votes an hour, counted before any work. Like every
    non-auth policy they fail open; the unique index, the length CHECKs and the verified-email rule bound the damage.
@@ -50,8 +50,8 @@ M9 to M11, so moderation can have a data model now but not a screen.
 ## Consequences
 
 - Rating on product cards, rating sort and the "4 stars and up" filter are NOT in this milestone. They read the same
-  counters and come next (M8a-1b) so that the listing URL contract, SEO rules and their tests change once, on purpose.
-  **Delivered in M8a-1b, see ADR 0040.** It also changed `averageRating` to round half up in integer arithmetic.
+  counters and come next (M8) so that the listing URL contract, SEO rules and their tests change once, on purpose.
+  **Delivered in M8, see ADR 0040.** It also changed `averageRating` to round half up in integer arithmetic.
 - Moderation, reporting a review and the admin screen are M11. Review of an unavailable product stays visible in
   "My reviews" but cannot be edited there (the product page is the place).
 - The e2e matrices seed sample reviews with plain SQL on the local database only (`tests/e2e/reviews-seed.ts`);

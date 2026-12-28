@@ -24,13 +24,13 @@ import { quoteShippingFor } from "@/server/services/shipping.service";
 import { publicImageUrl } from "@/server/storage/public-url";
 
 /**
- * The cart (M6a-2, ADR 0031). Two kinds of cart share one pricing path:
+ * The cart (ADR 0031). Two kinds of cart share one pricing path:
  *  - a SIGNED-IN person's cart lives in the database (one per person); every function here takes the user id from the
  *    session (passed by an `authedAction` or a route handler) and every query is scoped by it, so there is no id of
  *    another person's cart or line to guess (no IDOR);
  *  - a GUEST's cart lives in the browser (product ids, quantities, the price last seen); it is sent here only to be
  *    priced, and nothing about it is stored.
- * Prices, titles and stock are ALWAYS read fresh, and nothing is reserved (ADR 0008): checkout (M6b) re-validates and
+ * Prices, titles and stock are ALWAYS read fresh, and nothing is reserved (ADR 0008): checkout re-validates and
  * decrements stock atomically. Nothing changes silently: every difference between what the shopper asked for and what
  * they will get is a field on the view (status, priceChange) that the UI turns into a note.
  */
@@ -65,7 +65,7 @@ export type CartView = {
   /** Guest product ids that do not exist (the browser removes them from its list). Always empty for a signed-in cart. */
   unknownIds: string[];
   delivery: DeliveryView;
-  /** The promo code check (M6a-3). `totals.goodsTotal` already has an applied code's discount taken off. */
+  /** The promo code check. `totals.goodsTotal` already has an applied code's discount taken off. */
   promo: PromoView;
   /** True while the catalog and the delivery figures are illustrative (CATALOG_DEMO_NOTICE): the UI says "estimate". */
   estimateOnly: boolean;

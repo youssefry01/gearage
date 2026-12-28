@@ -13,7 +13,7 @@ import { WishlistButton } from "@/features/wishlist/wishlist-button";
 import { toCompareItem } from "@/features/compare/item";
 import type { ProductCardData } from "@/server/services/listing.service";
 
-/** Storefront URL of a product. The page itself ships in M3b; the shape is decided there (HANDOFF). */
+/** Storefront URL of a product. */
 export { productHref };
 
 /** Western digits in English, Arabic-Indic in Arabic: the same formatting the product page's rating line uses. */

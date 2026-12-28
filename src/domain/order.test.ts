@@ -90,7 +90,7 @@ describe("order status machine", () => {
   it("lets a shopper cancel a PENDING order, paid or not", () => {
     expect(customerCanCancel("PENDING", "UNPAID")).toBe(true); // Cash on Delivery
     expect(customerCanCancel("PENDING", "AWAITING")).toBe(true); // card, nothing charged yet
-    expect(customerCanCancel("PENDING", "PAID")).toBe(true); // becomes REFUND_DUE (M8b-2)
+    expect(customerCanCancel("PENDING", "PAID")).toBe(true); // becomes REFUND_DUE
     expect(customerCanCancel("PENDING", "REFUND_DUE")).toBe(false);
     expect(customerCanCancel("PENDING", "ABANDONED")).toBe(false);
     expect(customerCanCancel("PENDING", "REFUNDED")).toBe(false);

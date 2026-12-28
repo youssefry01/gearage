@@ -71,7 +71,7 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
 
   // Sign out and sign in again for real. Registration warmed Argon2 HASHING; a sign-in is a different path (Better Auth's
   // sign-in, Argon2 VERIFY, the session create hooks with the device label, the lockout bookkeeping). The first test that
-  // touched it after a cold start failed once on the first repeat (HANDOFF issue 108), so it is exercised here, twice:
+  // touched it after a cold start failed once on the first repeat (docs/HISTORY.md issue 108), so it is exercised here, twice:
   // an address with no account (the dummy-hash path) and the real credentials.
   const loginPassword = "correct-horse-battery-staple-91";
   const signIn = async (address: string, password: string) => {
@@ -94,7 +94,7 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
     `e2e warm-up: wrong-address sign-in plus real sign-in took ${Math.round(signInMs)} ms`,
   );
 
-  // One saved address, so the signed-in checkout page in the matrices has something to show (M6b-2).
+  // One saved address, so the signed-in checkout page in the matrices has something to show.
   await page.goto("/en/account/addresses");
   const add = page.getByTestId("address-add");
   await whenHydrated(add);
@@ -103,11 +103,11 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
   await expect(page.getByTestId("address-card")).toHaveCount(1);
 
   // One placed order (a bundle and a part), so the order list and the order page have something real to show in the
-  // matrices (M6b-2b). Stock first: a long-lived development database runs out of keyboards after enough runs.
+  // matrices. Stock first: a long-lived development database runs out of keyboards after enough runs.
   await restockForE2E(KEYBOARD_SLUG);
   // The bundle itself: tops up EVERY part (board, CPU, case, PSU, RAM, SSD, GPU). Each run buys one bundle and the seed
   // keeps only a handful of some parts, so restocking just the GPU left the bundle unavailable after a few runs and
-  // the checkout button disabled (found in M8a-1b).
+  // the checkout button disabled (found in M8).
   await restockForE2E(BUNDLE_SLUG);
   await page.goto("/en/cart");
   await setStoredCart(
@@ -126,7 +126,7 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
   const orderId = /confirmation\/([0-9a-f-]{36})$/.exec(page.url())![1]!;
   const orderNumber = Number((await page.getByTestId("order-number").innerText()).trim());
 
-  // A second order, paid by card and left WAITING on the stand-in gateway page (M7a-2), so the payment pages and the
+  // A second order, paid by card and left WAITING on the stand-in gateway page, so the payment pages and the
   // order page of an unpaid card order have something real to show in the matrices.
   await restockForE2E(KEYBOARD_SLUG);
   await page.goto("/en/cart");
@@ -142,9 +142,9 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
   const cardBack = await page.getByTestId("mock-back").getAttribute("href");
   const cardOrderId = /payment-return\/([0-9a-f-]{36})$/.exec(cardBack ?? "")![1]!;
 
-  // Sample reviews for the product pages and "My reviews" in the matrices (M8a-1). Plain SQL, local database only.
+  // Sample reviews for the product pages and "My reviews" in the matrices. Plain SQL, local database only.
   await seedMatrixReviews(email);
-  // A saved part and bundle and one waiting stock alert for the wishlist and notifications pages (M8a-2b).
+  // A saved part and bundle and one waiting stock alert for the wishlist and notifications pages.
   await seedMatrixWishlist(email);
 
   await mkdir("tests/.auth", { recursive: true });
