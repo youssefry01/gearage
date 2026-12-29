@@ -186,7 +186,10 @@ test.describe("a signed-in shopper", () => {
       const button = item().getByTestId("helpful-button");
       await whenHydrated(button);
       await expect(button).toHaveAttribute("aria-pressed", "false");
+      // The button changes at once; a reload before the vote is saved would cancel it.
+      const saved = second.waitForResponse((r) => "next-action" in r.request().headers());
       await button.click();
+      await (await saved).finished();
       await expect(button).toHaveAttribute("aria-pressed", "true");
       await expect(item().getByTestId("helpful-count")).toContainText(
         "1 person found this helpful",
