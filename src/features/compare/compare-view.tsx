@@ -237,7 +237,7 @@ export function CompareBody({
                               fill
                               sizes="128px"
                               unoptimized={c.image.isSvg}
-                              className="object-contain p-2"
+                              className="product-picture object-contain p-2"
                             />
                           ) : (
                             <ImageOff

@@ -1,0 +1,86 @@
+import { z } from "zod";
+
+/**
+ * Official product pictures from Open Icecat, the free part of a catalogue shops take manufacturer data from
+ * (docs/ASSETS.md). Only this list is in the repository: the pictures go straight into the store's own storage.
+ * Each entry was matched by the maker's part number and its picture was looked at before it was added.
+ */
+export const ICECAT_PRODUCTS: Readonly<Record<string, readonly [brand: string, code: string]>> = {
+  "GPU-ASUS-DUAL-RTX4060-O8G": ["ASUS", "DUAL-RTX4060-O8G"],
+  "GPU-ASUS-PRIME-RTX5070-O12G": ["ASUS", "PRIME-RTX5070-O12G"],
+  "GPU-GIGABYTE-RTX5060TI-WF-16G": ["Gigabyte", "GV-N506TWF2OC-16GD"],
+  "GPU-GIGABYTE-RX7600-GAMING-OC-8G": ["Gigabyte", "GV-R76GAMING OC-8GD"],
+  "GPU-GIGABYTE-RX9070XT-GAMING-OC-16G": ["Gigabyte", "GV-R9070XTGAMING OC-16GD"],
+  "GPU-MSI-RTX5060-VENTUS2X-8G": ["MSI", "GeForce RTX 5060 8G VENTUS 2X OC"],
+  "GPU-MSI-RTX5070TI-GAMINGTRIO-16G": ["MSI", "GeForce RTX 5070 Ti 16G GAMING TRIO OC"],
+  "HS-HYPERX-CLOUD-II": ["HyperX", "KHX-HSCP-RD"],
+  "LAP-ASUS-TUF-A15-FA507NV": ["ASUS", "FA507NV-LP023W"],
+  "LAP-ASUS-ZENBOOK-14-OLED-UX3405MA": ["ASUS", "UX3405MA-PP287W"],
+  "LAP-LENOVO-THINKPAD-E14-G5": ["Lenovo", "21JK0059GE"],
+  "MB-ASUS-TUF-B650-PLUS-WIFI": ["ASUS", "90MB1BZ0-M0EAY0"],
+  "MB-ASUS-TUF-B760-PLUS-WIFI-D4": ["ASUS", "90MB1DF0-M0EAY0"],
+  "MB-GIGABYTE-B550M-DS3H": ["Gigabyte", "B550M DS3H"],
+  "MB-GIGABYTE-Z790-AORUS-ELITE-AX": ["Gigabyte", "Z790 AORUS ELITE AX"],
+  "MB-MSI-MAG-B650-TOMAHAWK-WIFI": ["MSI", "MAG B650 TOMAHAWK WIFI"],
+  "MB-MSI-PRO-B650M-A-WIFI": ["MSI", "PRO B650M-A WIFI"],
+  "MB-MSI-PRO-B760M-A-WIFI-DDR4": ["MSI", "PRO B760M-A WIFI DDR4"],
+  "MIC-HYPERX-QUADCAST-S": ["HyperX", "HMIQ1S-XX-RG/G"],
+  "MON-GIGABYTE-M27Q": ["Gigabyte", "M27Q"],
+  "MON-LG-24MR400-B": ["LG", "24MR400-B"],
+  "MON-LG-27GP850-B": ["LG", "27GP850-B"],
+  "MON-LG-27UP850N-W": ["LG", "27UP850N-W"],
+  "MON-SAMSUNG-ODYSSEY-G5-34": ["Samsung", "LC34G55TWWPXEN"],
+  "NET-TPLINK-ARCHER-AX55": ["TP-Link", "Archer AX55"],
+  "NET-TPLINK-ARCHER-TX20E": ["TP-Link", "Archer TX20E"],
+  "NET-TPLINK-TL-SG108": ["TP-Link", "TL-SG108"],
+  "PSU-MSI-MAG-A850GL-PCIE5": ["MSI", "MAG A850GL PCIE5"],
+  "PSU-MSI-MPG-A1000G-PCIE5": ["MSI", "MPG A1000G PCIE5"],
+  "RAM-KINGSTON-FURY-D4-16G-3200": ["Kingston", "KF432C16BBK2/16"],
+  "RAM-KINGSTON-FURY-D5-16G-5600": ["Kingston", "KF556C40BBK2-16"],
+  "RAM-KINGSTON-FURY-D5-32G-6000": ["Kingston", "KF560C40BBK2-32"],
+  "RAM-KINGSTON-RENEGADE-D5-32G-6400": ["Kingston", "KF564C32RSK2-32"],
+  "SSD-KINGSTON-NV3-1TB": ["Kingston", "SNV3S/1000G"],
+  "SSD-SAMSUNG-870EVO-1TB": ["Samsung", "MZ-77E1T0BW"],
+  "SSD-SAMSUNG-990EVO-1TB": ["Samsung", "MZ-V9E1T0BW"],
+  "SSD-SAMSUNG-990PRO-2TB": ["Samsung", "MZ-V9P2T0BW"],
+};
+
+/** Where these pictures live, so they can be told from staff uploads and removed together. */
+export const ICECAT_PREFIX = "products/icecat/";
+
+export function icecatUrl(username: string, brand: string, code: string): string {
+  const url = new URL("https://live.icecat.biz/api");
+  url.search = new URLSearchParams({
+    lang: "EN",
+    shopname: username,
+    Brand: brand,
+    ProductCode: code,
+  }).toString();
+  return url.toString();
+}
+
+const picture = z.object({
+  Pic: z.url({ protocol: /^https$/, hostname: /(^|\.)icecat\.biz$/ }),
+  IsMain: z.string().optional(),
+  IsPrivate: z.union([z.string(), z.number()]).optional(),
+});
+const answer = z.object({ data: z.object({ Gallery: z.array(z.unknown()) }) });
+
+/** The address of the main picture that is open to everyone, or null. Brands can reserve pictures (`IsPrivate`). */
+export function mainPicture(body: unknown): string | null {
+  const parsed = answer.safeParse(body);
+  if (!parsed.success) return null;
+  const open = parsed.data.data.Gallery.flatMap((entry) => {
+    const p = picture.safeParse(entry);
+    return p.success && String(p.data.IsPrivate ?? "0") === "0" ? [p.data] : [];
+  });
+  return open.find((p) => p.IsMain === "Y")?.Pic ?? null;
+}
+
+/** The notice the licence asks for next to every copy, in its own words. */
+export const icecatCredit = (year: number) => ({
+  credit: `Database Right data-sheet ${year} Icecat. All rights reserved.`,
+  sourceUrl: "https://icecat.biz/",
+  license: "Open Content License",
+  licenseUrl: "https://iceclog.com/open-content-license/",
+});

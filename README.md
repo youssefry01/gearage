@@ -6,7 +6,7 @@ A PC hardware store for the Egyptian market: storefront, checkout and back offic
 
 **Live demo: [gearage-store.vercel.app](https://gearage-store.vercel.app)**
 
-> **Status:** complete, tested and online as a demo. No real products are sold. The catalog is sample data: the pictures are drawn placeholders, and the legal texts are drafts until a lawyer has read them.
+> **Status:** complete, tested and online as a demo. No real products are sold. The catalog is sample data: 37 products show official pictures from Open Icecat on the demo and the others drawn placeholders, and the legal texts are drafts until a lawyer has read them.
 
 **Contents:** [Highlights](#highlights) · [Features](#features) · [Stack](#stack) · [Architecture](#architecture) · [Data model](#data-model) · [Getting started](#getting-started) · [Environment variables](#environment-variables) · [Scripts](#scripts) · [Testing](#testing) · [Migrations](#migrations) · [Security](#security) · [Deployment](#deployment) · [Roadmap](#roadmap) · [Documentation](#documentation)
 
@@ -17,7 +17,7 @@ A PC hardware store for the Egyptian market: storefront, checkout and back offic
 - **Payments that never trust the browser.** Only a signed webhook can mark an order as paid. Events are idempotent, amounts are matched, and late, duplicate or after-cancel payments each have a defined outcome.
 - **Arabic as a first-class language.** Right-to-left layout, normalized Arabic search with typo tolerance, bilingual emails and invoices.
 - **Accounts that leak nothing.** Argon2id with a versioned pepper, breached-password check, progressive lockout, and the same answer whether or not an address has an account.
-- **Checked on every push.** 1,239 unit tests, 765 database tests and 1,702 end-to-end tests, including accessibility and responsive matrices in both languages.
+- **Checked on every push.** 1,243 unit tests, 765 database tests and 1,702 end-to-end tests, including accessibility and responsive matrices in both languages.
 
 ## Features
 
@@ -196,7 +196,7 @@ All variables are validated at startup (`src/lib/env.ts`). Real values never go 
 | `npm run search:try -- "query"`                    | Run the real search pipeline against `DATABASE_URL` (read-only): tier, matches, top results                                                                                              |
 | `npm run auth:bench`                               | Argon2id timing on THIS machine (hash and verify medians, p95) and which native binary loaded. `-- --runs 30 --memory 65536 --time 3` to try other parameters                            |
 | `npm run email:test -- you@example.com`            | Send one real test email through the configured provider (`--locale ar` for Arabic) and print Brevo's message id or the exact failure; with `EMAIL_PROVIDER=log` it writes to `.emails/` |
-| `npm run hosting -- <command>`                     | Sets up the hosted store from `.env.hosting`: `init`, `check`, `setup`, `cards`, `admin <email>` ([Deployment](#deployment))                                                             |
+| `npm run hosting -- <command>`                     | Sets up the hosted store from `.env.hosting`: `init`, `check`, `setup`, `cards`, `pictures`, `admin <email>` ([Deployment](#deployment))                                                 |
 | `npm run ops -- <command>`                         | Staff work from a terminal: `staff grant <email> admin`, returns, refunds, order steps (see `scripts/ops.ts`; a non-local database needs `--production`)                                 |
 | `npm run db:seed:demo -- <host>`                   | Fill an EMPTY hosted database with the sample catalog                                                                                                                                    |
 | `npm run seed:docs` / `seed:docs:check`            | Regenerate / verify the generated block of docs/SEEDING.md (specs to verify)                                                                                                             |

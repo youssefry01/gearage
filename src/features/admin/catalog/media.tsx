@@ -173,7 +173,7 @@ export function ImageManager({ productId, images }: { productId: string; images:
                 width={96}
                 height={96}
                 unoptimized
-                className="border-border rounded-control bg-muted size-24 border object-contain"
+                className="border-border rounded-control bg-muted product-picture size-24 border object-contain"
               />
               <div className="grid min-w-0 flex-1 basis-60 gap-2 sm:grid-cols-2">
                 <Input

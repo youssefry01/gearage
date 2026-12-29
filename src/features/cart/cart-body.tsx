@@ -324,7 +324,7 @@ function CartLine({
               fill
               sizes="96px"
               unoptimized={line.image.url.endsWith(".svg")}
-              className={`object-contain p-2 ${gone ? "opacity-60" : ""}`}
+              className={`product-picture object-contain p-2 ${gone ? "opacity-60" : ""}`}
             />
           ) : (
             <div className="text-muted-foreground grid size-full place-items-center">

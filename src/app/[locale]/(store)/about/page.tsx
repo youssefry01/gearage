@@ -52,6 +52,27 @@ export default async function AboutPage({ params }: Props) {
           </li>
         ))}
       </ul>
+      <section
+        id="pictures"
+        aria-labelledby="pictures-heading"
+        className="border-border flex max-w-prose flex-col gap-2 border-t pt-6"
+      >
+        <h2 id="pictures-heading" className="text-heading font-bold">
+          {t("pictures.title")}
+        </h2>
+        <p className="text-muted-foreground">{t("pictures.body")}</p>
+        <p lang="en" dir="ltr" translate="no" className="text-small text-start">
+          Database Right data-sheet 2026 Icecat. All rights reserved.
+        </p>
+        <p className="text-muted-foreground">{t("pictures.warranty")}</p>
+        <a
+          href="https://iceclog.com/open-content-license/"
+          rel="noopener noreferrer"
+          className="text-link hover:text-link-hover inline-flex min-h-11 items-center self-start underline underline-offset-4"
+        >
+          {t("pictures.license")}
+        </a>
+      </section>
       <div className="flex flex-wrap gap-3">
         <Link href={routes.builder} className={buttonStyles()}>
           {t("build")}

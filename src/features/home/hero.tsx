@@ -42,7 +42,7 @@ function BundlePanel({ hero }: { hero: HeroBundle }) {
             priority
             sizes="(min-width: 1024px) 40vw, 100vw"
             unoptimized={product.image.url.endsWith(".svg")}
-            className="object-contain p-4"
+            className="product-picture object-contain p-4"
           />
         </div>
       ) : null}

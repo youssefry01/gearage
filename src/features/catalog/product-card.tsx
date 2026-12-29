@@ -69,7 +69,7 @@ export function ProductCard({
             priority={priority}
             // Seed placeholders are local SVGs, which the optimizer does not process. Real raster images are optimized.
             unoptimized={product.image.url.endsWith(".svg")}
-            className={`duration-base object-contain p-3 transition-transform group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${level === "out" ? "opacity-60" : ""}`}
+            className={`duration-base product-picture object-contain p-3 transition-transform group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${level === "out" ? "opacity-60" : ""}`}
           />
         ) : (
           <div

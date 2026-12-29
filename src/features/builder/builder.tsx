@@ -199,7 +199,7 @@ export function Builder({ initial, missing }: { initial: readonly ChosenPart[]; 
                         width={64}
                         height={64}
                         unoptimized={p.image.endsWith(".svg")}
-                        className="bg-muted rounded-control size-16 object-contain p-1"
+                        className="bg-muted rounded-control product-picture size-16 object-contain p-1"
                       />
                     ) : null}
                     <div className="min-w-0 flex-1 basis-44">

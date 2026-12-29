@@ -386,7 +386,7 @@ function Row({
               fill
               sizes="40px"
               unoptimized={option.image.url.endsWith(".svg")}
-              className="object-contain p-0.5"
+              className="product-picture object-contain p-0.5"
             />
           ) : null}
         </span>

@@ -105,7 +105,7 @@ export function CompareTray() {
                           fill
                           sizes="44px"
                           unoptimized={item.image.endsWith(".svg")}
-                          className="rounded-control object-contain p-1"
+                          className="rounded-control product-picture object-contain p-1"
                         />
                       ) : (
                         <ImageOff

@@ -2623,7 +2623,13 @@
       }
     },
     "build": "Build a PC",
-    "contact": "Contact us"
+    "contact": "Contact us",
+    "pictures": {
+      "title": "Product pictures",
+      "body": "Pictures marked “Icecat” come from the free Open Icecat catalogue and belong to their brands. They are shown as the brands made them, only smaller. Other pictures are our own drawings.",
+      "warranty": "They are provided “as is”, without warranty of any kind.",
+      "license": "Read the Open Content License"
+    }
   },
   "Newsletter": {
     "title": "Get news and offers",

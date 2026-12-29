@@ -45,7 +45,7 @@ function PartThumb({ part }: { part: BundlePartView }) {
           fill
           sizes="48px"
           unoptimized={part.image.isSvg}
-          className="object-contain p-1"
+          className="product-picture object-contain p-1"
         />
       ) : (
         <ImageOff

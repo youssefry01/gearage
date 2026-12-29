@@ -88,7 +88,7 @@ export function ProductGallery({ images, title }: { images: readonly PageImage[]
             sizes="(min-width: 1024px) 48vw, 100vw"
             priority={index === 0}
             unoptimized={current.isSvg}
-            className="object-contain p-4"
+            className="product-picture object-contain p-4"
             data-testid="gallery-main"
           />
           {/* A real Dialog.Trigger, so Radix knows where to return focus when the viewer closes. */}
@@ -122,7 +122,7 @@ export function ProductGallery({ images, title }: { images: readonly PageImage[]
                     fill
                     sizes="80px"
                     unoptimized={img.isSvg}
-                    className="object-contain p-1"
+                    className="product-picture object-contain p-1"
                   />
                 </button>
               </li>
@@ -152,7 +152,7 @@ export function ProductGallery({ images, title }: { images: readonly PageImage[]
                 fill
                 sizes="100vw"
                 unoptimized={current.isSvg}
-                className="object-contain p-4"
+                className="product-picture object-contain p-4"
               />
               {total > 1 ? (
                 <>

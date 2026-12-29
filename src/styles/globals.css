@@ -251,3 +251,13 @@
     break-inside: avoid;
   }
 }
+
+/*
+ * Makers shoot products on white. A white tile makes pictures of any shape sit evenly, in both themes. Drawn
+ * placeholders are SVG and bring their own background.
+ */
+@layer components {
+  .product-picture:not([src$=".svg" i]) {
+    background-color: #fff;
+  }
+}

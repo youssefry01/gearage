@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-2772 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+2776 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -2271,6 +2271,10 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: About.points.privacy.body | Download everything we hold about you or delete your account at any time. | نزّل كل ما نحتفظ به عنك أو احذف حسابك في أي وقت. |
 | messages: About.build | Build a PC | جمّع جهازك |
 | messages: About.contact | Contact us | تواصل معنا |
+| messages: About.pictures.title | Product pictures | صور المنتجات |
+| messages: About.pictures.body | Pictures marked “Icecat” come from the free Open Icecat catalogue and belong to their brands. They are shown as the brands made them, only smaller. Other pictures are our own drawings. | الصور التي تحمل اسم «Icecat» مأخوذة من كتالوج Open Icecat المجاني وهي ملك لعلاماتها التجارية. نعرضها كما أعدّتها العلامات، بحجم أصغر فقط. أما الصور الأخرى فهي رسومات من إعدادنا. |
+| messages: About.pictures.warranty | They are provided “as is”, without warranty of any kind. | تُقدَّم هذه الصور «كما هي» دون أي ضمان من أي نوع. |
+| messages: About.pictures.license | Read the Open Content License | اقرأ رخصة المحتوى المفتوح (Open Content License) |
 | messages: Newsletter.title | Get news and offers | احصل على الأخبار والعروض |
 | messages: Newsletter.join | Sign up | اشتراك |
 | messages: Newsletter.hint | You can stop at any time. | يمكنك الإيقاف في أي وقت. |

@@ -102,7 +102,7 @@ function Panel({ item, onClose }: { item: AddedItem; onClose: () => void }) {
             width={64}
             height={64}
             unoptimized={item.image.endsWith(".svg")}
-            className="bg-muted rounded-control size-16 shrink-0 object-contain p-1"
+            className="bg-muted rounded-control product-picture size-16 shrink-0 object-contain p-1"
           />
         ) : null}
         <div className="min-w-0">
