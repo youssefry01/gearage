@@ -143,6 +143,11 @@ export async function removePictures(values: Values, say: (line: string) => void
   say(`${removed} pictures removed; the drawings are back.`);
 }
 
+/** Ten at a time: quick, and gentle on a free plan. */
+async function inGroups<T>(items: readonly T[], work: (item: T) => Promise<unknown>) {
+  for (let i = 0; i < items.length; i += 10) await Promise.all(items.slice(i, i + 10).map(work));
+}
+
 const unversioned = (key: string) => key.replace(/^seed\/v\d+\//, "seed/");
 
 /**
@@ -164,17 +169,14 @@ export function currentDrawing(current: readonly string[]): (key: string | null)
 export async function renewDrawings(values: Values, say: (line: string) => void): Promise<void> {
   const storage = storageOf(values, true);
   const assets = allPlaceholderAssets();
-  for (let i = 0; i < assets.length; i += 10)
-    await Promise.all(
-      assets.slice(i, i + 10).map((asset) =>
-        storage.put({
-          key: asset.key,
-          body: new TextEncoder().encode(asset.svg),
-          contentType: "image/svg+xml",
-          overwrite: true,
-        }),
-      ),
-    );
+  await inGroups(assets, (asset) =>
+    storage.put({
+      key: asset.key,
+      body: new TextEncoder().encode(asset.svg),
+      contentType: "image/svg+xml",
+      overwrite: true,
+    }),
+  );
   const next = currentDrawing(assets.map((a) => a.key));
   const db = getDb();
   const [images, blocks, categories, brands] = await Promise.all([
@@ -186,21 +188,22 @@ export async function renewDrawings(values: Values, say: (line: string) => void)
   const updates = [
     ...images.flatMap(({ id, storageKey }) => {
       const to = next(storageKey);
-      return to ? [db.productImage.update({ where: { id }, data: { storageKey: to } })] : [];
+      return to ? [() => db.productImage.update({ where: { id }, data: { storageKey: to } })] : [];
     }),
     ...blocks.flatMap(({ id, imageKey }) => {
       const to = next(imageKey);
-      return to ? [db.showcaseBlock.update({ where: { id }, data: { imageKey: to } })] : [];
+      return to ? [() => db.showcaseBlock.update({ where: { id }, data: { imageKey: to } })] : [];
     }),
     ...categories.flatMap(({ id, imageKey }) => {
       const to = next(imageKey);
-      return to ? [db.category.update({ where: { id }, data: { imageKey: to } })] : [];
+      return to ? [() => db.category.update({ where: { id }, data: { imageKey: to } })] : [];
     }),
     ...brands.flatMap(({ id, logoKey }) => {
       const to = next(logoKey);
-      return to ? [db.brand.update({ where: { id }, data: { logoKey: to } })] : [];
+      return to ? [() => db.brand.update({ where: { id }, data: { logoKey: to } })] : [];
     }),
   ];
-  await db.$transaction(updates);
+  // Not one transaction: over the internet it would run out of time. Each row stands alone, and a second run finishes the rest.
+  await inGroups(updates, (update) => update());
   say(`${assets.length} drawings stored, ${updates.length} places now show the new ones.`);
 }
