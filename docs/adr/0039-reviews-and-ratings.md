@@ -1,6 +1,6 @@
 # ADR 0039: Reviews and ratings
 
-Status: Accepted (built in M8). Builds on the catalog (ADR 0014), orders (ADR 0033) and the limiter (ADR 0021).
+Status: Accepted (built in M8). Decision 4 is replaced by ADR 0054. Builds on the catalog (ADR 0014), orders (ADR 0033) and the limiter (ADR 0021).
 
 ## Context
 

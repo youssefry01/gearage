@@ -13,10 +13,11 @@ import * as repo from "@/server/repositories/review.repository";
 import { enforceLimit } from "@/server/services/enforce-limit";
 
 /**
- * Reviews (ADR 0039). Rules:
+ * Reviews (ADR 0039 and 0054). Rules:
  *  - Only a signed-in account with a verified email writes or votes; the author is always the session's account.
  *  - One review per product per account (database unique index). Saving again EDITS it (and says "edited").
- *  - Anyone signed in may review; "verified purchase" is read from the account's DELIVERED orders each time.
+ *  - A first review needs a DELIVERED order with the product in it, alone or in a bundle. Someone who already wrote one may
+ *    always edit or delete it, also after sending the product back; only the "verified purchase" mark goes.
  *  - A moderator-hidden review stays hidden after its author edits it.
  *  - A vote is one per account per review, never on one's own or a hidden review; voting again is a no-op.
  *  - Every write counts against a per-account budget BEFORE any work. Nothing here logs review text.
@@ -90,6 +91,9 @@ export async function getReviewsPage(input: {
   };
 }
 
+/** Whether this person may write a first review: the product was delivered to them. */
+export const mayReview = (productId: string, userId: string) => repo.hasReceived(productId, userId);
+
 export const getOwnReview = (productId: string, userId: string) => repo.findOwn(productId, userId);
 
 /** Creates the viewer's review of the product, or edits it when one exists. */
@@ -110,6 +114,10 @@ export async function saveReview(
     await repo.update(existing.id, viewer.id, { ...fields, language, now });
     return { id: existing.id, created: false, slug: product.slug };
   }
+  if (!(await repo.hasReceived(productId, viewer.id)))
+    throw new AppError("FORBIDDEN", "Only customers who received the product review it.", {
+      details: { issue: "purchase_required" },
+    });
   try {
     const row = await repo.create({ productId, userId: viewer.id, ...fields, language, now });
     return { id: row.id, created: true, slug: product.slug };

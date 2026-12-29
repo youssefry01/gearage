@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-2844 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+2855 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -98,6 +98,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Nav.greeting | Hello, {name} | مرحبًا، {name} |
 | messages: Nav.signedInAs | Signed in as {name} | تم تسجيل الدخول باسم {name} |
 | messages: Nav.myAccount | My account | حسابي |
+| messages: Nav.backOffice | Back office | إدارة المتجر |
 | messages: Nav.signOut | Sign out | تسجيل الخروج |
 | messages: Nav.signingOut | Signing out… | جارٍ تسجيل الخروج… |
 | messages: Nav.signOutFailed | Couldn't sign out. Try again. | تعذّر تسجيل الخروج. حاول مرة أخرى. |
@@ -1073,7 +1074,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.revertEmailChange.signInLink | Go to sign in | الذهاب إلى تسجيل الدخول |
 | messages: Account.reviews.title | My reviews | تقييماتي |
 | messages: Account.reviews.intro | The reviews you wrote. Open a product to edit or delete one. | التقييمات التي كتبتها. افتح المنتج لتعديل تقييم أو حذفه. |
-| messages: Account.reviews.empty | You haven't written a review yet. Reviews you write on product pages appear here. | لم تكتب أي تقييم بعد. التقييمات التي تكتبها في صفحات المنتجات تظهر هنا. |
+| messages: Account.reviews.empty | You haven't written a review yet. After a delivery you can write one on the product’s page. | لم تكتب أي تقييم بعد. بعد التوصيل يمكنك كتابة تقييم في صفحة المنتج. |
 | messages: Account.reviews.hidden | Hidden by a moderator | أخفاه أحد المشرفين |
 | messages: Account.reviews.viewProduct | Open product | فتح المنتج |
 | messages: Account.reviews.unavailable | This product is no longer sold. | هذا المنتج لم يعد معروضًا للبيع. |
@@ -1312,7 +1313,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Reviews.yourReviewTitle | Your review | تقييمك |
 | messages: Reviews.outOf | {rating} out of 5 | {rating} من 5 |
 | messages: Reviews.count | {count, plural, one {# review} other {# reviews}} | {count, plural, zero {لا توجد تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}} |
-| messages: Reviews.none | No reviews yet. Be the first to review this product. | لا توجد تقييمات بعد. كن أول من يقيّم هذا المنتج. |
+| messages: Reviews.none | No reviews yet. | لا توجد تقييمات بعد. |
 | messages: Reviews.summaryLabel | Rating summary | ملخص التقييم |
 | messages: Reviews.distRow | {stars} stars: {count, plural, one {# review} other {# reviews}} | {stars} نجوم: {count, plural, zero {لا تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}} |
 | messages: Reviews.jumpToReviews | {rating} out of 5, {count, plural, one {# review} other {# reviews}}. Go to the reviews. | {rating} من 5، {count, plural, zero {لا توجد تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}. انتقل إلى التقييمات. |
@@ -1349,9 +1350,11 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Reviews.saved | Your changes are saved. | تم حفظ تغييراتك. |
 | messages: Reviews.deleted | Your review was deleted. | تم حذف تقييمك. |
 | messages: Reviews.hiddenNote | A moderator has hidden your review, so only you can see it. | أخفى أحد المشرفين تقييمك، لذلك لا يراه غيرك. |
-| messages: Reviews.signInPrompt | Sign in to write a review. | سجّل الدخول لكتابة تقييم. |
+| messages: Reviews.signInPrompt | Bought this product? Sign in to review it. | هل اشتريت هذا المنتج؟ سجّل الدخول لتقييمه. |
 | messages: Reviews.signIn | Sign in | تسجيل الدخول |
 | messages: Reviews.verifyPrompt | Verify your email address to write a review. | أكّد بريدك الإلكتروني لكتابة تقييم. |
+| messages: Reviews.verifyLink | Verify email | تأكيد البريد الإلكتروني |
+| messages: Reviews.buyersOnly | Reviews come from customers who received this product. Once it is delivered to you, you can write yours here. | التقييمات من عملاء استلموا هذا المنتج. بعد توصيله إليك يمكنك كتابة تقييمك هنا. |
 | messages: Reviews.listLabel | Reviews | التقييمات |
 | messages: Reviews.previous | Previous | السابق |
 | messages: Reviews.next | Next | التالي |
@@ -1369,6 +1372,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Reviews.errors.review_not_found | That review no longer exists. | هذا التقييم لم يعد موجودًا. |
 | messages: Reviews.errors.own_review | You cannot mark your own review as helpful. | لا يمكنك وضع علامة «مفيد» على تقييمك. |
 | messages: Reviews.errors.email_unverified | Verify your email address first. | أكّد بريدك الإلكتروني أولًا. |
+| messages: Reviews.errors.purchase_required | Only customers who received this product can review it. | يمكن لمن استلم هذا المنتج فقط تقييمه. |
 | messages: Reviews.errors.generic | Something went wrong. Please try again. | حدث خطأ ما. حاول مرة أخرى. |
 | messages: Wishlist.title | Wishlist | المفضلة |
 | messages: Wishlist.metaDescription | Products you saved to come back to. | المنتجات التي حفظتها لتعود إليها. |
@@ -1843,6 +1847,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.product.longEn | Full text in English | النص الكامل بالإنجليزية |
 | messages: Admin.product.longAr | Full text in Arabic | النص الكامل بالعربية |
 | messages: Admin.product.longHint | An empty line starts a paragraph. Start a line with - for a list and with # for a small heading. | سطر فارغ يبدأ فقرة جديدة. ابدأ السطر بـ - لقائمة وبـ # لعنوان صغير. |
+| messages: Admin.product.previewEn | Preview in English | معاينة بالإنجليزية |
+| messages: Admin.product.previewAr | Preview in Arabic | معاينة بالعربية |
 | messages: Admin.product.shippingFacts | Warranty, stock and size | الضمان والمخزون والحجم |
 | messages: Admin.product.warranty | Warranty in months | الضمان بالشهور |
 | messages: Admin.product.lowStock | Warn me at this stock | نبّهني عند هذا المخزون |
@@ -1899,7 +1905,12 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.product.altAr | Description of the image in Arabic | وصف الصورة بالعربية |
 | messages: Admin.product.addImages | Add images | أضف صورًا |
 | messages: Admin.product.uploading | Uploading… | جارٍ الرفع… |
-| messages: Admin.product.saveImages | Save order and texts | حفظ الترتيب والأوصاف |
+| messages: Admin.product.saveImages | Save images | حفظ الصور |
+| messages: Admin.product.mainImage | Main image | الصورة الرئيسية |
+| messages: Admin.product.setMain | Make main | اجعلها رئيسية |
+| messages: Admin.product.makeMain | Make main: {title} | اجعلها رئيسية: {title} |
+| messages: Admin.product.fillsFrame | Show it from edge to edge | اعرضها من الحافة إلى الحافة |
+| messages: Admin.product.fillsFrameHint | Edge to edge suits photos of a scene. Pictures on white look better with space around them. | العرض من الحافة إلى الحافة يناسب صور المشاهد. الصور ذات الخلفية البيضاء أجمل مع مساحة حولها. |
 | messages: Admin.product.imageRules | JPEG, PNG, WebP or AVIF up to 5 MB. The first image is the main one. Use only pictures you may use. | JPEG أو PNG أو WebP أو AVIF حتى 5 ميجابايت. الصورة الأولى هي الرئيسية. استخدم فقط صورًا يحق لك استخدامها. |
 | messages: Admin.product.showcase | Manufacturer showcase | عرض الشركة المصنّعة |
 | messages: Admin.product.showcaseHint | Extra pictures and text under the description. | صور ونصوص إضافية أسفل الوصف. |
@@ -1919,7 +1930,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.product.videoHint | For example https://www.youtube.com/watch?v=… | مثال: https://www.youtube.com/watch?v=… |
 | messages: Admin.product.pickImage | Choose an image | اختر صورة |
 | messages: Admin.product.imageReady | Uploaded. Save the block to use it. | تم الرفع. احفظ القسم لاستخدامها. |
-| messages: Admin.product.imageKept | It has an image. | له صورة. |
+| messages: Admin.product.changeImage | Choose another image | اختر صورة أخرى |
 | messages: Admin.product.imageNeeded | No image yet. | لا توجد صورة بعد. |
 | messages: Admin.product.captionEn | Caption in English | التعليق بالإنجليزية |
 | messages: Admin.product.captionAr | Caption in Arabic | التعليق بالعربية |

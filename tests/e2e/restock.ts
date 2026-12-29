@@ -105,6 +105,33 @@ export async function advanceOrderForE2E(
   });
 }
 
+/** A delivered order of one part (not a bundle) for the account with this email: only customers who received it may review it. */
+export async function deliverForE2E(email: string, slug: string): Promise<void> {
+  await withLocalDb((client) =>
+    client.query(
+      `WITH o AS (
+         INSERT INTO "customer_order" ("id","userId","customerName","customerEmail","customerPhone","locale","paymentMethod","status",
+           "shipName","shipPhone","shipGovernorate","shipCity","shipArea","shipStreet","shipBuilding","shippingZoneCode",
+           "shippingBaseFee","shippingFee","shippingWaived","etaMinDays","etaMaxDays","subtotal","promoDiscount","total","vatTotal",
+           "termsVersion","termsAcceptedAt","placedAt","createdAt","updatedAt")
+         SELECT gen_random_uuid(), u."id", u."name", u."email", '+201012345678', 'en', 'COD', 'DELIVERED',
+           u."name", '+201012345678', 'cairo', 'c', 'a', 's', '1', 'zone', 0, 0, false, 1, 2, 100, 0, 100, 0,
+           'e2e', t.at, t.at, t.at, t.at
+         FROM "user" u, (SELECT timezone('UTC', now()) AS at) t WHERE u."email" = $1 RETURNING "id"
+       ), p AS (SELECT * FROM "product" WHERE "slug" = $2 AND "deletedAt" IS NULL), i AS (
+         INSERT INTO "order_item" ("id","orderId","productId","type","sku","titleEn","titleAr","quantity","unitPrice","lineSubtotal",
+           "promoShare","lineTotal","vatAmount","warrantyMonths","sortOrder")
+         SELECT gen_random_uuid(), o."id", p."id", p."type", p."sku", p."titleEn", p."titleAr", 1, 100, 100, 0, 100, 0, 0, 0
+         FROM o, p RETURNING "id"
+       )
+       INSERT INTO "order_item_component" ("id","orderItemId","productId","sku","titleEn","titleAr","quantity","allocatedSubtotal",
+         "promoShare","allocatedTotal","vatAmount","warrantyMonths","sortOrder")
+       SELECT gen_random_uuid(), i."id", p."id", p."sku", p."titleEn", p."titleAr", 1, 100, 0, 100, 0, 0, 0 FROM i, p`,
+      [email, slug],
+    ),
+  );
+}
+
 const quoteList = (columns: readonly string[]) => columns.map((c) => `"${c}"`).join(", ");
 
 async function columnsOf(

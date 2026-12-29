@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReviewFields } from "@/domain/review";
 import { db, expectDbError, makeProduct, resetData } from "./helpers";
 
 // Real PostgreSQL. Only the rate limiter is replaced (so a test can refuse a write); everything else is real.
@@ -40,7 +41,7 @@ async function makeUser(opts: { firstName?: string; lastName?: string; verified?
   return { id: user.id, emailVerified: user.emailVerified };
 }
 
-const fields = (rating: number, body = "Runs cool and quiet under load.") => ({
+const fields = (rating: number, body = "Runs cool and quiet under load."): ReviewFields => ({
   rating,
   title: null,
   body,
@@ -74,6 +75,12 @@ async function makeOrder(
   );
 }
 
+/** As a customer: the product is delivered to them first, then they write. */
+async function save(u: U, productId: string, ...rest: [ReviewFields, { now?: () => Date }?]) {
+  if (!(await svc.mayReview(productId, u.id))) await makeOrder(u.id, productId, "DELIVERED");
+  return svc.saveReview(u, productId, ...rest);
+}
+
 const page = (
   productId: string,
   viewerId: string | null = null,
@@ -98,13 +105,13 @@ beforeEach(async () => {
 describe("saving a review", () => {
   it("creates one, then edits the same row (one review per person per product)", async () => {
     const [u, p] = [await makeUser(), await makeProduct()];
-    const first = await svc.saveReview(u, p.id, {
+    const first = await save(u, p.id, {
       rating: 4,
       title: "Good",
       body: "Works well so far.",
     });
     expect(first.created).toBe(true);
-    const second = await svc.saveReview(u, p.id, {
+    const second = await save(u, p.id, {
       rating: 2,
       title: "Changed",
       body: "Died after a week, sadly.",
@@ -119,7 +126,7 @@ describe("saving a review", () => {
 
   it("stores the language of the text", async () => {
     const [u, p] = [await makeUser(), await makeProduct()];
-    await svc.saveReview(u, p.id, fields(5, "كارت ممتاز وهادي جدا"));
+    await save(u, p.id, fields(5, "كارت ممتاز وهادي جدا"));
     expect((await db().review.findFirstOrThrow()).language).toBe("ar");
   });
 
@@ -163,6 +170,7 @@ describe("saving a review", () => {
 
   it("two simultaneous first saves end as one review", async () => {
     const [u, p] = [await makeUser(), await makeProduct()];
+    await makeOrder(u.id, p.id, "DELIVERED");
     const results = await Promise.allSettled([
       svc.saveReview(u, p.id, fields(5, "First tab text here.")),
       svc.saveReview(u, p.id, fields(3, "Second tab text here.")),
@@ -180,8 +188,7 @@ describe("product counters (trigger)", () => {
     const p = await makeProduct();
     const users = await Promise.all([1, 2, 3, 4].map(() => makeUser()));
     const ids: string[] = [];
-    for (const [i, u] of users.entries())
-      ids.push((await svc.saveReview(u, p.id, fields(i + 2))).id);
+    for (const [i, u] of users.entries()) ids.push((await save(u, p.id, fields(i + 2))).id);
     expect(await counters(p.id)).toEqual([4, 14]);
     await db().review.update({
       where: { id: ids[0]! },
@@ -199,7 +206,7 @@ describe("product counters (trigger)", () => {
 
   it("drop to zero when the last review goes, and when its author's account is deleted", async () => {
     const [u, p] = [await makeUser(), await makeProduct()];
-    await svc.saveReview(u, p.id, fields(5));
+    await save(u, p.id, fields(5));
     await db().user.delete({ where: { id: u.id } });
     expect(await db().review.count()).toBe(0);
     expect(await counters(p.id)).toEqual([0, 0]);
@@ -207,7 +214,7 @@ describe("product counters (trigger)", () => {
 
   it("are not touched by another product's reviews", async () => {
     const [u, a, b] = [await makeUser(), await makeProduct(), await makeProduct()];
-    await svc.saveReview(u, a.id, fields(5));
+    await save(u, a.id, fields(5));
     expect(await counters(b.id)).toEqual([0, 0]);
   });
 });
@@ -286,10 +293,10 @@ describe("the list", () => {
     const p = await makeProduct();
     const a = await makeUser({ firstName: "Mona", lastName: "Hassan" });
     const b = await makeUser({ firstName: "Omar", lastName: "Said" });
-    const ra = await svc.saveReview(a, p.id, fields(5, "Review by Mona, long enough."), {
+    const ra = await save(a, p.id, fields(5, "Review by Mona, long enough."), {
       now: () => new Date("2026-12-01T10:00:00Z"),
     });
-    await svc.saveReview(b, p.id, fields(1, "Review by Omar, long enough."), {
+    await save(b, p.id, fields(1, "Review by Omar, long enough."), {
       now: () => new Date("2026-12-02T10:00:00Z"),
     });
     const res = await page(p.id);
@@ -310,13 +317,13 @@ describe("the list", () => {
     const authors = await Promise.all([1, 2, 3].map(() => makeUser()));
     const voters = await Promise.all([1, 2, 3].map(() => makeUser()));
     const [r1, r2, r3] = [
-      await svc.saveReview(authors[0]!, p.id, fields(3, "Three star review text."), {
+      await save(authors[0]!, p.id, fields(3, "Three star review text."), {
         now: () => new Date("2026-12-01T00:00:00Z"),
       }),
-      await svc.saveReview(authors[1]!, p.id, fields(5, "Five star review text."), {
+      await save(authors[1]!, p.id, fields(5, "Five star review text."), {
         now: () => new Date("2026-12-02T00:00:00Z"),
       }),
-      await svc.saveReview(authors[2]!, p.id, fields(1, "One star review text."), {
+      await save(authors[2]!, p.id, fields(1, "One star review text."), {
         now: () => new Date("2026-12-03T00:00:00Z"),
       }),
     ];
@@ -332,7 +339,7 @@ describe("the list", () => {
 
   it("pages ten at a time and reports the distribution", async () => {
     const p = await makeProduct();
-    for (let i = 0; i < 12; i++) await svc.saveReview(await makeUser(), p.id, fields((i % 5) + 1));
+    for (let i = 0; i < 12; i++) await save(await makeUser(), p.id, fields((i % 5) + 1));
     const first = await page(p.id, null, "newest", 1);
     const second = await page(p.id, null, "newest", 2);
     expect(first.reviews).toHaveLength(10);
@@ -345,7 +352,7 @@ describe("the list", () => {
   it("marks the viewer's own review and own vote, and nobody else's", async () => {
     const p = await makeProduct();
     const [a, b] = [await makeUser(), await makeUser()];
-    const ra = await svc.saveReview(a, p.id, fields(4));
+    const ra = await save(a, p.id, fields(4));
     await svc.setHelpful(b, ra.id, true);
     const asB = (await page(p.id, b.id)).reviews[0]!;
     expect(asB).toMatchObject({ mine: false, votedHelpful: true, helpfulCount: 1 });
@@ -356,8 +363,8 @@ describe("the list", () => {
   });
 });
 
-describe("verified purchase", () => {
-  it("is true only for a DELIVERED order of the product, as a line or as a part of a bundle", async () => {
+describe("only customers who received the product", () => {
+  it("may write: a DELIVERED order with it, as a line or as a part of a bundle", async () => {
     const p = await makeProduct();
     const users = await Promise.all([1, 2, 3, 4, 5].map(() => makeUser()));
     const [line, part, pending, cancelled, stranger] = users as [U, U, U, U, U];
@@ -367,27 +374,30 @@ describe("verified purchase", () => {
     await makeOrder(cancelled.id, p.id, "CANCELLED");
     const other = await makeProduct();
     await makeOrder(stranger.id, other.id, "DELIVERED");
-    const ids: Record<string, string> = {};
-    for (const [k, u] of Object.entries({ line, part, pending, cancelled, stranger }))
-      ids[(await svc.saveReview(u, p.id, fields(5))).id] = k;
-    const flags = Object.fromEntries(
-      (await page(p.id)).reviews.map((r) => [ids[r.id], r.verifiedPurchase]),
-    );
-    expect(flags).toEqual({
-      line: true,
-      part: true,
-      pending: false,
-      cancelled: false,
-      stranger: false,
-    });
+    for (const u of [line, part]) {
+      expect(await svc.mayReview(p.id, u.id)).toBe(true);
+      await svc.saveReview(u, p.id, fields(5));
+    }
+    for (const u of [pending, cancelled, stranger]) {
+      expect(await svc.mayReview(p.id, u.id)).toBe(false);
+      await expect(svc.saveReview(u, p.id, fields(5))).rejects.toMatchObject({
+        code: "FORBIDDEN",
+        details: { issue: "purchase_required" },
+      });
+    }
+    expect((await page(p.id)).reviews.map((r) => r.verifiedPurchase)).toEqual([true, true]);
   });
 
-  it("changes with the order, not with the review (nothing is stored)", async () => {
+  it("may still edit and delete after the product went back; only the mark goes", async () => {
     const [u, p] = [await makeUser(), await makeProduct()];
-    await svc.saveReview(u, p.id, fields(5));
-    expect((await page(p.id)).reviews[0]!.verifiedPurchase).toBe(false);
-    await makeOrder(u.id, p.id, "DELIVERED");
+    const { id } = await save(u, p.id, fields(5));
     expect((await page(p.id)).reviews[0]!.verifiedPurchase).toBe(true);
+    await db().order.updateMany({ where: { userId: u.id }, data: { status: "RETURNED" } });
+    expect((await page(p.id)).reviews[0]!.verifiedPurchase).toBe(false);
+    expect(await svc.saveReview(u, p.id, fields(2))).toMatchObject({ id, created: false });
+    await svc.deleteOwnReview(u, id);
+    // Once it is gone, a new one needs a delivered order again.
+    await expect(svc.saveReview(u, p.id, fields(1))).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 });
 
@@ -395,7 +405,7 @@ describe("helpful votes", () => {
   it("toggle on and off, and voting twice counts once", async () => {
     const p = await makeProduct();
     const [a, b] = [await makeUser(), await makeUser()];
-    const r = await svc.saveReview(a, p.id, fields(5));
+    const r = await save(a, p.id, fields(5));
     expect(await svc.setHelpful(b, r.id, true)).toEqual({ helpfulCount: 1, votedHelpful: true });
     expect(await svc.setHelpful(b, r.id, true)).toEqual({ helpfulCount: 1, votedHelpful: true });
     expect(await svc.setHelpful(b, r.id, false)).toEqual({ helpfulCount: 0, votedHelpful: false });
@@ -409,7 +419,7 @@ describe("helpful votes", () => {
       await makeUser(),
       await makeUser({ verified: false }),
     ];
-    const r = await svc.saveReview(a, p.id, fields(5));
+    const r = await save(a, p.id, fields(5));
     await expect(svc.setHelpful(a, r.id, true)).rejects.toMatchObject({
       code: "FORBIDDEN",
       details: { issue: "own_review" },
@@ -434,7 +444,7 @@ describe("helpful votes", () => {
   it("disappear with the review", async () => {
     const p = await makeProduct();
     const [a, b] = [await makeUser(), await makeUser()];
-    const r = await svc.saveReview(a, p.id, fields(5));
+    const r = await save(a, p.id, fields(5));
     await svc.setHelpful(b, r.id, true);
     await svc.deleteOwnReview(a, r.id);
     expect(await db().reviewVote.count()).toBe(0);
@@ -445,7 +455,7 @@ describe("deleting and editing", () => {
   it("deletes only one's own review; another account's id behaves like a missing one", async () => {
     const p = await makeProduct();
     const [a, b] = [await makeUser(), await makeUser()];
-    const r = await svc.saveReview(a, p.id, fields(5));
+    const r = await save(a, p.id, fields(5));
     await expect(svc.deleteOwnReview(b, r.id)).rejects.toMatchObject({
       code: "NOT_FOUND",
       details: { issue: "review_not_found" },
@@ -466,12 +476,12 @@ describe("deleting and editing", () => {
 
   it("an edit of a hidden review keeps it hidden", async () => {
     const [u, p] = [await makeUser(), await makeProduct()];
-    const r = await svc.saveReview(u, p.id, fields(5));
+    const r = await save(u, p.id, fields(5));
     await db().review.update({
       where: { id: r.id },
       data: { status: "HIDDEN", moderatedAt: new Date() },
     });
-    await svc.saveReview(u, p.id, fields(4, "Edited text, still long enough."));
+    await save(u, p.id, fields(4, "Edited text, still long enough."));
     expect((await db().review.findUniqueOrThrow({ where: { id: r.id } })).status).toBe("HIDDEN");
     expect(await counters(p.id)).toEqual([0, 0]);
   });
@@ -481,11 +491,11 @@ describe("my reviews", () => {
   it("lists the account's reviews newest first with their product, hidden ones included, and nobody else's", async () => {
     const [u, other] = [await makeUser(), await makeUser()];
     const [p1, p2] = [await makeProduct(), await makeProduct()];
-    await svc.saveReview(u, p1.id, fields(5), { now: () => new Date("2026-12-01T00:00:00Z") });
-    const r2 = await svc.saveReview(u, p2.id, fields(2), {
+    await save(u, p1.id, fields(5), { now: () => new Date("2026-12-01T00:00:00Z") });
+    const r2 = await save(u, p2.id, fields(2), {
       now: () => new Date("2026-12-02T00:00:00Z"),
     });
-    await svc.saveReview(other, p1.id, fields(1));
+    await save(other, p1.id, fields(1));
     await db().review.update({
       where: { id: r2.id },
       data: { status: "HIDDEN", moderatedAt: new Date() },

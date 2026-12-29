@@ -18,8 +18,8 @@ export type OwnReview = {
 };
 
 /**
- * The reviewer's own corner above the list. Signed out: a sign-in prompt. Unverified email: a note. Signed in without a
- * review: the form. With a review: a summary with Edit and Delete (delete asks first, inline, with a way back). A calm
+ * The reviewer's own corner above the list. Signed out: a sign-in prompt. Unverified email: a note. Signed in but the
+ * product was never delivered to them: who may write. Without a review yet: the form. With a review: a summary with Edit and Delete (delete asks first, inline, with a way back). A calm
  * status line (a live region) says what just happened; after a delete or a post the server data is refreshed.
  */
 export function OwnReviewPanel({
@@ -29,7 +29,7 @@ export function OwnReviewPanel({
   loginHref,
 }: {
   productId: string;
-  viewer: "guest" | "unverified" | "member";
+  viewer: "guest" | "unverified" | "visitor" | "buyer";
   own: OwnReview | null;
   loginHref: string;
 }) {
@@ -48,7 +48,12 @@ export function OwnReviewPanel({
     if (status) headingRef.current?.focus();
   }, [status]);
 
-  if (viewer === "guest") {
+  if (viewer !== "buyer") {
+    const [prompt, href] = {
+      guest: [t("signInPrompt"), loginHref],
+      unverified: [t("verifyPrompt"), routes.account],
+      visitor: [t("buyersOnly"), null],
+    }[viewer] as [string, string | null];
     return (
       <section
         aria-labelledby="own-review-title"
@@ -57,30 +62,18 @@ export function OwnReviewPanel({
         <h3 id="own-review-title" className="text-heading font-semibold in-data-[empty]:sr-only">
           {t("writeTitle")}
         </h3>
-        <p className="text-muted-foreground">{t("signInPrompt")}</p>
-        <Link
-          href={loginHref}
-          className={buttonStyles({ variant: "secondary" })}
-          data-testid="review-sign-in"
-        >
-          {t("signIn")}
-        </Link>
-      </section>
-    );
-  }
-  if (viewer === "unverified") {
-    return (
-      <section
-        aria-labelledby="own-review-title"
-        className="bg-background rounded-panel flex flex-col items-start gap-3 p-6 in-data-[empty]:items-center in-data-[empty]:bg-transparent in-data-[empty]:p-0"
-      >
-        <h3 id="own-review-title" className="text-heading font-semibold in-data-[empty]:sr-only">
-          {t("writeTitle")}
-        </h3>
-        <p className="text-muted-foreground">{t("verifyPrompt")}</p>
-        <Link href={routes.account} className={buttonStyles({ variant: "secondary" })}>
-          {t("signIn")}
-        </Link>
+        <p className="text-muted-foreground" data-testid={`review-${viewer}`}>
+          {prompt}
+        </p>
+        {href ? (
+          <Link
+            href={href}
+            className={buttonStyles({ variant: "secondary" })}
+            data-testid={viewer === "guest" ? "review-sign-in" : undefined}
+          >
+            {t(viewer === "guest" ? "signIn" : "verifyLink")}
+          </Link>
+        ) : null}
       </section>
     );
   }

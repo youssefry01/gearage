@@ -1,9 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import ar from "../../messages/ar.json";
+import en from "../../messages/en.json";
 import { AUTH_STATE_FILE } from "./e2e-env";
 import { codeFrom, waitForEmail } from "./emails";
 import { expect, test } from "./fixtures";
 import { whenHydrated } from "./helpers";
+import { deliverForE2E } from "./restock";
 
 // Reviews and ratings (ADR 0039). Every test registers its own throw-away account (a review is per account and
 // these tests write, edit and delete). Rules that need many accounts or odd data (sorting, paging, counters, verified
@@ -21,7 +24,8 @@ function uniqueName(): string {
   return "Rv" + [...digits].map((d) => "abcdefghij"[Number(d)]).join("");
 }
 
-async function register(page: Page, first: string): Promise<void> {
+/** A new account; unless told otherwise, the product was already delivered to it. */
+async function register(page: Page, first: string, received = true): Promise<void> {
   const email = `${first.toLowerCase()}@example.test`;
   await page.goto("/en/register");
   await whenHydrated(page.getByRole("button", { name: "Create account" }));
@@ -37,6 +41,7 @@ async function register(page: Page, first: string): Promise<void> {
   await whenHydrated(page.getByRole("button", { name: "Verify email" }));
   await page.getByLabel("6-digit code").fill(code);
   await expect(page).toHaveURL(/\/en\/account$/);
+  if (received) await deliverForE2E(email, PRODUCT);
 }
 
 const productUrl = (locale: "en" | "ar" = "en", query = "?rsort=newest") =>
@@ -79,6 +84,24 @@ test.describe("a signed-out visitor", () => {
 });
 
 test.describe("a signed-in shopper", () => {
+  test("who never received the product is told who writes reviews, and gets no form", async ({
+    page,
+  }) => {
+    await register(page, uniqueName(), false);
+    for (const [locale, words] of [
+      ["en", en],
+      ["ar", ar],
+    ] as const) {
+      await page.goto(productUrl(locale));
+      await expect(page.getByTestId("review-visitor")).toHaveText(words.Reviews.buyersOnly);
+      await expect(page.getByTestId("review-form")).toHaveCount(0);
+      const { violations } = await new AxeBuilder({ page })
+        .include('[data-testid="reviews"]')
+        .analyze();
+      expect(violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
   test("is told what is missing, then posts, edits and deletes a review", async ({ page }) => {
     const first = uniqueName();
     await register(page, first);
@@ -104,7 +127,7 @@ test.describe("a signed-in shopper", () => {
     const mine = page.getByTestId("review-item").filter({ hasText: `${first} H.` });
     await expect(mine).toHaveCount(1);
     await expect(mine).toContainText("Quiet and fast");
-    await expect(mine.getByTestId("verified-badge")).toHaveCount(0); // nothing delivered yet
+    await expect(mine.getByTestId("verified-badge")).toBeVisible();
     // Your own review has no helpful button, only the count.
     await expect(mine.getByTestId("helpful-button")).toHaveCount(0);
     await expect(mine.getByTestId("helpful-count")).toContainText(

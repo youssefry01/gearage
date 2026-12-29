@@ -31,6 +31,24 @@ const ORDER: Record<ReviewSort, Prisma.Sql> = {
   lowest: Prisma.sql`r."rating" ASC, "helpfulCount" DESC, r."createdAt" DESC, r."id" DESC`,
 };
 
+/**
+ * An order that reached this person with the product in it, by itself or as a part of a bundle. Read from the orders each
+ * time, so a cancelled or returned order stops counting by itself.
+ */
+const received = (userId: Prisma.Sql, productId: Prisma.Sql) => Prisma.sql`
+  (EXISTS (SELECT 1 FROM "customer_order" o JOIN "order_item" oi ON oi."orderId" = o."id"
+            WHERE o."userId" = ${userId} AND o."status" = 'DELIVERED' AND oi."productId" = ${productId})
+   OR EXISTS (SELECT 1 FROM "customer_order" o JOIN "order_item" oi ON oi."orderId" = o."id"
+                JOIN "order_item_component" oc ON oc."orderItemId" = oi."id"
+               WHERE o."userId" = ${userId} AND o."status" = 'DELIVERED' AND oc."productId" = ${productId}))`;
+
+export async function hasReceived(productId: string, userId: string): Promise<boolean> {
+  const [row] = await getDb().$queryRaw<{ yes: boolean }[]>(
+    Prisma.sql`SELECT ${received(Prisma.sql`${userId}::uuid`, Prisma.sql`${productId}::uuid`)} AS "yes"`,
+  );
+  return row?.yes === true;
+}
+
 export async function listPublished(input: {
   productId: string;
   viewerId: string | null;
@@ -45,12 +63,7 @@ export async function listPublished(input: {
            COALESCE(r."userId" = ${viewer}::uuid, false) AS "mine",
            COALESCE(v."c", 0)::int AS "helpfulCount",
            EXISTS (SELECT 1 FROM "review_vote" rv WHERE rv."reviewId" = r."id" AND rv."userId" = ${viewer}::uuid) AS "votedHelpful",
-           (EXISTS (SELECT 1 FROM "customer_order" o JOIN "order_item" oi ON oi."orderId" = o."id"
-                     WHERE o."userId" = r."userId" AND o."status" = 'DELIVERED' AND oi."productId" = r."productId")
-            OR EXISTS (SELECT 1 FROM "customer_order" o JOIN "order_item" oi ON oi."orderId" = o."id"
-                         JOIN "order_item_component" oc ON oc."orderItemId" = oi."id"
-                        WHERE o."userId" = r."userId" AND o."status" = 'DELIVERED' AND oc."productId" = r."productId")
-           ) AS "verifiedPurchase",
+           ${received(Prisma.sql`r."userId"`, Prisma.sql`r."productId"`)} AS "verifiedPurchase",
            count(*) OVER ()::int AS "total"
       FROM "review" r
       JOIN "user" u ON u."id" = r."userId"

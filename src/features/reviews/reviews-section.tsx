@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales";
 import { formatDate } from "@/lib/format-datetime";
 import { getSession } from "@/server/auth/session";
-import { getOwnReview, getReviewsPage } from "@/server/services/review.service";
+import { getOwnReview, getReviewsPage, mayReview } from "@/server/services/review.service";
 import { HelpfulButton } from "./helpful-button";
 import { OwnReviewPanel } from "./own-review-panel";
 import { RatingSummary } from "./rating-summary";
@@ -50,7 +50,14 @@ export async function ReviewsSection({
     viewerId ? getOwnReview(productId, viewerId) : Promise.resolve(null),
   ]);
   const loginHref = `${routes.login}?next=${encodeURIComponent(`${productHref(slug)}#reviews`)}`;
-  const viewer = !session ? "guest" : session.user.emailVerified ? "member" : "unverified";
+  const buyer = own !== null || (viewerId !== null && (await mayReview(productId, viewerId)));
+  const viewer = !session
+    ? "guest"
+    : !session.user.emailVerified
+      ? "unverified"
+      : buyer
+        ? "buyer"
+        : "visitor";
   const empty = averageRating(count, sum) === null;
 
   const panel = (
@@ -106,7 +113,7 @@ export async function ReviewsSection({
           ) : (
             <RatingSummary count={count} sum={sum} distribution={data.distribution} />
           )}
-          <div className={empty && viewer === "member" ? "mt-3 w-full max-w-xl text-start" : ""}>
+          <div className={empty && viewer === "buyer" ? "mt-3 w-full max-w-xl text-start" : ""}>
             {panel}
           </div>
         </div>
@@ -143,7 +150,7 @@ export async function ReviewsSection({
                   review={r}
                   locale={locale}
                   signedIn={viewer !== "guest"}
-                  verifiedEmail={viewer === "member"}
+                  verifiedEmail={viewer === "visitor" || viewer === "buyer"}
                   loginHref={loginHref}
                   t={t}
                 />
