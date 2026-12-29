@@ -1,11 +1,11 @@
 "use client";
 
-import { Heart } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { useAccountStateStore } from "@/features/account/account-state-store";
+import { SavedHeart, type HeartTurn } from "./saved-heart";
 import { ensureSaved, patchSaved, useSaved } from "./saved-client";
 import { setWishlistAction } from "./wishlist.actions";
 import { useSignInRedirect } from "./use-sign-in-redirect";
@@ -36,6 +36,7 @@ export function WishlistButton({
   const goToSignIn = useSignInRedirect();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
+  const [turn, setTurn] = useState<HeartTurn>(null);
   const saved = wishlist.has(productId);
 
   const onClick = async () => {
@@ -53,6 +54,7 @@ export function WishlistButton({
       const current = (await ensureSaved(queryClient)).wishlist.includes(productId);
       const on = !current;
       patchSaved(queryClient, "wishlist", productId, on);
+      setTurn((last) => ({ on, times: (last?.times ?? 0) + 1 }));
       const res = await setWishlistAction({ productId, on });
       if (res?.data) {
         setMessage(on ? "added" : "removed");
@@ -100,11 +102,7 @@ export function WishlistButton({
           data-testid="wishlist-toggle"
           className="bg-popover text-popover-foreground border-border hover:bg-accent hover:text-accent-foreground focus-visible:outline-ring duration-base absolute end-2 top-2 z-10 flex size-11 items-center justify-center rounded-full border shadow-md transition-[background-color,opacity] focus-visible:outline-2 focus-visible:outline-offset-2 lg:pointer-fine:opacity-0 lg:pointer-fine:group-hover:opacity-100 lg:pointer-fine:focus-visible:opacity-100 lg:pointer-fine:aria-pressed:opacity-100"
         >
-          <Heart
-            aria-hidden="true"
-            strokeWidth={1.75}
-            className={`size-5 ${saved ? "fill-current" : ""}`}
-          />
+          <SavedHeart saved={saved} turn={turn} />
         </button>
         {status}
       </>
@@ -119,11 +117,7 @@ export function WishlistButton({
         data-testid="wishlist-toggle-full"
         className={buttonStyles({ variant: "ghost" })}
       >
-        <Heart
-          aria-hidden="true"
-          strokeWidth={1.75}
-          className={`size-5 ${saved ? "fill-current" : ""}`}
-        />
+        <SavedHeart saved={saved} turn={turn} />
         {saved ? t("savedText") : t("saveText")}
       </button>
       {status}

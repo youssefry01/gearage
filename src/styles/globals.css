@@ -38,6 +38,9 @@
 
   --animate-fade-in: fade-in var(--duration-base) var(--ease-standard);
   --animate-fade-out: fade-out var(--duration-base) var(--ease-standard);
+  --animate-heart-on: heart-on 420ms var(--ease-standard);
+  --animate-heart-off: heart-off 260ms var(--ease-standard);
+  --animate-heart-ring: heart-ring 520ms ease-out;
   --animate-mega-in: mega-in 160ms var(--ease-standard);
   --animate-drawer-in: drawer-in var(--duration-base) var(--ease-standard);
   --animate-drawer-out: drawer-out var(--duration-base) var(--ease-standard);
@@ -58,6 +61,32 @@
   @keyframes slide-progress {
     from {
       transform: scaleX(0);
+    }
+  }
+  @keyframes heart-on {
+    0% {
+      transform: scale(0.6);
+    }
+    45% {
+      transform: scale(1.28);
+    }
+    70% {
+      transform: scale(0.92);
+    }
+  }
+  @keyframes heart-off {
+    40% {
+      transform: scale(0.78);
+    }
+  }
+  @keyframes heart-ring {
+    from {
+      opacity: 0.7;
+      transform: scale(0.4);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.35);
     }
   }
   @keyframes mega-in {

@@ -78,10 +78,14 @@ for (const locale of ["en", "ar"] as const) {
       const heart = firstHeart(page);
       await whenHydrated(heart);
       await expect(heart).toHaveAttribute("aria-pressed", "false");
+      const moves = () => heart.locator("svg").evaluate((el) => getComputedStyle(el).animationName);
+      expect(await moves()).toBe("none");
       await heart.click();
       await expect(heart).toHaveAttribute("aria-pressed", "true");
+      expect(await moves()).toBe("heart-on");
       await page.reload();
       await expect(firstHeart(page)).toHaveAttribute("aria-pressed", "true");
+      expect(await moves()).toBe("none"); // it answers a press, not a page load
 
       // From a product page: the text button says what it will do, then what it did.
       await page.goto(`/${locale}${IN_STOCK_PRODUCT}`);
