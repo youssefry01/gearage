@@ -12,7 +12,7 @@ What each milestone added, newest first. The milestones are listed in [HANDOFF.m
 - **The slider** has no end in either direction, and can be pulled with the mouse as well as swiped.
 - **Buttons, menus, tabs and status labels** have one modern style in the store and the back office.
 - **Product page in tabs:** Description, Specifications and Reviews (and what a bundle contains), with a bar that stays in view. Links to the reviews open the right tab, and a product nobody described starts with its specifications.
-- **Gallery:** several pictures to swipe, a strip of small ones, and a large view that opens by pressing the picture, with the same strip.
+- **Gallery:** several pictures to swipe or pull with the mouse, a strip of small ones, and a large view that opens by pressing the picture, with the same strip.
 - **Descriptions** in both languages for 36 more products, with lists and small headings, and feature sheets for three products.
 - **Product page:** a smaller picture, one clear button, and one full-width panel when there are no reviews yet. A bundle shows the photos of its parts.
 - **Empty pages, errors and "not found"** share one centred design.

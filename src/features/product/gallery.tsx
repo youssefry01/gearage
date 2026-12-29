@@ -13,7 +13,7 @@ import type { ImageCredit, PageImage } from "@/server/services/product.service";
 import { usePictureRow } from "./use-picture-row";
 
 const round =
-  "bg-popover/90 text-popover-foreground border-border hover:bg-accent hover:text-accent-foreground duration-fast inline-flex items-center justify-center rounded-full border shadow-lg backdrop-blur transition-colors";
+  "bg-popover/90 text-popover-foreground border-border hover:bg-accent hover:text-accent-foreground duration-fast inline-flex items-center justify-center rounded-full border shadow-lg backdrop-blur transition-colors aria-disabled:opacity-30!";
 
 const creditLink = "inline-link hover:text-foreground underline underline-offset-4";
 
@@ -52,7 +52,7 @@ const fit = (image: PageImage, space: string) =>
       : `product-picture object-contain ${space}`;
 
 const row =
-  "flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+  "flex data-dragging:cursor-grabbing data-dragging:select-none data-dragging:*:pointer-events-none snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 const slide = "relative w-full shrink-0 snap-start snap-always";
 
 /** The strip of small pictures. Arrows appear while there are more on that side; the chosen one is kept in view. */
@@ -182,7 +182,7 @@ function Viewer({
           tabIndex={0}
           role="group"
           aria-label={t("galleryLabel")}
-          className={`${row} h-full -outline-offset-4`}
+          className={`${row} h-full -outline-offset-4 ${total > 1 ? "cursor-grab" : ""}`}
         >
           {images.map((image, i) => (
             <div key={image.url} inert={i !== index} className={`${slide} h-full`}>
@@ -203,6 +203,7 @@ function Viewer({
               type="button"
               onClick={() => goTo(index - 1)}
               aria-label={t("previous")}
+              aria-disabled={index === 0}
               className={`${round} absolute start-3 top-1/2 size-11 -translate-y-1/2 sm:start-6`}
             >
               <ChevronLeft aria-hidden="true" className="size-5.5 rtl:-scale-x-100" />
@@ -211,6 +212,7 @@ function Viewer({
               type="button"
               onClick={() => goTo(index + 1)}
               aria-label={t("next")}
+              aria-disabled={index === total - 1}
               className={`${round} absolute end-3 top-1/2 size-11 -translate-y-1/2 sm:end-6`}
             >
               <ChevronRight aria-hidden="true" className="size-5.5 rtl:-scale-x-100" />
@@ -288,7 +290,7 @@ export function ProductGallery({ images, title }: { images: readonly PageImage[]
                 onClick={() => setOpen(true)}
                 aria-label={t("enlarge")}
                 aria-haspopup="dialog"
-                className={`${slide} aspect-square hover:cursor-zoom-in ${image.scene === "wide" ? "bg-tag" : "bg-white"} -outline-offset-4`}
+                className={`${slide} aspect-square cursor-pointer transition-opacity hover:opacity-95 ${image.scene === "wide" ? "bg-tag" : "bg-white"} -outline-offset-4`}
               >
                 <Image
                   src={image.url}
@@ -310,6 +312,7 @@ export function ProductGallery({ images, title }: { images: readonly PageImage[]
                   type="button"
                   onClick={() => goTo(index + by)}
                   aria-label={t(by === 1 ? "next" : "previous")}
+                  aria-disabled={index === (by === 1 ? total - 1 : 0)}
                   className={`${round} absolute top-1/2 z-10 size-11 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 max-lg:hidden pointer-coarse:hidden ${by === 1 ? "end-3" : "start-3"}`}
                 >
                   {by === 1 ? (

@@ -1,18 +1,26 @@
 "use client";
 
 import { useRef, type MouseEvent, type PointerEvent, type RefObject } from "react";
-import type { EndlessRow } from "./endless-row";
 
 /** Less than this is a click with an unsteady hand. */
 const DRAG_FROM_PX = 6;
 /** Pulled this far, as a share of the width, it goes on to the next slide; less and it springs back. */
 const TURN_AT = 0.12;
 
+export type Pullable = {
+  /** Where the row is, in slides from its start; it sits between two while it moves. */
+  place: () => number;
+  /** Stops it wherever it is and lets the hand move it. */
+  grab: () => void;
+  /** On to the slide standing at `place`, or the nearest there is. */
+  settle: (place: number) => void;
+};
+
 /**
  * Grab and pull with a mouse, for a scroll-snapped list with one item per view. Touch, pens and trackpads already scroll it
  * by themselves, so only a mouse is handled. A pull that starts on a link or button does not press it.
  */
-export function useDragToSlide(row: RefObject<EndlessRow | null>) {
+export function useDragToSlide(row: RefObject<Pullable | null>) {
   const drag = useRef<{ x: number; left: number; from: number; moved: boolean } | null>(null);
   const swallowClick = useRef(false);
 

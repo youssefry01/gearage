@@ -15,8 +15,9 @@ export type ProductTab = {
   content: ReactNode;
 };
 
+// The keyboard's mark is a pill around the word, clear of the line under the chosen one.
 const trigger =
-  "text-muted-foreground hover:text-foreground data-[state=active]:text-foreground data-[state=active]:border-foreground duration-fast inline-flex min-h-12 shrink-0 items-center gap-1.5 border-b-2 border-transparent font-medium whitespace-nowrap transition-colors -outline-offset-4 px-1";
+  "text-muted-foreground hover:text-foreground data-[state=active]:text-foreground data-[state=active]:border-foreground duration-fast inline-flex min-h-12 shrink-0 items-center gap-1.5 border-b-2 border-transparent font-medium whitespace-nowrap transition-colors px-1 outline-none relative before:pointer-events-none before:absolute before:-inset-x-2 before:inset-y-2 before:rounded-full focus-visible:before:ring-2 focus-visible:before:ring-ring in-data-pointer:before:ring-0!";
 
 /**
  * The parts of a product page, one at a time. All of them are in the document (search engines read them, and nothing loads
@@ -65,7 +66,13 @@ export function ProductTabs({ label, tabs }: { label: string; tabs: readonly Pro
       <div className="bg-background/90 border-border max-sm:-mx-gutter max-sm:px-gutter sticky top-(--header-sticky-h) z-20 border-b backdrop-blur-xl [@media(max-height:32rem)]:static">
         <Tabs.List
           aria-label={label}
-          className="-mb-px flex [scrollbar-width:none] gap-6 overflow-x-auto sm:gap-6 [&::-webkit-scrollbar]:hidden"
+          // Browsers mark a pressed tab as if it had been reached with the keyboard. The mark is for keyboards only.
+          onPointerDownCapture={(e) => (e.currentTarget.dataset.pointer = "")}
+          onKeyDownCapture={(e) => delete e.currentTarget.dataset.pointer}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) delete e.currentTarget.dataset.pointer;
+          }}
+          className="-mx-4 -mb-px flex [scrollbar-width:none] gap-6 overflow-x-auto px-3 sm:gap-6 [&::-webkit-scrollbar]:hidden"
         >
           {tabs.map((tab) => (
             <Tabs.Trigger key={tab.value} value={tab.value} className={trigger}>

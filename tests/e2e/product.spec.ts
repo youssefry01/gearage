@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
@@ -207,11 +207,16 @@ test.describe("product page", () => {
       const large = viewer.getByRole("listitem").getByRole("button");
       await large.first().click();
       await expect(large.first()).toHaveAttribute("aria-current", "true");
-      // The arrow keys go where the picture is on screen, round the end too.
+      // The arrow keys go where the picture is on screen. The last one is the end.
       await page.keyboard.press(locale === "en" ? "ArrowRight" : "ArrowLeft");
       await expect(large.nth(1)).toHaveAttribute("aria-current", "true");
-      await viewer.getByRole("button", { name: words.next }).click();
+      const onward = viewer.getByRole("button", { name: words.next });
+      await expect(onward).toHaveAttribute("aria-disabled", "true");
+      await page.keyboard.press(locale === "en" ? "ArrowRight" : "ArrowLeft");
+      await expect(large.nth(1)).toHaveAttribute("aria-current", "true");
+      await viewer.getByRole("button", { name: words.previous }).click();
       await expect(large.first()).toHaveAttribute("aria-current", "true");
+      await expect(onward).toHaveAttribute("aria-disabled", "false");
       await page.keyboard.press("Escape");
       await expect(viewer).toBeHidden();
       // The page shows the picture the large view was left at, with the focus on it.
@@ -219,6 +224,65 @@ test.describe("product page", () => {
       await expect(main).toHaveAttribute("src", first ?? "");
       await expect(picture).toBeFocused();
     });
+
+  for (const locale of ["en", "ar"] as const)
+    test(`${locale}: pictures are pulled with the mouse, stop at both ends, and open with a click`, async ({
+      page,
+    }) => {
+      const words = locale === "en" ? en.Product : ar.Product;
+      await page.goto(`/${locale}/p/${PART}`);
+      const group = page.getByRole("group", { name: words.galleryLabel });
+      const strip = group.getByRole("listitem").getByRole("button");
+      await whenHydrated(strip.first());
+      const pull = async (row: Locator, by: number) => {
+        const box = (await row.boundingBox())!;
+        const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + by, y, { steps: 8 });
+        await page.mouse.up();
+      };
+      const on = locale === "en" ? -1 : 1;
+      const picture = group.locator("[data-picture]:not([inert])");
+      const chosen = (n: number, of = strip) =>
+        expect(of.nth(n)).toHaveAttribute("aria-current", "true");
+      await expect(picture).toHaveCSS("cursor", "pointer");
+      await pull(picture, -on * 200); // before the first there is nothing
+      await chosen(0);
+      await pull(picture, on * 200);
+      await chosen(1);
+      await expect(picture).toBeInViewport({ ratio: 0.5 });
+      await pull(picture, on * 200); // and nothing after the last
+      await chosen(1);
+      await expect(page.getByRole("dialog")).toBeHidden(); // a pull is not a click
+
+      await picture.click();
+      const viewer = page.getByRole("dialog");
+      const large = viewer.getByRole("listitem").getByRole("button");
+      await chosen(1, large);
+      await pull(viewer.getByRole("group"), -on * 300);
+      await chosen(0, large);
+      await pull(viewer.getByRole("group"), -on * 300);
+      await chosen(0, large);
+    });
+
+  test("a tab shows the focus mark for the keyboard, not for the mouse", async ({ page }) => {
+    await page.goto(`/en/p/${PART}`);
+    const mark = (tab: Locator) =>
+      tab.evaluate((el) => {
+        // A ring of no width is still a list of shadows; only one with a width is seen.
+        const ring = /[1-9]\d*px/.test(getComputedStyle(el, "::before").boxShadow);
+        return ring || getComputedStyle(el).outlineStyle !== "none";
+      });
+    await openTab(page, "Specifications");
+    const tabs = page.getByRole("tab");
+    expect(await mark(tabs.nth(1))).toBe(false);
+    await page.keyboard.press("ArrowRight");
+    await expect(tabs.nth(2)).toBeFocused();
+    expect(await mark(tabs.nth(2))).toBe(true);
+    await tabs.first().click();
+    expect(await mark(tabs.first())).toBe(false);
+  });
 
   for (const width of [320, 390, 768, 1280])
     test(`a strip of twelve pictures scrolls inside itself at ${width}px`, async ({ page }) => {
