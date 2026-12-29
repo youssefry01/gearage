@@ -1,5 +1,4 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { filledSection } from "@/components/ui/section-panel";
 import { PageLinks } from "@/components/layout/page-links";
 import { routes } from "@/config/routes";
 import { productHref } from "@/domain/catalog";
@@ -75,12 +74,11 @@ export async function ReviewsSection({
 
   return (
     <section
-      id="reviews"
       aria-labelledby="reviews-heading"
-      className={`${filledSection} flex scroll-mt-[calc(var(--header-sticky-h)+1rem)] flex-col gap-6`}
+      className="flex flex-col gap-6"
       data-testid="reviews"
     >
-      <h2 id="reviews-heading" className="text-section font-semibold">
+      <h2 id="reviews-heading" className="sr-only">
         {t("title")}
       </h2>
       {/* Nothing to read yet: one calm invitation across the page, not a lonely box in a column made for a summary. The
@@ -89,7 +87,7 @@ export async function ReviewsSection({
         data-empty={empty || undefined}
         className={
           empty
-            ? "py-6"
+            ? "bg-card rounded-panel px-6 py-14 sm:rounded-3xl"
             : "grid gap-8 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:items-start lg:gap-14"
         }
       >

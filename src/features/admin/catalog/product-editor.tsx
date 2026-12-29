@@ -438,6 +438,7 @@ export function ProductEditor({
             />
             <Textarea
               label={t("longEn")}
+              hint={t("longHint")}
               dir="ltr"
               rows={7}
               maxLength={8000}
@@ -445,6 +446,7 @@ export function ProductEditor({
             />
             <Textarea
               label={t("longAr")}
+              hint={t("longHint")}
               dir="rtl"
               lang="ar"
               rows={7}

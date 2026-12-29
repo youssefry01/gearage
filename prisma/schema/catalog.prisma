@@ -232,6 +232,8 @@ model ProductImage {
   altAr      String
   width      Int?
   height     Int?
+  /// A scene without a white edge (a desk, a close-up): shown edge to edge. Found by looking at the file when it is added.
+  fillsFrame Boolean  @default(false)
   sortOrder  Int      @default(0)
   createdAt  DateTime @default(now())
   /// Who made the photo, where it comes from and its licence, shown under the picture. Null for the store's own pictures.

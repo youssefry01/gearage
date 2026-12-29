@@ -3,7 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { buttonStyles } from "@/components/ui/button";
-import { filledSection, lookOf, openSection, SECTION_LOOK } from "@/components/ui/section-panel";
+import { lookOf, SECTION_LOOK } from "@/components/ui/section-panel";
 import { routes } from "@/config/routes";
 import { categoryHref } from "@/domain/category-tree";
 import { productHref } from "@/domain/catalog";
@@ -30,7 +30,9 @@ import { RatingLine } from "@/features/reviews/rating-summary";
 import { ReviewsSection } from "@/features/reviews/reviews-section";
 import { AddToCart } from "./add-to-cart";
 import { BundleSection } from "./bundle-section";
+import { Description } from "./description";
 import { ProductGallery } from "./gallery";
+import { ProductTabs, type ProductTab } from "./product-tabs";
 import { Showcase } from "./showcase";
 import { GeneralFacts, SpecsTable } from "./specs-table";
 import { StockStatus } from "./stock-status";
@@ -99,6 +101,78 @@ export function ProductView({
   const savings = product.savings;
   const description = product.description?.[locale];
   const short = product.shortDescription?.[locale];
+
+  const tabs: ProductTab[] = [];
+  if (product.bundle)
+    tabs.push({
+      value: "included",
+      label: t("tabIncluded"),
+      content: (
+        <BundleSection
+          bundle={product.bundle}
+          price={product.price}
+          listTotal={product.listTotal}
+          available={product.available}
+        />
+      ),
+    });
+  // Never an empty tab: a product nobody described starts with its specifications.
+  if (description || product.showcase.length > 0)
+    tabs.push({
+      value: "description",
+      label: t("description"),
+      content: (
+        <div className="flex flex-col gap-10">
+          <h2 className="sr-only">{t("description")}</h2>
+          {description ? <Description text={description} /> : null}
+          <Showcase blocks={product.showcase} title={title} />
+        </div>
+      ),
+    });
+  tabs.push(
+    {
+      value: "specifications",
+      label: t("specifications"),
+      content: (
+        <section aria-labelledby="specs-heading">
+          <h2 id="specs-heading" className="sr-only">
+            {t("specifications")}
+          </h2>
+          <div className="grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-x-10">
+            <GeneralFacts product={product} />
+            {product.specRows.length > 0 ? <SpecsTable rows={product.specRows} /> : null}
+          </div>
+        </section>
+      ),
+    },
+    {
+      value: "reviews",
+      label: t("tabReviews"),
+      count:
+        product.reviewCount > 0
+          ? new Intl.NumberFormat(locale, { numberingSystem: "latn" }).format(product.reviewCount)
+          : undefined,
+      content: (
+        <Suspense
+          fallback={
+            <div
+              aria-busy="true"
+              className="bg-card rounded-panel min-h-72 motion-safe:animate-pulse sm:rounded-3xl"
+            />
+          }
+        >
+          <ReviewsSection
+            productId={product.id}
+            slug={product.slug}
+            count={product.reviewCount}
+            sum={product.ratingSum}
+            sort={reviewsQuery.sort}
+            page={reviewsQuery.page}
+          />
+        </Suspense>
+      ),
+    },
+  );
 
   return (
     <main
@@ -258,57 +332,7 @@ export function ProductView({
         </div>
       </div>
 
-      {product.bundle ? (
-        <BundleSection
-          bundle={product.bundle}
-          price={product.price}
-          listTotal={product.listTotal}
-          available={product.available}
-        />
-      ) : null}
-
-      {description ? (
-        <section
-          aria-labelledby="description-heading"
-          className={`${openSection} flex flex-col gap-3`}
-        >
-          <h2 id="description-heading" className="text-section font-semibold">
-            {t("description")}
-          </h2>
-          <p className="max-w-prose whitespace-pre-line">{description}</p>
-        </section>
-      ) : null}
-
-      <section aria-labelledby="specs-heading" className={`${openSection} flex flex-col gap-4`}>
-        <h2 id="specs-heading" className="text-section font-semibold">
-          {t("specifications")}
-        </h2>
-        <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-          <GeneralFacts product={product} />
-          {product.specRows.length > 0 ? <SpecsTable rows={product.specRows} /> : null}
-        </div>
-      </section>
-
-      <Showcase blocks={product.showcase} title={title} />
-
-      <Suspense
-        fallback={
-          <div
-            id="reviews"
-            aria-busy="true"
-            className={`${filledSection} min-h-72 motion-safe:animate-pulse`}
-          />
-        }
-      >
-        <ReviewsSection
-          productId={product.id}
-          slug={product.slug}
-          count={product.reviewCount}
-          sum={product.ratingSum}
-          sort={reviewsQuery.sort}
-          page={reviewsQuery.page}
-        />
-      </Suspense>
+      <ProductTabs label={t("tabsLabel")} tabs={tabs} />
 
       {product.includedIn.length > 0 ? (
         <section
@@ -334,8 +358,8 @@ export function ProductView({
         </section>
       ) : null}
 
-      <RecordView slug={product.slug} />
       <RecentlyViewed exceptSlug={product.slug} look={lookOf(rowsBefore.recent)} />
+      <RecordView slug={product.slug} />
     </main>
   );
 }

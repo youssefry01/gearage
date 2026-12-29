@@ -281,6 +281,9 @@
     "status": "Page {page} of {pages}"
   },
   "Product": {
+    "tabReviews": "Reviews",
+    "tabsLabel": "About this product",
+    "tabIncluded": "What's included",
     "galleryLabel": "Product images",
     "showImage": "Show image {number} of {total}",
     "enlarge": "Enlarge image",
@@ -2109,6 +2112,7 @@
       "shortAr": "Short text in Arabic",
       "longEn": "Full text in English",
       "longAr": "Full text in Arabic",
+      "longHint": "An empty line starts a paragraph. Start a line with - for a list and with # for a small heading.",
       "shippingFacts": "Warranty, stock and size",
       "warranty": "Warranty in months",
       "lowStock": "Warn me at this stock",
@@ -2655,7 +2659,7 @@
     "contact": "Contact us",
     "pictures": {
       "title": "Product pictures",
-      "body": "Pictures marked “Icecat” come from the free Open Icecat catalogue and belong to their brands. They are shown as the brands made them, only smaller. Other pictures are our own drawings.",
+      "body": "Pictures marked “Icecat” come from the free Open Icecat catalogue and belong to their brands. They are shown as the brands made them, only smaller or trimmed to fit. Other pictures are our own drawings.",
       "warranty": "They are provided “as is”, without warranty of any kind.",
       "license": "Read the Open Content License"
     }

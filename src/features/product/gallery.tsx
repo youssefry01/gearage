@@ -1,16 +1,19 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, ImageOff, Maximize2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ImageOff, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { Dialog } from "radix-ui";
-import { useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { flushSync } from "react-dom";
+import { useScrollEdges } from "@/components/ui/use-scroll-edges";
 import type { Locale } from "@/i18n/locales";
 import { directionOf } from "@/i18n/locales";
 import type { ImageCredit, PageImage } from "@/server/services/product.service";
+import { usePictureRow } from "./use-picture-row";
 
-const iconButton =
-  "rounded-control bg-background/90 text-foreground border-border hover:bg-accent hover:text-accent-foreground inline-flex size-11 items-center justify-center border shadow-sm disabled:opacity-40";
+const round =
+  "bg-popover/90 text-popover-foreground border-border hover:bg-accent hover:text-accent-foreground duration-fast inline-flex items-center justify-center rounded-full border shadow-lg backdrop-blur transition-colors";
 
 const creditLink = "inline-link hover:text-foreground underline underline-offset-4";
 
@@ -40,19 +43,219 @@ function PhotoCredit({ credit }: { credit: ImageCredit }) {
   );
 }
 
+/** How a picture sits in its frame: a studio picture with space around it, a scene from edge to edge. */
+const fit = (image: PageImage, space: string) =>
+  image.scene === "cover"
+    ? "object-cover"
+    : image.scene === "wide"
+      ? "object-contain"
+      : `product-picture object-contain ${space}`;
+
+const row =
+  "flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+const slide = "relative w-full shrink-0 snap-start snap-always";
+
+/** The strip of small pictures. Arrows appear while there are more on that side; the chosen one is kept in view. */
+function Thumbs({
+  images,
+  index,
+  onPick,
+  className = "",
+}: {
+  images: readonly PageImage[];
+  index: number;
+  onPick: (index: number) => void;
+  className?: string;
+}) {
+  const t = useTranslations("Product");
+  const { list, edge, measure, page } = useScrollEdges<HTMLUListElement>();
+  useEffect(() => {
+    const strip = list.current;
+    const chosen = strip?.children[index];
+    if (!strip || !(chosen instanceof HTMLElement)) return;
+    // Only the strip scrolls; `scrollIntoView` would move the page too.
+    const box = strip.getBoundingClientRect();
+    const own = chosen.getBoundingClientRect();
+    const past = Math.max(0, own.right - box.right + 56) - Math.max(0, box.left - own.left + 56);
+    if (own.right > box.right - 8 || own.left < box.left + 8) strip.scrollBy({ left: past });
+  }, [index, list]);
+  return (
+    <div className={`relative ${className}`}>
+      <ul
+        ref={list}
+        onScroll={measure}
+        aria-label={t("galleryLabel")}
+        className="flex [scrollbar-width:none] gap-2.5 overflow-x-auto [&::-webkit-scrollbar]:hidden"
+      >
+        {images.map((image, i) => (
+          <li key={image.url} className="shrink-0">
+            <button
+              type="button"
+              onClick={() => onPick(i)}
+              aria-label={t("showImage", { number: i + 1, total: images.length })}
+              aria-current={i === index ? "true" : undefined}
+              className="bg-muted rounded-control border-border hover:border-input aria-current:border-foreground relative block size-16 overflow-hidden border-2 transition-colors sm:size-19"
+            >
+              <Image
+                src={image.url}
+                alt=""
+                fill
+                sizes="80px"
+                unoptimized={image.isSvg}
+                className={fit(image, "p-1")}
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {(["start", "end"] as const).map((side) =>
+        edge[side] ? null : (
+          <button
+            key={side}
+            type="button"
+            // The pictures are reached with the keyboard one by one, and each scrolls into view.
+            tabIndex={-1}
+            aria-hidden="true"
+            onClick={() => page(side === "end" ? 1 : -1)}
+            className={`${round} absolute top-1/2 size-9 -translate-y-1/2 ${side === "end" ? "-end-2" : "-start-2"}`}
+          >
+            {side === "end" ? (
+              <ChevronRight className="size-4.5 rtl:-scale-x-100" />
+            ) : (
+              <ChevronLeft className="size-4.5 rtl:-scale-x-100" />
+            )}
+          </button>
+        ),
+      )}
+    </div>
+  );
+}
+
+/** The large view: the picture as big as the screen allows, the same strip under it, arrows, arrow keys and swiping. */
+function Viewer({
+  images,
+  title,
+  start,
+  onIndex,
+  onClosed,
+}: {
+  images: readonly PageImage[];
+  title: string;
+  start: number;
+  onIndex: (index: number) => void;
+  onClosed: (e: Event) => void;
+}) {
+  const t = useTranslations("Product");
+  const rtl = directionOf(useLocale() as Locale) === "rtl";
+  const locale = useLocale() as Locale;
+  const pictures = usePictureRow(images.length, start);
+  const { index, goTo } = pictures;
+  const total = images.length;
+  const current = images[index]!;
+  useEffect(() => onIndex(index), [index, onIndex]);
+  const onKey = (e: KeyboardEvent) => {
+    if (total < 2 || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+    e.preventDefault();
+    // Arrow keys follow what is on screen: in right-to-left pages the next picture is on the left.
+    goTo(index + ((e.key === "ArrowRight") === rtl ? -1 : 1));
+  };
+  return (
+    <Dialog.Content
+      onKeyDown={onKey}
+      onCloseAutoFocus={onClosed}
+      className="bg-background text-foreground data-[state=open]:animate-fade-in fixed inset-0 z-50 flex flex-col focus:outline-none"
+    >
+      <div className="flex items-center justify-between gap-3 px-4 py-2 sm:px-6">
+        <Dialog.Title className="text-small min-w-0 truncate font-medium">{title}</Dialog.Title>
+        <Dialog.Close
+          aria-label={t("close")}
+          className="hover:bg-accent inline-flex size-11 shrink-0 items-center justify-center rounded-full"
+        >
+          <X aria-hidden="true" className="size-5.5" />
+        </Dialog.Close>
+      </div>
+      <Dialog.Description className="sr-only">{t("viewerDescription")}</Dialog.Description>
+      <div className="group relative min-h-0 flex-1 bg-white">
+        <div
+          {...pictures.row}
+          // It scrolls, so the keyboard must be able to reach it; the arrow keys then turn the pictures.
+          tabIndex={0}
+          role="group"
+          aria-label={t("galleryLabel")}
+          className={`${row} h-full -outline-offset-4`}
+        >
+          {images.map((image, i) => (
+            <div key={image.url} inert={i !== index} className={`${slide} h-full`}>
+              <Image
+                src={image.url}
+                alt={image.alt[locale]}
+                fill
+                sizes="100vw"
+                unoptimized={image.isSvg}
+                className="object-contain sm:p-4"
+              />
+            </div>
+          ))}
+        </div>
+        {total > 1 ? (
+          <>
+            <button
+              type="button"
+              onClick={() => goTo(index - 1)}
+              aria-label={t("previous")}
+              className={`${round} absolute start-3 top-1/2 size-11 -translate-y-1/2 sm:start-6`}
+            >
+              <ChevronLeft aria-hidden="true" className="size-5.5 rtl:-scale-x-100" />
+            </button>
+            <button
+              type="button"
+              onClick={() => goTo(index + 1)}
+              aria-label={t("next")}
+              className={`${round} absolute end-3 top-1/2 size-11 -translate-y-1/2 sm:end-6`}
+            >
+              <ChevronRight aria-hidden="true" className="size-5.5 rtl:-scale-x-100" />
+            </button>
+          </>
+        ) : null}
+      </div>
+      <div className="flex flex-col items-center gap-2 px-4 py-3 text-center">
+        {total > 1 ? (
+          <Thumbs images={images} index={index} onPick={goTo} className="max-w-full" />
+        ) : null}
+        <p role="status" className="text-muted-foreground text-xs">
+          {t("imageCounter", { current: index + 1, total })}
+        </p>
+        {current.credit ? <PhotoCredit credit={current.credit} /> : null}
+      </div>
+    </Dialog.Content>
+  );
+}
+
 /**
- * Product images: a main image, a thumbnail strip, and a full-screen viewer (Radix Dialog: focus trap, Escape, focus
- * return) with previous/next buttons and arrow keys. The first image is server-rendered, so the page is complete
- * without JavaScript and the LCP image is not waiting for hydration. Zoom is the viewer, not hover magnification,
- * because that works with touch, keyboard and screen readers alike.
+ * Product pictures: one large one that can be swiped, a strip of small ones, and a large view that opens by pressing the
+ * picture (Radix Dialog: focus trap, Escape). The first picture is server-rendered, so the page is complete without
+ * JavaScript and the largest picture does not wait for hydration.
  */
 export function ProductGallery({ images, title }: { images: readonly PageImage[]; title: string }) {
   const t = useTranslations("Product");
   const empty = useTranslations("ProductCard");
   const locale = useLocale() as Locale;
-  const rtl = directionOf(locale) === "rtl";
-  const [index, setIndex] = useState(0);
+  const pictures = usePictureRow(images.length);
+  const { index, goTo } = pictures;
   const [open, setOpen] = useState(false);
+  /** Where the large view was left; the page follows when it closes. */
+  const left = useRef(0);
+  const remember = useCallback((i: number) => {
+    left.current = i;
+  }, []);
+  const frame = useRef<HTMLDivElement>(null);
+  const onClosed = (e: Event) => {
+    e.preventDefault();
+    flushSync(() => goTo(left.current));
+    frame.current
+      ?.querySelector<HTMLElement>("[data-picture]:not([inert])")
+      ?.focus({ preventScroll: true });
+  };
   const total = images.length;
   const current = images[index];
 
@@ -68,122 +271,68 @@ export function ProductGallery({ images, title }: { images: readonly PageImage[]
     );
   }
 
-  const go = (delta: number) => setIndex((i) => (i + delta + total) % total);
-  const onViewerKey = (e: KeyboardEvent) => {
-    if (total < 2) return;
-    // Arrow keys follow what is on screen: in RTL the "next" button sits on the left.
-    if (e.key === "ArrowRight") go(rtl ? -1 : 1);
-    else if (e.key === "ArrowLeft") go(rtl ? 1 : -1);
-  };
-
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <div role="group" aria-label={t("galleryLabel")} className="flex flex-col gap-3">
-        <div className="bg-card rounded-panel picture-frame relative aspect-square overflow-hidden sm:rounded-3xl">
-          <Image
-            key={current.url}
-            src={current.url}
-            alt={current.alt[locale]}
-            fill
-            sizes="(min-width: 1024px) 48vw, 100vw"
-            priority={index === 0}
-            unoptimized={current.isSvg}
-            className="product-picture object-contain p-6 sm:p-10"
-            data-testid="gallery-main"
-          />
-          {/* A real Dialog.Trigger, so Radix knows where to return focus when the viewer closes. */}
-          <Dialog.Trigger asChild>
-            <button
-              type="button"
-              aria-label={t("enlarge")}
-              className={`${iconButton} absolute end-2 top-2`}
-            >
-              <Maximize2 aria-hidden="true" className="size-5" />
-            </button>
-          </Dialog.Trigger>
+      <div role="group" aria-label={t("galleryLabel")} className="flex min-w-0 flex-col gap-3">
+        <div
+          ref={frame}
+          className="group bg-card rounded-panel picture-frame relative overflow-hidden sm:rounded-3xl"
+        >
+          <div {...pictures.row} className={row}>
+            {images.map((image, i) => (
+              <button
+                key={image.url}
+                type="button"
+                inert={i !== index}
+                data-picture
+                onClick={() => setOpen(true)}
+                aria-label={t("enlarge")}
+                aria-haspopup="dialog"
+                className={`${slide} aspect-square hover:cursor-zoom-in ${image.scene === "wide" ? "bg-tag" : "bg-white"} -outline-offset-4`}
+              >
+                <Image
+                  src={image.url}
+                  alt={image.alt[locale]}
+                  fill
+                  sizes="(min-width: 1024px) 33rem, 100vw"
+                  priority={i === 0}
+                  unoptimized={image.isSvg}
+                  className={fit(image, "p-6 sm:p-10")}
+                  data-testid={i === index ? "gallery-main" : undefined}
+                />
+              </button>
+            ))}
+          </div>
+          {total > 1
+            ? ([-1, 1] as const).map((by) => (
+                <button
+                  key={by}
+                  type="button"
+                  onClick={() => goTo(index + by)}
+                  aria-label={t(by === 1 ? "next" : "previous")}
+                  className={`${round} absolute top-1/2 z-10 size-11 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 max-lg:hidden pointer-coarse:hidden ${by === 1 ? "end-3" : "start-3"}`}
+                >
+                  {by === 1 ? (
+                    <ChevronRight aria-hidden="true" className="size-5 rtl:-scale-x-100" />
+                  ) : (
+                    <ChevronLeft aria-hidden="true" className="size-5 rtl:-scale-x-100" />
+                  )}
+                </button>
+              ))
+            : null}
         </div>
 
+        {total > 1 ? <Thumbs images={images} index={index} onPick={goTo} /> : null}
         {current.credit ? <PhotoCredit credit={current.credit} /> : null}
 
-        {total > 1 ? (
-          <ul className="flex gap-2 overflow-x-auto pb-1" aria-label={t("galleryLabel")}>
-            {images.map((img, i) => (
-              <li key={img.url} className="shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setIndex(i)}
-                  aria-label={t("showImage", { number: i + 1, total })}
-                  aria-current={i === index ? "true" : undefined}
-                  className={`bg-muted rounded-control relative block size-16 overflow-hidden border sm:size-18 ${i === index ? "border-foreground" : "hover:border-input border-border"}`}
-                >
-                  <Image
-                    src={img.url}
-                    alt=""
-                    fill
-                    sizes="80px"
-                    unoptimized={img.isSvg}
-                    className="product-picture object-contain p-1"
-                  />
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
         <Dialog.Portal>
-          <Dialog.Overlay className="data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in fixed inset-0 z-50 bg-black/80" />
-          <Dialog.Content
-            onKeyDown={onViewerKey}
-            className="bg-background text-foreground fixed inset-2 z-50 flex flex-col rounded-lg shadow-xl focus:outline-none sm:inset-6"
-          >
-            <div className="border-border flex items-center justify-between gap-2 border-b px-4 py-2">
-              <Dialog.Title className="text-heading truncate font-semibold">
-                {t("viewerTitle", { title })}
-              </Dialog.Title>
-              <Dialog.Close aria-label={t("close")} className={iconButton}>
-                <X aria-hidden="true" className="size-6" />
-              </Dialog.Close>
-            </div>
-            <Dialog.Description className="sr-only">{t("viewerDescription")}</Dialog.Description>
-            <div className="bg-muted relative min-h-0 flex-1">
-              <Image
-                src={current.url}
-                alt={current.alt[locale]}
-                fill
-                sizes="100vw"
-                unoptimized={current.isSvg}
-                className="product-picture object-contain p-4"
-              />
-              {total > 1 ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => go(-1)}
-                    aria-label={t("previous")}
-                    className={`${iconButton} absolute start-2 top-1/2 -translate-y-1/2`}
-                  >
-                    <ChevronLeft aria-hidden="true" className="size-6 rtl:-scale-x-100" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => go(1)}
-                    aria-label={t("next")}
-                    className={`${iconButton} absolute end-2 top-1/2 -translate-y-1/2`}
-                  >
-                    <ChevronRight aria-hidden="true" className="size-6 rtl:-scale-x-100" />
-                  </button>
-                </>
-              ) : null}
-            </div>
-            {current.credit ? (
-              <div className="px-4 pt-2 text-center">
-                <PhotoCredit credit={current.credit} />
-              </div>
-            ) : null}
-            <p role="status" className="text-small text-muted-foreground px-4 py-2 text-center">
-              {t("imageCounter", { current: index + 1, total })}
-            </p>
-          </Dialog.Content>
+          <Viewer
+            images={images}
+            title={title}
+            start={index}
+            onIndex={remember}
+            onClosed={onClosed}
+          />
         </Dialog.Portal>
       </div>
     </Dialog.Root>

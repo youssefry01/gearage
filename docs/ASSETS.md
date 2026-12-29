@@ -18,11 +18,17 @@ placeholders they looked uneven. `prisma/seed/data/photos.ts` stays ready for li
 the free part of a catalogue shops take manufacturer data from. `scripts/lib/icecat.ts` lists the products and part numbers;
 the pictures themselves are **never in this repository**.
 
-- `npm run hosting -- pictures` fetches them with your own free account (`ICECAT_USERNAME` in `.env.hosting`) into the store's
-  storage, and `npm run hosting -- pictures remove` takes them all out again. Products whose pictures staff changed are left alone.
+- `npm run hosting -- pictures` fetches all open pictures of these products (at most 12 each) with your own free account
+  (`ICECAT_USERNAME` in `.env.hosting`) into the store's storage, and `npm run hosting -- pictures remove` takes them out again.
+  Products whose pictures or showcase staff changed are left alone. It can be stopped and repeated at any time.
+- The same command writes the descriptions of `prisma/seed/data/descriptions.ts` where a product has none, and removes the sample
+  showcase blocks of the seed. The words are the store's own: makers' texts did not always match the version sold here.
+- `scripts/lib/product-sheets.ts` puts open pictures of single features beside such words, for products that have good ones. Pictures
+  are named by Icecat's own number. Banners from a maker's website are **not** open and must not be copied; with a maker's permission,
+  staff can build the same kind of sheet in the product editor (picture-and-text blocks).
 - Icecat's [Open Content License](https://iceclog.com/open-content-license/) asks for its notice next to every copy: it is
-  under each picture, and the About page adds the warranty text and the licence. The files are kept as the makers made them,
-  except one that was too large for the store.
+  under each picture, and the About page adds the warranty text and the licence. Pictures are made smaller, and trimmed for a sheet;
+  nothing in them is changed.
 - Permissions can be withdrawn or limited by a brand, and brands may reserve pictures: those are skipped. The licence says
   nothing about demo stores, and asks that works made from its content share its terms. Have it checked before selling for real.
 - Never use these pictures to train or feed image generators: that ends the licence.

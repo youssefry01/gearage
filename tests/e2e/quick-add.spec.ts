@@ -52,7 +52,7 @@ for (const locale of ["en", "ar"] as const)
     await page.getByTestId("add-to-cart").scrollIntoViewIfNeeded();
     await page.mouse.wheel(0, 200);
     await expect(bar).toBeHidden();
-    await page.locator("#specs-heading").scrollIntoViewIfNeeded();
+    await page.getByRole("tablist").scrollIntoViewIfNeeded();
     await page.mouse.wheel(0, 500);
     await expect(bar).toBeVisible();
     expect(

@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useScrollEdges } from "@/components/ui/use-scroll-edges";
 
 const button =
   "bg-popover text-popover-foreground border-border hover:bg-accent absolute top-[30%] z-10 hidden size-11 items-center justify-center rounded-full border shadow-xl transition-colors lg:flex";
@@ -13,31 +13,7 @@ const button =
  */
 export function RailScroller({ title, children }: { title: string; children: React.ReactNode }) {
   const t = useTranslations("Home");
-  const list = useRef<HTMLUListElement>(null);
-  const [edge, setEdge] = useState({ start: true, end: true });
-
-  const measure = useCallback(() => {
-    const el = list.current;
-    if (!el) return;
-    // In right-to-left pages scrollLeft counts down from zero, so its size is what matters.
-    const at = Math.abs(el.scrollLeft);
-    setEdge({ start: at < 8, end: at + el.clientWidth > el.scrollWidth - 8 });
-  }, []);
-  useEffect(() => {
-    const el = list.current;
-    if (!el) return;
-    const watch = new ResizeObserver(measure);
-    watch.observe(el);
-    return () => watch.disconnect();
-  }, [measure]);
-
-  const page = (direction: 1 | -1) => {
-    const el = list.current;
-    if (!el) return;
-    const toward = getComputedStyle(el).direction === "rtl" ? -direction : direction;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollBy({ left: toward * el.clientWidth, behavior: calm ? "auto" : "smooth" });
-  };
+  const { list, edge, measure, page } = useScrollEdges<HTMLUListElement>();
   return (
     <div className="relative">
       <ul

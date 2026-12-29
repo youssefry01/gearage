@@ -16,6 +16,7 @@ import { getDb } from "@/server/db";
 import type { Prisma } from "@/generated/prisma/client";
 import * as repo from "@/server/repositories/admin-catalog.repository";
 import { imageKey } from "@/server/storage/images";
+import { fillsFrame } from "@/server/storage/fills-frame";
 import { getStorage } from "@/server/storage";
 import {
   ADMIN_PAGE_SIZE,
@@ -287,12 +288,17 @@ export async function storeUpload(
   const body = new Uint8Array(out.data);
   const key = imageKey(scope, body, "webp");
   await getStorage().put({ key, body, contentType: "image/webp", overwrite: true });
-  return { key, width: out.info.width, height: out.info.height };
+  return {
+    key,
+    width: out.info.width,
+    height: out.info.height,
+    fillsFrame: await fillsFrame(body),
+  };
 }
 
 export async function addImage(
   productId: string,
-  image: { key: string; width: number; height: number },
+  image: { key: string; width: number; height: number; fillsFrame: boolean },
   actor: StaffActor,
   now = new Date(),
 ) {
@@ -314,6 +320,7 @@ export async function addImage(
         storageKey: image.key,
         width: image.width,
         height: image.height,
+        fillsFrame: image.fillsFrame,
         altEn: p.titleEn,
         altAr: p.titleAr,
         sortOrder: (last._max.sortOrder ?? -1) + 1,

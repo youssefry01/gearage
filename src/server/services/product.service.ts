@@ -59,6 +59,8 @@ export type PageImage = {
   url: string;
   alt: Bilingual;
   isSvg: boolean;
+  /** `cover`: a scene that may fill a square; `wide`: a scene in another shape. Everything else keeps space around it. */
+  scene?: "cover" | "wide" | null;
   credit?: ImageCredit | null;
 };
 
@@ -156,6 +158,10 @@ export type ProductPage = {
   includedIn: ProductCardData[];
   related: ProductCardData[];
 };
+
+/** Cutting this little off a scene to make it square costs nothing worth seeing. */
+const isNearlySquare = (width: number | null, height: number | null) =>
+  width !== null && height !== null && width / height > 0.85 && width / height < 1.18;
 
 export const toImage = (
   key: string,
@@ -322,6 +328,7 @@ export async function getProductPage(slug: string): Promise<ProductPage | null> 
     })),
     images: media.images.map((i) => ({
       ...toImage(i.storageKey, i.altEn, i.altAr, title),
+      scene: i.fillsFrame ? (isNearlySquare(i.width, i.height) ? "cover" : "wide") : null,
       credit: i.credit
         ? {
             name: i.credit,

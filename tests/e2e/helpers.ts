@@ -26,6 +26,14 @@ export const minTarget = (page: Page): Promise<number> =>
     window.matchMedia("(min-width: 64rem) and (pointer: fine)").matches ? 41 : 44,
   );
 
+/** Opens a part of a product page, such as Specifications or Reviews. */
+export async function openTab(page: Page, name: string | RegExp): Promise<void> {
+  const tab = page.getByRole("tab", { name });
+  await whenHydrated(tab);
+  await tab.click();
+  await expect(tab).toHaveAttribute("aria-selected", "true");
+}
+
 /** Types a quantity into the field between minus and plus, as a shopper would. */
 export async function setQuantity(field: Locator, quantity: number): Promise<void> {
   await whenHydrated(field);

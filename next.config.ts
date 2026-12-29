@@ -36,6 +36,9 @@ const nextConfig: NextConfig = {
     remotePatterns,
     // Image keys change with their content, so a resized copy stays right for a month.
     minimumCacheTTL: 60 * 60 * 24 * 31,
+    // Free hosting counts every size of every picture that is made. Fewer steps look the same and are made far less often.
+    deviceSizes: [640, 828, 1200, 1920],
+    imageSizes: [96, 256, 384],
   },
   headers: async () => [
     { source: "/:path*", headers: securityHeaders },

@@ -1,15 +1,17 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { loadSeedData } from "../prisma/seed/data";
-import { ICECAT_PRODUCTS, icecatCredit, icecatUrl, mainPicture } from "./lib/icecat";
+import { ICECAT_PRODUCTS, icecatCredit, icecatUrl, openPictures } from "./lib/icecat";
 
 const pic = (over: Record<string, unknown> = {}) => ({
+  ID: "1",
   Pic: "https://images.icecat.biz/img/gallery/a.jpg",
   IsMain: "Y",
   IsPrivate: "0",
   ...over,
 });
 const body = (...Gallery: unknown[]) => ({ data: { Gallery } });
+const urls = (answer: unknown) => openPictures(answer).gallery.map((p) => p.url);
 
 describe("official pictures", () => {
   it("are listed only for products of the catalog, each with its own part number", () => {
@@ -25,10 +27,24 @@ describe("official pictures", () => {
     expect(url.searchParams.get("ProductCode")).toBe("KF432C16BBK2/16");
   });
 
-  it("takes the main picture that is open to everyone, from Icecat only", () => {
+  it("puts the main picture first and leaves out what is reserved, foreign or not wanted", () => {
+    const at = (name: string) => `https://images.icecat.biz/${name}.jpg`;
     expect(
-      mainPicture(body(pic({ IsMain: "N", Pic: "https://images.icecat.biz/b.jpg" }), pic())),
-    ).toBe("https://images.icecat.biz/img/gallery/a.jpg");
+      urls(
+        body(
+          pic({ ID: 2, IsMain: "N", Pic: at("b") }),
+          pic({ ID: 1, Pic: at("a") }),
+          pic({ ID: 3, IsMain: "N", Pic: at("c"), IsPrivate: 1 }),
+          pic({ ID: "104400248", IsMain: "N", Pic: at("bottle") }),
+          pic({ ID: 4, IsMain: "N", Pic: at("print-file"), Size: "26575205" }),
+          pic({ ID: 5, IsMain: "N", Pic: "https://images.icecat.biz.evil.example/a.jpg" }),
+          null,
+        ),
+      ),
+    ).toEqual([at("a"), at("b")]);
+  });
+
+  it("offers nothing without an open main picture from Icecat itself", () => {
     for (const bad of [
       pic({ IsPrivate: "1" }),
       pic({ IsMain: "N" }),
@@ -37,8 +53,24 @@ describe("official pictures", () => {
       pic({ Pic: "https://evilicecat.biz/a.jpg" }),
       null,
     ])
-      expect(mainPicture(body(bad))).toBeNull();
-    expect(mainPicture({ Message: "no such product" })).toBeNull();
+      expect(urls(body(bad))).toEqual([]);
+    expect(openPictures({ Message: "no such product" })).toEqual({ gallery: [], banners: [] });
+  });
+
+  it("stops at as many as the product editor allows", () => {
+    const many = Array.from({ length: 20 }, (_, i) =>
+      pic({ ID: i, IsMain: i === 7 ? "Y" : "N", Pic: `https://images.icecat.biz/${i}.jpg` }),
+    );
+    expect(urls(body(...many))).toHaveLength(12);
+    expect(urls(body(...many))[0]).toMatch(/\/7\.jpg$/);
+  });
+
+  it("reads the pictures of single features, when a brand opened them", () => {
+    const reason = { ReasonToBuyID: "9", HighPic: "https://images.icecat.biz/f.jpg" };
+    const { banners } = openPictures({
+      data: { Gallery: [], ReasonsToBuy: [reason, { ...reason, IsPrivate: "1" }] },
+    });
+    expect(banners).toEqual([{ id: "9", url: "https://images.icecat.biz/f.jpg" }]);
   });
 
   it("carries the notice the licence asks for, within what a picture's credit may hold", () => {

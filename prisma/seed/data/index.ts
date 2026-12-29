@@ -27,6 +27,7 @@ import {
 } from "./catalog/power-cases-cooling";
 import { storage, storageSpecs } from "./catalog/storage";
 import { categories } from "./categories";
+import { descriptions } from "./descriptions";
 import { tags } from "./tags";
 
 export type SeedData = {
@@ -66,6 +67,12 @@ function mergeSpecs(files: readonly SeedSpecs[]): SeedSpecs {
   return merged;
 }
 
+/** A text written next to the product wins over the shared list. */
+const withDescription = (p: SeedProduct): SeedProduct => {
+  const description = p.description ?? descriptions[p.sku];
+  return description ? { ...p, description } : p;
+};
+
 /** Everything the seed writes, from the per-category data files. */
 export function loadSeedData(): SeedData {
   return {
@@ -87,7 +94,7 @@ export function loadSeedData(): SeedData {
       ...peripherals,
       ...networking,
       ...audioAccessories,
-    ],
+    ].map(withDescription),
     bundles,
   };
 }

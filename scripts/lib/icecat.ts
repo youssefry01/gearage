@@ -59,22 +59,62 @@ export function icecatUrl(username: string, brand: string, code: string): string
   return url.toString();
 }
 
+const address = z.url({ protocol: /^https$/, hostname: /(^|\.)icecat\.biz$/ });
+const id = z.union([z.string(), z.number()]).transform(String);
+const reserved = z.union([z.string(), z.number()]).optional();
 const picture = z.object({
-  Pic: z.url({ protocol: /^https$/, hostname: /(^|\.)icecat\.biz$/ }),
+  ID: id,
+  Pic: address,
   IsMain: z.string().optional(),
-  IsPrivate: z.union([z.string(), z.number()]).optional(),
+  IsPrivate: reserved,
+  Size: z.coerce.number().optional().catch(undefined),
 });
-const answer = z.object({ data: z.object({ Gallery: z.array(z.unknown()) }) });
+const banner = z.object({ ReasonToBuyID: id, HighPic: address, IsPrivate: reserved });
+const answer = z.object({
+  data: z.object({
+    Gallery: z.array(z.unknown()),
+    ReasonsToBuy: z.array(z.unknown()).nullish(),
+  }),
+});
 
-/** The address of the main picture that is open to everyone, or null. Brands can reserve pictures (`IsPrivate`). */
-export function mainPicture(body: unknown): string | null {
-  const parsed = answer.safeParse(body);
-  if (!parsed.success) return null;
-  const open = parsed.data.data.Gallery.flatMap((entry) => {
-    const p = picture.safeParse(entry);
-    return p.success && String(p.data.IsPrivate ?? "0") === "0" ? [p.data] : [];
+/** Looked at and left out: a bottle that comes with a card, a near-copy, and two with a grey border. */
+const LEFT_OUT = new Set(["104400248", "76546783", "95234471", "95234470"]);
+/** As many as the product editor allows. */
+const MAX_PICTURES = 12;
+/** Some originals are print files of 25 MB and more; one of them holds up everything behind it. */
+const MAX_BYTES = 10_000_000;
+
+export type OpenPicture = { id: string; url: string };
+const isOpen = (p: { IsPrivate?: string | number | undefined }) =>
+  String(p.IsPrivate ?? "0") === "0";
+const read = <T>(list: readonly unknown[], schema: z.ZodType<T>): T[] =>
+  list.flatMap((entry) => {
+    const parsed = schema.safeParse(entry);
+    return parsed.success ? [parsed.data] : [];
   });
-  return open.find((p) => p.IsMain === "Y")?.Pic ?? null;
+
+/**
+ * The pictures that are open to everyone: `gallery` with the main one first, and `banners` that show one feature each. Brands
+ * can reserve pictures (`IsPrivate`); those are never used. Without an open main picture the gallery is empty.
+ */
+export function openPictures(body: unknown): { gallery: OpenPicture[]; banners: OpenPicture[] } {
+  const parsed = answer.safeParse(body);
+  if (!parsed.success) return { gallery: [], banners: [] };
+  const all = read(parsed.data.data.Gallery, picture).filter(isOpen);
+  const main = all.find((p) => p.IsMain === "Y");
+  return {
+    gallery: main
+      ? [
+          main,
+          ...all.filter((p) => p !== main && !LEFT_OUT.has(p.ID) && (p.Size ?? 0) <= MAX_BYTES),
+        ]
+          .slice(0, MAX_PICTURES)
+          .map((p) => ({ id: p.ID, url: p.Pic }))
+      : [],
+    banners: read(parsed.data.data.ReasonsToBuy ?? [], banner)
+      .filter(isOpen)
+      .map((p) => ({ id: p.ReasonToBuyID, url: p.HighPic })),
+  };
 }
 
 /** The notice the licence asks for next to every copy, in its own words. */

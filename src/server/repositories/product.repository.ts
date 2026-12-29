@@ -106,6 +106,7 @@ export async function fetchProductMedia(productId: string, db: Db = getDb()) {
         altAr: true,
         width: true,
         height: true,
+        fillsFrame: true,
         credit: true,
         sourceUrl: true,
         license: true,

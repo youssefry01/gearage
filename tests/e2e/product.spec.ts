@@ -1,6 +1,9 @@
 import type { Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import ar from "../../messages/ar.json";
+import en from "../../messages/en.json";
 import { expect, test } from "./fixtures";
-import { setQuantity, whenHydrated } from "./helpers";
+import { openTab, setQuantity, whenHydrated } from "./helpers";
 
 // Needs the seeded catalog (CI seeds it; locally run `npm run db:seed` first).
 
@@ -22,9 +25,10 @@ test.describe("product page", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("RTX 5080");
     await expect(page.getByTestId("product-price")).toContainText("EGP");
     await expect(page.getByTestId("stock-status")).toContainText("Only 2 left");
-    await expect(page.getByTestId("specs-table")).toBeVisible();
-    await expect(page.getByTestId("specs-table").getByRole("row").first()).toBeVisible();
     await expect(page.getByTestId("showcase")).toBeVisible();
+    await openTab(page, "Specifications");
+    await expect(page.getByTestId("specs-table").getByRole("row").first()).toBeVisible();
+    await expect(page.getByTestId("showcase")).toBeHidden();
     const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
     await expect(crumbs.getByRole("link", { name: "Graphics Cards" })).toBeVisible();
     await expect(crumbs.getByText("RTX 5080", { exact: false })).toHaveAttribute(
@@ -78,6 +82,7 @@ test.describe("product page", () => {
       expect(rating!.ratingValue).toBeLessThanOrEqual(5);
       expect(rating!.reviewCount).toBeGreaterThanOrEqual(1);
       await expect(summary).toContainText(String(rating!.reviewCount));
+      await openTab(page, /^Reviews/);
       // The filled part of the stars is the rating's share of five, not of whatever stands next to them.
       const filled = await summary
         .getByTestId("stars")
@@ -134,29 +139,86 @@ test.describe("product page", () => {
     await expect(page.getByTestId("cart-badge")).toHaveText("2");
   });
 
-  test("gallery: thumbnails switch the image and the viewer opens, navigates and closes", async ({
+  test("the parts of the page are tabs, by mouse, keyboard and links to the reviews", async ({
     page,
   }) => {
     await page.goto(`/en/p/${PART}`);
-    const main = page.getByTestId("gallery-main");
-    const first = await main.getAttribute("src");
-    const thumb = page.getByRole("button", { name: /Show image 2 of/ });
-    await whenHydrated(thumb);
-    await thumb.click();
-    await expect(thumb).toHaveAttribute("aria-current", "true");
-    await expect(main).not.toHaveAttribute("src", first ?? "");
-
-    const enlarge = page.getByRole("button", { name: "Enlarge image" });
-    await enlarge.click();
-    const viewer = page.getByRole("dialog");
-    await expect(viewer).toBeVisible();
-    await expect(viewer.getByRole("status")).toContainText("Image 2 of");
+    const tabs = page.getByRole("tab");
+    await expect(tabs).toHaveText([/^Description$/, /^Specifications$/, /^Reviews/]);
+    await whenHydrated(tabs.first());
+    await tabs.first().focus();
     await page.keyboard.press("ArrowRight");
-    await expect(viewer.getByRole("status")).toContainText("Image 1 of");
-    await page.keyboard.press("Escape");
-    await expect(viewer).toBeHidden();
-    await expect(enlarge).toBeFocused();
+    await expect(tabs.nth(1)).toBeFocused();
+    await expect(page.getByTestId("specs-table")).toBeVisible();
+
+    // A link to the reviews opens them, also when it was followed before.
+    for (let i = 0; i < 2; i += 1) {
+      await page.evaluate(() => {
+        const link = document.createElement("a");
+        link.href = "#reviews";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+      await expect(page.getByTestId("reviews")).toBeVisible();
+      await expect(tabs.nth(2)).toBeInViewport();
+      await openTab(page, "Specifications");
+    }
+    await page.goto(`/en/p/${PART}?rsort=newest#reviews`);
+    await expect(page.getByTestId("reviews")).toBeVisible();
+    // Everything is in the document for search engines, whichever tab is open.
+    const html = await (await page.request.get(`/en/p/${PART}`)).text();
+    expect(html).toContain('data-testid="specs-table"');
   });
+
+  test("a product nobody described starts with its specifications", async ({ page }) => {
+    await page.goto("/en/p/logitech-g502-hero-gaming-mouse");
+    await expect(page.getByRole("tab").first()).toHaveText("Specifications");
+    await expect(page.getByTestId("specs-table")).toBeVisible();
+  });
+
+  for (const locale of ["en", "ar"] as const)
+    test(`${locale}: gallery, large view and the strip of small pictures in both`, async ({
+      page,
+    }) => {
+      const words = locale === "en" ? en.Product : ar.Product;
+      await page.goto(`/${locale}/p/${PART}`);
+      const group = page.getByRole("group", { name: words.galleryLabel });
+      const main = page.getByTestId("gallery-main");
+      const first = await main.getAttribute("src");
+      const thumbs = group.getByRole("listitem").getByRole("button");
+      await whenHydrated(thumbs.nth(1));
+      await thumbs.nth(1).click();
+      await expect(thumbs.nth(1)).toHaveAttribute("aria-current", "true");
+      await expect(main).not.toHaveAttribute("src", first ?? "");
+      await expect(main).toBeInViewport({ ratio: 0.5 });
+
+      // Pressing the picture opens it large, at the same one.
+      // The others in the row are out of reach (`inert`).
+      const picture = group.locator("[data-picture]:not([inert])");
+      await expect(picture).toHaveCount(1);
+      await expect(picture).toHaveAccessibleName(words.enlarge);
+      await picture.click();
+      const viewer = page.getByRole("dialog");
+      const counter = viewer.getByRole("status");
+      await expect(counter).toContainText("2");
+      const { violations } = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
+      expect(violations.map((v) => v.id)).toEqual([]);
+      const large = viewer.getByRole("listitem").getByRole("button");
+      await large.first().click();
+      await expect(large.first()).toHaveAttribute("aria-current", "true");
+      // The arrow keys go where the picture is on screen, round the end too.
+      await page.keyboard.press(locale === "en" ? "ArrowRight" : "ArrowLeft");
+      await expect(large.nth(1)).toHaveAttribute("aria-current", "true");
+      await viewer.getByRole("button", { name: words.next }).click();
+      await expect(large.first()).toHaveAttribute("aria-current", "true");
+      await page.keyboard.press("Escape");
+      await expect(viewer).toBeHidden();
+      // The page shows the picture the large view was left at, with the focus on it.
+      await expect(thumbs.first()).toHaveAttribute("aria-current", "true");
+      await expect(main).toHaveAttribute("src", first ?? "");
+      await expect(picture).toBeFocused();
+    });
 
   test("showcase video loads from YouTube only after pressing play", async ({ page }) => {
     const requested: string[] = [];
@@ -190,7 +252,13 @@ test.describe("product page", () => {
   test("Arabic: RTL, translated labels, Western digits in the price", async ({ page }) => {
     await page.goto(`/ar/p/${PART}`);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-    await expect(page.getByRole("heading", { name: "المواصفات" })).toBeVisible();
+    const tabs = page.getByRole("tab");
+    // The first tab stands on the right.
+    expect((await tabs.first().boundingBox())!.x).toBeGreaterThan(
+      (await tabs.last().boundingBox())!.x,
+    );
+    await openTab(page, "المواصفات");
+    await expect(page.getByTestId("specs-table")).toBeVisible();
     await expect(page.getByRole("button", { name: "أضف إلى السلة", exact: true })).toBeVisible();
     await expect(page.getByTestId("product-price")).toContainText(/\d/);
     await expect(page.getByTestId("product-price")).not.toContainText(/[٠-٩]/);

@@ -42,16 +42,18 @@ export function Showcase({ blocks, title }: { blocks: readonly ShowcaseView[]; t
   const locale = useLocale() as Locale;
   const visible = blocks.filter((b) => b.type !== "VIDEO" || b.embed !== null);
   if (visible.length === 0) return null;
+  // Several short features stand side by side; a single one takes the width.
+  const features = visible.filter((b) => b.type === "FEATURE").length;
   return (
     <section
       aria-labelledby="showcase-heading"
       className={`${openSection} flex flex-col gap-6`}
       data-testid="showcase"
     >
-      <h2 id="showcase-heading" className="text-section font-semibold">
+      <h2 id="showcase-heading" className="sr-only">
         {t("showcaseTitle")}
       </h2>
-      <div className="flex flex-col gap-8">
+      <div className="grid gap-8 *:col-span-full md:grid-cols-3">
         {visible.map((b, i) => {
           switch (b.type) {
             case "IMAGE":
@@ -66,33 +68,52 @@ export function Showcase({ blocks, title }: { blocks: readonly ShowcaseView[]; t
                   ) : null}
                 </figure>
               );
-            case "IMAGE_TEXT":
+            case "IMAGE_TEXT": {
+              const before = visible[i - 1]?.type === "IMAGE_TEXT";
+              const after = visible[i + 1]?.type === "IMAGE_TEXT";
               return (
-                <div key={b.id} className="grid items-center gap-4 md:grid-cols-2 md:gap-8">
-                  <figure className={`flex flex-col gap-2 ${i % 2 === 1 ? "md:order-last" : ""}`}>
-                    {b.image ? <BlockImage image={b.image} /> : null}
-                    {b.caption || b.credit ? (
-                      <figcaption className="text-small text-muted-foreground">
-                        {b.caption ? b.caption[locale] : null}
-                        <Credit credit={b.credit} />
-                      </figcaption>
+                // Neighbours touch, so several of them read as one sheet, like a maker's own product page.
+                <div
+                  key={b.id}
+                  className={`bg-tag text-tag-foreground grid items-center overflow-hidden md:grid-cols-2 ${before ? "-mt-8" : "rounded-t-panel sm:rounded-t-3xl"} ${after ? "" : "rounded-b-panel sm:rounded-b-3xl"}`}
+                >
+                  <div
+                    className={`relative aspect-[3/2] w-full ${i % 2 === 1 ? "md:order-last" : ""}`}
+                  >
+                    {b.image ? (
+                      <Image
+                        src={b.image.url}
+                        alt={b.image.alt[locale]}
+                        fill
+                        sizes="(min-width: 1024px) 40rem, 100vw"
+                        loading="lazy"
+                        unoptimized={b.image.isSvg}
+                        className="object-cover"
+                      />
                     ) : null}
-                  </figure>
-                  <div className="flex flex-col gap-2">
+                  </div>
+                  <div className="flex flex-col gap-3 px-6 py-8 sm:p-10 lg:p-14">
                     {b.title ? (
-                      <h3 className="text-heading font-semibold">{b.title[locale]}</h3>
+                      <h3 className="text-section font-semibold text-balance">{b.title[locale]}</h3>
                     ) : null}
-                    {b.body ? (
-                      <p className="text-muted-foreground max-w-prose">{b.body[locale]}</p>
+                    {b.body ? <p className="max-w-prose opacity-80">{b.body[locale]}</p> : null}
+                    {b.caption || b.credit ? (
+                      <p className="text-xs opacity-70">
+                        {b.caption ? b.caption[locale] : null}
+                        {b.credit ? (
+                          <span className="block">{t("showcaseSource", { credit: b.credit })}</span>
+                        ) : null}
+                      </p>
                     ) : null}
                   </div>
                 </div>
               );
+            }
             case "FEATURE":
               return (
                 <div
                   key={b.id}
-                  className="border-primary bg-card rounded-panel flex flex-col gap-2 border-s-4 p-5"
+                  className={`bg-card rounded-panel flex flex-col gap-2 p-6 ${features > 1 ? "md:col-span-1!" : ""}`}
                 >
                   {b.title ? (
                     <h3 className="text-heading font-semibold">{b.title[locale]}</h3>

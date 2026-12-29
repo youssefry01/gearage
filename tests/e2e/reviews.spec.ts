@@ -40,7 +40,7 @@ async function register(page: Page, first: string): Promise<void> {
 }
 
 const productUrl = (locale: "en" | "ar" = "en", query = "?rsort=newest") =>
-  `/${locale}/p/${PRODUCT}${query}`;
+  `/${locale}/p/${PRODUCT}${query}#reviews`;
 
 async function postReview(page: Page, stars: number, body = BODY, title = "") {
   const form = page.getByTestId("review-form");
@@ -67,7 +67,7 @@ test.describe("a signed-out visitor", () => {
   });
 
   test("cannot vote: a sign-in link replaces the button", async ({ page }) => {
-    await page.goto(`/en/p/nvidia-geforce-rtx-5080-founders-edition-16gb`);
+    await page.goto(`/en/p/nvidia-geforce-rtx-5080-founders-edition-16gb#reviews`);
     // Needs the matrix reviews (seeded on the local database); without them there is nothing to vote on.
     const items = page.getByTestId("review-item");
     test.skip((await items.count()) === 0, "no seeded reviews (no local database)");
@@ -211,7 +211,7 @@ test.describe("a signed-in shopper", () => {
   });
 
   test("sort links change the order and mark the current one", async ({ page }) => {
-    await page.goto(`/en/p/nvidia-geforce-rtx-5080-founders-edition-16gb`);
+    await page.goto(`/en/p/nvidia-geforce-rtx-5080-founders-edition-16gb#reviews`);
     const items = page.getByTestId("review-item");
     test.skip((await items.count()) < 2, "needs the seeded matrix reviews (local database)");
     await expect(page.getByTestId("review-sort-helpful")).toHaveAttribute("aria-current", "true");
@@ -228,11 +228,11 @@ test("the reviews block has no accessibility violations (signed out and signed i
   page,
 }) => {
   await page.goto(productUrl());
-  let results = await new AxeBuilder({ page }).include("#reviews").analyze();
+  let results = await new AxeBuilder({ page }).include('[data-testid="reviews"]').analyze();
   expect(results.violations).toEqual([]);
   await register(page, uniqueName());
   await page.goto(productUrl());
   await whenHydrated(page.getByTestId("review-submit"));
-  results = await new AxeBuilder({ page }).include("#reviews").analyze();
+  results = await new AxeBuilder({ page }).include('[data-testid="reviews"]').analyze();
   expect(results.violations).toEqual([]);
 });

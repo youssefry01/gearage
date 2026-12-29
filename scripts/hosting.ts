@@ -6,8 +6,9 @@
  *   npm run hosting -- check           complete the file and try the database, the picture storage and the email sender
  *   npm run hosting -- setup           create the tables, the picture bucket and, in an empty database, the sample catalog
  *   npm run hosting -- cards           add the blanks for card payments (Paymob test mode) to .env.hosting
- *   npm run hosting -- pictures        fetch the official pictures listed in scripts/lib/icecat.ts (`pictures remove`
- *                                      takes them out again, `pictures drawings` renews the drawn ones)
+ *   npm run hosting -- pictures        fetch the official pictures listed in scripts/lib/icecat.ts and fill in missing
+ *                                      descriptions (`pictures remove` takes the pictures out again, `pictures drawings`
+ *                                      renews the drawn ones)
  *   npm run hosting -- admin <email>   make a registered customer the first administrator
  */
 import { spawnSync } from "node:child_process";
@@ -17,7 +18,14 @@ import { getEnv } from "@/lib/env";
 import { getDb } from "@/server/db";
 import { supabaseHeaders } from "@/server/storage/supabase";
 import { hostOf } from "../prisma/guard";
-import { importPictures, removePictures, renewDrawings } from "./lib/hosted-pictures";
+import {
+  clearSamples,
+  importPictures,
+  removePictures,
+  renewDrawings,
+  storageOf,
+  writeDescriptions,
+} from "./lib/hosted-pictures";
 import { CARD_SETTINGS, completeSettings, newSettings, SETTINGS_FILE } from "./lib/hosting";
 
 type Values = Record<string, string>;
@@ -207,9 +215,14 @@ async function main(): Promise<void> {
   } else if (command === "pictures" && (!argument || ["remove", "drawings"].includes(argument))) {
     const values = readSettings();
     process.env.DATABASE_URL = values.DATABASE_URL;
-    const task =
-      { remove: removePictures, drawings: renewDrawings }[argument ?? ""] ?? importPictures;
-    await task(values, say);
+    const pictures = storageOf(values, argument === "drawings");
+    if (argument === "remove") await removePictures(pictures, say);
+    else if (argument === "drawings") await renewDrawings(pictures, say);
+    else {
+      await clearSamples(say);
+      await writeDescriptions(say);
+      await importPictures(pictures, values.ICECAT_USERNAME, say);
+    }
     say("Pages show the change after the next release, or within an hour.");
   } else if (command === "admin" && argument) {
     run(readSettings(), [

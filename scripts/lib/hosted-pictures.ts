@@ -1,15 +1,19 @@
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { getDb } from "@/server/db";
-import { MAX_IMAGE_BYTES, sniffImageType } from "@/server/storage/images";
+import { fillsFrame } from "@/server/storage/fills-frame";
 import { SupabaseStorageProvider } from "@/server/storage/supabase";
+import type { StorageProvider } from "@/server/storage/types";
+import { loadSeedData } from "../../prisma/seed/data";
 import { keys } from "../../prisma/seed/derive";
+import { LICENSE_PLACEHOLDER, LICENSE_VIDEO } from "../../prisma/seed/run";
 import { allPlaceholderAssets } from "../../prisma/seed/placeholders";
-import { ICECAT_PREFIX, ICECAT_PRODUCTS, icecatCredit, icecatUrl, mainPicture } from "./icecat";
+import { ICECAT_PREFIX, ICECAT_PRODUCTS, icecatCredit, icecatUrl, openPictures } from "./icecat";
+import { SHEETS, type SheetRow } from "./product-sheets";
 
 type Values = Record<string, string>;
 
-const storageOf = (v: Values, allowSvg = false) =>
+export const storageOf = (v: Values, allowSvg = false) =>
   new SupabaseStorageProvider(
     {
       url: v.SUPABASE_URL!,
@@ -22,37 +26,67 @@ const storageOf = (v: Values, allowSvg = false) =>
   );
 
 const get = async (url: string) => {
-  const answer = await fetch(url, { signal: AbortSignal.timeout(30_000), redirect: "error" });
+  const answer = await fetch(url, { signal: AbortSignal.timeout(45_000), redirect: "error" });
   if (!answer.ok) throw new Error(`Icecat answered ${answer.status}`);
   return answer;
 };
 
-/** The maker's file as it is. Only one that is too large for the store is made smaller. */
-async function download(username: string, brand: string, code: string) {
-  const url = mainPicture(await (await get(icecatUrl(username, brand, code))).json());
-  if (!url) throw new Error("no open picture");
-  let body = new Uint8Array(await (await get(url)).arrayBuffer());
-  if (body.byteLength > MAX_IMAGE_BYTES)
-    body = new Uint8Array(
-      await sharp(body)
-        .resize(2400, 2400, { fit: "inside", withoutEnlargement: true })
-        .webp({ quality: 90 })
-        .toBuffer(),
-    );
-  const contentType = sniffImageType(body);
-  const { width, height } = await sharp(body).metadata();
-  if (!contentType || contentType === "image/svg+xml" || !width || !height)
-    throw new Error("not a picture");
-  return { body, contentType, width, height };
+/** A few at a time: quick, and gentle on a free plan. Keeps the order. */
+async function inGroups<T, R>(
+  items: readonly T[],
+  work: (item: T) => Promise<R>,
+  size = 10,
+): Promise<R[]> {
+  const done: R[] = [];
+  for (let i = 0; i < items.length; i += size)
+    done.push(...(await Promise.all(items.slice(i, i + size).map(work))));
+  return done;
 }
 
-const EXTENSION = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "image/avif": "avif",
-};
+/** Icecat is slow at times; the same picture usually arrives on the second try. */
+async function patiently<T>(work: () => Promise<T>, tries = 3): Promise<T> {
+  for (let left = tries - 1; ; left -= 1)
+    try {
+      return await work();
+    } catch (err) {
+      if (left <= 0) throw err;
+    }
+}
+
+const bytesOf = (url: string) =>
+  patiently(async () => Buffer.from(await (await get(url)).arrayBuffer()));
+
+/** Smaller, never larger, and in one modern format. Nothing in the picture is changed. */
+async function forGallery(url: string) {
+  const { data, info } = await sharp(await bytesOf(url))
+    .flatten({ background: "#fff" })
+    .resize(1600, 1600, { fit: "inside", withoutEnlargement: true })
+    .webp({ quality: 86 })
+    .toBuffer({ resolveWithObject: true });
+  const body = new Uint8Array(data);
+  return { body, width: info.width, height: info.height, fillsFrame: await fillsFrame(body) };
+}
+
+/** One half of a feature sheet. */
+async function forSheet(url: string, row: SheetRow) {
+  let picture = sharp(await bytesOf(url));
+  if (row.trim) picture = sharp(await picture.trim({ threshold: 30 }).toBuffer());
+  return new Uint8Array(
+    await picture
+      .resize(1200, 800, { fit: row.fit, background: row.background ?? "#0D1114" })
+      .flatten({ background: row.background ?? "#0D1114" })
+      .webp({ quality: 86 })
+      .toBuffer(),
+  );
+}
+
+/** Per product, with two products at once: more than this and Icecat slows down until downloads time out. */
+const DOWNLOADS = 4;
+
+const hashOf = (body: Uint8Array) => createHash("sha256").update(body).digest("hex").slice(0, 12);
 const isOurs = (key: string) => key.startsWith("seed/") || key.startsWith(ICECAT_PREFIX);
+/** Marks the blocks of a sheet, so a renewal replaces them and never one that staff made. */
+const SHEET_NOTE = "Open Icecat, Open Content License (feature sheet by this store)";
 
 const productsOf = (skus: readonly string[]) =>
   getDb().product.findMany({
@@ -62,90 +96,217 @@ const productsOf = (skus: readonly string[]) =>
       sku: true,
       titleEn: true,
       titleAr: true,
-      images: { select: { storageKey: true } },
+      images: { select: { storageKey: true }, orderBy: { sortOrder: "asc" } },
+      showcaseBlocks: {
+        select: { imageKey: true, licenseNote: true },
+        orderBy: { sortOrder: "asc" },
+      },
     },
   });
+type Product = Awaited<ReturnType<typeof productsOf>>[number];
 
-/** Puts the listed pictures into the store. Products whose pictures staff changed are left alone. */
-export async function importPictures(values: Values, say: (line: string) => void): Promise<void> {
-  const username = values.ICECAT_USERNAME;
+async function putAll(storage: StorageProvider, files: ReadonlyMap<string, Uint8Array>) {
+  await inGroups([...files], ([key, body]) =>
+    patiently(() => storage.put({ key, body, contentType: "image/webp", overwrite: true })),
+  );
+}
+
+async function importProduct(storage: StorageProvider, username: string, product: Product) {
+  const sku = product.sku!;
+  const [brand, code] = ICECAT_PRODUCTS[sku]!;
+  const { gallery, banners } = openPictures(
+    await patiently(async () => (await get(icecatUrl(username, brand, code))).json()),
+  );
+  if (gallery.length === 0) throw new Error("no open picture");
+  const sheet = SHEETS[sku];
+  const mayWriteSheet = sheet && product.showcaseBlocks.every((b) => b.licenseNote === SHEET_NOTE);
+  const had = [
+    ...product.images.map((i) => i.storageKey),
+    ...(mayWriteSheet ? sheetKeys(product) : []),
+  ];
+  const wanted = [
+    ...gallery.map((p) => p.id),
+    ...(mayWriteSheet ? sheet.rows.map((r) => `sheet-${r.picture}`) : []),
+  ];
+  // The names tell which pictures are there already; only a change is worth downloading them all again.
+  const start = `${ICECAT_PREFIX}${sku.toLowerCase()}-`;
+  if (
+    had.length === wanted.length &&
+    wanted.every((part, i) => had[i]!.startsWith(`${start}${part}-`))
+  )
+    return 0;
+
+  const files = new Map<string, Uint8Array>();
+  const name = (part: string, body: Uint8Array) => {
+    const key = `${start}${part}-${hashOf(body)}.webp`;
+    files.set(key, body);
+    return key;
+  };
+  const notice = icecatCredit(new Date().getUTCFullYear());
+
+  const pictures = await inGroups(gallery, (p) => forGallery(p.url), DOWNLOADS);
+  const images = pictures.map(({ body, ...shape }, i) => ({
+    productId: product.id,
+    storageKey: name(gallery[i]!.id, body),
+    altEn: product.titleEn,
+    altAr: product.titleAr,
+    sortOrder: i,
+    ...shape,
+    ...notice,
+  }));
+
+  const known = new Map([...gallery, ...banners].map((p) => [p.id, p.url]));
+  const blocks = mayWriteSheet
+    ? [
+        ...(await inGroups(
+          sheet.rows,
+          async (row) => {
+            const url = known.get(row.picture);
+            if (!url) throw new Error(`picture ${row.picture} of the sheet is not open any more`);
+            return {
+              type: "IMAGE_TEXT" as const,
+              imageKey: name(`sheet-${row.picture}`, await forSheet(url, row)),
+              imageAltEn: row.title.en,
+              imageAltAr: row.title.ar,
+              credit: notice.credit,
+              ...row,
+            };
+          },
+          DOWNLOADS,
+        )),
+        ...sheet.cards.map((card) => ({ type: "FEATURE" as const, ...card })),
+      ].map((b, sortOrder) => ({
+        productId: product.id,
+        type: b.type,
+        sortOrder,
+        titleEn: b.title.en,
+        titleAr: b.title.ar,
+        bodyEn: b.body.en,
+        bodyAr: b.body.ar,
+        licenseNote: SHEET_NOTE,
+        ...("imageKey" in b
+          ? {
+              imageKey: b.imageKey,
+              imageAltEn: b.imageAltEn,
+              imageAltAr: b.imageAltAr,
+              credit: b.credit,
+            }
+          : {}),
+      }))
+    : null;
+
+  await putAll(storage, files);
+  await getDb().$transaction([
+    getDb().productImage.deleteMany({ where: { productId: product.id } }),
+    getDb().productImage.createMany({ data: images }),
+    ...(blocks
+      ? [
+          getDb().showcaseBlock.deleteMany({ where: { productId: product.id } }),
+          getDb().showcaseBlock.createMany({ data: blocks }),
+        ]
+      : []),
+  ]);
+  for (const key of had.filter((k) => k.startsWith(ICECAT_PREFIX) && !files.has(k)))
+    await storage.delete(key);
+  return files.size;
+}
+
+const sheetKeys = (product: Product) =>
+  product.showcaseBlocks.flatMap((b) =>
+    b.imageKey && b.licenseNote === SHEET_NOTE ? [b.imageKey] : [],
+  );
+
+/**
+ * Puts the open pictures of the listed products into the store, with a feature sheet for the few that have one. Products
+ * whose pictures staff changed are left alone, and so is a showcase they made. Safe to repeat.
+ */
+export async function importPictures(
+  storage: StorageProvider,
+  username: string | undefined,
+  say: (line: string) => void,
+): Promise<void> {
   if (!username) throw new Error("ICECAT_USERNAME is missing: add your Open Icecat username");
-  const storage = storageOf(values);
-  const now = new Date();
   let added = 0;
   const failed: string[] = [];
-  for (const product of await productsOf(Object.keys(ICECAT_PRODUCTS))) {
-    if (!product.images.every((i) => isOurs(i.storageKey))) {
-      say(`${product.sku}: has its own pictures, left alone`);
-      continue;
-    }
-    try {
-      const [brand, code] = ICECAT_PRODUCTS[product.sku!]!;
-      const { body, contentType, width, height } = await download(username, brand, code);
-      const hash = createHash("sha256").update(body).digest("hex").slice(0, 12);
-      const storageKey = `${ICECAT_PREFIX}${product.sku!.toLowerCase()}-${hash}.${EXTENSION[contentType as keyof typeof EXTENSION]}`;
-      if (product.images.some((i) => i.storageKey === storageKey)) continue;
-      await storage.put({ key: storageKey, body, contentType, overwrite: true });
-      const old = product.images
-        .map((i) => i.storageKey)
-        .filter((k) => k.startsWith(ICECAT_PREFIX));
-      await getDb().$transaction([
-        getDb().productImage.deleteMany({ where: { productId: product.id } }),
-        getDb().productImage.create({
-          data: {
-            productId: product.id,
-            storageKey,
-            altEn: product.titleEn,
-            altAr: product.titleAr,
-            width,
-            height,
-            sortOrder: 0,
-            ...icecatCredit(now.getUTCFullYear()),
-          },
-        }),
-      ]);
-      for (const key of old) await storage.delete(key);
-      added += 1;
-    } catch (err) {
-      failed.push(`${product.sku}: ${(err as Error).message}`);
-    }
-  }
+  const products = (await productsOf(Object.keys(ICECAT_PRODUCTS))).filter((product) => {
+    const ours = product.images.every((i) => isOurs(i.storageKey));
+    if (!ours) say(`${product.sku}: has its own pictures, left alone`);
+    return ours;
+  });
+  await inGroups(
+    products,
+    async (product) => {
+      try {
+        // Counted after waiting: two products finish at the same time.
+        const count = await importProduct(storage, username, product);
+        added += count;
+      } catch (err) {
+        failed.push(`${product.sku}: ${(err as Error).message}`);
+      }
+    },
+    2,
+  );
   say(`${added} pictures added or renewed.`);
   if (failed.length > 0) throw new Error(`These kept what they had:\n  ${failed.join("\n  ")}`);
 }
 
-/** Takes every Icecat picture out again: the drawings return, then the files go. */
-export async function removePictures(values: Values, say: (line: string) => void): Promise<void> {
-  const storage = storageOf(values);
+/** Takes the sample blocks of the seed out of the showcase: they tell staff to replace them, and visitors would read that. */
+export async function clearSamples(say: (line: string) => void): Promise<void> {
+  const { count } = await getDb().showcaseBlock.deleteMany({
+    where: { licenseNote: { in: [LICENSE_PLACEHOLDER, LICENSE_VIDEO] } },
+  });
+  say(`${count} sample blocks removed.`);
+}
+
+/** Fills in the long description of products that have none in either language. What staff wrote stays. */
+export async function writeDescriptions(say: (line: string) => void): Promise<void> {
+  let written = 0;
+  await inGroups(loadSeedData().products, async (p) => {
+    if (!p.description) return;
+    const { count } = await getDb().product.updateMany({
+      where: { sku: p.sku, descriptionEn: null, descriptionAr: null },
+      data: { descriptionEn: p.description.en, descriptionAr: p.description.ar },
+    });
+    written += count;
+  });
+  say(`${written} descriptions written.`);
+}
+
+/** Takes every Icecat picture out again: the drawings return, the sheets go, then the files. */
+export async function removePictures(
+  storage: StorageProvider,
+  say: (line: string) => void,
+): Promise<void> {
   let removed = 0;
   for (const product of await productsOf(Object.keys(ICECAT_PRODUCTS))) {
-    const files = product.images
-      .map((i) => i.storageKey)
-      .filter((k) => k.startsWith(ICECAT_PREFIX));
+    const own = product.images.map((i) => i.storageKey).filter((k) => k.startsWith(ICECAT_PREFIX));
+    const files = [...own, ...sheetKeys(product)];
     if (files.length === 0) continue;
     await getDb().$transaction([
-      getDb().productImage.deleteMany({ where: { productId: product.id } }),
-      getDb().productImage.createMany({
-        data: [0, 1].map((i) => ({
-          productId: product.id,
-          storageKey: keys.product(product.sku!, i + 1),
-          altEn: `${product.titleEn} (illustrative placeholder)`,
-          altAr: `${product.titleAr} (صورة توضيحية مؤقتة)`,
-          width: 800,
-          height: 800,
-          sortOrder: i,
-        })),
+      getDb().showcaseBlock.deleteMany({
+        where: { productId: product.id, licenseNote: SHEET_NOTE },
       }),
+      ...(own.length > 0
+        ? [
+            getDb().productImage.deleteMany({ where: { productId: product.id } }),
+            getDb().productImage.createMany({
+              data: [0, 1].map((i) => ({
+                productId: product.id,
+                storageKey: keys.product(product.sku!, i + 1),
+                altEn: `${product.titleEn} (illustrative placeholder)`,
+                altAr: `${product.titleAr} (صورة توضيحية مؤقتة)`,
+                width: 800,
+                height: 800,
+                sortOrder: i,
+              })),
+            }),
+          ]
+        : []),
     ]);
     for (const key of files) await storage.delete(key);
     removed += files.length;
   }
   say(`${removed} pictures removed; the drawings are back.`);
-}
-
-/** Ten at a time: quick, and gentle on a free plan. */
-async function inGroups<T>(items: readonly T[], work: (item: T) => Promise<unknown>) {
-  for (let i = 0; i < items.length; i += 10) await Promise.all(items.slice(i, i + 10).map(work));
 }
 
 const unversioned = (key: string) => key.replace(/^seed\/v\d+\//, "seed/");
@@ -166,8 +327,10 @@ export function currentDrawing(current: readonly string[]): (key: string | null)
  * Puts the current drawings into the store and points every row that still shows an older drawing at them. Photos and
  * uploads are left alone. The old files stay: pages kept by a browser or a cache still ask for them.
  */
-export async function renewDrawings(values: Values, say: (line: string) => void): Promise<void> {
-  const storage = storageOf(values, true);
+export async function renewDrawings(
+  storage: StorageProvider,
+  say: (line: string) => void,
+): Promise<void> {
   const assets = allPlaceholderAssets();
   await inGroups(assets, (asset) =>
     storage.put({
@@ -204,6 +367,6 @@ export async function renewDrawings(values: Values, say: (line: string) => void)
     }),
   ];
   // Not one transaction: over the internet it would run out of time. Each row stands alone, and a second run finishes the rest.
-  await inGroups(updates, (update) => update());
+  await inGroups(updates, async (update): Promise<unknown> => update());
   say(`${assets.length} drawings stored, ${updates.length} places now show the new ones.`);
 }
