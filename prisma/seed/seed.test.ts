@@ -254,8 +254,8 @@ describe("placeholder images", () => {
   });
 
   it("mark every product image as a placeholder, and stay small", () => {
-    for (const a of assets.filter((x) => x.key.startsWith("seed/products/")))
-      expect(a.svg, a.key).toContain("ILLUSTRATIVE PLACEHOLDER");
+    for (const a of assets.filter((x) => x.key.startsWith("seed/v2/products/")))
+      expect(a.svg, a.key).toMatch(/\(illustrative placeholder\).*>Illustration</);
     expect(Math.max(...assets.map((a) => a.svg.length))).toBeLessThan(8_000);
   });
 
@@ -280,7 +280,7 @@ describe("placeholder images", () => {
     const lines = wrap("a very long product name that keeps going and going forever", 14, 2);
     expect(lines).toHaveLength(2);
     expect(lines[1]!.endsWith("\u2026")).toBe(true);
-    expect(keys.product("ABC-1", 2)).toBe("seed/products/abc-1-2.svg");
+    expect(keys.product("ABC-1", 2)).toBe("seed/v2/products/abc-1-2.svg");
   });
 });
 

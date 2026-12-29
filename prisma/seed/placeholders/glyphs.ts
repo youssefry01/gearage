@@ -1,7 +1,7 @@
 /**
  * Simple line-art glyphs, one per kind of hardware, drawn in a 400x400 box. They are deliberately generic (no real
  * product, logo or trade dress): the seed ships illustrations, never manufacturer photos (docs/ASSETS.md).
- * `a` is the accent stroke (brand orange), `f` the neutral stroke.
+ * `a` is the strong stroke, `f` the soft one.
  */
 export type GlyphKind =
   | "cpu"

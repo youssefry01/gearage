@@ -1,13 +1,15 @@
-import { brandColors } from "@/design/tokens";
 import { GLYPHS, type GlyphKind } from "./glyphs";
 
-/** Neutral surfaces mirror the dark theme tokens (src/design/tokens.ts); the two brand colors come from there. */
-const INK = brandColors.ink;
-const ORANGE = brandColors.orange;
-const PANEL = "#151A1F";
-const GRID = "#1F262D";
-const TEXT = "#F2F4F5";
-const MUTED = "#A3ADB5";
+/**
+ * Drawn on white like the makers' own product photos, so a shelf with both looks like one shelf. Quiet greys only: a
+ * drawing should not draw more attention than a photo.
+ */
+const PAPER = "#FFFFFF";
+const PANEL = "#F3F5F6";
+const LINE = "#2A3239";
+const SOFT = "#8A959E";
+const TEXT = "#0D1114";
+const MUTED = "#5B6770";
 const FONT = "'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif";
 
 const escapeXml = (s: string): string =>
@@ -38,51 +40,29 @@ export function wrap(text: string, maxChars: number, maxLines: number): string[]
 
 const frame = (w: number, h: number, label: string, body: string): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${escapeXml(label)}">` +
-  `<defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="${GRID}" stroke-width="1"/></pattern></defs>` +
-  `<rect width="${w}" height="${h}" fill="${INK}"/><rect width="${w}" height="${h}" fill="url(#g)"/>${body}</svg>\n`;
+  `<rect width="${w}" height="${h}" fill="${PAPER}"/>${body}</svg>\n`;
 
+/** The glyphs live in a 400 x 400 box; the stroke keeps its width whatever the scale. */
 const glyph = (kind: GlyphKind, x: number, y: number, scale: number): string =>
-  `<g transform="translate(${x} ${y}) scale(${scale})" stroke-width="${(8 / scale).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">` +
-  `${GLYPHS[kind]({ a: ORANGE, f: MUTED })}</g>`;
+  `<g transform="translate(${x} ${y}) scale(${scale})" stroke-width="${(9 / scale).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round">` +
+  `${GLYPHS[kind]({ a: LINE, f: SOFT })}</g>`;
 
-const pill = (x: number, y: number, text: string): string =>
-  `<g><rect x="${x}" y="${y}" width="${text.length * 9.2 + 24}" height="30" rx="15" fill="${PANEL}" stroke="${MUTED}" stroke-width="1"/>` +
-  `<text x="${x + 12}" y="${y + 20}" font-family="${FONT}" font-size="13" letter-spacing="1" fill="${MUTED}">${escapeXml(text)}</text></g>`;
+const centred = (text: string, x: number, y: number, size: number, fill: string, weight = 400) =>
+  `<text x="${x}" y="${y}" text-anchor="middle" font-family="${FONT}" font-size="${size}" font-weight="${weight}" fill="${fill}">${escapeXml(text)}</text>`;
 
-const lines = (
-  parts: string[],
-  x: number,
-  y: number,
-  size: number,
-  fill: string,
-  weight: number,
-): string =>
-  parts
-    .map(
-      (p, i) =>
-        `<text x="${x}" y="${y + i * (size + 8)}" font-family="${FONT}" font-size="${size}" font-weight="${weight}" fill="${fill}">${escapeXml(p)}</text>`,
-    )
-    .join("");
+const NOTE = "Illustration";
 
-const NOTE = "ILLUSTRATIVE PLACEHOLDER";
-
-/** Product image 1: glyph centred, brand and model underneath. 800 x 800. */
+/** Product image 1: the glyph alone. The card and the page already say what it is. 800 x 800. */
 export function productMain(input: { brand: string; model: string; kind: GlyphKind }): string {
-  const model = wrap(input.model, 26, 2);
   return frame(
     800,
     800,
     `${input.brand} ${input.model} (illustrative placeholder)`,
-    pill(32, 32, NOTE) +
-      `<rect x="120" y="120" width="560" height="440" rx="28" fill="${PANEL}"/>` +
-      glyph(input.kind, 200, 140, 1.0) +
-      `<rect x="32" y="600" width="6" height="${model.length * 50 + 30}" rx="3" fill="${ORANGE}"/>` +
-      `<text x="56" y="624" font-family="${FONT}" font-size="22" font-weight="600" letter-spacing="3" fill="${ORANGE}">${escapeXml(input.brand.toUpperCase())}</text>` +
-      lines(model, 56, 676, 42, TEXT, 600),
+    glyph(input.kind, 160, 130, 1.2) + centred(NOTE, 400, 740, 24, MUTED),
   );
 }
 
-/** Product image 2: smaller glyph beside up to three spec chips. 800 x 800. */
+/** Product image 2: a smaller glyph over up to three spec chips. 800 x 800. */
 export function productDetail(input: {
   brand: string;
   model: string;
@@ -94,32 +74,31 @@ export function productDetail(input: {
     800,
     800,
     `${input.brand} ${input.model} key specs (illustrative placeholder)`,
-    pill(32, 32, NOTE) +
-      glyph(input.kind, 200, 80, 1.0) +
+    glyph(input.kind, 220, 60, 0.9) +
       chips
         .map(
           (chip, i) =>
-            `<rect x="130" y="${520 + i * 80}" width="540" height="60" rx="14" fill="${PANEL}" stroke="${GRID}"/>` +
-            `<rect x="130" y="${520 + i * 80}" width="8" height="60" rx="4" fill="${ORANGE}"/>` +
-            `<text x="160" y="${559 + i * 80}" font-family="${FONT}" font-size="24" font-weight="600" fill="${TEXT}">${escapeXml(chip)}</text>`,
+            `<rect x="150" y="${480 + i * 76}" width="500" height="60" rx="30" fill="${PANEL}"/>` +
+            centred(chip, 400, 518 + i * 76, 24, TEXT, 500),
         )
         .join("") +
-      `<text x="32" y="780" font-family="${FONT}" font-size="14" fill="${MUTED}">${escapeXml(input.brand)} ${escapeXml(wrap(input.model, 40, 1)[0] ?? "")}</text>`,
+      centred(NOTE, 400, 760, 24, MUTED),
   );
 }
 
 /** Showcase block image. 1200 x 675. */
 export function showcaseImage(input: { kind: GlyphKind; title: string; index: number }): string {
   const flip = input.index % 2 === 0;
+  const x = flip ? 330 : 870;
   return frame(
     1200,
     675,
     `${input.title} (illustrative placeholder)`,
-    pill(40, 36, NOTE) +
-      glyph(input.kind, flip ? 680 : 120, 150, 1.1) +
-      `<rect x="${flip ? 64 : 700}" y="250" width="6" height="110" rx="3" fill="${ORANGE}"/>` +
-      lines(wrap(input.title, 22, 2), flip ? 90 : 726, 290, 44, TEXT, 600) +
-      `<text x="${flip ? 90 : 726}" y="${flip ? 400 : 400}" font-family="${FONT}" font-size="20" fill="${MUTED}">Sample showcase artwork</text>`,
+    glyph(input.kind, flip ? 660 : 120, 118, 1.1) +
+      wrap(input.title, 22, 2)
+        .map((line, i) => centred(line, x, 320 + i * 54, 42, TEXT, 600))
+        .join("") +
+      centred(NOTE, x, 440, 22, MUTED),
   );
 }
 
@@ -129,10 +108,8 @@ export function categoryTile(input: { name: string; kind: GlyphKind }): string {
     800,
     600,
     `${input.name} (illustrative placeholder)`,
-    `<rect x="60" y="50" width="680" height="380" rx="28" fill="${PANEL}"/>` +
-      glyph(input.kind, 200, 55, 1.0) +
-      `<rect x="60" y="470" width="6" height="64" rx="3" fill="${ORANGE}"/>` +
-      lines(wrap(input.name, 30, 1), 86, 516, 44, TEXT, 600),
+    glyph(input.kind, 200, 40, 1) +
+      centred(wrap(input.name, 30, 1)[0] ?? "", 400, 530, 40, TEXT, 600),
   );
 }
 
@@ -142,7 +119,6 @@ export function brandTile(name: string): string {
     480,
     200,
     `${name} (placeholder wordmark)`,
-    `<text x="240" y="112" text-anchor="middle" font-family="${FONT}" font-size="${name.length > 12 ? 38 : 52}" font-weight="700" fill="${TEXT}">${escapeXml(name)}</text>` +
-      `<rect x="200" y="136" width="80" height="6" rx="3" fill="${ORANGE}"/>`,
+    centred(name, 240, 116, name.length > 12 ? 38 : 52, TEXT, 700),
   );
 }

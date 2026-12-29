@@ -1,6 +1,6 @@
 import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { analyzeBuild, roleOfCategoryPath, type BuildPart } from "@/domain/compatibility";
 import { getBundleDetail, listStorefrontProducts } from "@/server/services/catalog.service";
@@ -194,7 +194,7 @@ describe("seed: product data", () => {
     );
     const keys = rows.map((r) => r.storageKey);
     for (const key of keys.slice(0, 3)) expect(await storage.exists(key)).toBe(true);
-    const written = await readdir(join(dir, "seed", "products"));
+    const written = await readdir(join(dir, dirname(keys[0]!)));
     expect(written.length).toBe(keys.length);
   });
 

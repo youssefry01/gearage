@@ -4,17 +4,22 @@ import { getDb } from "@/server/db";
 import { MAX_IMAGE_BYTES, sniffImageType } from "@/server/storage/images";
 import { SupabaseStorageProvider } from "@/server/storage/supabase";
 import { keys } from "../../prisma/seed/derive";
+import { allPlaceholderAssets } from "../../prisma/seed/placeholders";
 import { ICECAT_PREFIX, ICECAT_PRODUCTS, icecatCredit, icecatUrl, mainPicture } from "./icecat";
 
 type Values = Record<string, string>;
 
-const storageOf = (v: Values) =>
-  new SupabaseStorageProvider({
-    url: v.SUPABASE_URL!,
-    serviceKey: v.SUPABASE_SERVICE_KEY!,
-    bucket: v.SUPABASE_BUCKET!,
-    publicBaseUrl: v.STORAGE_PUBLIC_BASE_URL!,
-  });
+const storageOf = (v: Values, allowSvg = false) =>
+  new SupabaseStorageProvider(
+    {
+      url: v.SUPABASE_URL!,
+      serviceKey: v.SUPABASE_SERVICE_KEY!,
+      bucket: v.SUPABASE_BUCKET!,
+      publicBaseUrl: v.STORAGE_PUBLIC_BASE_URL!,
+    },
+    fetch,
+    { allowSvg },
+  );
 
 const get = async (url: string) => {
   const answer = await fetch(url, { signal: AbortSignal.timeout(30_000), redirect: "error" });
@@ -136,4 +141,66 @@ export async function removePictures(values: Values, say: (line: string) => void
     removed += files.length;
   }
   say(`${removed} pictures removed; the drawings are back.`);
+}
+
+const unversioned = (key: string) => key.replace(/^seed\/v\d+\//, "seed/");
+
+/**
+ * Finds the current drawing for a key that still shows an older one: `seed/products/x.svg` and `seed/v2/products/x.svg` are
+ * the same drawing in two styles. null for a photo, an upload, an unknown drawing and one that is current already.
+ */
+export function currentDrawing(current: readonly string[]): (key: string | null) => string | null {
+  const byName = new Map(current.map((key) => [unversioned(key), key]));
+  return (key) => {
+    const to = key?.startsWith("seed/") && key.endsWith(".svg") && byName.get(unversioned(key));
+    return to && to !== key ? to : null;
+  };
+}
+
+/**
+ * Puts the current drawings into the store and points every row that still shows an older drawing at them. Photos and
+ * uploads are left alone. The old files stay: pages kept by a browser or a cache still ask for them.
+ */
+export async function renewDrawings(values: Values, say: (line: string) => void): Promise<void> {
+  const storage = storageOf(values, true);
+  const assets = allPlaceholderAssets();
+  for (let i = 0; i < assets.length; i += 10)
+    await Promise.all(
+      assets.slice(i, i + 10).map((asset) =>
+        storage.put({
+          key: asset.key,
+          body: new TextEncoder().encode(asset.svg),
+          contentType: "image/svg+xml",
+          overwrite: true,
+        }),
+      ),
+    );
+  const next = currentDrawing(assets.map((a) => a.key));
+  const db = getDb();
+  const [images, blocks, categories, brands] = await Promise.all([
+    db.productImage.findMany({ select: { id: true, storageKey: true } }),
+    db.showcaseBlock.findMany({ select: { id: true, imageKey: true } }),
+    db.category.findMany({ select: { id: true, imageKey: true } }),
+    db.brand.findMany({ select: { id: true, logoKey: true } }),
+  ]);
+  const updates = [
+    ...images.flatMap(({ id, storageKey }) => {
+      const to = next(storageKey);
+      return to ? [db.productImage.update({ where: { id }, data: { storageKey: to } })] : [];
+    }),
+    ...blocks.flatMap(({ id, imageKey }) => {
+      const to = next(imageKey);
+      return to ? [db.showcaseBlock.update({ where: { id }, data: { imageKey: to } })] : [];
+    }),
+    ...categories.flatMap(({ id, imageKey }) => {
+      const to = next(imageKey);
+      return to ? [db.category.update({ where: { id }, data: { imageKey: to } })] : [];
+    }),
+    ...brands.flatMap(({ id, logoKey }) => {
+      const to = next(logoKey);
+      return to ? [db.brand.update({ where: { id }, data: { logoKey: to } })] : [];
+    }),
+  ];
+  await db.$transaction(updates);
+  say(`${assets.length} drawings stored, ${updates.length} places now show the new ones.`);
 }

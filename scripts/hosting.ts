@@ -7,7 +7,7 @@
  *   npm run hosting -- setup           create the tables, the picture bucket and, in an empty database, the sample catalog
  *   npm run hosting -- cards           add the blanks for card payments (Paymob test mode) to .env.hosting
  *   npm run hosting -- pictures        fetch the official pictures listed in scripts/lib/icecat.ts (`pictures remove`
- *                                      takes them out again)
+ *                                      takes them out again, `pictures drawings` renews the drawn ones)
  *   npm run hosting -- admin <email>   make a registered customer the first administrator
  */
 import { spawnSync } from "node:child_process";
@@ -17,7 +17,7 @@ import { getEnv } from "@/lib/env";
 import { getDb } from "@/server/db";
 import { supabaseHeaders } from "@/server/storage/supabase";
 import { hostOf } from "../prisma/guard";
-import { importPictures, removePictures } from "./lib/hosted-pictures";
+import { importPictures, removePictures, renewDrawings } from "./lib/hosted-pictures";
 import { CARD_SETTINGS, completeSettings, newSettings, SETTINGS_FILE } from "./lib/hosting";
 
 type Values = Record<string, string>;
@@ -204,10 +204,12 @@ async function main(): Promise<void> {
   } else if (command === "setup") {
     await setup(readSettings());
     say("The hosted database and pictures are ready.");
-  } else if (command === "pictures" && (!argument || argument === "remove")) {
+  } else if (command === "pictures" && (!argument || ["remove", "drawings"].includes(argument))) {
     const values = readSettings();
     process.env.DATABASE_URL = values.DATABASE_URL;
-    await (argument ? removePictures : importPictures)(values, say);
+    const task =
+      { remove: removePictures, drawings: renewDrawings }[argument ?? ""] ?? importPictures;
+    await task(values, say);
     say("Pages show the change after the next release, or within an hour.");
   } else if (command === "admin" && argument) {
     run(readSettings(), [

@@ -24,11 +24,14 @@ export const categoryDepth = (c: Pick<SeedCategory, "path">): number => c.path.s
 export const categoryParentPath = (c: Pick<SeedCategory, "path">): string | null =>
   c.path.includes("/") ? c.path.slice(0, c.path.lastIndexOf("/")) : null;
 
-/** Storage keys for generated placeholders. All start with `seed/` so they are easy to tell from real uploads. */
+/**
+ * Storage keys for generated placeholders. All start with `seed/` so they are easy to tell from real uploads. Browsers keep
+ * a file for a year, so a new look needs a new version in the key.
+ */
 export const keys = {
-  product: (sku: string, n: number) => `seed/products/${sku.toLowerCase()}-${n}.svg`,
-  photo: (sku: string) => `seed/products/${sku.toLowerCase()}-photo.webp`,
-  category: (path: string) => `seed/categories/${path.replaceAll("/", "-")}.svg`,
-  brand: (slug: string) => `seed/brands/${slug}.svg`,
-  showcase: (sku: string, n: number) => `seed/showcase/${sku.toLowerCase()}-${n}.svg`,
+  product: (sku: string, n: number) => `seed/v2/products/${sku.toLowerCase()}-${n}.svg`,
+  photo: (sku: string) => `seed/v2/products/${sku.toLowerCase()}-photo.webp`,
+  category: (path: string) => `seed/v2/categories/${path.replaceAll("/", "-")}.svg`,
+  brand: (slug: string) => `seed/v2/brands/${slug}.svg`,
+  showcase: (sku: string, n: number) => `seed/v2/showcase/${sku.toLowerCase()}-${n}.svg`,
 };
