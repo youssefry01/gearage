@@ -3,7 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { buttonStyles } from "@/components/ui/button";
-import { sectionPanel } from "@/components/ui/section-panel";
+import { filledSection, lookOf, openSection, SECTION_LOOK } from "@/components/ui/section-panel";
 import { routes } from "@/config/routes";
 import { categoryHref } from "@/domain/category-tree";
 import { productHref } from "@/domain/catalog";
@@ -90,6 +90,12 @@ export function ProductView({
         .flatMap((part) => (part.image && !part.image.isSvg ? [part.image.url] : []))
         .slice(0, 4)
     : [];
+  // The rows under the reviews take turns; one that is not there must not leave two of the same kind side by side.
+  const included = product.includedIn.length > 0 ? 1 : 0;
+  const rowsBefore = {
+    related: included,
+    recent: included + (product.related.length > 0 ? 1 : 0),
+  };
   const savings = product.savings;
   const description = product.description?.[locale];
   const short = product.shortDescription?.[locale];
@@ -97,7 +103,7 @@ export function ProductView({
   return (
     <main
       id="main"
-      className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col gap-3 py-5 sm:gap-5 sm:py-6 lg:gap-6"
+      className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col gap-12 pt-5 pb-12 sm:pt-6 lg:gap-16 lg:pb-16"
     >
       <script
         type="application/ld+json"
@@ -189,7 +195,8 @@ export function ProductView({
               price={product.price}
             />
             {product.available === 0 ? <StockAlertButton productId={product.id} /> : null}
-            <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
+            {/* The buttons' own padding hangs over the edge, so their words line up with the rest, also when they wrap. */}
+            <div className="-ms-5 flex flex-wrap items-center gap-y-1">
               <WishlistButton productId={product.id} title={title} variant="full" />
               {build ? (
                 <Link
@@ -202,7 +209,7 @@ export function ProductView({
                 </Link>
               ) : null}
               {compareItem ? (
-                <span className="px-3">
+                <span className="px-5">
                   <CompareToggle item={compareItem} />
                 </span>
               ) : null}
@@ -263,7 +270,7 @@ export function ProductView({
       {description ? (
         <section
           aria-labelledby="description-heading"
-          className={`${sectionPanel} flex flex-col gap-3`}
+          className={`${openSection} flex flex-col gap-3`}
         >
           <h2 id="description-heading" className="text-section font-semibold">
             {t("description")}
@@ -272,7 +279,7 @@ export function ProductView({
         </section>
       ) : null}
 
-      <section aria-labelledby="specs-heading" className={`${sectionPanel} flex flex-col gap-4`}>
+      <section aria-labelledby="specs-heading" className={`${openSection} flex flex-col gap-4`}>
         <h2 id="specs-heading" className="text-section font-semibold">
           {t("specifications")}
         </h2>
@@ -289,7 +296,7 @@ export function ProductView({
           <div
             id="reviews"
             aria-busy="true"
-            className="bg-secondary rounded-panel min-h-48 motion-safe:animate-pulse"
+            className={`${filledSection} min-h-72 motion-safe:animate-pulse`}
           />
         }
       >
@@ -306,7 +313,7 @@ export function ProductView({
       {product.includedIn.length > 0 ? (
         <section
           aria-labelledby="included-heading"
-          className={`${sectionPanel} flex flex-col gap-5`}
+          className={`${SECTION_LOOK[lookOf(0)]} flex flex-col gap-5`}
         >
           <h2 id="included-heading" className="text-section font-semibold">
             {t("includedInTitle")}
@@ -318,7 +325,7 @@ export function ProductView({
       {product.related.length > 0 ? (
         <section
           aria-labelledby="related-heading"
-          className={`${sectionPanel} flex flex-col gap-5`}
+          className={`${SECTION_LOOK[lookOf(rowsBefore.related)]} flex flex-col gap-5`}
         >
           <h2 id="related-heading" className="text-section font-semibold">
             {t("relatedTitle")}
@@ -328,7 +335,7 @@ export function ProductView({
       ) : null}
 
       <RecordView slug={product.slug} />
-      <RecentlyViewed exceptSlug={product.slug} look="panel" />
+      <RecentlyViewed exceptSlug={product.slug} look={lookOf(rowsBefore.recent)} />
     </main>
   );
 }

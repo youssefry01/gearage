@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import type { SectionLook } from "@/components/ui/section-panel";
+import { lookOf, type SectionLook } from "@/components/ui/section-panel";
 import { DemoNotice } from "@/features/catalog/demo-notice";
 import { routes } from "@/config/routes";
 import { HOME_RAILS, type HomeRailKey, railViewAllQuery } from "@/domain/home";
@@ -70,7 +70,7 @@ export function HomeView({ data }: { data: HomeData }) {
       <CategoryTiles categories={data.categories} />
       {rail("deals", "open")}
       {hasProducts ? <BuilderBand /> : null}
-      {shelves.map((key, i) => rail(key, i % 2 === 0 ? "open" : "filled"))}
+      {shelves.map((key, i) => rail(key, lookOf(i)))}
       <RecentlyViewed />
       <BrandStrip brands={data.brands} />
     </main>

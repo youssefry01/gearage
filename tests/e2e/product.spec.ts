@@ -78,6 +78,15 @@ test.describe("product page", () => {
       expect(rating!.ratingValue).toBeLessThanOrEqual(5);
       expect(rating!.reviewCount).toBeGreaterThanOrEqual(1);
       await expect(summary).toContainText(String(rating!.reviewCount));
+      // The filled part of the stars is the rating's share of five, not of whatever stands next to them.
+      const filled = await summary
+        .getByTestId("stars")
+        .evaluate(
+          (el) =>
+            el.lastElementChild!.getBoundingClientRect().width /
+            el.firstElementChild!.getBoundingClientRect().width,
+        );
+      expect(Math.abs(filled - rating!.ratingValue / 5)).toBeLessThan(0.03);
     }
     const items = (crumbs?.itemListElement ?? []) as {
       position: number;

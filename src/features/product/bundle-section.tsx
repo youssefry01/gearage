@@ -1,6 +1,6 @@
 import { CircleAlert, CircleCheck, CircleX, ImageOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { sectionPanel } from "@/components/ui/section-panel";
+import { openSection } from "@/components/ui/section-panel";
 import Image from "next/image";
 import { productHref } from "@/domain/catalog";
 import { formatPrice } from "@/domain/money";
@@ -109,7 +109,7 @@ export function BundleSection({
   return (
     <section
       aria-labelledby="bundle-heading"
-      className={`${sectionPanel} flex flex-col gap-6`}
+      className={`${openSection} flex flex-col gap-6`}
       data-testid="bundle-section"
     >
       <h2 id="bundle-heading" className="text-section font-semibold">

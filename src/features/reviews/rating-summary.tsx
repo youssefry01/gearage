@@ -1,3 +1,4 @@
+import { Star } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { averageRating, distributionPercents, type RatingDistribution } from "@/domain/review";
 import type { Locale } from "@/i18n/locales";
@@ -67,9 +68,13 @@ export function RatingSummary({
       </div>
       <ul className="flex flex-col gap-1">
         {([5, 4, 3, 2, 1] as const).map((stars) => (
-          <li key={stars} className="flex min-h-6 items-center gap-3">
-            <span className="text-small w-24 shrink-0">
+          <li key={stars} className="text-small flex min-h-6 items-center gap-2.5">
+            <span className="sr-only">
               {t("distRow", { stars: number(stars, locale), count: distribution[stars] })}
+            </span>
+            <span aria-hidden="true" className="inline-flex w-7 items-center gap-1 tabular-nums">
+              {number(stars, locale)}
+              <Star className="text-star size-3.5 fill-current" strokeWidth={1.5} />
             </span>
             <span
               aria-hidden="true"
@@ -79,6 +84,12 @@ export function RatingSummary({
                 className="bg-star block h-full rounded-full"
                 style={{ width: `${percents[stars]}%` }}
               />
+            </span>
+            <span
+              aria-hidden="true"
+              className="text-muted-foreground min-w-6 text-end tabular-nums"
+            >
+              {number(distribution[stars], locale)}
             </span>
           </li>
         ))}

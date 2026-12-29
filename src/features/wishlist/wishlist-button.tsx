@@ -112,7 +112,7 @@ export function WishlistButton({
   }
 
   return (
-    <div className="-ms-5 flex flex-wrap items-center gap-1">
+    <div className="flex flex-wrap items-center gap-1">
       <button
         type="button"
         onClick={() => void onClick()}

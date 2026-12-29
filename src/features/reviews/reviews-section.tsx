@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { sectionPanel } from "@/components/ui/section-panel";
+import { filledSection } from "@/components/ui/section-panel";
 import { PageLinks } from "@/components/layout/page-links";
 import { routes } from "@/config/routes";
 import { productHref } from "@/domain/catalog";
@@ -77,7 +77,7 @@ export async function ReviewsSection({
     <section
       id="reviews"
       aria-labelledby="reviews-heading"
-      className={`${sectionPanel} flex scroll-mt-[calc(var(--header-sticky-h)+1rem)] flex-col gap-6`}
+      className={`${filledSection} flex scroll-mt-[calc(var(--header-sticky-h)+1rem)] flex-col gap-6`}
       data-testid="reviews"
     >
       <h2 id="reviews-heading" className="text-section font-semibold">

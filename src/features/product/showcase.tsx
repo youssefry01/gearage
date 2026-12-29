@@ -1,5 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
-import { sectionPanel } from "@/components/ui/section-panel";
+import { openSection } from "@/components/ui/section-panel";
 import Image from "next/image";
 import type { Locale } from "@/i18n/locales";
 import type { PageImage, ShowcaseView } from "@/server/services/product.service";
@@ -8,7 +8,7 @@ import { VideoEmbedPlayer } from "./video-embed";
 function BlockImage({ image, priority = false }: { image: PageImage; priority?: boolean }) {
   const locale = useLocale() as Locale;
   return (
-    <div className="bg-muted rounded-panel relative aspect-video w-full overflow-hidden">
+    <div className="bg-muted rounded-panel picture-frame relative aspect-video w-full overflow-hidden">
       <Image
         src={image.url}
         alt={image.alt[locale]}
@@ -45,7 +45,7 @@ export function Showcase({ blocks, title }: { blocks: readonly ShowcaseView[]; t
   return (
     <section
       aria-labelledby="showcase-heading"
-      className={`${sectionPanel} flex flex-col gap-6`}
+      className={`${openSection} flex flex-col gap-6`}
       data-testid="showcase"
     >
       <h2 id="showcase-heading" className="text-section font-semibold">
@@ -92,7 +92,7 @@ export function Showcase({ blocks, title }: { blocks: readonly ShowcaseView[]; t
               return (
                 <div
                   key={b.id}
-                  className="border-primary bg-background rounded-panel flex flex-col gap-2 border-s-4 p-5"
+                  className="border-primary bg-card rounded-panel flex flex-col gap-2 border-s-4 p-5"
                 >
                   {b.title ? (
                     <h3 className="text-heading font-semibold">{b.title[locale]}</h3>
