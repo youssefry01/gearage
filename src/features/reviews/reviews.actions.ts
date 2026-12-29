@@ -4,6 +4,7 @@ import { z } from "zod";
 import { policies } from "@/domain/rate-limit";
 import { reviewIdSchema, saveReviewSchema } from "@/domain/review";
 import { authedAction } from "@/server/actions/client";
+import { refreshProduct } from "@/server/services/revalidate";
 import * as reviews from "@/server/services/review.service";
 
 /**
@@ -21,15 +22,19 @@ export const saveReviewAction = authedAction
   .inputSchema(saveReviewSchema)
   .action(async ({ parsedInput, ctx }) => {
     const { productId, ...fields } = parsedInput;
-    return reviews.saveReview(viewerOf(ctx), productId, fields);
+    const saved = await reviews.saveReview(viewerOf(ctx), productId, fields);
+    refreshProduct(saved.slug);
+    return saved;
   });
 
 export const deleteReviewAction = authedAction
   .metadata({ policy: policies.authSession.name })
   .inputSchema(reviewIdSchema)
-  .action(async ({ parsedInput, ctx }) =>
-    reviews.deleteOwnReview(viewerOf(ctx), parsedInput.reviewId),
-  );
+  .action(async ({ parsedInput, ctx }) => {
+    const { slug } = await reviews.deleteOwnReview(viewerOf(ctx), parsedInput.reviewId);
+    refreshProduct(slug);
+    return { deleted: true };
+  });
 
 export const setHelpfulAction = authedAction
   .metadata({ policy: policies.authSession.name })

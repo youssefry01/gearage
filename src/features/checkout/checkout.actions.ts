@@ -6,6 +6,7 @@ import { logger } from "@/lib/logger";
 import { authedAction } from "@/server/actions/client";
 import { placeCardOrder, placeCodOrder } from "@/server/services/order.service";
 import { startCardPayment } from "@/server/services/payment.service";
+import { refreshOrderedProducts } from "@/server/services/revalidate";
 
 /**
  * Places an order (ADR 0034; card, ADR 0037). An `authedAction`: the session is proved BEFORE any
@@ -34,9 +35,11 @@ export const placeOrderAction = authedAction
     };
     if (parsedInput.paymentMethod === "COD") {
       const placed = await placeCodOrder({ ...common, paymentMethod: "COD" });
+      await refreshOrderedProducts(placed.orderId);
       return { ...placed, method: "COD" as const, redirectUrl: null };
     }
     const placed = await placeCardOrder({ ...common, paymentMethod: "CARD" });
+    await refreshOrderedProducts(placed.orderId);
     try {
       const started = await startCardPayment(ctx.session.user.id, placed.orderId);
       return { ...placed, method: "CARD" as const, redirectUrl: started.redirectUrl };

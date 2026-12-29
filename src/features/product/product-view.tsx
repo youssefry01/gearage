@@ -1,6 +1,5 @@
 import { Wrench } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { buttonStyles } from "@/components/ui/button";
 import { lookOf, SECTION_LOOK } from "@/components/ui/section-panel";
@@ -161,23 +160,14 @@ export function ProductView({
           ? new Intl.NumberFormat(locale, { numberingSystem: "latn" }).format(product.reviewCount)
           : undefined,
       content: (
-        <Suspense
-          fallback={
-            <div
-              aria-busy="true"
-              className="bg-card rounded-panel min-h-72 motion-safe:animate-pulse sm:rounded-3xl"
-            />
-          }
-        >
-          <ReviewsSection
-            productId={product.id}
-            slug={product.slug}
-            count={product.reviewCount}
-            sum={product.ratingSum}
-            sort={reviewsQuery.sort}
-            page={reviewsQuery.page}
-          />
-        </Suspense>
+        <ReviewsSection
+          productId={product.id}
+          slug={product.slug}
+          count={product.reviewCount}
+          sum={product.ratingSum}
+          sort={reviewsQuery.sort}
+          page={reviewsQuery.page}
+        />
       ),
     },
   );

@@ -3,8 +3,8 @@ import type { RatingDistribution, ReviewSort } from "@/domain/review";
 import { getDb } from "@/server/db";
 
 /**
- * Review reads and writes (ADR 0039). The list is ONE statement (author, helpful count, the viewer's own vote
- * and the verified-purchase flag are computed in it), so a page of reviews never costs a query per row.
+ * Review reads and writes (ADR 0039). The list is ONE statement (author, helpful count and the verified-purchase flag
+ * are computed in it), so a page of reviews never costs a query per row.
  */
 
 export type ReviewRow = {
@@ -17,9 +17,7 @@ export type ReviewRow = {
   editedAt: Date | null;
   firstName: string;
   lastName: string;
-  mine: boolean;
   helpfulCount: number;
-  votedHelpful: boolean;
   verifiedPurchase: boolean;
   total: number;
 };
@@ -49,20 +47,25 @@ export async function hasReceived(productId: string, userId: string): Promise<bo
   return row?.yes === true;
 }
 
+/** The reviews of a product this person marked as helpful. */
+export const votedReviewIds = async (productId: string, userId: string): Promise<string[]> =>
+  (
+    await getDb().reviewVote.findMany({
+      where: { userId, review: { productId } },
+      select: { reviewId: true },
+    })
+  ).map((v) => v.reviewId);
+
 export async function listPublished(input: {
   productId: string;
-  viewerId: string | null;
   sort: ReviewSort;
   limit: number;
   offset: number;
 }): Promise<ReviewRow[]> {
-  const viewer = input.viewerId;
   const rows = await getDb().$queryRaw<ReviewRow[]>(Prisma.sql`
     SELECT r."id", r."rating", r."title", r."body", r."language", r."createdAt", r."editedAt",
            u."firstName", u."lastName",
-           COALESCE(r."userId" = ${viewer}::uuid, false) AS "mine",
            COALESCE(v."c", 0)::int AS "helpfulCount",
-           EXISTS (SELECT 1 FROM "review_vote" rv WHERE rv."reviewId" = r."id" AND rv."userId" = ${viewer}::uuid) AS "votedHelpful",
            ${received(Prisma.sql`r."userId"`, Prisma.sql`r."productId"`)} AS "verifiedPurchase",
            count(*) OVER ()::int AS "total"
       FROM "review" r
@@ -153,8 +156,16 @@ export const update = (
     },
   });
 
-export const removeOwn = (id: string, userId: string) =>
-  getDb().review.deleteMany({ where: { id, userId } });
+/** Deletes it if it is theirs. The product's address, or null when there was nothing to delete. */
+export async function removeOwn(id: string, userId: string): Promise<string | null> {
+  const own = await getDb().review.findFirst({
+    where: { id, userId },
+    select: { product: { select: { slug: true } } },
+  });
+  if (!own) return null;
+  const { count } = await getDb().review.deleteMany({ where: { id, userId } });
+  return count > 0 ? own.product.slug : null;
+}
 
 export const findForVote = (reviewId: string) =>
   getDb().review.findUnique({

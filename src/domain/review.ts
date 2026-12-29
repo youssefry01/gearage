@@ -174,19 +174,9 @@ export type ReviewView = {
   helpfulCount: number;
   createdAt: Date;
   edited: boolean;
-  /** The signed-in viewer wrote it. */
-  mine: boolean;
-  /** The signed-in viewer already marked it helpful. */
-  votedHelpful: boolean;
   /** Only the author sees a hidden review. */
   status: "PUBLISHED" | "HIDDEN";
 };
-
-/** Whether the viewer may mark this review helpful: signed in, not their own, published. */
-export const canVoteHelpful = (
-  r: Pick<ReviewView, "mine" | "status">,
-  signedIn: boolean,
-): boolean => signedIn && !r.mine && r.status === "PUBLISHED";
 
 /** schema.org requires ratingValue within [1, 5] and a positive count; null means "emit no AggregateRating". */
 export function aggregateRatingForJsonLd(
@@ -196,3 +186,20 @@ export function aggregateRatingForJsonLd(
   const avg = averageRating(count, sum);
   return avg === null ? null : { ratingValue: avg, reviewCount: count };
 }
+
+/** What the reviews of a product need to know about the person looking at them. */
+export type ReviewViewer = {
+  kind: "guest" | "unverified" | "visitor" | "buyer";
+  own: { id: string; rating: number; title: string | null; body: string; hidden: boolean } | null;
+  /** Reviews of this product the person marked as helpful. */
+  helpful: string[];
+};
+export const REVIEW_GUEST: ReviewViewer = { kind: "guest", own: null, helpful: [] };
+
+/** What "helpful" offers on one review: a button, an invitation to sign in, or (for its author) only the count. */
+export const voteState = (v: ReviewViewer, reviewId: string): "own" | "guest" | "member" =>
+  v.own?.id === reviewId
+    ? "own"
+    : v.kind === "guest" || v.kind === "unverified"
+      ? "guest"
+      : "member";

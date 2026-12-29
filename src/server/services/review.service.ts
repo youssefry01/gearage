@@ -1,11 +1,13 @@
 import {
   REVIEWS_PAGE_SIZE,
+  REVIEW_GUEST,
   detectReviewLanguage,
   reviewerName,
   type RatingDistribution,
   type ReviewFields,
   type ReviewSort,
   type ReviewView,
+  type ReviewViewer,
 } from "@/domain/review";
 import { policies } from "@/domain/rate-limit";
 import { AppError } from "@/lib/errors";
@@ -51,7 +53,6 @@ export type ReviewsPage = {
 
 export async function getReviewsPage(input: {
   productId: string;
-  viewerId: string | null;
   sort: ReviewSort;
   page: number;
 }): Promise<ReviewsPage> {
@@ -59,7 +60,6 @@ export async function getReviewsPage(input: {
   const [rows, distribution] = await Promise.all([
     repo.listPublished({
       productId: input.productId,
-      viewerId: input.viewerId,
       sort: input.sort,
       limit: REVIEWS_PAGE_SIZE,
       offset: (page - 1) * REVIEWS_PAGE_SIZE,
@@ -80,8 +80,6 @@ export async function getReviewsPage(input: {
       helpfulCount: r.helpfulCount,
       createdAt: r.createdAt,
       edited: r.editedAt !== null,
-      mine: r.mine,
-      votedHelpful: r.votedHelpful,
       status: "PUBLISHED",
     })),
     total,
@@ -94,7 +92,26 @@ export async function getReviewsPage(input: {
 /** Whether this person may write a first review: the product was delivered to them. */
 export const mayReview = (productId: string, userId: string) => repo.hasReceived(productId, userId);
 
-export const getOwnReview = (productId: string, userId: string) => repo.findOwn(productId, userId);
+/** Everything the reviews of a product show differently for this person. */
+export async function getReviewViewer(productId: string, viewer: Viewer): Promise<ReviewViewer> {
+  if (!viewer) return REVIEW_GUEST;
+  const [own, helpful, received] = await Promise.all([
+    repo.findOwn(productId, viewer.id),
+    repo.votedReviewIds(productId, viewer.id),
+    mayReview(productId, viewer.id),
+  ]);
+  return {
+    kind: !viewer.emailVerified ? "unverified" : own || received ? "buyer" : "visitor",
+    own: own && {
+      id: own.id,
+      rating: own.rating,
+      title: own.title,
+      body: own.body,
+      hidden: own.status === "HIDDEN",
+    },
+    helpful,
+  };
+}
 
 /** Creates the viewer's review of the product, or edits it when one exists. */
 export async function saveReview(
@@ -138,12 +155,12 @@ export async function saveReview(
 export async function deleteOwnReview(
   viewer: Viewer,
   reviewId: string,
-): Promise<{ deleted: true }> {
+): Promise<{ deleted: true; slug: string }> {
   if (!viewer) throw new AppError("UNAUTHENTICATED", "Please sign in.");
   await enforceLimit(policies.reviewWriteUser, viewer.id);
-  const { count } = await repo.removeOwn(reviewId, viewer.id);
-  if (count === 0) throw reviewGone();
-  return { deleted: true };
+  const slug = await repo.removeOwn(reviewId, viewer.id);
+  if (slug === null) throw reviewGone();
+  return { deleted: true, slug };
 }
 
 /** Marks a review helpful (`on`) or takes the mark back. Returns the review's new helpful count. */

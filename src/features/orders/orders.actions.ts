@@ -5,6 +5,7 @@ import { policies } from "@/domain/rate-limit";
 import { RETURN_NOTE_MAX, RETURN_REASONS } from "@/domain/returns";
 import { authedAction } from "@/server/actions/client";
 import { cancelOrderByCustomer } from "@/server/services/order.service";
+import { refreshOrderedProducts } from "@/server/services/revalidate";
 import { cancelReturn, requestReturn } from "@/server/services/return.service";
 
 /**
@@ -16,9 +17,11 @@ import { cancelReturn, requestReturn } from "@/server/services/return.service";
 export const cancelOrderAction = authedAction
   .metadata({ policy: policies.authSession.name })
   .inputSchema(z.object({ orderId: z.uuid() }).strict())
-  .action(async ({ parsedInput, ctx }) =>
-    cancelOrderByCustomer(ctx.session.user.id, parsedInput.orderId),
-  );
+  .action(async ({ parsedInput, ctx }) => {
+    const done = await cancelOrderByCustomer(ctx.session.user.id, parsedInput.orderId);
+    await refreshOrderedProducts(parsedInput.orderId);
+    return done;
+  });
 
 const locale = z.enum(["en", "ar"]);
 

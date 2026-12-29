@@ -4,8 +4,10 @@ import { ThumbsUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { routes } from "@/config/routes";
+import { voteState } from "@/domain/review";
 import { Link, useRouter } from "@/i18n/navigation";
 import { setHelpfulAction } from "./reviews.actions";
+import { useReviewViewer } from "./use-review-viewer";
 
 /**
  * "Helpful" on one review. Signed-out visitors see a link to sign in instead of a button that does nothing; the
@@ -13,17 +15,14 @@ import { setHelpfulAction } from "./reviews.actions";
  * hears the new figure. A refused vote (rate limit, review gone) rolls the button back and says why, calmly.
  */
 export function HelpfulButton({
+  productId,
   reviewId,
   initialCount,
-  initialVoted,
-  state,
   loginHref,
 }: {
+  productId: string;
   reviewId: string;
   initialCount: number;
-  initialVoted: boolean;
-  /** `own`: the author (count only); `guest`: signed out; `member`: can vote. */
-  state: "own" | "guest" | "member";
   /** Where "sign in" leads (with `next` back to this product). Built on the server so it matches on first paint. */
   loginHref: string;
 }) {
@@ -31,23 +30,27 @@ export function HelpfulButton({
   const err = useTranslations("Reviews.errors");
   const router = useRouter();
   const [count, setCount] = useState(initialCount);
-  const [voted, setVoted] = useState(initialVoted);
+  /** What this visitor pressed here; until then, what the server knows. */
+  const [pressed, setPressed] = useState<boolean | null>(null);
+  const viewer = useReviewViewer(productId);
+  const voted = pressed ?? viewer?.helpful.includes(reviewId) ?? false;
+  const state = viewer ? voteState(viewer, reviewId) : null;
   const [message, setMessage] = useState<string>();
   const [pending, start] = useTransition();
 
   function toggle() {
     const next = !voted;
     setMessage(undefined);
-    setVoted(next);
+    setPressed(next);
     setCount((c) => Math.max(0, c + (next ? 1 : -1)));
     start(async () => {
       const res = await setHelpfulAction({ reviewId, on: next });
       if (res.data) {
         setCount(res.data.helpfulCount);
-        setVoted(res.data.votedHelpful);
+        setPressed(res.data.votedHelpful);
         return;
       }
-      setVoted(!next);
+      setPressed(!next);
       setCount((c) => Math.max(0, c + (next ? -1 : 1)));
       const e = res.serverError;
       if (e?.code === "UNAUTHENTICATED") {

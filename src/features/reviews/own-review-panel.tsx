@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Button, buttonStyles } from "@/components/ui/button";
@@ -8,33 +9,24 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { Stars } from "./stars";
 import { ReviewForm } from "./review-form";
 import { deleteReviewAction } from "./reviews.actions";
-
-export type OwnReview = {
-  id: string;
-  rating: number;
-  title: string | null;
-  body: string;
-  hidden: boolean;
-};
+import { reviewViewerKey, useReviewViewer } from "./use-review-viewer";
 
 /**
  * The reviewer's own corner above the list. Signed out: a sign-in prompt. Unverified email: a note. Signed in but the
  * product was never delivered to them: who may write. Without a review yet: the form. With a review: a summary with Edit and Delete (delete asks first, inline, with a way back). A calm
  * status line (a live region) says what just happened; after a delete or a post the server data is refreshed.
  */
-export function OwnReviewPanel({
-  productId,
-  viewer,
-  own,
-  loginHref,
-}: {
-  productId: string;
-  viewer: "guest" | "unverified" | "visitor" | "buyer";
-  own: OwnReview | null;
-  loginHref: string;
-}) {
+export function OwnReviewPanel({ productId, loginHref }: { productId: string; loginHref: string }) {
   const t = useTranslations("Reviews");
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const viewer = useReviewViewer(productId);
+  const own = viewer?.own ?? null;
+  /** The page's list and this panel are read again; the panel first, so a thank-you never stands above an old form. */
+  const reread = async () => {
+    await queryClient.invalidateQueries({ queryKey: reviewViewerKey(productId) });
+    router.refresh();
+  };
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [status, setStatus] = useState<string>();
@@ -48,12 +40,14 @@ export function OwnReviewPanel({
     if (status) headingRef.current?.focus();
   }, [status]);
 
-  if (viewer !== "buyer") {
+  // Room for the usual case, so the reviews below do not jump.
+  if (!viewer) return <div aria-hidden className="min-h-40" data-testid="review-loading" />;
+  if (viewer.kind !== "buyer") {
     const [prompt, href] = {
       guest: [t("signInPrompt"), loginHref],
       unverified: [t("verifyPrompt"), routes.account],
       visitor: [t("buyersOnly"), null],
-    }[viewer] as [string, string | null];
+    }[viewer.kind] as [string, string | null];
     return (
       <section
         aria-labelledby="own-review-title"
@@ -62,16 +56,16 @@ export function OwnReviewPanel({
         <h3 id="own-review-title" className="text-heading font-semibold in-data-[empty]:sr-only">
           {t("writeTitle")}
         </h3>
-        <p className="text-muted-foreground" data-testid={`review-${viewer}`}>
+        <p className="text-muted-foreground" data-testid={`review-${viewer.kind}`}>
           {prompt}
         </p>
         {href ? (
           <Link
             href={href}
             className={buttonStyles({ variant: "secondary" })}
-            data-testid={viewer === "guest" ? "review-sign-in" : undefined}
+            data-testid={viewer.kind === "guest" ? "review-sign-in" : undefined}
           >
-            {t(viewer === "guest" ? "signIn" : "verifyLink")}
+            {t(viewer.kind === "guest" ? "signIn" : "verifyLink")}
           </Link>
         ) : null}
       </section>
@@ -87,7 +81,7 @@ export function OwnReviewPanel({
     if (res.data || res.serverError?.issue === "review_not_found") {
       setConfirming(false);
       setStatus(t("deleted"));
-      router.refresh();
+      await reread();
       return;
     }
     const e = res.serverError;
@@ -104,7 +98,7 @@ export function OwnReviewPanel({
     return (
       <section
         aria-labelledby="own-review-title"
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-3 in-data-[empty]:mt-3 in-data-[empty]:w-full in-data-[empty]:max-w-xl in-data-[empty]:text-start"
         data-testid="own-review"
       >
         <ReviewForm
@@ -114,7 +108,7 @@ export function OwnReviewPanel({
           onSaved={(kind) => {
             setEditing(false);
             setStatus(kind === "posted" ? t("posted") : t("saved"));
-            router.refresh();
+            void reread();
           }}
           {...(own ? { onCancel: () => setEditing(false) } : {})}
         />
@@ -133,7 +127,7 @@ export function OwnReviewPanel({
   return (
     <section
       aria-labelledby="own-review-title"
-      className="bg-background rounded-panel flex flex-col gap-3 p-6"
+      className="bg-background rounded-panel flex flex-col gap-3 p-6 in-data-[empty]:mt-3 in-data-[empty]:w-full in-data-[empty]:max-w-xl in-data-[empty]:text-start"
       data-testid="own-review"
     >
       <h3

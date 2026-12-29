@@ -6,8 +6,7 @@ import { REVIEW_SORTS, averageRating, type ReviewSort, type ReviewView } from "@
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales";
 import { formatDate } from "@/lib/format-datetime";
-import { getSession } from "@/server/auth/session";
-import { getOwnReview, getReviewsPage, mayReview } from "@/server/services/review.service";
+import { getReviewsPage } from "@/server/services/review.service";
 import { HelpfulButton } from "./helpful-button";
 import { OwnReviewPanel } from "./own-review-panel";
 import { RatingSummary } from "./rating-summary";
@@ -23,8 +22,8 @@ const reviewsHref = (slug: string, sort: ReviewSort, page: number) => {
 
 /**
  * The reviews block of a product page (ADR 0039): summary, the reviewer's own panel, the sort links and ten
- * reviews. It reads the session, so it streams behind Suspense on a page that is already rendered per request. The
- * list is plain links (`?rsort=` and `?rpage=`), so it works without script, and the page's canonical URL ignores them.
+ * reviews. It is the same for everyone and cached with the page; what belongs to the visitor (their own
+ * review, their votes) loads after it (ADR 0058). The list is plain links (`?rsort=` and `?rpage=`), so it works without script, and the page's canonical URL ignores them.
  */
 export async function ReviewsSection({
   productId,
@@ -43,41 +42,9 @@ export async function ReviewsSection({
 }) {
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations({ locale, namespace: "Reviews" });
-  const session = await getSession();
-  const viewerId = session?.user.id ?? null;
-  const [data, own] = await Promise.all([
-    getReviewsPage({ productId, viewerId, sort, page }),
-    viewerId ? getOwnReview(productId, viewerId) : Promise.resolve(null),
-  ]);
+  const data = await getReviewsPage({ productId, sort, page });
   const loginHref = `${routes.login}?next=${encodeURIComponent(`${productHref(slug)}#reviews`)}`;
-  const buyer = own !== null || (viewerId !== null && (await mayReview(productId, viewerId)));
-  const viewer = !session
-    ? "guest"
-    : !session.user.emailVerified
-      ? "unverified"
-      : buyer
-        ? "buyer"
-        : "visitor";
   const empty = averageRating(count, sum) === null;
-
-  const panel = (
-    <OwnReviewPanel
-      productId={productId}
-      viewer={viewer}
-      loginHref={loginHref}
-      own={
-        own
-          ? {
-              id: own.id,
-              rating: own.rating,
-              title: own.title,
-              body: own.body,
-              hidden: own.status === "HIDDEN",
-            }
-          : null
-      }
-    />
-  );
 
   return (
     <section
@@ -113,9 +80,7 @@ export async function ReviewsSection({
           ) : (
             <RatingSummary count={count} sum={sum} distribution={data.distribution} />
           )}
-          <div className={empty && viewer === "buyer" ? "mt-3 w-full max-w-xl text-start" : ""}>
-            {panel}
-          </div>
+          <OwnReviewPanel productId={productId} loginHref={loginHref} />
         </div>
         {data.total > 0 ? (
           <div className="flex min-w-0 flex-col gap-4">
@@ -149,8 +114,7 @@ export async function ReviewsSection({
                   key={r.id}
                   review={r}
                   locale={locale}
-                  signedIn={viewer !== "guest"}
-                  verifiedEmail={viewer === "visitor" || viewer === "buyer"}
+                  productId={productId}
                   loginHref={loginHref}
                   t={t}
                 />
@@ -172,18 +136,16 @@ export async function ReviewsSection({
 function ReviewItem({
   review: r,
   locale,
-  verifiedEmail,
+  productId,
   loginHref,
   t,
 }: {
   review: ReviewView;
   locale: Locale;
-  signedIn: boolean;
-  verifiedEmail: boolean;
+  productId: string;
   loginHref: string;
   t: Awaited<ReturnType<typeof getTranslations<"Reviews">>>;
 }) {
-  const state = r.mine ? "own" : verifiedEmail ? "member" : "guest";
   return (
     <li
       className="border-border flex flex-col gap-3 border-b pb-6 last:border-b-0"
@@ -212,10 +174,9 @@ function ReviewItem({
         {r.body}
       </p>
       <HelpfulButton
+        productId={productId}
         reviewId={r.id}
         initialCount={r.helpfulCount}
-        initialVoted={r.votedHelpful}
-        state={state}
         loginHref={loginHref}
       />
     </li>

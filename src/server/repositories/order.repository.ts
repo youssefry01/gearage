@@ -330,6 +330,20 @@ export async function partsOfOrder(
   });
 }
 
+/** Addresses of every product whose stock this order touches: the parts it takes and each bundle that contains one. */
+export async function slugsTouchedByOrder(orderId: string): Promise<string[]> {
+  const rows = await getDb().$queryRaw<{ slug: string }[]>`
+    WITH part AS (
+      SELECT c."productId" AS id
+        FROM "order_item_component" c JOIN "order_item" i ON i."id" = c."orderItemId"
+       WHERE i."orderId" = ${orderId}::uuid AND c."productId" IS NOT NULL
+    )
+    SELECT DISTINCT p."slug" FROM "product" p
+     WHERE p."id" IN (SELECT id FROM part)
+        OR p."id" IN (SELECT b."bundleId" FROM "bundle_item" b WHERE b."componentId" IN (SELECT id FROM part))`;
+  return rows.map((r) => r.slug);
+}
+
 export async function markCancelled(
   tx: Tx,
   orderId: string,

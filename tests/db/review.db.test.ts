@@ -83,10 +83,9 @@ async function save(u: U, productId: string, ...rest: [ReviewFields, { now?: () 
 
 const page = (
   productId: string,
-  viewerId: string | null = null,
   sort: "helpful" | "newest" | "highest" | "lowest" = "newest",
   p = 1,
-) => svc.getReviewsPage({ productId, viewerId, sort, page: p });
+) => svc.getReviewsPage({ productId, sort, page: p });
 
 const counters = async (productId: string) => {
   const p = await db().product.findUniqueOrThrow({
@@ -330,7 +329,7 @@ describe("the list", () => {
     for (const v of voters.slice(0, 2)) await svc.setHelpful(v, r1.id, true);
     await svc.setHelpful(voters[2]!, r3.id, true);
     const order = async (s: "helpful" | "highest" | "lowest" | "newest") =>
-      (await page(p.id, null, s)).reviews.map((r) => r.id);
+      (await page(p.id, s)).reviews.map((r) => r.id);
     expect(await order("helpful")).toEqual([r1.id, r3.id, r2.id]);
     expect(await order("highest")).toEqual([r2.id, r1.id, r3.id]);
     expect(await order("lowest")).toEqual([r3.id, r1.id, r2.id]);
@@ -340,8 +339,8 @@ describe("the list", () => {
   it("pages ten at a time and reports the distribution", async () => {
     const p = await makeProduct();
     for (let i = 0; i < 12; i++) await save(await makeUser(), p.id, fields((i % 5) + 1));
-    const first = await page(p.id, null, "newest", 1);
-    const second = await page(p.id, null, "newest", 2);
+    const first = await page(p.id, "newest", 1);
+    const second = await page(p.id, "newest", 2);
     expect(first.reviews).toHaveLength(10);
     expect(second.reviews).toHaveLength(2);
     expect(first).toMatchObject({ total: 12, pageCount: 2 });
@@ -349,17 +348,30 @@ describe("the list", () => {
     expect(new Set([...first.reviews, ...second.reviews].map((r) => r.id)).size).toBe(12);
   });
 
-  it("marks the viewer's own review and own vote, and nobody else's", async () => {
+  it("is the same for everyone; what belongs to one person is asked for apart", async () => {
     const p = await makeProduct();
-    const [a, b] = [await makeUser(), await makeUser()];
+    const [a, b, c] = [await makeUser(), await makeUser(), await makeUser({ verified: false })];
     const ra = await save(a, p.id, fields(4));
     await svc.setHelpful(b, ra.id, true);
-    const asB = (await page(p.id, b.id)).reviews[0]!;
-    expect(asB).toMatchObject({ mine: false, votedHelpful: true, helpfulCount: 1 });
-    const asA = (await page(p.id, a.id)).reviews[0]!;
-    expect(asA).toMatchObject({ mine: true, votedHelpful: false, helpfulCount: 1 });
-    const anon = (await page(p.id)).reviews[0]!;
-    expect(anon).toMatchObject({ mine: false, votedHelpful: false, helpfulCount: 1 });
+    expect((await page(p.id)).reviews[0]).not.toHaveProperty("mine");
+    expect(await svc.getReviewViewer(p.id, a)).toMatchObject({
+      kind: "buyer",
+      own: { id: ra.id, rating: 4, hidden: false },
+      helpful: [],
+    });
+    expect(await svc.getReviewViewer(p.id, b)).toEqual({
+      kind: "visitor",
+      own: null,
+      helpful: [ra.id],
+    });
+    expect(await svc.getReviewViewer(p.id, c)).toMatchObject({ kind: "unverified", own: null });
+    expect(await svc.getReviewViewer(p.id, null)).toEqual({
+      kind: "guest",
+      own: null,
+      helpful: [],
+    });
+    const other = await makeProduct();
+    expect((await svc.getReviewViewer(other.id, b)).helpful).toEqual([]);
   });
 });
 
@@ -468,7 +480,7 @@ describe("deleting and editing", () => {
     await expect(svc.deleteOwnReview(null, r.id)).rejects.toMatchObject({
       code: "UNAUTHENTICATED",
     });
-    expect(await svc.deleteOwnReview(a, r.id)).toEqual({ deleted: true });
+    expect(await svc.deleteOwnReview(a, r.id)).toMatchObject({ deleted: true });
     expect(await svc.deleteOwnReview(a, r.id).catch((e: { code: string }) => e.code)).toBe(
       "NOT_FOUND",
     );

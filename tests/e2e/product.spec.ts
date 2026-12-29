@@ -118,12 +118,13 @@ test.describe("product page", () => {
         ["en", en],
         ["ar", ar],
       ] as const) {
-        await page.goto(`/${locale}/p/${slug}`);
+        // Changed behind the store's back, so ask for the live pages, not the cached ones.
+        await page.goto(`/${locale}/p/${slug}?rpage=1`);
         await expect(page.getByTestId("stock-status")).toContainText(
           words.ProductCard.ordersPaused,
         );
         await expect(page.getByTestId("add-to-cart")).toHaveCount(0);
-        await page.goto(`/${locale}/c/accessories/mouse-pads`);
+        await page.goto(`/${locale}/c/accessories/mouse-pads?page=1`);
         const card = page.getByTestId("product-card").filter({ hasText: "G640" });
         await expect(card).toContainText(words.ProductCard.ordersPaused);
         await expect(card.getByTestId("quick-add")).toHaveCount(0);

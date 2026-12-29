@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   poweredByHeader: false,
+  // A cached page may be shown while a new one is made, but never when it is older than a day (ADR 0058).
+  expireTime: 60 * 60 * 24,
   // Native addons must not be bundled: pg (optional native bindings) and the Argon2 binary (.node files).
   serverExternalPackages: ["pg", "@node-rs/argon2"],
   images: {

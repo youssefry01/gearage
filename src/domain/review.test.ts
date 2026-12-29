@@ -6,7 +6,8 @@ import {
   meetsMinRating,
   ratingSortScore,
   RATING_FILTER_OPTIONS,
-  canVoteHelpful,
+  voteState,
+  REVIEW_GUEST,
   detectReviewLanguage,
   distributionPercents,
   parseReviewSort,
@@ -119,11 +120,13 @@ describe("helpers", () => {
     expect(parseReviewSort("nope")).toBe("helpful");
     expect(parseReviewSort(undefined)).toBe("helpful");
   });
-  it("lets only a signed-in stranger vote on a published review", () => {
-    expect(canVoteHelpful({ mine: false, status: "PUBLISHED" }, true)).toBe(true);
-    expect(canVoteHelpful({ mine: true, status: "PUBLISHED" }, true)).toBe(false);
-    expect(canVoteHelpful({ mine: false, status: "HIDDEN" }, true)).toBe(false);
-    expect(canVoteHelpful({ mine: false, status: "PUBLISHED" }, false)).toBe(false);
+  it("lets a verified person vote on every review but their own", () => {
+    const own = { id: "mine", rating: 5, title: null, body: "x", hidden: false };
+    expect(voteState(REVIEW_GUEST, "a")).toBe("guest");
+    expect(voteState({ kind: "unverified", own: null, helpful: [] }, "a")).toBe("guest");
+    expect(voteState({ kind: "visitor", own: null, helpful: [] }, "a")).toBe("member");
+    expect(voteState({ kind: "buyer", own, helpful: [] }, "a")).toBe("member");
+    expect(voteState({ kind: "buyer", own, helpful: [] }, "mine")).toBe("own");
   });
 });
 
