@@ -1398,7 +1398,6 @@
     "loading": "Loading your order…",
     "emptyTitle": "Your cart is empty",
     "emptyBody": "Add something to your cart before you check out.",
-    "backToCart": "Back to cart",
     "continueShopping": "Continue shopping",
     "problemTitle": "Your cart needs a look first",
     "problemBody": "Some items changed or are no longer available. Review your cart, then come back.",
@@ -1702,6 +1701,7 @@
         "ADMIN": "Administrator"
       },
       "home": "Overview",
+      "visitors": "Visitors",
       "orders": "Orders",
       "returns": "Returns",
       "inventory": "Stock",
@@ -1894,6 +1894,26 @@
       "noSales": "No sales in this period.",
       "latest": "Latest orders",
       "lowest": "Lowest stock"
+    },
+    "visitors": {
+      "title": "Visitors",
+      "body": "Counted without cookies or names. A person counts once a day. Search robots and administrators are left out.",
+      "visitors": "Visitors",
+      "views": "Pages viewed",
+      "perVisitor": "Pages per visitor",
+      "people": "{count, plural, one {# visitor} other {# visitors}}",
+      "pageViews": "{count, plural, one {# page} other {# pages}}",
+      "chartTitle": "Visitors per day",
+      "chartLabel": "Visitors per day. Use the arrow keys to read each day.",
+      "sources": "Where they come from",
+      "direct": "Typed in, bookmark or app",
+      "pages": "Most viewed pages",
+      "otherPages": "Other pages",
+      "checkout": "Checkout",
+      "searches": "Searched, nothing found",
+      "searchesHint": "Ideas for products to add or words to use.",
+      "empty": "Nothing counted yet.",
+      "noSearches": "Every search found something."
     },
     "orders": {
       "title": "Orders",

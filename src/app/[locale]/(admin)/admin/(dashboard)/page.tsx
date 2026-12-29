@@ -1,8 +1,10 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { adminRoutes } from "@/config/admin-routes";
 import { formatPrice } from "@/domain/money";
+import { axis } from "@/features/admin/overview/axis";
 import { SalesChart } from "@/features/admin/overview/sales-chart";
+import { StatTile } from "@/features/admin/overview/stat-tile";
 import { requireStaff } from "@/features/admin/require-staff";
 import { ORDER_TONE } from "@/features/admin/tones";
 import { ViewTabs } from "@/features/admin/ui/filters";
@@ -17,15 +19,6 @@ type Props = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ days?: string | string[] }>;
 };
-
-/** Round steps for the axis: 0, then three even marks at or above the largest value. */
-function axis(max: number): number[] {
-  if (max <= 0) return [0, 100_00];
-  const rough = max / 3;
-  const pow = 10 ** Math.floor(Math.log10(rough));
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * pow).find((s) => s * 3 >= max) ?? 10 * pow;
-  return [0, step, step * 2, step * 3];
-}
 
 export default async function OverviewPage({ params, searchParams }: Props) {
   const { locale } = await requireStaff((await params).locale, "orders", adminRoutes.home);
@@ -89,7 +82,7 @@ export default async function OverviewPage({ params, searchParams }: Props) {
       href: `${adminRoutes.inventory}?view=low`,
     },
   ].filter((w) => w.show > 0);
-  const ticks = axis(Math.max(...o.series.map((d) => d.revenue)));
+  const ticks = axis(Math.max(...o.series.map((d) => d.revenue)), 100_00);
   const chart = o.series.map((d) => {
     const date = new Date(`${d.day}T00:00:00Z`);
     return {
@@ -146,32 +139,17 @@ export default async function OverviewPage({ params, searchParams }: Props) {
         )}
       </Card>
       <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {tiles.map((tile) => {
-          const change =
-            tile.before > 0 ? Math.round(((tile.value - tile.before) / tile.before) * 100) : null;
-          const Icon =
-            change === null || change === 0 ? null : change > 0 ? ArrowUpRight : ArrowDownRight;
-          return (
-            <div
-              key={tile.key}
-              className="border-border bg-card rounded-panel flex flex-col gap-1 border p-5"
-              data-testid={`tile-${tile.key}`}
-            >
-              <dt className="text-small text-muted-foreground font-medium">{t(tile.key)}</dt>
-              <dd className="text-heading font-semibold tabular-nums">{tile.text}</dd>
-              <dd
-                className={`text-small flex items-start gap-1 ${change === null || change === 0 ? "text-muted-foreground" : change > 0 ? "text-success" : "text-danger"}`}
-              >
-                {Icon ? <Icon aria-hidden className="mt-0.5 size-4 shrink-0" /> : null}
-                {change === null
-                  ? t("noBefore")
-                  : change === 0
-                    ? t("same", { days })
-                    : t(change > 0 ? "up" : "down", { percent: n.format(Math.abs(change)), days })}
-              </dd>
-            </div>
-          );
-        })}
+        {tiles.map((tile) => (
+          <StatTile
+            key={tile.key}
+            testId={`tile-${tile.key}`}
+            label={t(tile.key)}
+            text={tile.text}
+            value={tile.value}
+            before={tile.before}
+            days={days}
+          />
+        ))}
       </dl>
       <Card title={t("chartTitle")}>
         <SalesChart

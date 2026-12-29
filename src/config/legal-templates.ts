@@ -108,7 +108,7 @@ Egyptian law applies. Please contact us first; most problems are solved quickly.
 - To send news and offers, only if you agreed. Every such email has a link to stop.
 
 ## What we do not do
-We do not sell your data. We do not show advertising from others. Product view counts are anonymous: they hold no name, address or cookie.
+We do not sell your data. We do not show advertising from others. We count visits, pages and product views as plain numbers per day. They hold no name, address or cookie, and nothing about a person is kept.
 
 ## Who else sees it
 - The courier: your name, phone and address, to deliver.
@@ -155,7 +155,7 @@ Use the [contact page](/contact). We answer requests about personal data within 
 - لإرسال الأخبار والعروض، فقط إذا وافقت. وفي كل رسالة رابط لإيقافها.
 
 ## ما لا نفعله
-لا نبيع بياناتك، ولا نعرض إعلانات من جهات أخرى. عدد مشاهدات المنتجات مجهول الهوية: لا يحمل اسمًا ولا عنوانًا ولا ملف ارتباط.
+لا نبيع بياناتك، ولا نعرض إعلانات من جهات أخرى. نحسب الزيارات والصفحات ومشاهدات المنتجات كأرقام يومية فقط، بلا اسم ولا عنوان ولا ملف ارتباط، ولا نحتفظ بأي شيء عن شخص بعينه.
 
 ## من يطّلع عليه أيضًا
 - شركة الشحن: اسمك وهاتفك وعنوانك، للتوصيل.

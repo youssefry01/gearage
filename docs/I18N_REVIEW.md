@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-2882 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+2901 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -1473,6 +1473,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.nav.roles.STAFF | Staff | موظف |
 | messages: Admin.nav.roles.ADMIN | Administrator | مدير |
 | messages: Admin.nav.home | Overview | نظرة عامة |
+| messages: Admin.nav.visitors | Visitors | الزوار |
 | messages: Admin.nav.orders | Orders | الطلبات |
 | messages: Admin.nav.returns | Returns | المرتجعات |
 | messages: Admin.nav.inventory | Stock | المخزون |
@@ -1651,6 +1652,24 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.overview.noSales | No sales in this period. | لا مبيعات في هذه الفترة. |
 | messages: Admin.overview.latest | Latest orders | أحدث الطلبات |
 | messages: Admin.overview.lowest | Lowest stock | أقل المخزون |
+| messages: Admin.visitors.title | Visitors | الزوار |
+| messages: Admin.visitors.body | Counted without cookies or names. A person counts once a day. Search robots and administrators are left out. | العدّ بلا ملفات ارتباط ولا أسماء. يُحسب الشخص مرة واحدة في اليوم، ولا تُحسب روبوتات البحث ولا المديرون. |
+| messages: Admin.visitors.visitors | Visitors | الزوار |
+| messages: Admin.visitors.views | Pages viewed | الصفحات المعروضة |
+| messages: Admin.visitors.perVisitor | Pages per visitor | صفحات لكل زائر |
+| messages: Admin.visitors.people | {count, plural, one {# visitor} other {# visitors}} | {count, plural, zero {لا زوار} one {زائر واحد} two {زائران} few {# زوار} many {# زائرًا} other {# زائر}} |
+| messages: Admin.visitors.pageViews | {count, plural, one {# page} other {# pages}} | {count, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}} |
+| messages: Admin.visitors.chartTitle | Visitors per day | الزوار يوميًا |
+| messages: Admin.visitors.chartLabel | Visitors per day. Use the arrow keys to read each day. | الزوار يوميًا. استخدم مفاتيح الأسهم لقراءة كل يوم. |
+| messages: Admin.visitors.sources | Where they come from | من أين يأتون |
+| messages: Admin.visitors.direct | Typed in, bookmark or app | كتابة العنوان أو مفضلة أو تطبيق |
+| messages: Admin.visitors.pages | Most viewed pages | الصفحات الأكثر مشاهدة |
+| messages: Admin.visitors.otherPages | Other pages | صفحات أخرى |
+| messages: Admin.visitors.checkout | Checkout | إتمام الطلب |
+| messages: Admin.visitors.searches | Searched, nothing found | بحثوا ولم يجدوا |
+| messages: Admin.visitors.searchesHint | Ideas for products to add or words to use. | أفكار لمنتجات تضيفها أو كلمات تستخدمها. |
+| messages: Admin.visitors.empty | Nothing counted yet. | لم يُحسب شيء بعد. |
+| messages: Admin.visitors.noSearches | Every search found something. | كل عمليات البحث وجدت نتائج. |
 | messages: Admin.orders.title | Orders | الطلبات |
 | messages: Admin.orders.searchLabel | Order number, name, email or phone | رقم الطلب أو الاسم أو البريد أو الهاتف |
 | messages: Admin.orders.status | Status | الحالة |

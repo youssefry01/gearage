@@ -10,6 +10,7 @@ import { AddedPanel } from "@/features/cart/added-panel";
 import { CartProviders } from "@/features/cart/cart-client";
 import { TermsNotice } from "@/features/content/terms-notice";
 import { CompareTray } from "@/features/compare/compare-tray";
+import { VisitBeacon } from "@/features/traffic/visit-beacon";
 import { routing } from "@/i18n/routing";
 import { getCategoryTree } from "@/server/services/category.service";
 import {
@@ -50,6 +51,7 @@ export default async function StoreLayout({ children, params }: Props) {
       <AddedPanel />
       <CompareTray />
       <CookieBanner />
+      <VisitBeacon />
       <Analytics />
     </CartProviders>
   );

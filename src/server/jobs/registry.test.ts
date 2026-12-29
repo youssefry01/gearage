@@ -36,6 +36,9 @@ vi.mock("@/server/services/search.service", () => ({
   runSearchIndexRebuild: vi.fn().mockResolvedValue(undefined),
   pruneOldZeroResults: vi.fn().mockResolvedValue(0),
 }));
+vi.mock("@/server/services/traffic.service", () => ({
+  pruneOldTraffic: vi.fn().mockResolvedValue(0),
+}));
 
 describe("runJobs", () => {
   it("runs the jobs of the requested cadence and reports results", async () => {
@@ -53,6 +56,7 @@ describe("runJobs", () => {
       "send-legal-notices",
       "prune-contact-data",
       "low-stock-digest",
+      "prune-traffic",
     ]);
     expect(tick.map((r) => r.name)).toContain("send-stock-alerts");
     expect(daily.every((r) => r.ok)).toBe(true);

@@ -10,6 +10,7 @@ import { signInAsStaff } from "./staff-ui";
 /** The back office (ADR 0046, 0047): who gets in, what each role sees, and the daily work on an order. */
 const PAGES = [
   "",
+  "/visitors",
   "/orders",
   "/returns",
   "/inventory",

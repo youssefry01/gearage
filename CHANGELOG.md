@@ -23,6 +23,8 @@ What each milestone added, newest first. The milestones are listed in [HANDOFF.m
 - **Shop similar:** a product's key specifications and tags open the products that share them (ADR 0056).
 - **Pausing orders** for one product, many, or the whole store, with a message of the owner's own (ADR 0055).
 - **Search engines:** the sitemap tells when products changed and lists their photos, large picture previews are allowed, shared links show the product, and Settings has a place for Google's ownership code.
+- **Visitors** in the back office: people per day, where they come from, the most viewed pages and searches that found nothing. Counted without cookies (ADR 0057).
+- **The wishlist heart** answers a press with a small jump and a ring.
 - **Drawn placeholders** are quiet lines on white, so they sit next to real photos.
 - **Fixed:** the comparison bar showed no pictures on the hosted store, and ten pages had the home page's title in search results.
 - **Fixed:** swiping back on the first product picture left the page, saving a product without a price failed without saying why, and importing official pictures again would have undone changes made in the back office.

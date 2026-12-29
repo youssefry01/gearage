@@ -46,6 +46,17 @@ model EmailOutbox {
   @@map("email_outbox")
 }
 
+/// Visits as plain numbers per UTC day. `kind` is "source" (people, by where they came from) or "page" (page views).
+model TrafficDaily {
+  day   DateTime @db.Date
+  kind  String
+  key   String
+  count Int      @default(1)
+
+  @@id([day, kind, key])
+  @@map("traffic_daily")
+}
+
 /// Anonymous view counts: one row per product and UTC day. No visitor identifier is stored.
 model ProductViewDaily {
   productId String   @db.Uuid

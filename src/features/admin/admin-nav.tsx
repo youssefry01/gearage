@@ -3,6 +3,7 @@
 import {
   BadgePercent,
   Boxes,
+  ChartColumn,
   ClipboardList,
   FileText,
   Folder,
@@ -32,6 +33,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 
 const ICONS: Record<AdminNavKey, LucideIcon> = {
   home: LayoutDashboard,
+  visitors: ChartColumn,
   orders: ClipboardList,
   returns: RotateCcw,
   inventory: Boxes,

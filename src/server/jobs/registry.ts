@@ -11,6 +11,7 @@ import { expireReservations } from "@/server/services/inventory.service";
 import { expireUnpaidCardOrders } from "@/server/services/order.service";
 import { pruneOldZeroResults, runSearchIndexRebuild } from "@/server/services/search.service";
 import { pruneStockAlerts, sendStockAlerts } from "@/server/services/stock-alert.service";
+import { pruneOldTraffic } from "@/server/services/traffic.service";
 
 export type JobCadence = "tick" | "daily";
 export type Job = { name: string; cadence: JobCadence; run: () => Promise<void> };
@@ -126,6 +127,13 @@ const jobs: Job[] = [
     cadence: "daily",
     run: async () => {
       await sendLowStockDigest();
+    },
+  },
+  {
+    name: "prune-traffic",
+    cadence: "daily",
+    run: async () => {
+      await pruneOldTraffic();
     },
   },
   {

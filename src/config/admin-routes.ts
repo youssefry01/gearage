@@ -3,6 +3,7 @@ import type { Capability } from "@/domain/staff";
 /** The admin area's pages (ADR 0046). `capability` decides who sees the link; each page checks it again for itself. */
 export const adminRoutes = {
   home: "/admin",
+  visitors: "/admin/visitors",
   twoStep: "/admin/two-step",
   orders: "/admin/orders",
   order: (number: number) => `/admin/orders/${number}`,
@@ -36,6 +37,7 @@ export const adminRoutes = {
 
 export type AdminNavKey =
   | "home"
+  | "visitors"
   | "orders"
   | "returns"
   | "inventory"
@@ -64,6 +66,7 @@ export const ADMIN_NAV: readonly {
     group: "sell",
     items: [
       { key: "home", capability: "orders" },
+      { key: "visitors", capability: "orders" },
       { key: "orders", capability: "orders" },
       { key: "returns", capability: "returns" },
       { key: "inventory", capability: "inventory" },

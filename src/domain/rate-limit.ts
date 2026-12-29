@@ -29,6 +29,9 @@ export const policies = {
   // View tracking (fail open: the event is dropped, the shopper never notices).
   viewIp: policy("product.view.ip", 120, 60, "open"),
   viewDedupe: policy("product.view.dedupe", 1, 30 * 60, "open"),
+  // Counting visits: the same rules, and a person counts once in a day.
+  visitIp: policy("visit.ip", 240, 60, "open"),
+  visitorDaily: policy("visit.visitor", 1, 24 * 60 * 60, "open"),
   // Authentication (fail closed). Declared here so the failure policy is decided once, in one place.
   loginIp: policy("auth.login.ip", 20, 5 * 60, "closed"),
   loginEmail: policy("auth.login.email", 10, 15 * 60, "closed"),
