@@ -571,5 +571,5 @@ Found and fixed: a phone invoice crushed the "Payment method" label; a failure i
 own error page, and "Try again" did not load the page again; a merged guest cart could change the order of its lines; the
 staff refund message gave the amount in piastres; one Arabic text used Arabic-Indic digits.
 
-Still to do by a person: a declined card and a refund with Paymob itself, a real phone, a printer,
+Still to do by a person: a real phone, a printer,
 Firefox and Safari, a screen reader, and the Arabic wording.

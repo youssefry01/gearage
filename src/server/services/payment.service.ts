@@ -24,6 +24,7 @@ import {
   decrementStock,
   releaseReservations,
 } from "@/server/services/inventory.service";
+import { applyGatewayRefund } from "@/server/services/refund.service";
 import { giveBackStockAndPromo, queueCancellationNotice } from "@/server/services/order.service";
 
 /**
@@ -180,6 +181,8 @@ export async function applyGatewayEvent(
     const outcome = await execute(tx, decision, {
       event,
       paymentId: payment.id,
+      paid: payment.amount,
+      transactionId: payment.transactionId ?? event.transactionId,
       orderId: order.id,
       now,
       emailIds,
@@ -192,7 +195,7 @@ export async function applyGatewayEvent(
         eventId: event.eventId,
         kind: event.kind,
         outcome,
-        amount: event.amount,
+        amount: event.refundedTotal ?? event.amount,
       },
       now,
     );
@@ -214,6 +217,8 @@ export async function applyGatewayEvent(
 type Ctx = {
   event: GatewayEvent;
   paymentId: string;
+  paid: number;
+  transactionId: string;
   orderId: string;
   now: Date;
   emailIds: string[];
@@ -227,6 +232,18 @@ async function execute(tx: TxClient, decision: Decision, ctx: Ctx): Promise<stri
   switch (decision.action) {
     case "record":
       return decision.outcome;
+
+    case "refund": {
+      const done = await applyGatewayRefund(tx, {
+        event,
+        orderId,
+        transactionId: ctx.transactionId,
+        paid: ctx.paid,
+        now,
+      });
+      if (done.emailId) ctx.emailIds.push(done.emailId);
+      return done.outcome;
+    }
 
     case "mark_failed":
       await paymentRepo.markAttempt(tx, paymentId, "FAILED", now);

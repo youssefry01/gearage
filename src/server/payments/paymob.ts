@@ -44,6 +44,7 @@ const transaction = z.object({
   success: z.boolean(),
   pending: z.boolean().optional(),
   is_refunded: z.boolean().optional(),
+  refunded_amount_cents: z.number().int().nullish(),
   is_refund: z.boolean().optional(),
   is_voided: z.boolean().optional(),
   is_void: z.boolean().optional(),
@@ -58,9 +59,12 @@ const transaction = z.object({
 
 /** What the flags of a transaction object mean for us. Anything that is not a plain successful charge never pays an order. */
 export function kindOfTransaction(t: z.infer<typeof transaction>): GatewayEventKind {
-  if (t.is_refund === true || t.is_refunded === true) return "REFUNDED";
-  if (t.is_void === true || t.is_voided === true) return "VOIDED";
-  if (t.has_parent_transaction === true) return "PENDING"; // a follow-up transaction (capture, refund leg): record only
+  // Said on the ORIGINAL payment once money went back; it carries the running total.
+  if (t.is_refunded === true) return "REFUNDED";
+  if (t.is_voided === true) return "VOIDED";
+  // A follow-up transaction (capture, or the refund's own leg): the original payment reports the result, so record only.
+  if (t.is_refund === true || t.is_void === true || t.has_parent_transaction === true)
+    return "PENDING";
   if (t.is_auth === true && t.is_capture !== true) return "PENDING"; // authorised, not captured: no money yet
   if (t.pending === true) return "PENDING";
   return t.success ? "SUCCEEDED" : "FAILED";
@@ -158,17 +162,26 @@ export function createPaymobProvider(
       if (!t.success) return { ok: false, reason: "malformed" };
       const kind = kindOfTransaction(t.data);
       const ref = t.data.order.merchant_order_id;
+      // Not among the signed fields, so it is never trusted beyond what is paid and owed (gateway-refund.ts).
+      const refundedTotal =
+        kind === "VOIDED"
+          ? t.data.amount_cents
+          : kind === "REFUNDED"
+            ? t.data.refunded_amount_cents || null
+            : null;
       return {
         ok: true,
         event: {
           provider: "paymob",
-          eventId: `${String(t.data.id)}:${kind}`,
+          // Each further partial refund raises the total, and is a new event.
+          eventId: [t.data.id, kind, ...(refundedTotal ? [refundedTotal] : [])].join(":"),
           kind,
           providerRef: String(t.data.order.id),
           merchantReference: ref === null || ref === undefined ? null : String(ref),
           transactionId: String(t.data.id),
           amount: t.data.amount_cents,
           currency: t.data.currency,
+          refundedTotal,
         },
       };
     },

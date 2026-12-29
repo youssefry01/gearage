@@ -1,10 +1,12 @@
 import { z } from "zod";
+import { gatewayReference, unrecordedGatewayRefund } from "@/domain/gateway-refund";
 import { nextStatuses, ORDER_STATUSES, type OrderStatus } from "@/domain/order";
 import { parseSerials } from "@/domain/serials";
 import type { StaffActor } from "@/domain/staff";
 import { AppError } from "@/lib/errors";
 import { getDb } from "@/server/db";
 import * as repo from "@/server/repositories/admin-order.repository";
+import { gatewayRefundReports } from "@/server/repositories/payment.repository";
 import { loadLedger } from "@/server/repositories/return.repository";
 import { recordAudit } from "@/server/services/audit.service";
 import { balanceOf } from "@/server/services/return-ledger";
@@ -49,8 +51,9 @@ export async function getAdminOrder(number: number) {
   if (!Number.isInteger(number) || number < 1 || number > 2_000_000_000) return null;
   const order = await repo.findOrderByNumber(number);
   if (!order) return null;
-  const [ledger, names] = await Promise.all([
+  const [ledger, reports, names] = await Promise.all([
     loadLedger(order.id),
+    gatewayRefundReports(order.id),
     repo.namesOf([...new Set(order.events.flatMap((e) => (e.actorId ? [e.actorId] : [])))]),
   ]);
   const waitingForCard = order.paymentMethod === "CARD" && order.paymentStatus !== "PAID";
@@ -61,6 +64,14 @@ export async function getAdminOrder(number: number) {
     ...order,
     names,
     balance: ledger ? balanceOf(ledger) : { collected: 0, due: 0, refunded: 0, owed: 0 },
+    /** Money the gateway says went back but that is not recorded on the order. */
+    gatewayRefund: unrecordedGatewayRefund(
+      reports.map((r) => ({
+        reference: gatewayReference(r.provider, r.transactionId),
+        refundedTotal: r.refundedTotal,
+      })),
+      order.refunds,
+    ),
     /** Goods after the promo, less their cost and the VAT inside the price. Null when a cost is unknown. */
     margin: known
       ? order.subtotal -

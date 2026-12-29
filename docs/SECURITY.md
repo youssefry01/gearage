@@ -111,6 +111,7 @@ Report vulnerabilities privately to the repository owner; do not open public iss
 - Amounts are never taken from the client. Quantities are checked under the order's row lock.
 - Staff can also work from the command line. Anyone holding `DATABASE_URL` can run them, so treat it as an admin credential; the
   activity log does not cover it. The back office is the normal way and is logged per person (ADR 0046).
+- A gateway message can only record a refund for a payment that was received, never above what is paid and owed, once, and it never sends money (ADR 0051).
 - Refund references refuse long digit runs, so account and card numbers are not stored.
 
 ## Invoices and credit notes (ADR 0045)

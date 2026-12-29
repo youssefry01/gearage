@@ -178,3 +178,21 @@ export async function activeReservationCount(db: Db, orderId: string, now: Date)
     where: { orderId, status: "ACTIVE", expiresAt: { gt: now } },
   });
 }
+
+/** Per paid attempt of an order: the most the gateway ever reported as sent back, and its transaction. */
+export async function gatewayRefundReports(orderId: string, db: Db = getDb()) {
+  const payments = await db.payment.findMany({
+    where: { orderId, status: "SUCCEEDED" },
+    select: {
+      provider: true,
+      transactionId: true,
+      events: { where: { kind: { in: ["REFUNDED", "VOIDED"] } }, select: { amount: true } },
+    },
+  });
+  return payments.flatMap((p) => {
+    const refundedTotal = Math.max(0, ...p.events.map((e) => e.amount ?? 0));
+    return refundedTotal > 0 && p.transactionId
+      ? [{ provider: p.provider, transactionId: p.transactionId, refundedTotal }]
+      : [];
+  });
+}

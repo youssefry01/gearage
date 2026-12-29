@@ -17,6 +17,8 @@ vi.mock("@/server/services/after-response", () => ({
 const cart = await import("@/server/services/cart.service");
 const orders = await import("@/server/services/order.service");
 const payments = await import("@/server/services/payment.service");
+const { getAdminOrder } = await import("@/server/services/admin-order.service");
+const staff = await import("@/server/services/return-staff.service");
 const route = await import("@/app/api/webhooks/payments/[provider]/route");
 const { MOCK_SIGNATURE_HEADER, signMockBody } = await import("@/server/payments/mock");
 
@@ -853,5 +855,126 @@ describe("the webhook route", () => {
     expect((await call(raw, signed(raw))).status).toBe(500);
     spy.mockRestore();
     expect((await call(raw, signed(raw))).status).toBe(200);
+  });
+});
+
+describe("a refund the gateway reports (ADR 0051)", () => {
+  const refundMails = () => db().emailOutbox.findMany({ where: { template: "refund-sent" } });
+  const refundsOf = (orderId: string) =>
+    db().refund.findMany({ where: { orderId }, orderBy: { createdAt: "asc" } });
+
+  async function paidOrder({ cancelled = true } = {}) {
+    const s = await setup({ stock: 5, qty: 1 });
+    const placed = await placeCard(s);
+    const { payment } = await startAndGet(s, placed.orderId);
+    await payments.applyGatewayEvent(event(payment), { now: at(60) });
+    if (cancelled) await orders.cancelOrderByCustomer(s.user.id, placed.orderId, { now: at(90) });
+    const refund = (total: number | null, id = `tx-${payment.id}:REFUNDED:${total}`) =>
+      payments.applyGatewayEvent(
+        event(payment, "REFUNDED", { eventId: id, refundedTotal: total }),
+        { now: at(120) },
+      );
+    return { orderId: placed.orderId, number: placed.number, payment, refund };
+  }
+
+  it("records a full refund of a cancelled order once, closes it and emails the customer", async () => {
+    const o = await paidOrder();
+    dispatched.length = 0;
+    expect((await o.refund(o.payment.amount)).outcome).toBe("refund_applied");
+    expect((await o.refund(o.payment.amount)).outcome).toBe("duplicate");
+    expect((await o.refund(o.payment.amount, "another-id")).outcome).toBe("refund_recorded");
+    expect(await refundsOf(o.orderId)).toMatchObject([
+      {
+        amount: o.payment.amount,
+        method: "CARD_REVERSAL",
+        reference: `Mock tx-${o.payment.id}`,
+        returnId: null,
+      },
+    ]);
+    expect(await orderOf(o.orderId)).toMatchObject({
+      status: "CANCELLED",
+      paymentStatus: "REFUNDED",
+    });
+    const mail = await refundMails();
+    expect(mail).toHaveLength(1);
+    expect(dispatched.flat()).toEqual([mail[0]!.id]);
+    const log = await db().auditLog.findMany({ where: { action: "refund.recorded" } });
+    expect(log).toMatchObject([{ actorLabel: "Mock", entityId: o.orderId }]);
+    expect((await getAdminOrder(o.number))?.gatewayRefund).toBeNull();
+  });
+
+  it("records ten simultaneous copies of the message as one refund", async () => {
+    const o = await paidOrder();
+    const all = await Promise.all(
+      Array.from({ length: 10 }, (_, i) => o.refund(o.payment.amount, `copy-${i}`)),
+    );
+    expect(all.filter((r) => r.outcome === "refund_applied")).toHaveLength(1);
+    expect(await refundsOf(o.orderId)).toHaveLength(1);
+    expect(await refundMails()).toHaveLength(1);
+  });
+
+  it("adds up partial refunds and closes the order with the last one", async () => {
+    const o = await paidOrder();
+    const part = 5_000_00;
+    expect((await o.refund(part)).outcome).toBe("refund_applied");
+    expect((await orderOf(o.orderId)).paymentStatus).toBe("REFUND_DUE");
+    expect((await o.refund(o.payment.amount)).outcome).toBe("refund_applied");
+    expect((await refundsOf(o.orderId)).map((r) => r.amount)).toEqual([
+      part,
+      o.payment.amount - part,
+    ]);
+    expect((await orderOf(o.orderId)).paymentStatus).toBe("REFUNDED");
+  });
+
+  it("only tells staff when the order is still open, and they can record it after cancelling", async () => {
+    const o = await paidOrder({ cancelled: false });
+    expect((await o.refund(o.payment.amount)).outcome).toBe("refund_needs_staff");
+    expect(await refundsOf(o.orderId)).toHaveLength(0);
+    expect(await orderOf(o.orderId)).toMatchObject({ status: "PENDING", paymentStatus: "PAID" });
+    const shown = (await getAdminOrder(o.number))!;
+    expect(shown.gatewayRefund).toEqual({
+      amount: o.payment.amount,
+      reference: `Mock tx-${o.payment.id}`,
+    });
+    expect(shown.balance.owed).toBe(0);
+
+    await staff.cancelOrderByStaff(o.number, "customer asked", { now: at(130) });
+    await staff.recordRefund(
+      {
+        orderNumber: o.number,
+        returnNumber: null,
+        amount: shown.gatewayRefund!.amount,
+        method: "CARD_REVERSAL",
+        reference: "Paymob 604596313",
+      },
+      { now: at(140) },
+    );
+    expect((await orderOf(o.orderId)).paymentStatus).toBe("REFUNDED");
+    expect((await getAdminOrder(o.number))?.gatewayRefund).toBeNull();
+  });
+
+  it("does not count money twice that staff recorded before the message came", async () => {
+    const o = await paidOrder();
+    await staff.recordRefund(
+      {
+        orderNumber: o.number,
+        returnNumber: null,
+        amount: 5_000_00,
+        method: "CARD_REVERSAL",
+        reference: "TRX-7",
+      },
+      { now: at(100) },
+    );
+    expect((await o.refund(5_000_00)).outcome).toBe("refund_needs_staff");
+    expect(await refundsOf(o.orderId)).toHaveLength(1);
+    expect((await getAdminOrder(o.number))?.gatewayRefund).toBeNull();
+  });
+
+  it("never records an amount that is unknown or more than was paid", async () => {
+    const o = await paidOrder();
+    expect((await o.refund(null)).outcome).toBe("refund_needs_staff");
+    expect((await o.refund(o.payment.amount + 1)).outcome).toBe("refund_needs_staff");
+    expect(await refundsOf(o.orderId)).toHaveLength(0);
+    expect((await orderOf(o.orderId)).paymentStatus).toBe("REFUND_DUE");
   });
 });

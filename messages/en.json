@@ -1942,7 +1942,11 @@
       "serials": "Serial numbers: {done} of {units}",
       "serialsLabel": "Serial numbers",
       "serialsHint": "Scan or type one per line. The customer sees them with the warranty date.",
-      "serialsSave": "Save serial numbers"
+      "serialsSave": "Save serial numbers",
+      "refundAuto": "A refund you make in Paymob for this payment is recorded here by itself, usually within a minute. Record it by hand only if it does not appear.",
+      "gatewayRefund": "The payment service says {amount} was sent back to the card ({reference}), but it is not recorded here.",
+      "gatewayRefundOwed": "Check it, then press Record refund. The amount and reference are filled in.",
+      "gatewayRefundOpen": "Nothing is owed on this order yet. Cancel it or receive the return first, then record the refund."
     },
     "returns": {
       "title": "Returns",

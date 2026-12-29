@@ -42,7 +42,7 @@ orders, permissions or data deletion is never deferred. Tick an item when it has
 
 - [x] Paymob test account, keys and card integration, and the first real test payment with its signature check
       (hosted demo, 2026-12-29).
-- [ ] With Paymob itself: a declined card, Pay now on a waiting order, and a refund.
+- [x] With Paymob itself: a declined card, Pay now on a waiting order, and a refund (2026-12-29).
 
 ## Docs/AUTH_MANUAL_TESTS.md section 27
 

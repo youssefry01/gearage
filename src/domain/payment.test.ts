@@ -141,6 +141,17 @@ describe("decideCallback", () => {
         "record",
       );
   });
+  it("lets the refund rules look at money sent back for a payment we received, in its currency", () => {
+    const paid = { status: "SUCCEEDED", amount: 125_000, currency: "EGP" } as const;
+    for (const kind of ["REFUNDED", "VOIDED"] as const) {
+      expect(decideCallback(input({ event: event({ kind }), payment: paid }))).toEqual({
+        action: "refund",
+      });
+      expect(
+        decideCallback(input({ event: event({ kind, currency: "USD" }), payment: paid })),
+      ).toEqual({ action: "record", outcome: "refund_needs_staff" });
+    }
+  });
   it("never pays on a non-success event, whatever the order looks like", () => {
     for (const kind of ["PENDING", "FAILED", "REFUNDED", "VOIDED"] as const)
       expect(decideCallback(input({ event: event({ kind }) })).action).not.toBe("pay_order");

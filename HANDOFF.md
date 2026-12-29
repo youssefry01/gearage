@@ -146,7 +146,7 @@ Search (ADR 0019): normalize with `domain/search-normalize` ONLY (its SQL twins 
 
 **Card payments**
 
-11. Replace the Paymob test keys with live ones. Test mode works on the hosted demo: a real test payment was signed, accepted and applied on 2026-12-29. Still to try with Paymob itself: a declined card, Pay now on a waiting order, and a refund ([docs/PAYMOB_SANDBOX.md](docs/PAYMOB_SANDBOX.md)).
+11. Replace the Paymob test keys with live ones. Test mode works on the hosted demo: a real test payment was signed, accepted and applied on 2026-12-29. So did a declined card, Pay now and a refund ([docs/PAYMOB_SANDBOX.md](docs/PAYMOB_SANDBOX.md)).
 12. Then a merchant account, live keys, and the webhook address in their dashboard.
 
 **Needs a person or a device:** [docs/MANUAL_TEST_BACKLOG.md](docs/MANUAL_TEST_BACKLOG.md) (real inbox, phone, printer, screen reader).

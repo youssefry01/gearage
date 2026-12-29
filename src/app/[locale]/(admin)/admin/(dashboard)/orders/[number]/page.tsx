@@ -247,14 +247,33 @@ export default async function OrderPage({ params }: Props) {
               tracking={{ carrier: o.trackingCarrier ?? "", number: o.trackingNumber ?? "" }}
             />
           </Card>
-          {o.balance.owed > 0 && can(role, "refunds") ? (
+          {(o.balance.owed > 0 || o.gatewayRefund) && can(role, "refunds") ? (
             <Card title={t("refundTitle")}>
-              <RefundForm
-                orderNumber={o.number}
-                owed={poundsText(o.balance.owed)}
-                returns={received}
-                method={o.paymentMethod}
-              />
+              {o.gatewayRefund ? (
+                <div
+                  className="border-warning rounded-control text-small mb-3 flex flex-col gap-1 border p-3"
+                  data-testid="gateway-refund"
+                >
+                  <p className="font-semibold">
+                    {t("gatewayRefund", {
+                      amount: price(o.gatewayRefund.amount),
+                      reference: o.gatewayRefund.reference,
+                    })}
+                  </p>
+                  <p>{t(o.balance.owed > 0 ? "gatewayRefundOwed" : "gatewayRefundOpen")}</p>
+                </div>
+              ) : null}
+              {o.balance.owed > 0 ? (
+                <RefundForm
+                  orderNumber={o.number}
+                  owed={poundsText(
+                    Math.min(o.balance.owed, o.gatewayRefund?.amount ?? o.balance.owed),
+                  )}
+                  reference={o.gatewayRefund?.reference ?? ""}
+                  returns={received}
+                  method={o.paymentMethod}
+                />
+              ) : null}
             </Card>
           ) : null}
           <Card title={t("customer")}>

@@ -65,9 +65,9 @@ the interface, and card payment is OFF unless `PAYMENT_PROVIDER` is set, so the 
 
 ## Known limits (tracked in HANDOFF)
 
-- The signature check was proven with a real Paymob test payment on 2026-12-29. Declines and refunds have only run against the
-  stand-in. A difference in the signed fields fails closed (callbacks refused, nothing paid).
+- The signature check was proven with a real Paymob test payment on 2026-12-29. A decline, Pay now and a
+  refund followed on the same day. A difference in the signed fields fails closed (callbacks refused, nothing paid).
 - `merchant_order_id` (our attempt id) is not part of the signed fields, so matching uses the gateway order id we stored.
-- No status inquiry (reconciliation) call yet, and refunds made in the Paymob dashboard are only recorded, not applied (M8).
+- No status inquiry (reconciliation) call yet, so a message that never arrives needs staff. Refunds made in the Paymob dashboard are applied since ADR 0051.
 - The mock gateway (`PAYMENT_PROVIDER=mock`, always selected in test mode, refused in production) signs its callbacks with
   an HMAC-SHA256 of the body keyed from `AUTH_SECRET`.

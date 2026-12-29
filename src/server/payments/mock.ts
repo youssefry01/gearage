@@ -32,6 +32,7 @@ const body = z.object({
   transactionId: z.string().min(1).max(100),
   amount: z.number().int().min(0),
   currency: z.string().min(1).max(8),
+  refundedTotal: z.number().int().min(0).optional(),
 });
 
 export function createMockProvider(opts: { authSecret: string; appUrl: string }): PaymentProvider {

@@ -55,6 +55,8 @@ export type GatewayEvent = {
   /** Piastres (the gateway's "cents"). */
   amount: number;
   currency: string;
+  /** For REFUNDED and VOIDED: all that has gone back for this payment so far. Null when the gateway did not say. */
+  refundedTotal?: number | null;
 };
 
 export type DecisionInput = {
@@ -66,6 +68,8 @@ export type DecisionInput = {
 };
 
 export type Decision =
+  /** Money went back for a payment we received: the refund rules decide whether it can be recorded (gateway-refund.ts). */
+  | { action: "refund" }
   /** Record the event, change nothing else. */
   | { action: "record"; outcome: string }
   /** The attempt failed (the order keeps waiting: the shopper may retry in the same session). */
@@ -98,8 +102,10 @@ export function decideCallback({
       return { action: "record", outcome: "pending_recorded" };
     case "REFUNDED":
     case "VOIDED":
-      // Refunds are recorded by staff once sent (ADR 0044); a gateway message about one is only logged here.
-      return { action: "record", outcome: "refund_recorded" };
+      if (payment.status !== "SUCCEEDED") return { action: "record", outcome: "refund_recorded" };
+      return event.currency === payment.currency
+        ? { action: "refund" }
+        : { action: "record", outcome: "refund_needs_staff" };
     case "FAILED":
       return payment.status === "CREATED"
         ? { action: "mark_failed", outcome: "failed_recorded" }

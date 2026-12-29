@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-2767 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+2771 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -1693,6 +1693,10 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.order.serialsLabel | Serial numbers | الأرقام التسلسلية |
 | messages: Admin.order.serialsHint | Scan or type one per line. The customer sees them with the warranty date. | امسح أو اكتب رقمًا في كل سطر. يراها العميل مع تاريخ الضمان. |
 | messages: Admin.order.serialsSave | Save serial numbers | حفظ الأرقام التسلسلية |
+| messages: Admin.order.refundAuto | A refund you make in Paymob for this payment is recorded here by itself, usually within a minute. Record it by hand only if it does not appear. | عند رد المبلغ من لوحة Paymob يُسجَّل هنا تلقائيًا، عادةً خلال دقيقة. سجّله يدويًا فقط إذا لم يظهر. |
+| messages: Admin.order.gatewayRefund | The payment service says {amount} was sent back to the card ({reference}), but it is not recorded here. | تفيد خدمة الدفع بأنه تم رد {amount} إلى البطاقة ({reference})، لكنه غير مسجل هنا. |
+| messages: Admin.order.gatewayRefundOwed | Check it, then press Record refund. The amount and reference are filled in. | راجع البيانات ثم اضغط على «تسجيل الاسترداد». المبلغ والمرجع مكتوبان بالفعل. |
+| messages: Admin.order.gatewayRefundOpen | Nothing is owed on this order yet. Cancel it or receive the return first, then record the refund. | لا يوجد مبلغ مستحق على هذا الطلب بعد. ألغِ الطلب أو استلم المرتجع أولًا، ثم سجّل الاسترداد. |
 | messages: Admin.returns.title | Returns | المرتجعات |
 | messages: Admin.returns.open | Open | المفتوحة |
 | messages: Admin.returns.all | All | الكل |

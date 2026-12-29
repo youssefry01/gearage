@@ -268,11 +268,14 @@ export function ReturnActions({
 export function RefundForm({
   orderNumber,
   owed,
+  reference,
   returns,
   method,
 }: {
   orderNumber: number;
   owed: string;
+  /** Known already when the gateway reported the refund. */
+  reference: string;
   returns: readonly number[];
   method: "COD" | "CARD";
 }) {
@@ -296,6 +299,9 @@ export function RefundForm({
       }}
     >
       <p className="text-small text-muted-foreground">{t("refundBody")}</p>
+      {method === "CARD" && !reference ? (
+        <p className="text-small text-muted-foreground">{t("refundAuto")}</p>
+      ) : null}
       <div className="grid gap-3 sm:grid-cols-2">
         <Input
           label={t("amount")}
@@ -320,6 +326,7 @@ export function RefundForm({
         <Input
           label={t("reference")}
           name="reference"
+          defaultValue={reference}
           dir="ltr"
           maxLength={100}
           required

@@ -93,10 +93,10 @@ describe("Paymob transaction kinds", () => {
     expect(parse({ success: false, error_occured: true })).toBe("FAILED");
   });
   it("never reads a refund, a void, a follow-up, an authorisation or a pending transaction as a payment", () => {
-    expect(parse({ is_refund: true })).toBe("REFUNDED");
+    expect(parse({ is_refund: true, has_parent_transaction: true })).toBe("PENDING");
     expect(parse({ is_refunded: true })).toBe("REFUNDED");
     expect(parse({ is_voided: true })).toBe("VOIDED");
-    expect(parse({ is_void: true })).toBe("VOIDED");
+    expect(parse({ is_void: true, has_parent_transaction: true })).toBe("PENDING");
     expect(parse({ has_parent_transaction: true })).toBe("PENDING");
     expect(parse({ is_auth: true, is_capture: false })).toBe("PENDING");
     expect(parse({ pending: true, success: false })).toBe("PENDING");
@@ -134,6 +134,7 @@ describe("Paymob webhook parsing", () => {
         transactionId: "555001",
         amount: 125000,
         currency: "EGP",
+        refundedTotal: null,
       },
     });
   });
@@ -179,7 +180,19 @@ describe("Paymob webhook parsing", () => {
   });
   it("gives a refund its own event id so it never collides with the payment", () => {
     const r = provider.parseWebhook(input(tx({ is_refunded: true })));
-    expect(r.ok && r.event.eventId).toBe("555001:REFUNDED");
+    expect(r.ok && r.event).toMatchObject({ eventId: "555001:REFUNDED", refundedTotal: null });
+  });
+  it("reads how much went back, and sees a second partial refund as news", () => {
+    const refunded = (total: number) => {
+      const r = provider.parseWebhook(
+        input(tx({ is_refunded: true, refunded_amount_cents: total })),
+      );
+      return r.ok ? [r.event.eventId, r.event.refundedTotal] : null;
+    };
+    expect(refunded(5000)).toEqual(["555001:REFUNDED:5000", 5000]);
+    expect(refunded(9000)).toEqual(["555001:REFUNDED:9000", 9000]);
+    const voided = provider.parseWebhook(input(tx({ is_voided: true })));
+    expect(voided.ok && voided.event.refundedTotal).toBe(125000);
   });
 });
 

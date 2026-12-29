@@ -1,6 +1,10 @@
 # Paymob test payments
 
-First done on the hosted demo on 2026-12-29: paid, signature accepted, order marked paid, email sent. Step 7 is still open.
+First done on the hosted demo on 2026-12-29: paid, signature accepted, order marked paid, email sent. A decline, Pay now and a refund followed.
+
+**To decline:** pay with the usual test card and choose "(N) Not Authenticated" on the test bank page. Mastercard's own simulator declines expiry 05/39, but Paymob approves it.
+
+**To refund:** cancel the order in the store, then refund the transaction in Paymob's dashboard (Test). The order becomes "Refunded" by itself ([ADR 0051](adr/0051-gateway-refunds.md)).
 
 Never put a key in an issue, commit or message. Keys live only in `.env`.
 

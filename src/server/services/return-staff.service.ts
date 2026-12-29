@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { formatPrice } from "@/domain/money";
-import { isFullyRefunded } from "@/domain/refund";
 import { canTransition, restockEntries } from "@/domain/order";
 import { restocksByDefault, type ReturnStatus } from "@/domain/returns";
 import type { StaffActor } from "@/domain/staff";
@@ -14,8 +13,9 @@ import { enqueueEmail } from "@/server/services/email.service";
 import { cancelLockedOrderByStaff } from "@/server/services/order.service";
 import { restockUnits } from "@/server/services/inventory.service";
 import { ensureDocuments } from "@/server/services/invoice.service";
-import { balanceOf, refundFacts } from "@/server/services/return-ledger";
+import { balanceOf } from "@/server/services/return-ledger";
 import { orderUrl } from "@/server/services/return.service";
+import { writeRefund } from "@/server/services/refund.service";
 
 /**
  * What staff do with orders, returns and refunds (ADR 0044, 0046). Called by the admin area's actions, which prove who is
@@ -288,42 +288,13 @@ export async function recordRefund(
         throw new StaffError("That is more than this return is owed.", "more_than_owed");
       returnId = request.id;
     }
-    await repo.insertRefund(tx, {
-      orderId,
-      returnId,
-      amount: input.amount,
-      method: input.method,
-      reference: input.reference,
-      createdAt: now,
-    });
-    const after = await repo.loadLedger(orderId, tx);
-    if (!after) throw new StaffError("No such order.");
-    if (isFullyRefunded(refundFacts(after)))
-      await orderRepo.setOrderPaymentStatus(tx, orderId, "REFUNDED", now);
-    const locale = localeOf(ledger.order.locale);
-    const emailId = await enqueueEmail(
-      {
-        template: "refund-sent",
-        to: ledger.order.customerEmail,
-        locale,
-        payload: {
-          orderNumber: ledger.order.number,
-          orderUrl: orderUrl(locale, orderId),
-          amount: input.amount,
-          method: input.method,
-          reference: input.reference,
-        },
-      },
-      { db: tx, now },
+    const { emailId, owed } = await writeRefund(
+      tx,
+      ledger,
+      { amount: input.amount, method: input.method, reference: input.reference, returnId },
+      { now, actor: deps.actor },
     );
-    await audit(tx, deps, now, {
-      action: "refund.recorded",
-      orderId,
-      orderNumber: ledger.order.number,
-      details: { amount: input.amount, method: input.method, reference: input.reference },
-    });
-    logger.info("refund_recorded", { orderId });
-    return { emailIds: [emailId], owed: balanceOf(after).owed, status: "recorded" as const };
+    return { emailIds: [emailId], owed, status: "recorded" as const };
   }, TX_OPTIONS);
 }
 
