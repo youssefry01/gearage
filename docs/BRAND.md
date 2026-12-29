@@ -24,10 +24,10 @@ Web files in `public/brand/` are the **same artwork** with only the transparent 
 
 | File (`public/brand/`)            | Use                                                                          |
 | --------------------------------- | ---------------------------------------------------------------------------- |
-| `logo-inline-on-dark.png`         | Header/footer, horizontal, on dark backgrounds (default theme)               |
+| `logo-inline-on-dark.png`         | Header and footer, horizontal, on dark backgrounds                           |
 | `logo-inline-on-light.png`        | Same, on light backgrounds                                                   |
-| `logo-stacked-on-dark.png`        | Home hero, auth pages, emails (dark header), on dark backgrounds             |
-| `logo-stacked-on-light.png`       | Same, on light backgrounds (invoices, light emails)                          |
+| `logo-stacked-on-dark.png`        | Not used at the moment, on dark backgrounds                                  |
+| `logo-stacked-on-light.png`       | Same, on light backgrounds                                                   |
 | `logo-icon-on-dark.png` / `.svg`  | Gear "G" alone, on dark. SVG is as supplied (keeps its 1200px canvas margin) |
 | `logo-icon-on-light.png` / `.svg` | Gear "G" alone, on light                                                     |
 | `og-default.png`                  | Default Open Graph / Twitter image (1200x630), derived from the icon         |
@@ -39,5 +39,4 @@ Derived from the icon-only artwork on the brand dark surface: `src/app/favicon.i
 
 - No **wordmark-only** file (letters without the gear).
 - **Inline and stacked logos exist only as PNG** (no SVG); only the icon has SVG.
-- The logo artwork and the design tokens now share one orange, `#FF5A00` (the exact logo value, decided 2026-10-12).
-- The OG image has no text (icon only, as requested); a text version would need a decision on fonts and Arabic shaping.
+- The Open Graph image has no text, only the icon.

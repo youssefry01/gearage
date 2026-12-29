@@ -61,9 +61,9 @@ the interface, and card payment is OFF unless `PAYMENT_PROVIDER` is set, so the 
 - The shopper can cancel an unpaid card order (releases the hold, restocks **nothing** because nothing was taken; the order
   becomes `ABANDONED`) but **not a paid one**: money is held and refunds arrive with M8.
 - Expiry sweep (`expire-unpaid-card-orders`, tick cadence): closes AWAITING orders older than window + grace.
-- The browser's return page (M7) must re-read the order and never trust the redirect's query.
+- The browser's return page re-reads the order and never trusts the redirect's query.
 
-## Known limits (tracked in HANDOFF)
+## Known limits
 
 - The signature check was proven with a real Paymob test payment on 2026-12-29. A decline, Pay now and a
   refund followed on the same day. A difference in the signed fields fails closed (callbacks refused, nothing paid).

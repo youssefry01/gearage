@@ -34,7 +34,7 @@ endpoint and the rate limiter from M5; it is not part of this milestone.
    family, so all CPUs share a row whatever the brand), a summary (memory, storage, power supply) and a
    compatibility status computed by the same rules as the bundle page. A row "differs" when the values are not all
    equal; stock is compared as buyable or not, never by quantity. "Show differences only" is a link (URL state).
-   A bundle has no single warranty row (warranty is per component, issue 44).
+   A bundle has no single warranty row (warranty is per component).
 5. **No "best value" or winner highlighting.** Specs have no defined direction (higher is better for VRAM, lower for
    TDP), and the seed specs are unverified, so the page marks differences and nothing more.
 6. **Statements are bounded.** A comparison runs one products statement, one parts statement (bundles only) and
@@ -44,8 +44,8 @@ endpoint and the rate limiter from M5; it is not part of this milestone.
    cannot see, so a hidden product is never recorded), keeps 12, shows up to 8 (never the product being viewed) on
    the product page and the home page, fetches the cards fresh from `GET /api/products/cards?slugs=` (bounded to 12
    valid slugs, 422 otherwise, `Cache-Control: public, max-age=30, s-maxage=60, stale-while-revalidate=300`), and
-   drops products that came back missing. "Clear history" is on the shelf. The endpoint has no per-IP rate limit until
-   M5 (docs/HISTORY.md issue 64).
+   drops products that came back missing. "Clear history" is on the shelf. 60 requests a
+   minute per address (ADR 0021).
 8. **Where "Compare" is offered**: on cards in listings, search results and related/included-in products, and on
    the product page; not on the home shelves (clutter, and 40 more client components to hydrate there). It is a
    checkbox whose real input fills the 44px label. Refusals (list full, other family) are shown and announced in
@@ -55,8 +55,7 @@ endpoint and the rate limiter from M5; it is not part of this milestone.
 
 ## Consequences
 
-- Privacy: the two lists are stored in the browser only. The cookie policy and consent text (M12) must describe
-  them as functional storage and the legal review must confirm that no consent is needed for them (docs/HISTORY.md issue 65).
-- The tray shows thumbnails only for own-origin images; with Supabase Storage URLs it falls back to an icon until a
-  remote image host is configured for `next/image`.
-- Add-to-cart from the comparison page is not offered: the cart lands in M6, and cards have no add-to-cart either.
+- Privacy: the two lists are stored in the browser only. The cookie policy lists
+  them as needed for the store to work; the legal review must confirm that no consent is needed for them.
+- The tray shows pictures from this site and from the store's own picture storage, and nothing else.
+- The comparison page has no add-to-cart button; it links to each product.

@@ -1,16 +1,14 @@
 # HANDOFF
 
-> Where the project stands and how to work on it. Keep it short and current: details belong in [ADRs](docs/adr), what changed in [CHANGELOG.md](CHANGELOG.md), and the long record in [docs/HISTORY.md](docs/HISTORY.md).
+> Where the project stands and how to work on it. Keep it short and current: reasons belong in the [ADRs](docs/adr), what changed in [CHANGELOG.md](CHANGELOG.md).
 
 ## 1. Status
 
-- **Everything planned is built** (M1 to M14): the store, accounts, checkout with Cash on Delivery and cards, orders, returns, invoices, the back office, legal texts, the PC Builder and the hardening.
+- **Everything planned is built** (M1 to M14) and online as a demo at [gearage-store.vercel.app](https://gearage-store.vercel.app): the store, accounts, checkout with Cash on Delivery and cards, orders, returns, invoices, the back office, legal texts, the PC Builder and the hardening.
 - **Not done, because it needs a person, an account or a device:** see the launch checklist in section 6.
 - The catalog is sample data; its pictures are drawn placeholders, and on the hosted demo official ones for 37 products (docs/ASSETS.md). The store says so on every catalog page until `CATALOG_DEMO_NOTICE=false`.
 
 ## 2. Milestones
-
-One number per milestone. Older notes sometimes split them further; those parts are folded into the number.
 
 | Milestone | What it delivered                                                                                                                 |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -27,56 +25,33 @@ One number per milestone. Older notes sometimes split them further; those parts 
 | M11       | Back office for promo codes, shipping, customers, reviews, messages, content and settings; versioned legal texts                  |
 | M12       | Trust pages: legal texts, contact, questions, branches with a map, about, newsletter; serial numbers and warranty dates           |
 | M13       | Hardening: security policy and headers, error reporting, hosted image storage, product feed, installable app, documentation       |
-| M14       | New look: neutral colors, a normal scale, home slider, cart preview, brand marks, one style for buttons, menus and empty pages    |
+| M14       | New look, product pages in tabs with a gallery, reviews from customers only, pausing orders, a visitors page                      |
 
 ## 3. Decisions
 
-| Area               | Decision                                                                                                                                                    |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| App                | One Next.js (App Router, TS strict) modular monolith. No separate Node framework.                                                                           |
-| DB                 | PostgreSQL; Prisma + `@prisma/adapter-pg`; pooled runtime URL, direct URL for migrations; raw SQL for views/FTS/partial indexes.                            |
-| Auth               | Better Auth (Auth.js team joined Better Auth Sept 2025; Auth.js is security-patch-only). Wrapped behind our own `getSession()`.                             |
-| Hashing            | Argon2id via `@node-rs/argon2`, target m=64 MiB, t=3, p=1, pepper as Argon2 secret; benchmark to ~150-300 ms; rehash on login.                              |
-| Payments           | Paymob behind `PaymentProvider`; re-verify docs at M7. Live mode needs merchant onboarding + fees (only unavoidable paid item).                             |
-| Search             | One weighted `tsvector` document per product (both languages), trigram typo tolerance on an ASCII key, synonyms as data; maintained by triggers (ADR 0019). |
-| Specs              | JSONB + typed `SpecDefinition` per category (Zod generated from definitions).                                                                               |
-| Email              | Brevo + React Email, via `EmailOutbox` with retries.                                                                                                        |
-| Rate limit         | Upstash free tier, Postgres fallback behind one interface.                                                                                                  |
-| Slugs              | One Latin slug for both locales. Prices use Western digits (`ar-EG` + `latn`).                                                                              |
-| Buttons            | Pills in black and white, one solid per view. Orange only for the logo, the cart count and the running slide (ADR 0052).                                    |
-| **Guest checkout** | **No.** Checkout requires a verified-email account. Guest _cart_ is allowed and merges on login.                                                            |
-| **Locale**         | **Accept-Language detection, fallback `en`, choice remembered in a cookie.** See ADR 0006.                                                                  |
-| **Stock model**    | **COD decrements at order creation; online payment reserves with expiry then converts.** See ADR 0008.                                                      |
-| Hosting            | Vercel Hobby is non-commercial: fine for demo, Pro (or other host) needed for real sales.                                                                   |
+| Area        | Decision                                                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| App         | One Next.js application with strict layers, no separate backend (ADR 0001)                                                      |
+| Database    | PostgreSQL through Prisma, raw SQL for locks, views and search; hand-written migrations (ADR 0014)                              |
+| Accounts    | Better Auth behind our own `getSession()` (ADR 0002, 0024). Checkout needs a verified email; a guest cart merges at sign-in     |
+| Payments    | Cash on Delivery, and cards through Paymob behind an interface (ADR 0036). Live cards need a merchant account, which has fees   |
+| Stock       | Cash on Delivery takes stock when the order is placed; a card order holds it for 30 minutes, then takes it (ADR 0008)           |
+| Search      | One document per product in both languages, with typo tolerance and synonyms, kept current by triggers (ADR 0019)               |
+| Email       | Brevo through an outbox with retries (ADR 0022)                                                                                 |
+| Rate limits | Upstash, with PostgreSQL behind it (ADR 0021)                                                                                   |
+| Languages   | English and Arabic; the browser's language first, then the visitor's choice (ADR 0006). One address per product, Western digits |
+| Look        | Black and white. Orange only for the logo, the cart count and the running slide (ADR 0052)                                      |
+| Hosting     | Vercel and Supabase, both free for a demo. Real sales need a paid plan or another host                                          |
 
-## 4. Architecture and layering
+## 4. Architecture
 
-```
-route/page/action (thin) -> features/* -> server/services -> server/repositories (Prisma/SQL) -> DB
-                                     \-> domain/* (pure TS, no I/O)
-```
-
-Lint-enforced: `domain/` imports nothing from app layers, `next`, `react`, or Prisma;
-`server/` never imports `features/`, `components/` or `app/`; UI code never imports repositories/db.
-
-```
-gearage/
-  .github/workflows/ (ci.yml, cron-tick.yml)  .husky/  commitlint  docker-compose.yml  vercel.json
-  docs/ adr/ ARCHITECTURE.md SEEDING.md ASSETS.md SECURITY.md
-  prisma/ schema/*.prisma  migrations/  sql/  seed/ (index.ts, data/*, placeholders/)
-  messages/ en.json ar.json     public/brand/
-  src/ app/[locale]/...  app/api/(health|webhooks|cron|og)  proxy.ts
-       domain/   money pricing bundle promo compatibility order-state stock
-       server/   services repositories db auth payments email storage search security jobs
-       features/ catalog home product cart checkout account reviews admin/*
-       components/ (ui, layout)   lib/ (env, errors, api-response, logger, i18n)
-  tests/e2e/
-```
+Pages and actions call services, services call repositories, and only repositories touch the database. Business rules are pure
+TypeScript in `src/domain`. ESLint refuses anything else. The map is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## 5. Conventions
 
-Conventional commits. No `any`. Zod at every boundary. Money only via `domain/money`. Authorization check in every mutation.
-Errors via `AppError`; API format `{ ok, data | error:{code,message} }`. Detail goes in `docs/adr/`.
+Conventional commits. No `any`. Zod at every boundary. An authorization check in every mutation. Errors are an `AppError`. A decision
+worth explaining gets an ADR in `docs/adr/`; what a visitor or the owner notices goes into the changelog.
 
 - **Per-person data on static pages:** never render "is this mine/saved?" into a cached page. Mark it after load from a private, `no-store` endpoint that returns ids only (`/api/account/saved`), shared by every control through one TanStack Query key; unwrap the `{ ok, data }` envelope.
 - **Toggles are idempotent with an explicit direction** (`{ productId, on }`), limits are checked under the owner's row lock (`lockOwner`), and a per-person cap is tested under concurrency.
@@ -92,10 +67,10 @@ Search (ADR 0019): normalize with `domain/search-normalize` ONLY (its SQL twins 
 - **Never write hex colors** in components: semantic classes only. Add/change colors in `src/design/tokens.ts`, then `npm run tokens:build`; add a `CONTRAST_PAIRS` entry for every new usage.
 - **i18n**: no hardcoded UI strings; every message exists in all locales with identical keys/placeholders (test-enforced). Use logical CSS (`ms-`, `ps-`, `start-`, `text-start`), never `left/right`. No letter-spacing on Arabic (the `tracking-display` token is 0 under `:lang(ar)`).
 - **Metadata**: pages return `pageMetadata(locale, ...)` from `src/lib/seo.ts`. Never return a partial `openGraph` (Next replaces nested objects).
-- **Responsive**: mobile-first; every page works at 320px; touch targets >= 44px (`min-h-11`); no horizontal page scroll. Add new pages to `PAGES` in `tests/e2e/viewports.ts`.
+- **Responsive**: mobile-first; every page works at 320px; no horizontal page scroll. Add new pages to `PAGES` in `tests/e2e/viewports.ts`.
 - **Tailwind class order**: Prettier's Tailwind plugin reorders class strings. When scripting edits, rewrite whole files instead of string-replacing class lists.
 - **Never bake a display utility into a shared class string** (`inline-flex`, `flex`, `block`) that callers combine with `hidden`: the display utility wins in the generated CSS. This caused two real bugs (wishlist icon on phones, top-bar item on tablets). Put `inline-flex`/`hidden md:inline-flex` on the element itself.
-- **Touch targets**: 44px on everything (`min-h-11 min-w-11`; short text links need `min-w-11` too). The ONE exception is the dense desktop top bar, 32px with a fine pointer, lifted to 44px by `pointer-coarse:`. The e2e matrix runs phones/tablets as real touch contexts (`isMobile + hasTouch`) so `(pointer: coarse)` is what is tested.
+- **Touch targets**: 44px on everything (`min-h-11 min-w-11`; short text links need `min-w-11` too). With a mouse on a wide screen the whole page is one step smaller, so they measure 41px there (ADR 0052). The one exception is the dense desktop top bar, 32px with a mouse and 44px on touch (`pointer-coarse:`). The e2e matrix runs phones/tablets as real touch contexts (`isMobile + hasTouch`) so `(pointer: coarse)` is what is tested.
 - **Theme**: `data-theme` is not a React prop on `<html>` and is not persistent DOM state (a locale switch remounts the layout and rebuilds `<html>`'s attributes). `ThemeScript` (server-rendered only, to avoid React 19's script-tag warning) covers first paint; `ThemeSync` re-applies the stored theme in a layout effect.
 - **React lint**: `react-hooks/set-state-in-effect` is on. To reset state when a prop changes (e.g. close a menu on navigation), adjust state during render (`if (path !== last) { setLast(path); setOpen(false) }`), not in an effect.
 - **E2E robustness**: a hover/click before hydration is lost. Use `openMegaMenu`/`openDrawer` from `tests/e2e/helpers.ts` (they retry until `aria-expanded`/dialog). Specs import `test`/`expect` from `./fixtures` (pre-sets the consent cookie so the banner does not cover pages; opt out with `test.use({ consent: false })`).
@@ -105,8 +80,9 @@ Search (ADR 0019): normalize with `domain/search-normalize` ONLY (its SQL twins 
 - **Time zones**: all times are UTC. SQL uses `timezone('UTC', now())`, raw SQL passes `"...Z"::timestamp` via `utc()`, services take an explicit `now` and set `createdAt` themselves, no CHECK may depend on a `DEFAULT CURRENT_TIMESTAMP`. The DB suite must pass under Node and DB session zones UTC, Africa/Cairo, America/Los_Angeles and Pacific/Kiritimati.
 - **Stock changes**: only through `server/services/inventory.service.ts`. Every operation locks inventory rows in ascending product id (`lockInventory`), re-measures under the lock, writes in one transaction (all-or-nothing) and takes an optional `tx` so order creation and stock can share a transaction.
 - **Database invariants** (CHECKs, triggers, views) are part of the design (ADR 0014). New constraints get a test in `tests/db/schema.db.test.ts` that attacks them.
-- **Hand-written migrations**: allowed only when the engine is unavailable; follow Prisma naming exactly, say so in the file header and the changelog, and rely on CI's `migrate diff` check.
+- **Migrations are written by hand**, with Prisma's names for keys and indexes. CI compares them with the schema (`migrate diff`).
 - **DB tests** live in `tests/db/*.db.test.ts`, run with `npm run test:db` on the separate `gearage_test` database only, and use the helpers in `tests/db/helpers.ts`. Create products concurrently only through `upsert`-based helpers (`makeCategory` is race-safe).
+- **Lock order**: cart, then stock in ascending product id, then promo code; cancelling takes the order, then stock (ADR 0033). A new lock must fit in, or two buyers can block each other.
 - **Marketing email** needs the person's consent and a way to stop it in every message. The store itself sends only transactional email (`EMAIL_CATEGORIES`, test-enforced); staff export the newsletter list for a sending service.
 - **Account emails go to the address on the account at the time.** An email change (ADR 0026) deletes the account's other sessions and its password-reset tokens in the same transaction; anything new that stores a token or a link bound to an address must be invalidated there too.
 - **Unlayered CSS beats Tailwind utilities** (utilities live in a layer). Theme-swap rules (logo) are deliberately unlayered.
@@ -132,38 +108,36 @@ Search (ADR 0019): normalize with `domain/search-normalize` ONLY (its SQL twins 
 **Before anyone can order for real**
 
 1. Replace the sample catalog: real products, prices, stock, warranty and delivery fees. 56 seeded specs are flagged for checking ([docs/SEEDING.md](docs/SEEDING.md)). Then set `CATALOG_DEMO_NOTICE=false`, which also turns on the product feed and offer data for search engines.
-2. Real product pictures, licensed or used with permission ([docs/ASSETS.md](docs/ASSETS.md)).
-3. A lawyer checks every legal text, which language prevails, the minimum age, the VAT treatment and whether an electronic tax invoice (ETA) is required. Then publish the texts in the back office: until then each page says it is a draft.
-4. A native speaker reads the Arabic ([docs/I18N_REVIEW.md](docs/I18N_REVIEW.md)).
-5. Fill in **Settings** in the back office: contact details and the seller printed on invoices. An invoice issued without them stays without them.
-6. Replace the sample branches and promo codes.
+2. Real product pictures, licensed or used with permission ([docs/ASSETS.md](docs/ASSETS.md)). A "was" price must be one the product really had: check the rules of the Consumer Protection Law.
+3. A lawyer checks every legal text, which language prevails, the minimum age (16), how long orders are kept after an account is deleted, and whether a licence from the Personal Data Protection Centre is needed (Law 151/2020; data requests are said to need an answer within 6 working days). Then publish the texts in the back office: until then each page says it is a draft.
+4. An accountant checks VAT (also on delivery fees), the invoice, gaps in its numbers, and whether an electronic tax invoice (ETA) is required.
+5. A native speaker reads the Arabic ([docs/I18N_REVIEW.md](docs/I18N_REVIEW.md)).
+6. Fill in **Settings** in the back office: contact details and the seller printed on invoices. An invoice issued without them stays without them.
+7. Replace the sample branches and promo codes, and enter the Google Search Console code under **Settings**.
 
 **Hosting** (steps in the [README](README.md#deployment))
 
-7. Back up `PASSWORD_PEPPER` in a password manager before the first registration. Losing it invalidates every password.
-8. Authenticate your own domain in Brevo (DKIM, DMARC) and send from it. The free plan sends about 300 emails a day; announcements of legal changes are spread over days for that reason.
-9. The schedule in `.github/workflows/cron-tick.yml` needs the repository secrets `APP_URL` and `CRON_SECRET`; until they are set its runs do nothing. The store also runs them itself while people use it (ADR 0007).
-10. Vercel's free plan is for non-commercial use. Selling needs a paid plan or another host. Supabase's free plan pauses when idle and has no point-in-time backups.
+8. Back up `PASSWORD_PEPPER` in a password manager before the first registration. Losing it invalidates every password.
+9. Authenticate your own domain in Brevo (DKIM, DMARC) and send from it. The free plan sends about 300 emails a day; announcements of legal changes are spread over days for that reason.
+10. The schedule in `.github/workflows/cron-tick.yml` needs the repository secrets `APP_URL` and `CRON_SECRET`; until they are set its runs do nothing. The store also runs them itself while people use it (ADR 0007).
+11. Vercel's free plan is for non-commercial use. Selling needs a paid plan or another host. Supabase's free plan pauses when idle and has no point-in-time backups.
 
 **Card payments**
 
-11. Replace the Paymob test keys with live ones. Test mode works on the hosted demo: a real test payment was signed, accepted and applied on 2026-12-29. So did a declined card, Pay now and a refund ([docs/PAYMOB_SANDBOX.md](docs/PAYMOB_SANDBOX.md)).
-12. Then a merchant account, live keys, and the webhook address in their dashboard.
+12. Open a Paymob merchant account, replace the test keys with live ones, and set the callback address on the live integration. Test mode is proven on the hosted demo ([docs/PAYMOB_SANDBOX.md](docs/PAYMOB_SANDBOX.md)).
 
-**Needs a person or a device:** [docs/MANUAL_TEST_BACKLOG.md](docs/MANUAL_TEST_BACKLOG.md) (real inbox, phone, printer, screen reader).
+**Needs a person or a device:** [docs/MANUAL_TESTS.md](docs/MANUAL_TESTS.md) (real inbox, phone, printer, screen reader).
 
 ## 7. Running the store
 
 - **First administrator:** register, verify the email, then `npm run ops -- staff grant you@example.com admin`. The next sign-in asks to set up a code app. Everyone else gets a role under **Staff**.
 - **Lost phone:** a recovery code, another administrator (**Staff**, "Reset code app"), or the command above again.
 - **Roles:** staff run orders, returns, stock, products, customers, reviews and messages. Administrators also handle refunds, promo codes, shipping, settings, legal texts, staff and the activity log.
-- **Every working day:** Overview shows new orders, returns to decide, refunds owed (send within 7 days), low stock and unread messages.
+- **Every working day:** Overview shows new orders, returns to decide, refunds owed (send within 7 days), low stock and unread messages. **Visitors** shows who comes, from where, and what they searched for in vain.
+- **Pausing orders:** for the whole store under **Settings**, for a product in its editor or the product list (ADR 0055).
 - `npm run ops` still does the order and return work from a terminal, for an emergency.
 
 ## 8. Environments
-
-Dot-folders and dotfiles in the repo: `.github/` (workflows `ci.yml`, `cron-tick.yml`, `dependabot.yml`), `.husky/` (`pre-commit`, `commit-msg`; `_` is generated and ignored);
-files `.env.example`, `.gitattributes`, `.gitignore`, `.npmrc`, `.nvmrc`, `.prettierignore`, `.prettierrc.json`. Ignored/local: `.git/`, `.next/`, `.vercel/`, `.env`, `.env.hosting`.
 
 - Local: `.env` (from `.env.example`) with a local Postgres. Avoid a file called `.env.production`: `next build`/`start` load it.
 - Production: `npm run hosting` (`init`, `check`, `setup`, `admin`) works from `.env.hosting`, which is also what Vercel imports. Supabase `DATABASE_URL` = transaction pooler (6543), `DIRECT_URL` = session pooler (5432); the `db.*` address needs IPv6. `APP_URL` defaults to the Vercel domain. Only `main` deploys. `ENABLE_STYLEGUIDE` stays `0`.

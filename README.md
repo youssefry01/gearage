@@ -21,21 +21,21 @@ A PC hardware store for the Egyptian market: storefront, checkout and back offic
 
 ## Features
 
-| Area              | What works today                                                                                                                                                                                                            |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Catalog           | Nested categories, filters built from each category's specs, URL-synced sorting and paging, product pages with gallery zoom, specs and manufacturer showcase blocks                                                         |
-| Bundles           | Parts table, compatibility check (socket, RAM type, PSU wattage and more), savings against buying the parts separately                                                                                                      |
-| PC Builder        | Shows only parts that fit the ones already chosen, estimates power use, keeps the build in a link that can be shared, fills the cart in one step                                                                            |
-| Search            | Postgres full-text and trigram search in English and Arabic, synonyms, suggestions, model numbers matched however they are typed                                                                                            |
-| Discovery         | Compare up to four products, recently viewed, best sellers, most viewed, deals, new arrivals                                                                                                                                |
-| Cart and checkout | Guest cart merged at sign-in, live price and stock notes, promo codes, shipping zones by governorate, Cash on Delivery and card payment (Paymob)                                                                            |
-| Orders            | Status timeline, tracking, cancellation, returns per component, refunds, bilingual invoices and credit notes, serial numbers and warranty end dates                                                                         |
-| Accounts          | Email verification by code, password reset, email change with undo, address book, device list, security activity, data export, account deletion                                                                             |
-| Engagement        | Reviews with verified-purchase badge and helpful votes, wishlist, back-in-stock alerts, notification choices with consent history                                                                                           |
-| Back office       | Two roles with a second sign-in step, orders and returns, refunds, stock counts, products and bundles with live margin, picture uploads, CSV import, promo codes, shipping, reviews, messages, sales overview, activity log |
-| Trust             | Versioned legal texts that staff edit and customers agree to again after every change, contact form, questions, branches with a map, newsletter with confirmation                                                           |
-| Operations        | Public status page, health endpoints, email outbox with retries, scheduled jobs, error reporting, product feed for Google Merchant Center, staff command line for emergencies                                               |
-| Interface         | Light and dark themes, WCAG 2.2 AA checks, layouts from 320px to ultra-wide, localized metadata, sitemap and JSON-LD                                                                                                        |
+| Area              | What works today                                                                                                                                                                                                                                                             |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Catalog           | Nested categories, filters built from each category's specs, URL-synced sorting and paging, product pages in tabs with a picture gallery, specs, feature sheets and links to similar products                                                                                |
+| Bundles           | Parts table, compatibility check (socket, RAM type, PSU wattage and more), savings against buying the parts separately                                                                                                                                                       |
+| PC Builder        | Shows only parts that fit the ones already chosen, estimates power use, keeps the build in a link that can be shared, fills the cart in one step                                                                                                                             |
+| Search            | Postgres full-text and trigram search in English and Arabic, synonyms, suggestions, model numbers matched however they are typed                                                                                                                                             |
+| Discovery         | Compare up to four products, recently viewed, best sellers, most viewed, deals, new arrivals                                                                                                                                                                                 |
+| Cart and checkout | Guest cart merged at sign-in, live price and stock notes, promo codes, shipping zones by governorate, Cash on Delivery and card payment (Paymob)                                                                                                                             |
+| Orders            | Status timeline, tracking, cancellation, returns per component, refunds, bilingual invoices and credit notes, serial numbers and warranty end dates                                                                                                                          |
+| Accounts          | Email verification by code, password reset, email change with undo, address book, device list, security activity, data export, account deletion                                                                                                                              |
+| Engagement        | Reviews from customers who received the product, helpful votes, wishlist, back-in-stock alerts, notification choices with consent history                                                                                                                                    |
+| Back office       | Two roles with a second sign-in step, orders and returns, refunds, stock counts, products and bundles with live margin, picture uploads, CSV import, promo codes, shipping, reviews, messages, pausing orders, sales overview, visitor numbers without cookies, activity log |
+| Trust             | Versioned legal texts that staff edit and customers agree to again after every change, contact form, questions, branches with a map, newsletter with confirmation                                                                                                            |
+| Operations        | Public status page, health endpoints, email outbox with retries, scheduled jobs, error reporting, product feed for Google Merchant Center, staff command line for emergencies                                                                                                |
+| Interface         | Light and dark themes, WCAG 2.2 AA checks, layouts from 320px to ultra-wide, localized metadata, sitemap and JSON-LD                                                                                                                                                         |
 
 ## Stack
 
@@ -164,7 +164,7 @@ All variables are validated at startup (`src/lib/env.ts`). Real values never go 
 | `TRUST_PROXY_HEADERS`                                                                      | no                   | `1` only behind exactly one proxy that sets the client IP. Vercel is detected automatically. Default `0`                                                                                                                |
 | `EMAIL_PROVIDER`                                                                           | no                   | `log` (writes to `.emails/`, no account) or `brevo`. Blank: brevo if `BREVO_API_KEY` is set, else log. Production refuses `log`                                                                                         |
 | `BREVO_API_KEY`                                                                            | prod                 | Brevo, SMTP & API, API keys. Optional locally (use `log`)                                                                                                                                                               |
-| `EMAIL_FROM`                                                                               | with brevo           | A sender verified in Brevo (Senders, domains). **Launch blocker:** authenticate your own domain (DKIM/DMARC) and send from it                                                                                           |
+| `EMAIL_FROM`                                                                               | with brevo           | A sender verified in Brevo (Senders, domains). **Before launch:** authenticate your own domain (DKIM/DMARC) and send from it                                                                                            |
 | `EMAIL_FROM_NAME` / `EMAIL_REPLY_TO`                                                       | no                   | Display name (default: the store name from the brand config) / reply address                                                                                                                                            |
 | `EMAIL_LOG_DIR`                                                                            | no                   | Where the log provider writes (default `.emails`, gitignored)                                                                                                                                                           |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`                                      | prod (recommended)   | Upstash console, REST API (not the `redis://` URL). Both or neither. Without them the Postgres limiter is used alone ([ADR 0021](docs/adr/0021-rate-limiting.md))                                                       |
@@ -255,15 +255,14 @@ Vercel's free plan is for non-commercial use. Before selling for real, clear the
 
 The planned scope is built; [HANDOFF.md](HANDOFF.md#2-milestones) lists the milestones and [CHANGELOG.md](CHANGELOG.md) what each added. Open:
 
-- [ ] Licensed manufacturer pictures in place of the drawn placeholders
-- [x] First real payment in Paymob's test environment
-- [x] Public demo on Vercel and Supabase
+- [ ] Licensed manufacturer pictures for the products that still have drawings
+- [ ] Pages of categories and products kept in a cache, for a faster first view
 
 Ideas for later: installments, abandoned cart reminders, questions on product pages, gift cards.
 
 ## Documentation
 
-[Architecture](docs/ARCHITECTURE.md) · [Decisions (ADRs)](docs/adr) · [Security](docs/SECURITY.md) · [Seeding](docs/SEEDING.md) · [Images and assets](docs/ASSETS.md) · [Brand](docs/BRAND.md) · [Search quality](docs/SEARCH_QUALITY.md) · [Paymob test payment](docs/PAYMOB_SANDBOX.md) · [Arabic review list](docs/I18N_REVIEW.md) · [Project status](HANDOFF.md) · [Changelog](CHANGELOG.md) · [History](docs/HISTORY.md)
+[Architecture](docs/ARCHITECTURE.md) · [Decisions (ADRs)](docs/adr) · [Security](docs/SECURITY.md) · [Seeding](docs/SEEDING.md) · [Images and assets](docs/ASSETS.md) · [Brand](docs/BRAND.md) · [Search quality](docs/SEARCH_QUALITY.md) · [Paymob test payment](docs/PAYMOB_SANDBOX.md) · [Manual tests](docs/MANUAL_TESTS.md) · [Arabic review list](docs/I18N_REVIEW.md) · [Project status](HANDOFF.md) · [Changelog](CHANGELOG.md)
 
 The store name is a working name kept in one place, [`src/config/brand.ts`](src/config/brand.ts).
 

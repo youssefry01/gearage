@@ -89,7 +89,7 @@ model Order {
   /// The VAT contained in the goods (after the promo); delivery is not included.
   vatTotal      Int
 
-  /// The legal texts accepted at purchase (docs/HISTORY.md section 15).
+  /// The legal texts accepted at purchase (ADR 0047).
   termsVersion    String
   termsAcceptedAt DateTime
 

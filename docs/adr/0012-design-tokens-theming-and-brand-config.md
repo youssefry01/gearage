@@ -1,6 +1,6 @@
 # ADR 0012: Design tokens, theming, brand config, responsive matrix
 
-Status: Accepted (2026-10-11)
+Status: Accepted (2026-10-11). The color roles changed with [ADR 0052](0052-neutral-redesign.md): black and white, orange only for the brand.
 
 ## Decisions
 

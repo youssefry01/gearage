@@ -45,9 +45,8 @@ below leans toward collecting less.
    account's session id deletes nothing, and the answer is the same whether or not the id existed.
 7. **Profile.** Name, Egyptian mobile, optional date of birth (minimum age 16, as at registration) and gender. Empty
    optional fields clear the stored value. Email is shown read-only (changing it needs re-verification, M5). Marketing
-   consent is not edited here; it moves with the notification preferences (M8).
-8. **Account deletion and data export stay in M8** and are a legal requirement on the launch checklist (HANDOFF section
-   10, blocker 10). Admin TOTP moves to M9 (no roles exist before it).
+   consent is changed on the notifications page (ADR 0041).
+8. **Account deletion and data export** followed in M8 (ADR 0043), the second sign-in step for staff in M9 (ADR 0046).
 9. **Times** are shown in Africa/Cairo with Western digits, formatted on the server and passed to client components as
    text, so server and browser can never disagree.
 
@@ -55,7 +54,7 @@ below leans toward collecting less.
 
 - Two small hooks in `src/server/auth/auth.ts` are now part of the auth contract; `auth.db` tests exercise them with the
   real Better Auth.
-- A new migration (hand-written, `20261104000000_account_security`); run the drift check after applying it.
+- A new migration (hand-written, `20261104000000_account_security`).
 - Adding an event type later means `ALTER TYPE "SecurityEventType" ADD VALUE` in a migration.
 - Device detection is deliberately coarse. A client with an unrecognised User-Agent has no label; iPad in desktop mode
   reads as macOS.

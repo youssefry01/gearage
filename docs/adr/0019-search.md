@@ -53,7 +53,7 @@ Latin. The catalog is small today (85 products) and must stay correct, not just 
    (307) to the deals view. Search results are never indexed (`noindex, follow`, self canonical, no hreflang).
 10. **Suggestions** (`/api/search/suggest`): products (same ranking and tiers), categories and brands (matched in
     memory from the cached tree and brand list), cacheable at the CDN, 2-character minimum, debounced and aborted by the
-    client. No shared rate limiter exists until M5 (docs/HISTORY.md issue 15 applies).
+    client. 120 requests a minute per address (ADR 0021).
 11. **Zero-result analytics without personal data:** one row per day and normalized term with a count; no user,
     session or address; terms with an "@" or long digit runs are never stored; at most 5,000 distinct terms a day;
     pruned after 90 days by a daily job. The write runs after the response (`after()`).
@@ -71,4 +71,3 @@ Latin. The catalog is small today (85 products) and must stay correct, not just 
 
 - Any new text that should be searchable must be added to `search_build_vector` (a migration), and the no-drift test
   will fail until it is.
-- A hand-written migration: run `prisma migrate diff` after `migrate dev` (docs/HISTORY.md issue 21).

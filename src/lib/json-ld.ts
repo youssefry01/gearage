@@ -93,8 +93,7 @@ export function productJsonLd(p: ProductJsonLdInput) {
 
 /**
  * Organization and WebSite for the home page. Deliberately minimal: name, URL and logo are facts from the brand
- * config. No contact points or social profiles yet: contact details are editable store settings (launch blockers in
- * HANDOFF). The WebSite carries a SearchAction pointing at the real results page. Note: Google retired the
+ * config. No contact points or social profiles: they are store settings that may be empty. The WebSite carries a SearchAction pointing at the real results page. Note: Google retired the
  * sitelinks search box in November 2024 and no longer uses this markup; it stays valid schema.org and harmless.
  */
 export function organizationJsonLd(input: { name: string; url: string; logo: string }) {

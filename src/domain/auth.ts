@@ -62,7 +62,7 @@ export function toWesternDigits(value: string): string {
  * Egyptian mobile numbers are `+20` then 10 digits: `1` followed by 0, 1, 2 or 5 (the 010, 011, 012 and 015 ranges) and
  * eight more digits. Accepts `01012345678`, `+20 101 234 5678`, `0020 10 1234 5678`, `201012345678` and Arabic digits.
  * Returns E.164 (`+201012345678`) or null. Whether the number exists is not checked (nothing is sent to it).
- * The prefixes follow Egypt's numbering plan; verify before launch (docs/HISTORY.md issue 80).
+ * The prefixes follow Egypt's numbering plan.
  */
 export function parseEgyptianMobile(input: string): string | null {
   const compact = toWesternDigits(input).replace(/[\s\-().]/g, "");

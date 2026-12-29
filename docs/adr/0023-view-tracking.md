@@ -10,7 +10,7 @@ Status: Accepted (M5)
 - **Bots:** an obvious-automation user agent (or none) is not counted (`isLikelyBot`).
 - **Hidden products:** counted only when the shopper-visibility rule holds (active, not deleted, active category and brand), in one SQL statement.
 - **Failure:** fail open and quiet. If the limiter cannot answer, the view is simply not counted.
-- **Not a privacy-sensitive store:** because nothing is kept per person, it needs no consent. The cookie-policy line about it is a launch item (HANDOFF). Recently viewed stays device-only and does not feed this.
+- **Not a privacy-sensitive store:** because nothing is kept per person, it needs no consent. The privacy text says so. Recently viewed stays device-only and does not feed this.
 
 ## Consequences
 

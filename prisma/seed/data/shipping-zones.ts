@@ -1,7 +1,7 @@
 /**
- * Shipping zones by governorate (inserted by the seed since M6a-1, ADR 0030). Fees, delivery times and the
+ * Shipping zones by governorate (inserted by the seed, ADR 0030). Fees, delivery times and the
  * free-shipping threshold are ILLUSTRATIVE and must be confirmed with the delivery partner before launch (HANDOFF
- * known issue 20 and launch blocker 2: no delivery claim is shown to shoppers until the owner confirms them). The
+ * launch checklist: no delivery claim is shown to shoppers until the owner confirms them). The
  * governorate codes are the address book's (`src/domain/egypt-governorates.ts`); a test proves every one is covered.
  */
 import { GOVERNORATES } from "@/domain/egypt-governorates";

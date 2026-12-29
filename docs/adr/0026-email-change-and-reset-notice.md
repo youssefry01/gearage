@@ -1,6 +1,6 @@
 # ADR 0026: Email change with re-verification, the reset notice, and session announcements
 
-Status: accepted for review (decisions of 2026-11-05; the choices in "Open questions" need a yes).
+Status: accepted (2026-11-10). Two choices were changed by [ADR 0027](0027-email-change-revert.md): a finished change can be undone for 7 days, and cancelling signs out every device.
 Related: [0002](0002-auth-better-auth.md), [0003](0003-password-hashing.md), [0021](0021-rate-limiting.md),
 [0022](0022-email-and-outbox.md), [0024](0024-auth-flows-and-lockout.md), [0025](0025-account-security-sessions-and-activity.md).
 
@@ -9,8 +9,7 @@ Related: [0002](0002-auth-better-auth.md), [0003](0003-password-hashing.md), [00
 The email address is the account's recovery channel: whoever controls it can reset the password. Changing it is
 therefore the most security-sensitive account change after the password itself. An attacker who steals a session should
 not be able to move the account to an address they control, and the legitimate owner should be able to notice and stop
-an attempt. The address book (the other half of the original M5) is a separate milestone, M5, with its own
-migration; see docs/HISTORY.md section 6.
+an attempt.
 
 ## Decisions
 
@@ -70,18 +69,8 @@ newEmail + code)`, so a database leak alone cannot replay it, and the code canno
 
 ## Consequences and limits (honest list)
 
-- **No revert after completion.** If an attacker holding a session, the password AND a new inbox finishes before the
-  owner reads the notice, the old address is told ("changed", with a contact link) but cannot undo it. Recovery is by
-  support; the Contact page is a placeholder until M12, so a working contact path is a launch blocker (HANDOFF section 10).
-  A "revert within N days" link was considered and left out (it is a second recovery channel to secure).
 - A squatter can register an address (unverified accounts are pruned after 7 days) and so make a legitimate move to it
   silently fail; the legitimate owner gets the "taken" email. Accepted.
 - Each request emails two people; the per-account (5/hour) and per-target (3/hour) limits bound it. Brevo's free tier
   (about 300 a day) bounds it further.
 - The code step shows the masked pending address to the signed-in owner (and the same for a taken address).
-
-## Open questions
-
-(a) the notice shows the new address masked, not whole; (b) the extra `email-changed` notice to the old address after
-completion; (c) a taken address's owner is emailed; (d) the 30-minute lifetime; (e) cancelling does not sign sessions
-out; (f) the per-device sign-out answer carries a count.

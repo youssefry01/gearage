@@ -1,6 +1,6 @@
 # ADR 0029: The address book
 
-Status: accepted. Every open choice was built with its recommended default. Each is **confirm-or-change** (docs/HISTORY.md section 16, item 24).
+Status: accepted. Approved 2026-11-26.
 Related: [0013](0013-server-side-structure.md), [0024](0024-auth-flows-and-lockout.md),
 [0027](0027-email-change-revert.md), [0028](0028-header-account-menu-and-state.md).
 
@@ -35,7 +35,7 @@ another's addresses, and nothing may reveal whether an address id exists.
 6. **Phone: the same Egyptian mobile rules as the profile**, stored `+20...`, pre-filled from the profile but editable
    per address (the recipient can be someone else). Mobile numbers only for now: a landline delivery contact is rare and
    couriers call mobiles. A CHECK repeats the pattern in the database.
-7. **Deletion: a real delete after an inline confirmation.** Orders will hold their own COPY of the address (M6), so a
+7. **Deletion: a real delete after an inline confirmation.** Orders hold their own COPY of the address, so a
    saved address has no dependants, and an address is personal data best removed when asked. No soft delete, no
    "archived" state. The confirmation is inline (not a modal): the safe button ("Keep it") has focus.
 8. **No IDOR, no enumeration.** The owner's id comes from the session, never from the client. Every query carries it
@@ -61,7 +61,5 @@ another's addresses, and nothing may reveal whether an address id exists.
 
 ## Consequences
 
-- Data export and account deletion (M8) must include addresses; deleting the account cascades (tested).
-- The privacy policy (M12) states: saved addresses are kept until the person deletes them or the account.
-- M6 copies the chosen address into the order; this ADR's `AddressView` and `formatAddressLines` are what it reads.
-- Arabic strings are drafts and on the review list.
+- The data export includes addresses, and deleting the account deletes them (tested).
+- An order copies the chosen address with `AddressView` and `formatAddressLines`.

@@ -31,10 +31,10 @@ database by mistake. M2 left open how specs are attached to categories and how n
 7. **Bundles hold editorial specs only.** `use_case` and `target_resolution`. Hardware summaries are derived from components so
    they cannot drift. All seeded bundles use `FIXED` pricing (approved default) and must pass the compatibility rules with
    zero warnings and zero unknowns (tested against the real DB services).
-8. **Data-only files for tables that do not exist yet.** Shipping zones, promo codes and branches are typed, validated and
-   documented but not inserted until M6 / M12 add their tables. Inventing placeholder tables now would pre-empt those designs.
+8. **Shipping zones, promo codes and branches** were typed and validated here before their tables existed (M6, M12). They are
+   inserted since; branches are only ever added, because staff edit them.
 9. **Placeholders are generated SVG, written through the storage provider.** Deterministic (same input, same bytes), labelled
-   "ILLUSTRATIVE PLACEHOLDER", no real products or logos, escaped text, no scripts. The seed is the only SVG writer
+   "Illustration", no real products or logos, escaped text, no scripts. The seed is the only SVG writer
    (`allowSvg`); admin uploads still refuse SVG. Keys live under `seed/` so they are easy to find and replace.
 10. **Local-only, twice.** `prisma/seed/index.ts` and `runSeed` both call the local-host guard (the Prisma CLI guard does not see
     `tsx prisma/seed/index.ts`). The entry also refuses a non-local storage provider.

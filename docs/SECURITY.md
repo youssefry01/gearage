@@ -1,36 +1,30 @@
 # Security
 
+Report vulnerabilities privately to the repository owner; do not open public issues for security problems.
+
 **Foundations**
 
-- Env validated at boot; secrets only from environment variables, never committed (`.env*` ignored except `.env.example`).
-- Cron endpoints: constant-time Bearer check (SHA-256 digests compared with `timingSafeEqual`), `401` otherwise, `no-store`.
-- Error responses never leak internals; unknown errors return a generic `INTERNAL` message and are logged server-side.
-- `X-Powered-By` disabled. `npm audit` (high+) blocks CI; see [ADR 0011](adr/0011-dependency-pins-and-overrides.md).
-
-**Interface**
-
-- `prisma/guard.ts`: destructive Prisma commands and the seed refuse any non-local database host (no override); production only runs `migrate deploy`.
-- Settings URLs (social links) are validated as `https` only, so `javascript:` and `data:` can never reach an `href`.
-- The theme script is a constant string: a future CSP can allow it by SHA-256 hash (no nonce, pages stay static).
-
-**Interface**
-
-- `/api/status` exposes only three coarse states and a fixed component list (no versions, hosts, latencies or errors); one DB probe per 30s per instance, CDN-cacheable, 200 for normal visits, 429 only for a client over its per-IP limit (M5).
-- Cookie consent is recorded first-party (version + timestamp); non-essential storage stays off until the visitor opts in. Search input is length-limited and submitted by plain GET.
+- The environment is validated at startup; secrets come only from environment variables and are never committed (`.env*` is ignored except `.env.example`).
+- Scheduled endpoints compare their secret in constant time and answer 401 otherwise. Unknown errors answer a generic message and are logged on the server.
+- `npm audit` (high and above) blocks CI; see [ADR 0011](adr/0011-dependency-pins-and-overrides.md).
+- `prisma/guard.ts`: destructive Prisma commands and the seed refuse a database that is not local. Production only runs `migrate deploy`.
+- Settings that become links accept `https` only, so `javascript:` and `data:` never reach an `href`.
+- `/api/status` shows three coarse states and a fixed list of services: no versions, hosts, timings or errors.
+- Cookie consent is recorded on this site with its version and time; storage that is not needed stays off until the visitor agrees.
 
 **Database**
 
-- Database-level integrity (CHECK constraints, triggers, append-only stock history) means no code path, including hand-run SQL, can create negative stock, nested bundles or edit stock history.
-- `npm run test:db` can only ever touch a local database whose name ends in `_test` and that is not the development database (three layers of checks).
-- Image uploads are validated by content (magic bytes), never by the client's declared type; SVG uploads are refused; storage keys cannot traverse directories; writes are confined to the storage root.
+- Checks, triggers and append-only histories mean that no code, and no SQL typed by hand, can create negative stock, nested bundles, or edit a placed order, an issued invoice or the stock history.
+- `npm run test:db` can only touch a local database whose name ends in `_test` and that is not the development database.
+- Uploads are judged by their content, never by the type they claim; SVG is refused; keys cannot leave the storage folder.
 
 **Sign-in infrastructure**
 
 - **Passwords:** Argon2id (64 MiB, t=3, p=1) with a per-hash random salt and a versioned server-side pepper, NFKC-normalized, 12 to 128 characters, no composition rules, rejected if in the Pwned Passwords corpus (k-anonymity, fails open). **Losing or changing `PASSWORD_PEPPER` invalidates every stored password**; rotation procedure in [ADR 0003](adr/0003-password-hashing.md).
 - **Rate limiting:** Upstash with a Postgres fallback, per-endpoint fail-open/fail-closed, keys are keyed hashes (no raw IP or email stored). Client IP only from a trusted proxy. See [ADR 0021](adr/0021-rate-limiting.md).
 - **Email:** an outbox so a request never waits on, or reveals, whether an address exists; secrets in queued messages are cleared as soon as they are sent or expire; tests can never send real email. See [ADR 0022](adr/0022-email-and-outbox.md).
-- **View counting:** cookieless, no identifier stored. See [ADR 0023](adr/0023-view-tracking.md).
-- **Server Actions** are defined only through `publicAction` (rate limit first, then input validation; unexpected errors reach the client as a generic message). SDKs for Argon2, Upstash and next-safe-action can each be imported in one place only (ESLint).
+- **Counting views and visits:** no cookie and no identifier stored. See [ADR 0023](adr/0023-view-tracking.md) and [ADR 0057](adr/0057-counting-visits.md).
+- **Server Actions** are defined only through `publicAction`, `authedAction` and `staffAction` (rate limit first, then input validation; unexpected errors reach the client as a generic message). SDKs for Argon2, Upstash and next-safe-action can each be imported in one place only (ESLint).
 - **No account enumeration** is a design rule (same message and comparable timing for login, register, forgot password and resend code); the building blocks (`verifyAgainstDummy`, `withMinimumDuration`, the outbox) are tested here.
 
 **Sign-in** ([ADR 0024](adr/0024-auth-flows-and-lockout.md)):
@@ -47,7 +41,7 @@
 
 ## Auth threat-model checklist
 
-Re-check this list whenever auth code changes. "Test" names the automated proof; "Manual" is in [AUTH_MANUAL_TESTS.md](AUTH_MANUAL_TESTS.md).
+Re-check this list whenever auth code changes. "Test" names the automated proof.
 
 | Threat                                  | Control                                                                                                                                                                             | Test                                                        |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
@@ -78,10 +72,6 @@ Re-check this list whenever auth code changes. "Test" names the automated proof;
 | Forgotten authorization on mutations    | `authedAction` checks the session first; every action declares a policy                                                                                                             | structure test                                              |
 
 An email change can be undone from the old mailbox for 7 days (ADR 0027); after that it takes a message to support.
-
-Headers, the back office and hosted files are at the end of this page.
-
-Report vulnerabilities privately to the repository owner; do not open public issues for security problems.
 
 ## Card payments (ADR 0036)
 

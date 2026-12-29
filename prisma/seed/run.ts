@@ -601,8 +601,8 @@ async function syncShipping({ tx, report }: Ctx) {
 const PROMO_SEED_CREATED_AT = new Date("2026-01-01T00:00:00Z");
 
 /**
- * Sample promo codes from `data/promo-codes.ts`: ILLUSTRATIVE test codes, not real campaigns (launch blocker 2
- * covers deleting or deactivating them before launch). Idempotent like every sync here: a row that already matches is
+ * Sample promo codes from `data/promo-codes.ts`: ILLUSTRATIVE test codes, not real campaigns (delete or deactivate
+ * them before launch). Idempotent like every sync here: a row that already matches is
  * left alone, a drifted seed-managed field is repaired. Category links are only created, never deleted, and
  * redemptions are never touched (the seed writes no orders, so there are none).
  */

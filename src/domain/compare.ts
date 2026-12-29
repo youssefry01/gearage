@@ -4,10 +4,10 @@ import type { Bilingual, SpecDisplay } from "./product-page";
 /**
  * Product comparison rules. Pure: no I/O, no React.
  *
- * Decision (docs/HISTORY.md section 16): at most four products; only products of the SAME GROUP are compared, because specs
+ * Decision (ADR 0020): at most four products; only products of the SAME GROUP are compared, because specs
  * are defined per category family and a table of a GPU next to a case would be mostly blank. A group is the family
  * that owns the spec definitions (all graphics cards, whatever the brand sub-category) or "bundle" (bundles compare
- * with bundles only, ADR 0010 open decision).
+ * with bundles only).
  */
 export const COMPARE_MAX = 4;
 

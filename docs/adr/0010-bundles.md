@@ -1,6 +1,6 @@
 # ADR 0010: PC bundles
 
-Status: Accepted (open decisions in HANDOFF section 10)
+Status: Accepted
 
 - Bundle = `Product.type = BUNDLE` + `BundleItem(bundleId, componentProductId, quantity, swappable, sortOrder)`. Components must be physical (no nesting); deleting a referenced component is restricted; archiving one makes the bundle unavailable.
 - Pricing modes: FIXED, DISCOUNT_PERCENT, DISCOUNT_FIXED. "You save" is recomputed from current component prices; hidden when <= 0 and flagged for admin review.

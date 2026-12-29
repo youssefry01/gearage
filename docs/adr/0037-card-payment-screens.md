@@ -35,7 +35,6 @@ the order waiting, as a real declined card does.
 - The badge, wording and "Pay now" rules live in `src/domain/payment-view.ts` (13 unit tests), not in components.
 - "Pay now" needs at least `PAYMENT_MIN_SESSION_SECONDS` (120) left in the hold; the server re-checks (`startCardPayment`).
 - No cancellation email and no "contact us" link yet (M8 and M12).
-- No Content-Security-Policy exists yet (launch work); when it is added, top-level navigation to the gateway is not blocked by
-  it, but any `form-action` directive must be checked against the Paymob host.
+- The Content-Security-Policy (ADR 0049) does not block going to the gateway: it is a navigation, not a form.
 - Not covered by e2e: the `window_closed` page (an order's `placedAt` cannot be changed, the database guard forbids it); it is
   covered by the unit tests of `returnState` and by the same page code as the other states.

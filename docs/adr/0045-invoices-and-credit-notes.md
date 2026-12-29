@@ -15,7 +15,7 @@ Status: accepted (M8, 2026-12-27).
 - Numbers are database sequences (`INV-000001`, `CN-000001`). They only rise, but a rolled-back transaction leaves a gap.
 - One sheet, English and Arabic labels together, the page language first. Lines are per part, grouped under a bundle.
 - No warranty on the document: the catalog's warranty data is illustrative.
-- Seller details: StoreSetting `seller`, set with `npm run ops -- seller set <file.json>`.
+- Seller details: StoreSetting `seller`, set under Settings in the back office.
 - **PDF:** the browser's print dialog ("Save as PDF"), with print styles that print the document alone, always light.
 
 ## PDF spike
@@ -26,5 +26,5 @@ Vercel. It stays an option for a downloadable or emailed file; it was not added,
 
 ## Not covered
 
-Not an Egyptian tax e-invoice (ETA), and each document says so. No attachment by email. No staff print screen (M9).
+Not an Egyptian tax e-invoice (ETA), and each document says so. No attachment by email.
 An order returned without ever being delivered (refused at the door) has no invoice.

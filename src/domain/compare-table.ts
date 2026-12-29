@@ -97,7 +97,7 @@ export function buildComparison(
       null,
       items.map((i): CompareCell => ({ kind: "condition", value: i.condition })),
     ),
-    // A bundle's warranty is per component (docs/HISTORY.md issue 44): no single number for a bundle.
+    // A bundle's warranty is per component: no single number for a bundle.
     makeRow(
       "warranty",
       null,

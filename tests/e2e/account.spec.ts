@@ -287,7 +287,7 @@ test.describe("account area", () => {
     // Wait for the notice TEXT, never for the element to be "visible": the live region is always in the page (an sr-only
     // box of 1 px), so Playwright counts it visible before the action has even answered. The action answers only after
     // its one transaction (sessions deleted + OTHER_SESSIONS_REVOKED event) has committed, so once the text is there
-    // a single fresh load must contain the event. (docs/HISTORY.md issue 107.)
+    // a single fresh load must contain the event.
     await expect(page.getByTestId("sessions-notice")).toHaveText("Signed out of 1 device.");
     await page.reload();
 

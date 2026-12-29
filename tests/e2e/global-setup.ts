@@ -16,8 +16,8 @@ const BUNDLE_SLUG = "budget-gaming-pc-ryzen-5-5600-rtx-4060";
  * Runs once, after the web server is up and before any test.
  *
  *  1. WARM-UP. The first request to /login initializes Better Auth and the database connection pool; the first Server
- *     Action loads Argon2. On a cold production server that first request took about 3x longer than a warm one (HANDOFF
- *     section 11c) and made the first test that touched /login time out on its first attempt. A security test must not
+ *     Action loads Argon2. On a cold production server that first request took about 3x longer than a warm one
+ *     and made the first test that touched /login time out on its first attempt. A security test must not
  *     depend on retries, so the cold work is done here, and its duration is printed so a regression is visible.
  *     The warm-up also performs one real sign-out and sign-in (and one sign-in for an unknown address), so Better Auth's
  *     sign-in path, Argon2 verification and the session hooks are warm too.
@@ -71,7 +71,7 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
 
   // Sign out and sign in again for real. Registration warmed Argon2 HASHING; a sign-in is a different path (Better Auth's
   // sign-in, Argon2 VERIFY, the session create hooks with the device label, the lockout bookkeeping). The first test that
-  // touched it after a cold start failed once on the first repeat (docs/HISTORY.md issue 108), so it is exercised here, twice:
+  // touched it after a cold start failed once on the first repeat, so it is exercised here, twice:
   // an address with no account (the dummy-hash path) and the real credentials.
   const loginPassword = "correct-horse-battery-staple-91";
   const signIn = async (address: string, password: string) => {

@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { remPx, whenHydrated } from "./helpers";
 
-// Needs the seeded catalog. Issue 124: the catalog filter rail and the product gallery stick 1rem below the REAL header
+// Needs the seeded catalog. The catalog filter rail and the product gallery stick 1rem below the REAL header
 // (the --header-sticky-h variable), not at a fixed offset. Same measurement as the account side menu test.
 
 const WIDTHS = [1024, 1280, 1440] as const;

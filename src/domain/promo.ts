@@ -1,7 +1,7 @@
 /**
  * Promo codes (ADR 0032). Pure: no I/O, no framework. Money is integer piastres, only through `domain/money`.
  *
- * Rules (owner-approved, docs/HISTORY.md section 16 item 25):
+ * Rules:
  *  - ONE code per order. A code is a percentage (basis points, with an optional cap) or a fixed amount.
  *  - A PERCENT code never discounts a bundle (the bundle price already is a discount); a FIXED code is an order-level
  *    amount and may include bundles. Gift cards and digital goods are never discounted by any code.

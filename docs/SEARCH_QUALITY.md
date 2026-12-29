@@ -1,6 +1,6 @@
-# Search quality report (M4)
+# Search quality
 
-Measured on the seeded catalog (79 products, 6 bundles) with the real pipeline, PostgreSQL 18.4, 2026-10-25.
+Measured on the seeded catalog (79 products, 6 bundles) with the real pipeline, and checked again by every run of the database tests.
 **This is a small, synthetic catalog: it proves the rules work, not how search will feel at 10,000 products.**
 Re-measure on real data before launch. The source of truth is the table in
 [`tests/db/search.db.test.ts`](../tests/db/search.db.test.ts); this file explains it.
@@ -40,7 +40,7 @@ Arabic/Latin, plural and singular).
   products never appear even though they are indexed; a model number never matches by joining unrelated words
   (`2tb` is not "2" somewhere and "tb" elsewhere).
 
-## Known limitations (measured, not hypothetical)
+## Known limitations
 
 1. **A typo inside a model number is not corrected** (`rtx 4o60`). By design: `4060` and `4070` are different
    products, so anything containing a digit is never auto-corrected. The query falls back to partial RTX results, and
@@ -53,18 +53,17 @@ Arabic/Latin, plural and singular).
 4. **A "2x32GB" kit matches `32gb`**: technically right (the modules are 32 GB), possibly not what the shopper meant.
 5. **Descriptions can match** a typed word (a fan's description mentions "case"), ranked below title matches.
 6. **No Arabic stemming beyond the article "ال"**: plurals and spelling variants are covered only by the synonym list
-   (`src/domain/search-synonyms.ts`, 51 groups). Draft; **needs native review** (listed in
+   (`src/domain/search-synonyms.ts`, 58 groups). Draft; **needs native review** (listed in
    `docs/I18N_REVIEW.md`). A missing Egyptian colloquial form means no results for that word.
 7. **Partial matches can be loosely related** (`rtx 4070` shows other RTX cards). They are labelled, and need at least
    one real word match; a model number alone never qualifies a product.
 8. **The Arabic spelling of the brand Gigabyte is also how the unit "gigabyte" is transliterated**; it is treated as
    the brand (the unit is written "جيجا").
 9. **Scale is unmeasured.** GIN-indexed full-text search and a trigram index over a vocabulary are standard at tens of
-   thousands of products, but nothing was benchmarked beyond 85. Measure with `EXPLAIN ANALYZE` on real volume
-   (docs/HISTORY.md issue 56).
+   thousands of products, but nothing was benchmarked beyond 85. Measure with `EXPLAIN ANALYZE` on real volume.
 
 ## Locale independence
 
 `pg_trgm` produces **no trigrams for Arabic when the database locale is plain `C`** (measured). The vocabulary index
-therefore runs over `search_ascii_key` (each Arabic letter mapped to its own ASCII letter), and all 129 search database
-tests pass on both a `C.utf8` and a plain `C` database.
+therefore runs over `search_ascii_key` (each Arabic letter mapped to its own ASCII letter), and the search tests
+passed on both a `C.utf8` and a plain `C` database.

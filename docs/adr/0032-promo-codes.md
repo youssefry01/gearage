@@ -1,6 +1,6 @@
 # ADR 0032: Promo codes
 
-Status: accepted (built with the standing rules; the open choices are in docs/HISTORY.md section 16, item 30).
+Status: accepted (approved 2026-12-02).
 Related: ADR 0008 (stock locks), ADR 0010 (bundles), ADR 0030 (shipping), ADR 0031 (cart).
 
 ## Context
@@ -16,8 +16,7 @@ cart makes, and the redemption functions the order transaction will call, and pr
    `maxDiscount` for percentages only, `startsAt`, `expiresAt`, `usageLimit`, `perUserLimit`, `isActive`),
    `promo_code_category` (restriction to categories and their descendants) and `promo_redemption` (one row per order that
    used a code). Money is integer piastres. Every invariant that can be a CHECK is one (code shape, value range, cap only
-   on percentages, window, limits, amounts). Migration `20261129000000_promo_codes` is hand-written (the schema engine is
-   not available when it was written): run the drift check.
+   on percentages, window, limits, amounts).
 2. **One code per order.** No stacking. A code is a percentage (with an optional cap) or a fixed amount.
 3. **Eligibility** (`src/domain/promo.ts`, pure). PERCENT never discounts a BUNDLE (the bundle price already is a
    discount). FIXED is an order-level amount and may include bundles. Gift cards and digital goods are never discounted by
@@ -57,20 +56,17 @@ cart makes, and the redemption functions the order transaction will call, and pr
     code carries a capped value and the limits are enforced at order creation whatever happens here). Over a budget the
     cart still loads and only the code check answers `rate_limited`. The lookup is one indexed read by the unique code.
 12. **Seed.** `prisma/seed/data/promo-codes.ts` is inserted (idempotent, drift repaired, category links created never
-    deleted, redemptions never touched). The codes are illustrative test codes (launch blocker 2).
+    deleted, redemptions never touched). The codes are illustrative test codes.
 13. **Safety nets.** A used code cannot be deleted (RESTRICT; deactivate it). A category cannot vanish from under a
     restricted code (RESTRICT), because the code would silently become a store-wide code. Deleting an account keeps the
     global count (`userId` SET NULL).
 
 ## Not built (on purpose)
 
-- Admin screens for codes (M11); the seed or SQL is the only way to create one until then.
-- Calling `redeemPromo` and `releasePromo` (M6 and the cancel flow).
-- A code in the cookie policy (launch blocker 8 now lists `cart.promo`).
 - Stacking, buy-X-get-Y, free-shipping codes, per-product restrictions (only categories), first-order-only codes.
 
 ## Consequences
 
 The cart view type gained `promo` and the totals gained `subtotal` and `promoDiscount`; `CartProduct` gained
-`categoryPath`. Redemption and release are tested but unused until M6, so their first real exercise is the order
-transaction: M6 must call them in the order above and snapshot the per-line shares.
+`categoryPath`. The order transaction redeems a code and stores the share of each line; cancelling gives the use back.
+Codes are managed in the back office (M11).

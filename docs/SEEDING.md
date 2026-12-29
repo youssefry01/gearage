@@ -12,7 +12,7 @@ npm run db:seed        # safe to run as often as you like
 ## Rules the seed follows
 
 - **Local only.** It refuses to run unless `DATABASE_URL` / `DIRECT_URL` point at a local host (`prisma/guard.ts`, checked in
-  `prisma/seed/index.ts` and again inside `runSeed`). There is no override. Production is never seeded.
+  `prisma/seed/index.ts` and again inside `runSeed`). The one exception is `npm run db:seed:demo -- <host>`, which fills an **empty** hosted database whose host you type.
 - **Idempotent.** Every row is matched on a natural key (category path, brand/tag slug, SKU) and written only when it differs
   from the data files, so a second run changes nothing: same ids, same `updatedAt`. A test runs the seed three times and
   compares every row of every table (`tests/db/seed.db.test.ts`).
@@ -35,17 +35,18 @@ npm run db:seed        # safe to run as often as you like
 | `data/catalog/*.ts`                  | One file per product family: its **spec definitions** and its **products** (en + ar).       |
 | `data/bundles.ts`                    | Six fixed-price bundles and the `pc-bundles` spec definitions.                              |
 | `data/shipping-zones.ts`             | 27 governorates in 6 zones, fees, delivery estimates, free-shipping threshold (ADR 0030).   |
-| `data/promo-codes.ts`                | Sample promo codes: valid, expired, usage-limited, category-restricted (**data only**).     |
-| `data/branches.ts`                   | Three fictional sample branches for the store locator (**data only**).                      |
+| `data/promo-codes.ts`                | Sample promo codes: valid, expired, usage-limited, category-restricted.                     |
+| `data/branches.ts`                   | Three fictional sample branches for the store locator.                                      |
 | `placeholders/`                      | The SVG generator (glyphs, layouts).                                                        |
 | `validate.ts`, `derive.ts`, `run.ts` | Validation, derived values (slugs, prices, storage keys), the sync itself.                  |
 
-### Data-only files
+### Shipping zones, promo codes and branches
 
-**Shipping zones are inserted** (six zones, 27 governorate links, and the StoreSetting `shipping` with the
+**Shipping zones** (six zones, 27 governorate links, and the StoreSetting `shipping` with the
 free-shipping threshold; ADR 0030). The seed repairs a seed-managed field that drifted but never deletes a governorate link,
 so a re-run cannot undo a later admin edit. Their governorate codes are the address book's (`fayoum`, not `faiyum`).
-Sample promo codes and branches are inserted too, and validated first (dates consistent, coordinates inside Egypt).
+Sample promo codes and branches are validated first (dates consistent, coordinates inside Egypt). Some codes end with 2027, and
+the browser tests use them.
 Branches are only ever added, never overwritten, because staff edit them. All fees, delivery times and the threshold are illustrative.
 
 ## Spec definitions and inheritance
@@ -65,7 +66,7 @@ illustrative too. Set real values in the back office before launch. Money is sto
 ## Images
 
 Nothing is hotlinked or scraped. Every image is a **generated SVG placeholder** written to local storage under `seed/`
-(`public/uploads/seed/...`, git-ignored), each clearly marked "ILLUSTRATIVE PLACEHOLDER": two per product and bundle, one per
+(`public/uploads/seed/...`, git-ignored), each marked "Illustration": two per product and bundle, one per
 category and brand (a wordmark, never a real logo), and one per image-type showcase block. They go through the storage provider
 interface, so real images can replace them later without touching the data model. See [ASSETS.md](ASSETS.md).
 
@@ -74,9 +75,9 @@ interface, so real images can replace them later without touching the data model
 - **Arabic copy is a draft** and listed in [I18N_REVIEW.md](I18N_REVIEW.md) for native review.
 - **Barcodes (EAN/GTIN) are never seeded**, and MPNs only where the author is confident of them.
 - **Weights and dimensions** are seeded only for a few products; shipping fees are zone-based for now.
-- **Showcase blocks** exist on 7 items (images, text, feature and one video block) to test the layout. The video block embeds
-  an open-licence film (Big Buck Bunny, CC BY 3.0) purely to test the layout; its id was written from memory, so check that it
-  plays (the page shows it behind a click-to-play button, from `www.youtube-nocookie.com`).
+- **Showcase blocks** exist on 7 items (images, text, feature and one video block) to test the layout. The video is an
+  open-licence film (Big Buck Bunny, CC BY 3.0) that loads only when its button is pressed. A hosted store gets none of these
+  samples (`npm run hosting -- pictures` removes them).
 - **Bundles** carry only editorial specs (`use_case`, `target_resolution`); CPU, GPU, memory and storage summaries are derived
   from the components so they cannot drift. All six pass the compatibility rules with zero warnings (tested).
 - **Intel TDP**: `tdp_w` is Intel's base power (125 W for K-series); real turbo draw reaches 253 W. The PSU rule uses the listed
@@ -116,7 +117,7 @@ The block below is generated from the data files (`npm run seed:docs`; CI fails 
 | **Total** | **79** | **6** |
 
 53 categories, 21 brands, 17 tags, 123 spec definitions across 22 categories.
-Inserted: 27 governorates in 6 shipping zones. 5 sample promo codes. Data-only file (validated, inserted when its table ships): 3 sample branches.
+Inserted: 27 governorates in 6 shipping zones. 5 sample promo codes. 3 sample branches.
 
 ### Specs to verify (56 of 79 products flagged)
 

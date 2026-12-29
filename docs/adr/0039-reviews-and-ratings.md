@@ -49,10 +49,8 @@ M9 to M11, so moderation can have a data model now but not a screen.
 
 ## Consequences
 
-- Rating on product cards, rating sort and the "4 stars and up" filter are NOT in this milestone. They read the same
-  counters and come next (M8) so that the listing URL contract, SEO rules and their tests change once, on purpose.
-  **Delivered in M8, see ADR 0040.** It also changed `averageRating` to round half up in integer arithmetic.
-- Moderation, reporting a review and the admin screen are M11. Review of an unavailable product stays visible in
+- Rating on product cards, the rating sort and the "4 stars and up" filter: ADR 0040.
+- Staff hide and show reviews in the back office. Shoppers cannot report one. A review of an unavailable product stays visible in
   "My reviews" but cannot be edited there (the product page is the place).
 - The e2e matrices seed sample reviews with plain SQL on the local database only (`tests/e2e/reviews-seed.ts`);
   without a database connection the product pages simply show the empty state.

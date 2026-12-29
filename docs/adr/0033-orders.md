@@ -1,6 +1,6 @@
 # ADR 0033: Orders, atomic Cash on Delivery checkout, cancellation
 
-Status: accepted (built with the recommended defaults; answers in docs/HISTORY.md section 16 item 31).
+Status: accepted (M6).
 
 ## Context
 
@@ -52,12 +52,10 @@ later catalog edits unchanged, and must work per component for bundles (returns,
     until they have their own flow. The account must have a verified email.
 12. **Rate limits** (all fail open like the rest of the shop, enforced by a test): `checkout.user` 10 per hour,
     `checkout.ip` 30 per hour (used by the Server Action in M6), `order.cancel.user` 20 per hour.
-13. **Not here (M6 and later):** checkout screens, the Server Action, confirmation page and email, order history
-    pages, invoice PDF (M8), staff status changes (M9), refunds and returns (M8), online payments (M7).
 
 ## Consequences
 
 - Foreign keys now exist on `promo_redemption.orderId`, `stock_reservation.orderId` and `inventory_adjustment.orderId`
   (RESTRICT). Existing DB tests that made up order ids use `seedOrderPool()` / `poolOrderId()` from `tests/db/helpers.ts`.
-- VAT on delivery fees is not stored (`vatTotal` is goods only); the accountant decides (launch blocker 12).
+- VAT on delivery fees is not stored (`vatTotal` is goods only); the accountant decides (launch checklist).
 - COD fraud controls (maximum order value, phone confirmation before CONFIRMED) are configuration/process, not code, for now.

@@ -11,8 +11,7 @@ brings them to a hosted store.
 `src/config/brand-logos.ts` and drawn in one color beside the name. CC0 covers the drawing, not the trademark: they only say whose
 products are sold. Brands without a mark there show their initial.
 
-**No product has a photo at the moment.** Nine openly licensed snapshots were used for a day and taken out: next to drawn
-placeholders they looked uneven. `prisma/seed/data/photos.ts` stays ready for licensed product pictures.
+**The catalog in this repository has no photos.** `prisma/seed/data/photos.ts` is ready for licensed product pictures.
 
 **The hosted demo shows official pictures for 37 products**, from [Open Icecat](https://icecat.com/structured-data-content-users/),
 the free part of a catalogue shops take manufacturer data from. `scripts/lib/icecat.ts` lists the products and part numbers;
@@ -50,19 +49,15 @@ similar version shows shoppers something they will not receive. Doubt a file tha
 ## How images are stored
 
 Images are uploaded to **our own storage** through the storage provider interface (`src/server/storage`): local disk in
-development, Supabase Storage or Cloudinary (free tiers) in production. Product pages render them with `next/image` (optimized,
+development, Supabase Storage (free tier) in production. Product pages render them with `next/image` (optimized,
 lazy-loaded, with `sizes`) and localized alt text. Uploads are validated (type sniffing, size and pixel limits) and re-encoded;
 SVG uploads are refused for admins. The seed is the **only** writer of SVG, through an explicit `allowSvg` option, because
-SVGs can carry scripts. Plain SVGs shown through `<img>` cannot run them, but they also bypass `next/image` optimization; real
-photos will be raster and optimized.
+SVGs can carry scripts.
 
-## Swapping placeholders for real images
+## Replacing a placeholder
 
-1. Upload in the product editor or write the file with the storage provider.
-2. Replace the product's image rows (`ProductImage.storageKey`) and alt texts. The placeholders live under the `seed/` key prefix,
-   so they are easy to find and delete.
-3. Re-running `npm run db:seed` restores placeholders for seeded products (it owns their image rows); remove a product from the
-   seed data or stop seeding once you manage the catalog yourself.
+Add the picture in the product editor, make it the main one, and remove the drawing. Running `npm run db:seed` again brings the
+drawings of seeded products back, so stop seeding once you manage the catalog yourself.
 
 ## Brand assets
 

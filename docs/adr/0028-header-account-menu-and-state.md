@@ -1,6 +1,6 @@
 # ADR 0028: The header account menu, and how the header learns who is signed in
 
-Status: accepted (layout and order approved 2026-11-14).
+Status: accepted (2026-11-14). The contents (6) changed on 2026-12-29.
 Related: [0013](0013-server-side-structure.md), [0016](0016-listing-urls-seo-and-caching.md), [0024](0024-auth-flows-and-lockout.md).
 
 ## Context
@@ -13,7 +13,7 @@ stay so: reading the session cookie in the layout, or in any server component of
 ## Decisions
 
 1. **The page stays static; the browser asks.** `GET /api/account/state` returns `{signedIn:false}` or `{signedIn:true,
-name, initial}` (first name and its first character; no email, no id). `Cache-Control: private, no-store`, `Vary: Cookie`.
+name, initial}` (first name and its first character; no email, no id), and whether new terms wait or the person is an administrator. `Cache-Control: private, no-store`, `Vary: Cookie`.
    A request with no session cookie is answered without the rate limiter or the database; one with a cookie costs a limiter
    hit (`account.state`, 120 per minute per IP, fail open) and the normal session lookup. Cost: one small function run per
    page load. If that count ever matters on the hosting plan, a readable "signed-in hint" cookie can let anonymous
@@ -35,9 +35,9 @@ name, initial}` (first name and its first character; no email, no id). `Cache-Co
    navigation close it. It opens on click or key only (no hover): a Sign out button inside a hover panel is too easy to hit
    by accident. A move of focus to nowhere (Safari does not focus buttons on click) does not close it. The panel is shifted
    by a measured amount so it stays inside the viewport in both directions at any width.
-6. **Contents.** Signed in: My account, Profile, Security, Sign out. Signed out: Sign in, Create account. Only sections
-   that exist are listed; the list comes from `src/config/account-sections.ts`, shared with the account pages' own menu,
-   so Addresses (M5), Orders (M6) and Wishlist (M8) are added in one place.
+6. **Contents.** Signed in: My account, Orders, Sign out, and for an administrator the back office. Signed out: Sign in,
+   Create account. The other sections are tabs of the account pages (`src/config/account-sections.ts`); listing all of them
+   here too made the menu long.
 7. **Account pages.** One shell: a column beside the content from `lg`, a wrapping row of 44px links above it below `lg`
    with Sign out last (wrapping rather than scrolling, so Sign out is never hidden at 320px). Overview is a summary (who
    is signed in, device count) and does not repeat profile fields; Profile is one form with one Save (email read-only with a

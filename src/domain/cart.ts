@@ -101,7 +101,7 @@ export type MergeSummary = {
 };
 
 /**
- * Combines the account's cart with the guest's cart at sign-in (owner decision, docs/HISTORY.md 16 item 25):
+ * Combines the account's cart with the guest's cart at sign-in (ADR 0031):
  *  - per product the LARGER quantity wins, never the sum (signing in twice, or on two devices, must not double a cart);
  *  - a line the guest touched is capped by what is available and by 10; a sold-out product keeps one unit so the line
  *    stays visible as "out of stock" instead of vanishing; the account's own untouched lines are never changed;

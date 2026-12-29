@@ -5,7 +5,7 @@ Related: [0022](0022-email-and-outbox.md), [0024](0024-auth-flows-and-lockout.md
 
 ## Context
 
-ADR 0026 left a completed email change irreversible by the owner (docs/HISTORY.md issue 101, launch blocker 11). Anyone who
+ADR 0026 left a completed email change irreversible by the owner. Anyone who
 stole a session and knew the password could move the account to an address they control; the real owner was told, but
 could only ask support. The requirement was a time-limited undo, and for the cancel link to treat a started change as
 a sign that the password is exposed.
@@ -33,7 +33,7 @@ a sign that the password is exposed.
    (sent to A) restores A and tells C; so a chain of changes by an attacker is undone by the first link.
 5. **If another account holds the old address** (only possible by hand, since it is reserved) the transaction rolls back,
    the link stays as it was, and the answer is `address_unavailable`, which the page words as "contact support".
-6. **After the window, recovery goes through support with identity checks.** Nothing in code; it is launch blocker 11.
+6. **After the window, recovery goes through support with identity checks.** Nothing in code.
 7. **Cancel is stronger** (decided 2026-11-10; password disabled 2026-11-14): the cancel link deletes EVERY session of the
    account and the account's reset tokens, replaces the stored password hash with a hash of 32 random bytes exactly as an
    undo does (the old password stops working at once; the emailed reset link is the way back), and writes the event, all in
@@ -68,4 +68,4 @@ a sign that the password is exposed.
    their own inbox, and destroy the owner's only way back (the undo link sent to the OLD address). So a cancel closes the
    pending request, signs everything out and disables the password, and nothing else; an undo (which proves control of
    the OLD address) is the operation that resets the account's history. Pinned by a test in
-   `tests/db/email-revert.db.test.ts`. Written down in M5.
+   `tests/db/email-revert.db.test.ts`.

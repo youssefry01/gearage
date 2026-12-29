@@ -56,7 +56,7 @@ Hono mounts in Next with `hono/vercel` and an optional catch-all route; `@hono/z
 ## Consequences
 
 - Authorization cannot be forgotten silently: an action is built from a client that already requires the right role.
-- One more dependency to track (weekly Dependabot, `npm audit` gate already in CI). Its API surface we use is small.
+- One more dependency to track (monthly Dependabot, `npm audit` gate already in CI). Its API surface we use is small.
 - Public API is deferred, with a documented, collision-free mount point and a no-rewrite path.
 
 ## Revisit when

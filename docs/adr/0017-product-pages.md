@@ -49,4 +49,4 @@ Reviews and rating distribution (M8), recently viewed and view tracking (M4), "f
 
 ## Consequences
 
-Seed prices and the 88%-of-price costs remain illustrative, so everything price-derived on these pages carries the demo notice. The seeded video id is still unverified (docs/HISTORY.md issue 34).
+Seed prices and the 88%-of-price costs remain illustrative, so everything price-derived on these pages carries the demo notice.

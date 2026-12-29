@@ -1,6 +1,6 @@
 # ADR 0034: Checkout, confirmation page and confirmation email
 
-Status: accepted (built with the recommended defaults; docs/HISTORY.md section 16 item 32).
+Status: accepted (approved 2026-12-04).
 
 ## Context
 
@@ -39,7 +39,5 @@ must send exactly one confirmation email for exactly the orders that exist.
 
 ## Consequences
 
-- Order history, detail, the status timeline and the cancel button (M6) read the same service functions.
-- Real e2e orders consume seeded stock; a restock helper is planned.
-- Card payments (M7) will add a second `paymentMethod` and a payment state machine; the email schema's `COD` literal is
-  the place to widen then.
+- The order pages (ADR 0035) read the same service functions.
+- Card payment (ADR 0037) is a second choice on the same page.

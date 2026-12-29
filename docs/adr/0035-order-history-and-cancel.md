@@ -1,6 +1,6 @@
 # ADR 0035: Order history, order page, status timeline and customer cancel
 
-Status: accepted (built with the recommended defaults; docs/HISTORY.md section 16 item 33).
+Status: accepted (M6).
 
 ## Context
 
@@ -38,19 +38,14 @@ without the page ever disagreeing with what was bought.
    it was cancelled in another tab, the shopper gets one calm message, the page re-reads and shows the real state, and
    focus moves to the page heading (the pressed button is gone). The live region and message live in a component that
    stays mounted across the refresh, so a screen reader still hears the result.
-8. **Orders is a menu section** (`account-sections.ts`, second after Overview) so the account side menu and the header
-   account menu both gain it from one list. The confirmation page links to the list ("My orders").
+8. **Orders is a menu section** (`account-sections.ts`, second after Overview) and in the header
+   menu. The confirmation page links to the list ("My orders").
 9. **E2E database helpers are plain SQL on the local database only** (`tests/e2e/restock.ts`): they top stock up (with a
-   RECEIVED history row), move an order along the way staff will in M9, and copy an order to reach a second page. They
+   RECEIVED history row), move an order along as staff do, and copy an order to reach a second page. They
    refuse a non-local database, do nothing without `DATABASE_URL`, and are themselves covered by DB tests so a typo fails
    `npm run test:db` rather than the first e2e run.
 
-## Not in this milestone
-
-A cancellation email (fits M8 notifications), staff changing status or tracking (M9), returns (later), an orders card on
-the account overview, and invoice PDF (M9/M10).
-
 ## Consequences
 
-Everything the shopper sees about an order is read from the order. Adding staff actions later only has to write status and
-tracking; the pages already show them.
+Everything the shopper sees about an order is read from the order. Staff write status and
+tracking (ADR 0046); the pages show them.

@@ -1,6 +1,6 @@
 # ADR 0003: Argon2id password hashing, pepper versions and password policy
 
-Status: Accepted (M5). Parameters to be confirmed by `npm run auth:bench` on real hardware.
+Status: Accepted (M5). Measure the parameters with `npm run auth:bench` on the server that runs the store.
 
 ## Decision
 

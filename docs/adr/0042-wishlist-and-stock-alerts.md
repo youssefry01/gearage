@@ -79,6 +79,5 @@ an expired reservation, the last missing part of a bundle).
 
 - Product and listing pages stay static; they gain one small client request for signed-in visitors only.
 - Two new job names in the registry (`send-stock-alerts` every tick, `prune-stock-alerts` daily).
-- Brevo's free tier allows about 300 emails a day (launch blocker 13): a popular product's batch (up to 200) uses most of
+- Brevo's free tier allows about 300 emails a day: a popular product's batch (up to 200) uses most of
   that; plan accordingly before launch.
-- The migration is hand-written (see HANDOFF); run the drift check locally.

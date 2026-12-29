@@ -1,6 +1,6 @@
 # ADR 0018: Home page
 
-Status: accepted (M3, 2026-10-24)
+Status: accepted (M3, 2026-10-24). The look changed with [ADR 0052](0052-neutral-redesign.md): a slider instead of the single hero, categories as icons, brands with their marks.
 
 ## Context
 
@@ -23,13 +23,13 @@ All rails reuse the listing engine (`queryListing` with `withFacets: false`), so
 - **In stock only.** Every rail filters to purchasable products: an out-of-stock best seller on the front page is a dead end. Out-of-stock products stay in listings.
 - **No cross-rail de-duplication.** A rail's name is a claim ("Best sellers" must be the real best sellers), so the same product can appear in two rails. The only exception is the hero bundle, which is removed from the Featured rail it was picked from.
 - A rail with no products renders nothing (no heading over an empty shelf). If the whole catalog is empty, the page shows a neutral "being set up" message.
-- Rails have no "view all" link yet: there is no all-products or deals listing to point at (see HANDOFF, open items).
+- Every rail links to the results page with its own filter (M4).
 
 ### Hero
 
 One featured bundle shown as a **parts list** (quantity × part, then price and "you save"), because a parts list at one price is the most characteristic thing this store sells. All numbers are the bundle's view values; the parts come from one statement (`fetchBundleParts`). The measurement-grid motif (the same graph paper as the generated placeholder art) sits only behind the image, never behind text, so contrast is always measured against a solid surface. With no featured bundle the hero is text only.
 
-The hero copy makes no claims about delivery, authenticity, warranty or compatibility: those are not verified facts yet (HANDOFF launch checklist). The brand tagline ("PC hardware, delivered across Egypt.") is NOT used on the page for the same reason (see HANDOFF known issue 47).
+The hero copy makes no claims about delivery, authenticity, warranty or compatibility: those are not verified facts yet, and a test keeps them out.
 
 ### Category tiles and brand strip
 
@@ -46,7 +46,7 @@ Statements per regeneration: five rails (rows + total each), brand counts (1), h
 
 ### Structured data
 
-`Organization` (name, URL, logo) and `WebSite` (name, URL, language) only. No contact points or social profiles (editable store settings, not final) and no `SearchAction` until `/search` exists (M4): claiming a search action that points at a placeholder would be wrong. No `offers` anywhere on the page (ADR 0017: illustrative prices are not offers while the demo notice is on). The demo notice is shown under the hero.
+`Organization` (name, URL, logo) and `WebSite` (name, URL, language) only. No contact points or social profiles (editable store settings, not final), plus a `SearchAction` that points at the results page (M4). No `offers` anywhere on the page (ADR 0017: illustrative prices are not offers while the demo notice is on). The demo notice is shown under the hero.
 
 ### Mobile layout
 
@@ -56,7 +56,7 @@ Below `lg` each rail is a swipeable scroll-snap row that bleeds to the screen ed
 
 - A shared `ProductCard` defect was found by the new page and fixed: the title link was only as tall as one line of text on wide cards (28px, below the 44px target rule). The link now has a 44px box with the line clamp inside it. Listings are unaffected visually except one-line titles, which get a taller hit area.
 - Two older e2e specs assumed the placeholder home (h1 = logo; instant hydration). They now assert the new contract and wait for hydration (`whenHydrated`).
-- Open for later: an all-products/deals listing and brand pages (so rails and brand chips can link to a full view), real brand logos, admin-editable featured selection (M10).
+- Staff choose the featured products with the "Featured" tag. Brand pages do not exist.
 
 ## Photos first (2026-12-29)
 

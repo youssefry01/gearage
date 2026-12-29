@@ -14,4 +14,4 @@ Status: Accepted (M5)
 
 ## Consequences
 
-Brevo's free plan has a daily send cap (about 300). The jobs only run when the cron workflow is activated (docs/HISTORY.md section 14); until then retries need the cron endpoint called by hand.
+Brevo's free plan has a daily send cap (about 300). Retries run with the scheduled jobs, which ordinary visits also start (ADR 0007).

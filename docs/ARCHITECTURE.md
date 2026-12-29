@@ -1,18 +1,21 @@
 # Architecture
 
-Gearage is a single Next.js (App Router) modular monolith. Rationale: [ADR 0001](adr/0001-modular-monolith.md).
+One Next.js (App Router) application with strict layers inside: a modular monolith ([ADR 0001](adr/0001-modular-monolith.md)). This
+page is a map. The reasons are in the [ADRs](adr).
 
 ```mermaid
 flowchart LR
-  Browser -->|RSC / Server Actions / Route Handlers| App[Next.js app/ + features/]
+  Browser -->|Server Components, Server Actions, Route Handlers| App["app/ + features/"]
   App --> Services[server/services]
   Services --> Repos[server/repositories]
-  Services --> Domain[domain/ pure TS]
-  Repos --> DB[(PostgreSQL via Prisma + pg adapter)]
-  Cron[Vercel cron daily / GitHub Actions tick] -->|Bearer CRON_SECRET| App
+  Services --> Domain["domain/ (pure TypeScript)"]
+  Repos --> DB[(PostgreSQL)]
+  Services --> Out[Brevo, Paymob, Supabase Storage]
+  Paymob -->|signed webhook| App
+  Cron[Vercel daily, GitHub every 10 minutes, visits] --> App
 ```
 
-## Layering (enforced by ESLint)
+## Layers (enforced by ESLint)
 
 | Layer                              | May import                           | Must not import                                         |
 | ---------------------------------- | ------------------------------------ | ------------------------------------------------------- |
@@ -20,38 +23,49 @@ flowchart LR
 | `server/`                          | `domain/`, `lib/`, itself            | `features/`, `components/`, `app/`                      |
 | `app/`, `features/`, `components/` | `server/services`, `domain/`, `lib/` | `server/repositories`, `server/db`, Prisma              |
 
-## Runtime pieces
+- **Services** hold what the store does and know no framework. They take plain values, an explicit `now` and, where several must succeed together, a transaction.
+- **Server Actions** are thin: they check who is asking, validate, and call one service ([ADR 0013](adr/0013-server-side-structure.md)).
+- **Answers** of the API are `{ ok: true, data }` or `{ ok: false, error: { code, message, details? } }`. Expected failures are an `AppError`.
 
-- **Env**: `src/lib/env.ts` (Zod) validated at boot by `src/instrumentation.ts`. CI builds set `SKIP_ENV_VALIDATION=1`.
-- **DB**: lazy `getDb()` singleton (`@prisma/adapter-pg`, pooled `DATABASE_URL`). Migrations use `DIRECT_URL` via `prisma.config.ts`.
-- **API format**: `{ ok: true, data } | { ok: false, error: { code, message, details? } }` via `lib/api-response`; deliberate errors are `AppError`.
-- **Health**: `/api/health` (liveness, no deps), `/api/health/ready` (DB ping, 503 when down).
-- **Jobs**: `/api/cron/tick` and `/api/cron/daily`, constant-time `CRON_SECRET` check, idempotent job registry ([ADR 0007](adr/0007-background-jobs-and-cron.md)).
+## Request to page
 
-## Env strategy
+- Every page lives under `src/app/[locale]/`: `(store)` for shoppers, `(admin)` for staff. `src/proxy.ts` picks the language and sets the Content Security Policy.
+- **Cached pages** (home, guides) never contain anything personal. The header asks `/api/account/state` after the page loads, hearts ask `/api/account/saved`, and the cart asks `/api/cart` ([ADR 0028](adr/0028-header-account-menu-and-state.md)).
+- **Pages per request:** listings, products, search, account, checkout and the back office.
+- A staff change calls `refreshCatalog()`, so cached pages are rebuilt on the next visit.
 
-Local: `.env` from `.env.example`. Vercel: Project Settings > Environment Variables, Production only (imported from `.env.hosting`). Secrets never use the `NEXT_PUBLIC_` prefix. Supabase: `DATABASE_URL` = pooler (port 6543, `?pgbouncer=true`), `DIRECT_URL` = session pooler (port 5432); encryption and certificate checks are decided in `src/server/db/connection.ts`.
+## Data
 
-## Design system and languages
+- `prisma/schema/*.prisma` describes the tables. Migrations are written by hand because they also hold checks, triggers, views and search indexes ([ADR 0014](adr/0014-catalog-schema-and-db-testing.md)).
+- **Derived, never stored:** what can be bought (`product_availability`) and what it costs (`product_pricing`), for parts and bundles alike.
+- **Snapshots, never references:** an order copies names, prices, VAT, shares and the address.
+- Money is a whole number of piastres and only passes through `domain/money`. Times are UTC and set by the code.
+- Editable settings are rows of `store_setting`, read through `store-settings.service.ts` with safe defaults: contact, seller, delivery threshold, header lines, taking orders, search engines.
 
-- **Routing**: everything user-facing lives under `src/app/[locale]/` (root layout with `<html lang dir>`); `src/proxy.ts` negotiates the locale. `/api/*` is outside it.
-- **Design system**: `src/design/` (tokens, WCAG math) -> generated `src/styles/tokens.css`; fluid type/spacing in `src/styles/globals.css`. See [ADR 0012](adr/0012-design-tokens-theming-and-brand-config.md).
-- **Brand**: `src/config/brand.ts` + `public/brand/` ([BRAND.md](BRAND.md)).
-- **Settings**: `StoreSetting` (contact/social) read through `server/services/store-settings.service.ts` with safe defaults.
-- **DB safety**: `prisma/guard.ts` makes `migrate dev|reset`, `db push|seed|execute` and `studio` refuse non-local hosts.
+## Background work
 
-## The page frame
+- Email goes through an outbox and is sent after the answer; failures are tried again ([ADR 0022](adr/0022-email-and-outbox.md)).
+- Jobs are listed in `src/server/jobs/registry.ts`. Each may run twice without harm, and nothing is wrong when one is late ([ADR 0007](adr/0007-background-jobs-and-cron.md)).
 
-- **Chrome** lives in the locale layout: `SiteHeader` (top bar, logo, `search` landmark, account/wishlist/cart, category row), `SiteFooter`, `CookieBanner`. The header is one sticky `<header>`; its top bar scrolls away (negative `top`) and it is static on short landscape phones.
-- **Navigation**: `MegaMenu` is the WAI-ARIA disclosure-navigation pattern (buttons with `aria-expanded`, plain-link panels), `MobileNav` is a Radix Dialog + Accordion drawer. Both read one locale-resolved tree (`menu-tree.ts`) built from `features/navigation/categories.ts` (static until M3).
-- **Routes**: `config/routes.ts` is the registry; unbuilt routes render a noindex "coming soon" page through the `[locale]/[...rest]` catch-all, categories through `[locale]/c/[...slug]`.
-- **Status**: `domain/status.ts` (coarse states) -> `server/services/status.service.ts` (30s in-memory cache, single-flight, 2.5s timeout) -> `GET /api/status` (always 200, CDN-cacheable) -> footer `StatusDot` (cached poll every 5 min while visible).
-- **Consent**: `lib/consent.ts` + `CookieBanner`; first-party `consent` cookie (version, analytics flag, timestamp).
-- **Server-side structure** decision: [ADR 0013](adr/0013-server-side-structure.md).
+## Outside services
 
-## Catalog and inventory
+Each is used in one place, behind an interface, and the store runs without it in development.
 
-- **Domain (pure, unit-tested)**: `money` (piastres, allocation by largest remainder, VAT, formatting), `pricing` (bundle quotes, margin, per-component allocation), `stock` (demand expansion and aggregation, shortages, bundle stock twin), `catalog` (slug, SKU, GTIN, status rules), `specs` (Zod from SpecDefinition rows), `compatibility` (PC build rules reused by bundles and the PC Builder).
-- **Data**: `prisma/schema/catalog.prisma` and `inventory.prisma`; migration `20261014000000_catalog_inventory` (hand-written, see [ADR 0014](adr/0014-catalog-schema-and-db-testing.md)); views `product_availability` and `product_pricing`.
-- **Server**: `repositories/inventory.repository.ts` (row locking, UTC-safe raw SQL), `services/inventory.service.ts` (reserve, release, expire, convert, COD decrement, restock, adjust), `repositories/catalog.repository.ts` + `services/catalog.service.ts` (bundle detail, storefront listing in one query), `server/storage/` (image storage abstraction), job `expire-stock-reservations`.
-- **Tests**: unit tests for every domain module; `npm run test:db` (105 tests incl. concurrency and time zones).
+| Service          | For           | Without it                                   |
+| ---------------- | ------------- | -------------------------------------------- |
+| PostgreSQL       | Everything    | The store does not run                       |
+| Supabase Storage | Pictures      | Files on the local disk                      |
+| Brevo            | Email         | Emails are written to `.emails/`             |
+| Paymob           | Card payment  | A stand-in gateway, or Cash on Delivery only |
+| Upstash          | Rate limits   | PostgreSQL does it                           |
+| Sentry           | Error reports | The server log                               |
+
+## Interface
+
+- Colors, sizes and contrast rules come from `src/design/tokens.ts`, which generates `src/styles/tokens.css` ([ADR 0012](adr/0012-design-tokens-theming-and-brand-config.md), [ADR 0052](adr/0052-neutral-redesign.md)).
+- The store's name, logo and default texts are in `src/config/brand.ts` ([BRAND.md](BRAND.md)). Every path is in `src/config/routes.ts` or `src/config/admin-routes.ts`.
+- Words are in `messages/en.json` and `messages/ar.json`, with the same keys (tested).
+
+## Configuration
+
+`src/lib/env.ts` validates every variable at startup and stops an unsafe production setup before it is built. The [README](../README.md#environment-variables) lists them.

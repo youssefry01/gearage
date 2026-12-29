@@ -27,7 +27,7 @@ Every operation that can change availability first locks the affected inventory 
 
 ## Hand-written migration
 
-The Prisma engines were not available when it was written, so `20261014000000_catalog_inventory` was written by hand following Prisma's naming (`<table>_pkey/_key/_idx/_fkey`, `TIMESTAMP(3)`, `ON UPDATE CASCADE`). It was executed on a real PostgreSQL 18.4 and exercised by 105 DB tests, but **drift against `schema.prisma` cannot be checked without the engine**: run `prisma migrate dev` and `prisma migrate diff --exit-code` locally (README), and CI runs the same diff on every push. SQL is kept compatible with PostgreSQL 15+ (Supabase, local, CI's `postgres:17`).
+The Prisma engines were not available when it was written, so `20261014000000_catalog_inventory` was written by hand following Prisma's naming (`<table>_pkey/_key/_idx/_fkey`, `TIMESTAMP(3)`, `ON UPDATE CASCADE`). The database tests exercise it, and CI compares every migration with `schema.prisma` on each push (`prisma migrate diff --exit-code`). SQL is kept compatible with PostgreSQL 15+ (Supabase, local, CI's `postgres:17`).
 
 ## DB testing (`npm run test:db`)
 
@@ -35,7 +35,7 @@ A separate Vitest config runs `tests/db/**/*.db.test.ts` serially against a data
 
 ## Image storage
 
-`StorageProvider` interface (`put/delete/exists/urlFor`), keys not URLs in the database, content-addressed keys, content sniffing by magic bytes (the declared type is never trusted), SVG refused for uploads, 5 MB cap, atomic local writes confined to the root. Only `local` is implemented; `supabase` and `cloudinary` throw a clear "not implemented" error until M10.
+`StorageProvider` interface (`put/delete/exists/urlFor`), keys not URLs in the database, content-addressed keys, content sniffing by magic bytes (the declared type is never trusted), SVG refused for uploads, 5 MB cap, atomic local writes confined to the root. `local` and `supabase` are implemented ([ADR 0048](0048-image-storage.md)).
 
 ## Consequences
 
