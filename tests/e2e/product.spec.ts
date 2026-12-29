@@ -207,16 +207,15 @@ test.describe("product page", () => {
       const large = viewer.getByRole("listitem").getByRole("button");
       await large.first().click();
       await expect(large.first()).toHaveAttribute("aria-current", "true");
-      // The arrow keys go where the picture is on screen. The last one is the end.
+      // The arrow keys go where the picture is on screen, and after the last comes the first.
       await page.keyboard.press(locale === "en" ? "ArrowRight" : "ArrowLeft");
       await expect(large.nth(1)).toHaveAttribute("aria-current", "true");
-      const onward = viewer.getByRole("button", { name: words.next });
-      await expect(onward).toHaveAttribute("aria-disabled", "true");
       await page.keyboard.press(locale === "en" ? "ArrowRight" : "ArrowLeft");
-      await expect(large.nth(1)).toHaveAttribute("aria-current", "true");
-      await viewer.getByRole("button", { name: words.previous }).click();
       await expect(large.first()).toHaveAttribute("aria-current", "true");
-      await expect(onward).toHaveAttribute("aria-disabled", "false");
+      await viewer.getByRole("button", { name: words.previous }).click();
+      await expect(large.nth(1)).toHaveAttribute("aria-current", "true");
+      await viewer.getByRole("button", { name: words.next }).click();
+      await expect(large.first()).toHaveAttribute("aria-current", "true");
       await page.keyboard.press("Escape");
       await expect(viewer).toBeHidden();
       // The page shows the picture the large view was left at, with the focus on it.
@@ -226,7 +225,7 @@ test.describe("product page", () => {
     });
 
   for (const locale of ["en", "ar"] as const)
-    test(`${locale}: pictures are pulled with the mouse, stop at both ends, and open with a click`, async ({
+    test(`${locale}: pictures are pulled with the mouse, go round without an end, and open with a click`, async ({
       page,
     }) => {
       const words = locale === "en" ? en.Product : ar.Product;
@@ -247,23 +246,36 @@ test.describe("product page", () => {
       const chosen = (n: number, of = strip) =>
         expect(of.nth(n)).toHaveAttribute("aria-current", "true");
       await expect(picture).toHaveCSS("cursor", "pointer");
-      await pull(picture, -on * 200); // before the first there is nothing
-      await chosen(0);
-      await pull(picture, on * 200);
+      /** It arrives, and there is a picture on both sides to go on to. */
+      const rests = (view: Locator) =>
+        expect
+          .poll(() => view.evaluate((el) => Math.abs(el.scrollLeft / el.clientWidth)))
+          .toBeCloseTo(1, 1);
+      const line = group.locator("[data-picture]").first().locator("..");
+      await rests(line);
+      await pull(picture, -on * 200); // before the first comes the last
       await chosen(1);
-      await expect(picture).toBeInViewport({ ratio: 0.5 });
-      await pull(picture, on * 200); // and nothing after the last
-      await chosen(1);
+      // It slides there; it does not jump.
+      const underway = await line.evaluate((el) => Math.abs(el.scrollLeft / el.clientWidth) % 1);
+      expect(underway).toBeGreaterThan(0);
+      await rests(line);
+      for (const next of [0, 1, 0, 1]) {
+        await pull(picture, on * 200);
+        await chosen(next);
+        await rests(line);
+        await expect(picture).toBeInViewport({ ratio: 0.5 });
+      }
       await expect(page.getByRole("dialog")).toBeHidden(); // a pull is not a click
 
       await picture.click();
       const viewer = page.getByRole("dialog");
       const large = viewer.getByRole("listitem").getByRole("button");
       await chosen(1, large);
-      await pull(viewer.getByRole("group"), -on * 300);
-      await chosen(0, large);
-      await pull(viewer.getByRole("group"), -on * 300);
-      await chosen(0, large);
+      for (const next of [0, 1]) {
+        await pull(viewer.getByRole("group"), -on * 300);
+        await chosen(next, large);
+        await rests(viewer.getByRole("group"));
+      }
     });
 
   test("a tab shows the focus mark for the keyboard, not for the mouse", async ({ page }) => {

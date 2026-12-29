@@ -1,86 +1,60 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useDragToSlide, type Pullable } from "@/components/ui/use-drag-to-slide";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { endlessRow, type EndlessRow } from "@/components/ui/endless-row";
+import { useDragToSlide } from "@/components/ui/use-drag-to-slide";
 
-/** Longer than any turn takes; then snapping is back even if the browser never said that it arrived. */
-const ARRIVED_MS = 700;
+/** Long enough to see where the picture went. */
+const GLIDE_MS = 600;
+
+const mod = (n: number, by: number) => ((n % by) + by) % by;
 
 /**
- * A row of pictures with one in view: swiped on touch (native scroll snapping), pulled with a mouse, or sent to one with
- * `goTo`. It has a first and a last picture and stops there. While it is being sent, the pictures it passes do not count as
- * chosen.
+ * A row of pictures with one in view that goes round without an end: swiped on touch, pulled with a mouse, turned with
+ * `turn`, or sent to one with `goTo`. `slides` says what to draw, in document order; `order` is the place of each in the row.
+ * Two pictures are drawn twice, because a ring needs a neighbour on both sides.
  */
 export function usePictureRow(count: number, start = 0) {
-  const row = useRef<HTMLDivElement | null>(null);
-  const pull = useRef<Pullable | null>(null);
-  const target = useRef<number | null>(null);
-  const late = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const [index, setIndex] = useState(start);
+  const total = count === 2 ? 4 : count;
+  const list = useRef<HTMLDivElement>(null);
+  const ring = useRef<EndlessRow | null>(null);
+  const [at, setAt] = useState(start);
+  const [first, setFirst] = useState(start > 0 ? mod(start - 1, total) : 0);
+  const startAt = useRef(start);
 
-  const inside = (i: number) => Math.min(Math.max(i, 0), count - 1);
-  const place = (el: HTMLElement) => Math.abs(el.scrollLeft) / (el.clientWidth || 1);
-  const send = (el: HTMLElement, to: number, behavior: ScrollBehavior) => {
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    target.current = to;
-    setIndex(to);
-    // Snapping would jump the rest of the way after a pull. It is back once the picture arrived.
-    if (behavior === "smooth") {
-      el.style.scrollSnapType = "none";
-      clearTimeout(late.current);
-      late.current = setTimeout(() => arrive(el), ARRIVED_MS);
-    }
-    el.scrollTo({
-      left: (getComputedStyle(el).direction === "rtl" ? -1 : 1) * to * el.clientWidth,
-      behavior: calm ? "instant" : behavior,
+  // Before the first paint, so a row that starts further on does not show its first picture for a moment.
+  useLayoutEffect(() => {
+    if (!list.current || total < 2) return;
+    // Drawn at once, so no frame shows the order changed and the row not yet scrolled along.
+    const row = endlessRow(list.current, total, (i) => flushSync(() => setFirst(i)), setAt, {
+      start: startAt.current,
+      glideMs: GLIDE_MS,
     });
-  };
-  const arrive = (el: HTMLElement) => {
-    if ("dragging" in el.dataset) return;
-    clearTimeout(late.current);
-    target.current = null;
-    el.style.removeProperty("scroll-snap-type");
-  };
+    ring.current = row;
+    return () => row.stop();
+  }, [total]);
 
-  const goTo = (to: number) => {
-    const next = inside(to);
-    const el = row.current;
-    if (!el || next === index) return;
-    // One step slides; a jump over others would only blur past them.
-    send(el, next, Math.abs(next - index) === 1 ? "smooth" : "instant");
-  };
-  const drag = useDragToSlide(pull);
-
+  const index = at % (count || 1);
+  const slides = useMemo(
+    () =>
+      Array.from({ length: total }, (_, i) => ({
+        image: i % count,
+        current: i === at,
+        order: mod(i - first, total),
+      })),
+    [total, count, at, first],
+  );
   return {
     index,
-    goTo,
-    row: {
-      ...drag,
-      ref: (el: HTMLDivElement | null) => {
-        row.current = el;
-        pull.current = el && {
-          place: () => place(el),
-          grab: () => {
-            clearTimeout(late.current);
-            target.current = null;
-            el.style.scrollSnapType = "none";
-          },
-          settle: (to) => send(el, inside(to), "smooth"),
-        };
-        if (el && index > 0) send(el, index, "instant");
-      },
-      onScroll: () => {
-        const el = row.current;
-        if (!el) return;
-        const at = place(el);
-        if (target.current === null) setIndex(inside(Math.round(at)));
-        else if (Math.abs(at - target.current) < 0.02) arrive(el);
-      },
-      // A hand on the row takes over.
-      onTouchStart: () => {
-        const el = row.current;
-        if (el) arrive(el);
-      },
+    slides,
+    turn: (by: 1 | -1) => ring.current?.step(by),
+    goTo: (to: number) => {
+      if (to === index) return;
+      if (count === 2) ring.current?.step(to > index ? 1 : -1);
+      else ring.current?.show(to);
     },
+    jump: (to: number) => ring.current?.jump(to),
+    row: { ref: list, ...useDragToSlide(ring) },
   };
 }

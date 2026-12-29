@@ -13,7 +13,7 @@ import type { ImageCredit, PageImage } from "@/server/services/product.service";
 import { usePictureRow } from "./use-picture-row";
 
 const round =
-  "bg-popover/90 text-popover-foreground border-border hover:bg-accent hover:text-accent-foreground duration-fast inline-flex items-center justify-center rounded-full border shadow-lg backdrop-blur transition-colors aria-disabled:opacity-30!";
+  "bg-popover/90 text-popover-foreground border-border hover:bg-accent hover:text-accent-foreground duration-fast inline-flex items-center justify-center rounded-full border shadow-lg backdrop-blur transition-colors";
 
 const creditLink = "inline-link hover:text-foreground underline underline-offset-4";
 
@@ -52,7 +52,7 @@ const fit = (image: PageImage, space: string) =>
       : `product-picture object-contain ${space}`;
 
 const row =
-  "flex data-dragging:cursor-grabbing data-dragging:select-none data-dragging:*:pointer-events-none snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+  "relative flex data-dragging:cursor-grabbing data-dragging:select-none data-dragging:*:pointer-events-none snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 const slide = "relative w-full shrink-0 snap-start snap-always";
 
 /** The strip of small pictures. Arrows appear while there are more on that side; the chosen one is kept in view. */
@@ -149,7 +149,7 @@ function Viewer({
   const rtl = directionOf(useLocale() as Locale) === "rtl";
   const locale = useLocale() as Locale;
   const pictures = usePictureRow(images.length, start);
-  const { index, goTo } = pictures;
+  const { index, goTo, turn } = pictures;
   const total = images.length;
   const current = images[index]!;
   useEffect(() => onIndex(index), [index, onIndex]);
@@ -157,7 +157,7 @@ function Viewer({
     if (total < 2 || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
     e.preventDefault();
     // Arrow keys follow what is on screen: in right-to-left pages the next picture is on the left.
-    goTo(index + ((e.key === "ArrowRight") === rtl ? -1 : 1));
+    turn((e.key === "ArrowRight") === rtl ? -1 : 1);
   };
   return (
     <Dialog.Content
@@ -184,35 +184,36 @@ function Viewer({
           aria-label={t("galleryLabel")}
           className={`${row} h-full -outline-offset-4 ${total > 1 ? "cursor-grab" : ""}`}
         >
-          {images.map((image, i) => (
-            <div key={image.url} inert={i !== index} className={`${slide} h-full`}>
-              <Image
-                src={image.url}
-                alt={image.alt[locale]}
-                fill
-                sizes="100vw"
-                unoptimized={image.isSvg}
-                className="object-contain sm:p-4"
-              />
-            </div>
-          ))}
+          {pictures.slides.map(({ image: at, current, order }, i) => {
+            const image = images[at]!;
+            return (
+              <div key={i} inert={!current} style={{ order }} className={`${slide} h-full`}>
+                <Image
+                  src={image.url}
+                  alt={image.alt[locale]}
+                  fill
+                  sizes="100vw"
+                  unoptimized={image.isSvg}
+                  className="object-contain sm:p-4"
+                />
+              </div>
+            );
+          })}
         </div>
         {total > 1 ? (
           <>
             <button
               type="button"
-              onClick={() => goTo(index - 1)}
+              onClick={() => turn(-1)}
               aria-label={t("previous")}
-              aria-disabled={index === 0}
               className={`${round} absolute start-3 top-1/2 size-11 -translate-y-1/2 sm:start-6`}
             >
               <ChevronLeft aria-hidden="true" className="size-5.5 rtl:-scale-x-100" />
             </button>
             <button
               type="button"
-              onClick={() => goTo(index + 1)}
+              onClick={() => turn(1)}
               aria-label={t("next")}
-              aria-disabled={index === total - 1}
               className={`${round} absolute end-3 top-1/2 size-11 -translate-y-1/2 sm:end-6`}
             >
               <ChevronRight aria-hidden="true" className="size-5.5 rtl:-scale-x-100" />
@@ -234,7 +235,7 @@ function Viewer({
 }
 
 /**
- * Product pictures: one large one that can be swiped, a strip of small ones, and a large view that opens by pressing the
+ * Product pictures: one large one that can be swiped round and round, a strip of small ones, and a large view that opens by pressing the
  * picture (Radix Dialog: focus trap, Escape). The first picture is server-rendered, so the page is complete without
  * JavaScript and the largest picture does not wait for hydration.
  */
@@ -243,7 +244,7 @@ export function ProductGallery({ images, title }: { images: readonly PageImage[]
   const empty = useTranslations("ProductCard");
   const locale = useLocale() as Locale;
   const pictures = usePictureRow(images.length);
-  const { index, goTo } = pictures;
+  const { index, goTo, turn } = pictures;
   const [open, setOpen] = useState(false);
   /** Where the large view was left; the page follows when it closes. */
   const left = useRef(0);
@@ -253,7 +254,7 @@ export function ProductGallery({ images, title }: { images: readonly PageImage[]
   const frame = useRef<HTMLDivElement>(null);
   const onClosed = (e: Event) => {
     e.preventDefault();
-    flushSync(() => goTo(left.current));
+    flushSync(() => pictures.jump(left.current));
     frame.current
       ?.querySelector<HTMLElement>("[data-picture]:not([inert])")
       ?.focus({ preventScroll: true });
@@ -281,38 +282,41 @@ export function ProductGallery({ images, title }: { images: readonly PageImage[]
           className="group bg-card rounded-panel picture-frame relative overflow-hidden sm:rounded-3xl"
         >
           <div {...pictures.row} className={row}>
-            {images.map((image, i) => (
-              <button
-                key={image.url}
-                type="button"
-                inert={i !== index}
-                data-picture
-                onClick={() => setOpen(true)}
-                aria-label={t("enlarge")}
-                aria-haspopup="dialog"
-                className={`${slide} aspect-square cursor-pointer transition-opacity hover:opacity-95 ${image.scene === "wide" ? "bg-tag" : "bg-white"} -outline-offset-4`}
-              >
-                <Image
-                  src={image.url}
-                  alt={image.alt[locale]}
-                  fill
-                  sizes="(min-width: 1024px) 33rem, 100vw"
-                  priority={i === 0}
-                  unoptimized={image.isSvg}
-                  className={fit(image, "p-6 sm:p-10")}
-                  data-testid={i === index ? "gallery-main" : undefined}
-                />
-              </button>
-            ))}
+            {pictures.slides.map(({ image: at, current: inView, order }, i) => {
+              const image = images[at]!;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  inert={!inView}
+                  data-picture
+                  onClick={() => setOpen(true)}
+                  aria-label={t("enlarge")}
+                  aria-haspopup="dialog"
+                  style={{ order }}
+                  className={`${slide} aspect-square cursor-pointer transition-opacity hover:opacity-95 ${image.scene === "wide" ? "bg-tag" : "bg-white"} -outline-offset-4`}
+                >
+                  <Image
+                    src={image.url}
+                    alt={image.alt[locale]}
+                    fill
+                    sizes="(min-width: 1024px) 33rem, 100vw"
+                    priority={i === 0}
+                    unoptimized={image.isSvg}
+                    className={fit(image, "p-6 sm:p-10")}
+                    data-testid={inView ? "gallery-main" : undefined}
+                  />
+                </button>
+              );
+            })}
           </div>
           {total > 1
             ? ([-1, 1] as const).map((by) => (
                 <button
                   key={by}
                   type="button"
-                  onClick={() => goTo(index + by)}
+                  onClick={() => turn(by)}
                   aria-label={t(by === 1 ? "next" : "previous")}
-                  aria-disabled={index === (by === 1 ? total - 1 : 0)}
                   className={`${round} absolute top-1/2 z-10 size-11 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 max-lg:hidden pointer-coarse:hidden ${by === 1 ? "end-3" : "start-3"}`}
                 >
                   {by === 1 ? (

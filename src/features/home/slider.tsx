@@ -4,8 +4,8 @@ import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Children, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { endlessRow, type EndlessRow } from "@/components/ui/endless-row";
 import { useDragToSlide } from "@/components/ui/use-drag-to-slide";
-import { endlessRow, type EndlessRow } from "./endless-row";
 
 const control =
   "hover:bg-accent text-muted-foreground hover:text-foreground duration-fast inline-flex size-11 items-center justify-center rounded-full transition-colors";

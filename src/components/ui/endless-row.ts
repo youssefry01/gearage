@@ -10,6 +10,8 @@ export type EndlessRow = {
   step: (by: 1 | -1) => void;
   /** To slide `i`. */
   show: (i: number) => void;
+  /** At slide `i` at once, for when nobody sees the way there. */
+  jump: (i: number) => void;
   /** Where the row is, in slides from its start; it sits between two while it moves. */
   place: () => number;
   /** Takes the row out of its own hands, wherever it is, with a slide on both sides to pull to. */
@@ -24,15 +26,22 @@ export type EndlessRow = {
  * one has a neighbour on both sides, and the row scrolls along by the same amount: nothing moves on screen, and there is
  * always somewhere to go. `onFirst` says which slide now stands first and must change the order before it returns. With two
  * slides there is no ring: past the end it goes back to the start.
+ *
+ * `start` is the slide in view at first; the caller draws the row with the slide before it standing first. With `glideMs` a
+ * turn takes that long instead of the browser's own short one, goes to a chosen slide without crossing the end, and only
+ * the slide it ends at counts as current.
  */
 export function endlessRow(
   row: HTMLElement,
   count: number,
   onFirst: (slide: number) => void,
   onCurrent: (slide: number) => void,
+  { start = 0, glideMs = 0 }: { start?: number; glideMs?: number } = {},
 ): EndlessRow {
   const endless = count > 2;
-  let first = 0;
+  let first = start > 0 ? mod(start - 1, count) : 0;
+  /** Where a glide is going, and its next frame. */
+  let glide: { to: number; frame: number } | null = null;
   let touched = false;
   let next: 1 | -1 | null = null;
   let quiet: ReturnType<typeof setTimeout> | undefined;
@@ -47,26 +56,56 @@ export function endlessRow(
       behavior,
     });
 
-  function centre() {
+  function halt() {
+    if (glide) cancelAnimationFrame(glide.frame);
+    glide = null;
+  }
+
+  function glideTo(to: number) {
+    halt();
+    const from = place();
+    onCurrent(mod(first + to, count));
+    let began: number | undefined;
+    const frame = (now: number) => {
+      began ??= now;
+      const t = Math.min((now - began) / glideMs, 1);
+      // Fast at first, as the hand that threw it, then slower and slower.
+      go(from + (to - from) * (1 - (1 - t) ** 3), "instant");
+      if (t < 1) glide = { to, frame: requestAnimationFrame(frame) };
+      else {
+        glide = null;
+        restSoon();
+      }
+    };
+    glide = { to, frame: requestAnimationFrame(frame) };
+  }
+
+  /** Lets the current slide, or whatever is in view of two, stand at place `to` of the row. */
+  function centre(to = 1) {
     const at = place();
     const whole = Math.round(at);
-    if (!endless || whole === 1) return;
-    first = mod(first + whole - 1, count);
+    if (!endless || whole === to) return;
+    first = mod(first + whole - to, count);
     onFirst(first);
-    go(1 + at - whole, "instant");
+    go(to + at - whole, "instant");
   }
 
   function settle(to: number) {
     // Snapping would pull a half-turned row straight, and jump. It is back when the row rests.
     row.style.scrollSnapType = "none";
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    go(Math.min(Math.max(to, 0), count - 1), calm ? "instant" : "smooth");
+    const there = Math.min(Math.max(to, 0), count - 1);
+    if (glideMs && !calm) {
+      glideTo(there);
+      return;
+    }
+    go(there, calm ? "instant" : "smooth");
     restSoon();
   }
 
   function step(by: 1 | -1) {
-    if (inPlace() && !next) centre();
-    const to = Math.round(place()) + by;
+    if (inPlace() && !next && !glide) centre();
+    const to = (glide?.to ?? Math.round(place())) + by;
     if (to >= 0 && to < count) settle(to);
     else if (endless) next = by;
     else settle(mod(to, count));
@@ -74,7 +113,7 @@ export function endlessRow(
 
   function rest() {
     clearTimeout(quiet);
-    if (touched || "dragging" in row.dataset) return;
+    if (touched || glide || "dragging" in row.dataset) return;
     if (!inPlace()) {
       settle(Math.round(place()));
       return;
@@ -95,6 +134,7 @@ export function endlessRow(
   row.addEventListener(
     "scroll",
     () => {
+      if (glide) return;
       onCurrent(mod(first + Math.round(place()), count));
       restSoon();
     },
@@ -106,11 +146,14 @@ export function endlessRow(
   row.addEventListener(
     "touchstart",
     () => {
+      halt();
       if (inPlace()) centre();
       touched = true;
     },
     on,
   );
+  // So does a trackpad that pushes sideways.
+  row.addEventListener("wheel", (e) => Math.abs(e.deltaX) > Math.abs(e.deltaY) && halt(), on);
   for (const end of ["touchend", "touchcancel"] as const)
     row.addEventListener(
       end,
@@ -120,6 +163,7 @@ export function endlessRow(
       },
       on,
     );
+  if (start > 0) go(endless ? 1 : start, "instant");
   // Once the page has settled, there is a slide before the first one too.
   restSoon();
 
@@ -127,17 +171,26 @@ export function endlessRow(
     step,
     show: (i) => {
       next = null;
-      if (inPlace()) centre();
+      if (inPlace() && !glide) centre(glideMs ? mod(first + Math.round(place()), count) : 1);
       settle(mod(i - first, count));
+    },
+    jump: (i) => {
+      next = null;
+      halt();
+      if (endless) onFirst((first = mod(i - 1, count)));
+      go(endless ? 1 : i, "instant");
+      onCurrent(i);
     },
     place,
     grab: () => {
       next = null;
+      halt();
       row.style.scrollSnapType = "none";
       centre();
     },
     settle,
     stop: () => {
+      halt();
       clearTimeout(quiet);
       listeners.abort();
     },
