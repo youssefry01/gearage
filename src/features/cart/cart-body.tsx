@@ -1,12 +1,12 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import { CircleAlert, ImageOff, Info, ShoppingBag, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import { useId, useState } from "react";
+import { useId } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { checkoutRoutes, routes } from "@/config/routes";
 import type { CartLineView } from "@/domain/cart";
 import { productHref } from "@/domain/catalog";
@@ -14,25 +14,11 @@ import { governorateName, sortedGovernorates } from "@/domain/egypt-governorates
 import { add, formatPrice } from "@/domain/money";
 import type { Locale } from "@/i18n/locales";
 import { Link } from "@/i18n/navigation";
-import type { ActionError } from "@/server/actions/client";
 import type { CartView, DeliveryView } from "@/server/services/cart.service";
-import {
-  acknowledgeCartLineAction,
-  removeCartLineAction,
-  setCartQuantityAction,
-} from "./cart.actions";
-import {
-  cartKeys,
-  useCartHydrated,
-  useCartNotice,
-  useCheckoutNotice,
-  useCartView,
-} from "./cart-client";
+import { useCartHydrated, useCartNotice, useCheckoutNotice, useCartView } from "./cart-client";
 import { useDeliveryChoice } from "./delivery-store";
 import { PromoBox } from "./promo-box";
-import { useCartStore } from "./store";
-
-type Announce = "announceQuantity" | "announceRemoved" | "announceAcknowledged";
+import { useCartChanges } from "./use-cart-changes";
 
 /**
  * The cart page body (ADR 0031): lines with honest notes, an order summary with a delivery estimate per
@@ -44,75 +30,11 @@ export function CartBody() {
   const t = useTranslations("Cart");
   const hydrated = useCartHydrated();
   const { query, signedIn } = useCartView(hydrated);
-  const queryClient = useQueryClient();
-  const [announce, setAnnounce] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
   const merge = useCartNotice((s) => s.merge);
+  const { announce, setAnnounce, error, pending, setQuantity, remove, acknowledge } =
+    useCartChanges(signedIn);
 
   const view = query.data;
-
-  const refreshAll = () => queryClient.invalidateQueries({ queryKey: cartKeys.all });
-
-  /** One change to one line: server action for a signed-in cart, the browser's store for a guest's. */
-  const change = async (
-    productId: string,
-    message: Announce,
-    server: () => Promise<{ serverError?: ActionError } | undefined>,
-    local: () => void,
-  ) => {
-    setError(null);
-    setPending((p) => new Set(p).add(productId));
-    try {
-      if (signedIn) {
-        const res = await server();
-        if (res?.serverError) {
-          setError(res.serverError.code === "RATE_LIMITED" ? t("actionLimited") : t("actionError"));
-          await refreshAll();
-          return;
-        }
-      } else local();
-      setAnnounce(t(message));
-      await refreshAll();
-    } catch {
-      setError(t("actionError"));
-    } finally {
-      setPending((p) => {
-        const next = new Set(p);
-        next.delete(productId);
-        return next;
-      });
-    }
-  };
-
-  const setQuantity = (line: CartLineView, quantity: number) =>
-    change(
-      line.productId,
-      "announceQuantity",
-      () => setCartQuantityAction({ productId: line.productId, quantity }),
-      () => useCartStore.getState().setQty(line.productId, quantity),
-    );
-  const remove = (line: CartLineView) =>
-    change(
-      line.productId,
-      "announceRemoved",
-      () => removeCartLineAction({ productId: line.productId }),
-      () => useCartStore.getState().remove(line.productId),
-    );
-  const acknowledge = (line: CartLineView) =>
-    change(
-      line.productId,
-      "announceAcknowledged",
-      () => acknowledgeCartLineAction({ productId: line.productId }),
-      () =>
-        useCartStore
-          .getState()
-          .acknowledge(
-            line.productId,
-            line.unitPrice,
-            line.maxQuantity > 0 ? Math.min(line.requestedQuantity, line.maxQuantity) : null,
-          ),
-    );
 
   let body: React.ReactNode;
   if (!hydrated || (query.isPending && !view)) body = <CartSkeleton label={t("loading")} />;
@@ -156,7 +78,7 @@ export function CartBody() {
                   key={line.productId}
                   line={line}
                   busy={pending.has(line.productId)}
-                  onQuantity={(q) => void setQuantity(line, q)}
+                  onQuantity={(q) => setQuantity(line, q)}
                   onRemove={() => void remove(line)}
                   onAcknowledge={() => void acknowledge(line)}
                 />
@@ -284,14 +206,12 @@ function CartLine({
 }: {
   line: CartLineView;
   busy: boolean;
-  onQuantity: (quantity: number) => void;
+  onQuantity: (quantity: number) => Promise<boolean>;
   onRemove: () => void;
   onAcknowledge: () => void;
 }) {
   const t = useTranslations("Cart");
   const locale = useLocale() as Locale;
-  const selectId = useId();
-  const number = new Intl.NumberFormat(locale, { numberingSystem: "latn" });
   const title = line.title[locale];
   const money = (n: number) => formatPrice(n, locale);
   const gone = line.status === "unavailable" || line.status === "out_of_stock";
@@ -372,25 +292,14 @@ function CartLine({
         </div>
         <div className="col-span-2 flex flex-wrap items-end justify-between gap-3 sm:col-span-1 sm:flex-col sm:items-end sm:justify-between">
           {line.maxQuantity > 0 ? (
-            <div className="flex flex-col gap-1">
-              <label htmlFor={selectId} className="text-small text-muted-foreground">
-                {t("quantity")}
-              </label>
-              <select
-                id={selectId}
-                aria-label={t("quantityFor", { title })}
-                value={line.quantity}
-                disabled={busy}
-                onChange={(e) => onQuantity(Number(e.target.value))}
-                className="rounded-control border-input bg-background text-foreground min-h-11 min-w-20 border px-3"
-              >
-                {Array.from({ length: line.maxQuantity }, (_, i) => i + 1).map((n) => (
-                  <option key={n} value={n}>
-                    {number.format(n)}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <QuantityStepper
+              value={line.quantity}
+              max={line.maxQuantity}
+              onChange={onQuantity}
+              title={title}
+              label={t("quantityFor", { title })}
+              settleMs={350}
+            />
           ) : (
             <span />
           )}

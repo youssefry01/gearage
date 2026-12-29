@@ -76,6 +76,37 @@ test.describe("home", () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   });
 
+  for (const locale of ["en", "ar"] as const)
+    test(`${locale}: the slider can be pulled with the mouse, and its buttons still work`, async ({
+      page,
+    }) => {
+      await page.goto(`/${locale}`);
+      const slider = page.getByTestId("home-slider");
+      const slides = slider.locator("[role=group]");
+      await whenHydrated(slider.getByRole("button").first());
+      const box = (await slides.first().boundingBox())!;
+      const y = box.y + box.height / 2;
+      const onward = locale === "ar" ? 1 : -1;
+      const pull = async (by: number) => {
+        await page.mouse.move(box.x + box.width / 2, y);
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width / 2 + by, y, { steps: 8 });
+        await page.mouse.up();
+      };
+      await pull(onward * 300);
+      await expect(slides.nth(1)).toBeInViewport({ ratio: 0.9 });
+      await pull(onward * 40); // too little: it springs back
+      await expect(slides.nth(1)).toBeInViewport({ ratio: 0.9 });
+      expect(new URL(page.url()).pathname).toBe(`/${locale}`);
+      await pull(-onward * 300);
+      await expect(slides.first()).toBeInViewport({ ratio: 0.9 });
+      await slides
+        .first()
+        .getByRole("link", { name: locale === "ar" ? "جمّع جهازك بنفسك" : "Build your own PC" })
+        .click();
+      await expect(page).toHaveURL(new RegExp(`/${locale}/pc-builder$`));
+    });
+
   test("the Deals shelf leads to every deal", async ({ page }) => {
     await page.goto("/en");
     const shelf = page.locator("#deals");

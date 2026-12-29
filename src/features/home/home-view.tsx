@@ -38,7 +38,7 @@ export function HomeView({ data }: { data: HomeData }) {
   return (
     <main
       id="main"
-      className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col gap-12 py-4 sm:py-6 lg:gap-16"
+      className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col gap-3 py-4 sm:gap-5 sm:py-6 lg:gap-6"
     >
       <div className="flex flex-col gap-2">
         <Hero data={data} />

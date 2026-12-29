@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
+import { sectionPanel } from "@/components/ui/section-panel";
 import { BRAND_LOGOS } from "@/config/brand-logos";
 import { categoryHref } from "@/domain/category-tree";
 import type { Locale } from "@/i18n/locales";
@@ -6,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 import type { HomeBrand } from "@/server/services/home.service";
 
 const tile =
-  "group rounded-panel bg-card flex h-full min-h-24 flex-col items-center justify-center gap-2.5 px-3 py-5 text-center";
+  "group rounded-panel bg-background flex h-full min-h-24 flex-col items-center justify-center gap-2.5 px-3 py-5 text-center";
 
 /** The brand's logo in one quiet color, or its initial when no openly licensed logo exists. The name is always beside it. */
 function BrandMark({ slug, name }: { slug: string; name: string }) {
@@ -37,7 +38,7 @@ export function BrandStrip({ brands }: { brands: readonly HomeBrand[] }) {
   const locale = useLocale() as Locale;
   if (brands.length === 0) return null;
   return (
-    <section aria-labelledby="brands-title" className="flex flex-col gap-5">
+    <section aria-labelledby="brands-title" className={`${sectionPanel} flex flex-col gap-5`}>
       <h2 id="brands-title" className="text-section font-semibold">
         {t("brandsTitle")}
       </h2>

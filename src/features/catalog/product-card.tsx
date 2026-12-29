@@ -138,7 +138,7 @@ export function ProductCard({
           </p>
         ) : null}
 
-        <div className="mt-auto flex items-end justify-between gap-2 pt-1">
+        <div className="mt-auto flex flex-col gap-3 pt-1">
           <div className="flex min-w-0 flex-col gap-0.5">
             <p className="flex flex-wrap items-baseline gap-x-2">
               <span className="sr-only">{t("currentPrice")}</span>

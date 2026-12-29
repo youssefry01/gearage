@@ -306,6 +306,8 @@
     "millimetres": "{length} × {width} × {height} mm",
     "quantity": "Quantity",
     "addToCart": "Add to cart",
+    "quantityFor": "Quantity for {title}",
+    "add": "Add",
     "unavailable": "Currently unavailable",
     "addedToCart": "{count, plural, one {# item added to your cart} other {# items added to your cart}}",
     "viewCart": "View cart",
@@ -484,6 +486,11 @@
     "lead": "Products you looked at on this device.",
     "clear": "Clear history",
     "clearLabel": "Clear recently viewed products"
+  },
+  "Quantity": {
+    "less": "One less: {title}",
+    "more": "One more: {title}",
+    "max": "Up to {max} per order"
   },
   "Cart": {
     "title": "Your cart",
@@ -1136,6 +1143,7 @@
       "listLabel": "Saved addresses",
       "empty": "You haven't saved an address yet.",
       "emptyHint": "Add one now and it will be ready at checkout.",
+      "quantityFor": "Quantity for {title}",
       "add": "Add an address",
       "addFirst": "Add your first address",
       "limitReached": "You have saved the maximum of {max} addresses. Delete one to add another.",
@@ -1708,6 +1716,7 @@
       "all": "All",
       "edit": "Edit",
       "delete": "Delete",
+      "quantityFor": "Quantity for {title}",
       "add": "Add",
       "cancel": "Cancel",
       "back": "Back",
@@ -2216,6 +2225,7 @@
       "columnsBody": "Only sku is always needed. A missing column changes nothing. New SKUs become drafts and also need both names and a category."
     },
     "taxonomy": {
+      "quantityFor": "Quantity for {title}",
       "add": {
         "category": "New category",
         "brand": "New brand",
@@ -2241,6 +2251,7 @@
     "promo": {
       "title": "Promo codes",
       "body": "One code per order. Percentage codes never discount bundles.",
+      "quantityFor": "Quantity for {title}",
       "add": "New code",
       "empty": "No codes yet.",
       "usedNote": "This code has been used, so its name and value can’t change. Turn it off and make a new one instead.",
@@ -2276,6 +2287,7 @@
     "zones": {
       "title": "Shipping",
       "body": "Each governorate belongs to one zone with one fee.",
+      "quantityFor": "Quantity for {title}",
       "add": "New zone",
       "empty": "No zones yet. Nobody can order until there is one.",
       "uncovered": "Customers here can’t order: {list}",
@@ -2354,6 +2366,7 @@
     "branch": {
       "title": "Branches",
       "body": "Shown on the branches page with a map.",
+      "quantityFor": "Quantity for {title}",
       "add": "New branch",
       "empty": "No branches yet.",
       "nameEn": "Name in English",
@@ -2387,6 +2400,7 @@
       "body": "Shown on the questions page, grouped by topic.",
       "builtIn": "The store shows its built-in answers. Copy them here to edit them and add your own.",
       "adopt": "Copy and edit",
+      "quantityFor": "Quantity for {title}",
       "add": "New question",
       "topic": "Topic",
       "questionEn": "Question in English",
@@ -2497,6 +2511,7 @@
     "staff": {
       "title": "Staff",
       "body": "Staff run orders, stock, products and messages. Administrators also handle money, rules and people.",
+      "quantityFor": "Quantity for {title}",
       "add": "Give someone access",
       "email": "Their account email",
       "emailHint": "They need a verified account first. They’ll be signed out and set up a code app next time.",
@@ -2677,6 +2692,7 @@
     "choose": "Choose",
     "change": "Change",
     "addAnother": "Add another",
+    "quantityFor": "Quantity for {title}",
     "add": "Add",
     "remove": "Remove {title}",
     "quantity": "Quantity of {title}",

@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { buttonStyles } from "@/components/ui/button";
+import { sectionPanel } from "@/components/ui/section-panel";
 import { routes } from "@/config/routes";
 import { categoryHref } from "@/domain/category-tree";
 import { productHref } from "@/domain/catalog";
@@ -96,7 +97,7 @@ export function ProductView({
   return (
     <main
       id="main"
-      className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col gap-12 py-5 sm:py-6 lg:gap-16"
+      className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col gap-3 py-5 sm:gap-5 sm:py-6 lg:gap-6"
     >
       <script
         type="application/ld+json"
@@ -260,7 +261,10 @@ export function ProductView({
       ) : null}
 
       {description ? (
-        <section aria-labelledby="description-heading" className="flex flex-col gap-3">
+        <section
+          aria-labelledby="description-heading"
+          className={`${sectionPanel} flex flex-col gap-3`}
+        >
           <h2 id="description-heading" className="text-section font-semibold">
             {t("description")}
           </h2>
@@ -268,7 +272,7 @@ export function ProductView({
         </section>
       ) : null}
 
-      <section aria-labelledby="specs-heading" className="flex flex-col gap-4">
+      <section aria-labelledby="specs-heading" className={`${sectionPanel} flex flex-col gap-4`}>
         <h2 id="specs-heading" className="text-section font-semibold">
           {t("specifications")}
         </h2>
@@ -300,7 +304,10 @@ export function ProductView({
       </Suspense>
 
       {product.includedIn.length > 0 ? (
-        <section aria-labelledby="included-heading" className="flex flex-col gap-4">
+        <section
+          aria-labelledby="included-heading"
+          className={`${sectionPanel} flex flex-col gap-5`}
+        >
           <h2 id="included-heading" className="text-section font-semibold">
             {t("includedInTitle")}
           </h2>
@@ -309,7 +316,10 @@ export function ProductView({
       ) : null}
 
       {product.related.length > 0 ? (
-        <section aria-labelledby="related-heading" className="flex flex-col gap-4">
+        <section
+          aria-labelledby="related-heading"
+          className={`${sectionPanel} flex flex-col gap-5`}
+        >
           <h2 id="related-heading" className="text-section font-semibold">
             {t("relatedTitle")}
           </h2>

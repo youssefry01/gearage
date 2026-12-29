@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { codeFrom, waitForEmail } from "./emails";
 import { SLUGS, seedGuestCart, seededCards } from "./cart-fixtures";
 import { expect, test } from "./fixtures";
-import { whenHydrated } from "./helpers";
+import { setQuantity, whenHydrated } from "./helpers";
 
 // Promo codes in the cart (ADR 0032). The rules (dates to the instant, limits under concurrency, redemption in
 // the order transaction) are proven against real PostgreSQL in tests/db/promo.db.test.ts and in the pure unit tests;
@@ -287,7 +287,7 @@ test.describe("promo code: signed in", () => {
     await page.goto(`/en/p/${SLUGS.cheap}`);
     const add = page.getByTestId("add-to-cart");
     await whenHydrated(add);
-    await page.getByLabel("Quantity", { exact: true }).selectOption("2");
+    await setQuantity(page.getByLabel("Quantity", { exact: true }), 2);
     await add.click();
     await expect(page.getByRole("status").filter({ hasText: /added to your cart/ })).toBeVisible();
     await openCart(page);

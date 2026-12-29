@@ -2,7 +2,7 @@ import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { codeFrom, waitForEmail } from "./emails";
 import { SLUGS, guestCartJson, seedGuestCart, seededCards, setStoredCart } from "./cart-fixtures";
 import { expect, test } from "./fixtures";
-import { remPx, whenHydrated } from "./helpers";
+import { remPx, setQuantity, whenHydrated } from "./helpers";
 
 // The cart (ADR 0031). Guest carts live in localStorage, signed-in carts in the database. Rules that need the
 // database (limits under concurrency, no access to another person's cart, merge arithmetic) are proven against real
@@ -60,8 +60,7 @@ async function addOnProductPage(page: Page, slug: string, quantity = 1) {
   await page.goto(`/en/p/${slug}`);
   const add = page.getByTestId("add-to-cart");
   await whenHydrated(add);
-  if (quantity > 1)
-    await page.getByLabel("Quantity", { exact: true }).selectOption(String(quantity));
+  if (quantity > 1) await setQuantity(page.getByLabel("Quantity", { exact: true }), quantity);
   await add.click();
   await expect(
     page.getByRole("status").filter({ hasText: /added to your cart|maximum/ }),
@@ -81,7 +80,7 @@ test.describe("guest cart", () => {
     await expect(page.getByTestId("cart-line-total")).toContainText("3,300");
     await expect(page.getByTestId("cart-goods-total")).toContainText("3,300");
 
-    await page.getByLabel(/^Quantity for/).selectOption("2");
+    await setQuantity(page.getByLabel(/^Quantity for/), 2);
     await expect(page.getByTestId("cart-goods-total")).toContainText("6,600");
     await expect(page.getByTestId("cart-announce")).toHaveText("Quantity updated");
     await expect(badge(page)).toHaveText("2");
@@ -224,7 +223,7 @@ test.describe("guest cart", () => {
     await expect(page.getByTestId("cart-total")).toContainText("3,360");
     await expect(page.getByText("samples while the store is in demo mode")).toBeVisible();
 
-    await page.getByLabel(/^Quantity for/).selectOption("2");
+    await setQuantity(page.getByLabel(/^Quantity for/), 2);
     await expect(page.getByTestId("cart-delivery-fee")).toContainText("0");
     await expect(page.getByText("Fee waived at this total")).toBeVisible();
     await expect(page.getByTestId("cart-amount-to-waive")).toHaveCount(0);
@@ -350,7 +349,7 @@ test.describe("signed-in cart", () => {
     await signIn(page2, email);
     await openCart(page2);
     await expect(page2.getByTestId("cart-goods-total")).toContainText("6,600");
-    await page2.getByLabel(/^Quantity for/).selectOption("1");
+    await setQuantity(page2.getByLabel(/^Quantity for/), 1);
     await expect(page2.getByTestId("cart-goods-total")).toContainText("3,300");
     await page.reload();
     await readyCart(page);
@@ -407,7 +406,7 @@ test.describe("signed-in cart", () => {
       .evaluateAll((els) =>
         els.map(
           (el) =>
-            (el.querySelector("select[aria-label^='Quantity for']") as HTMLSelectElement | null)
+            (el.querySelector("input[aria-label^='Quantity for']") as HTMLInputElement | null)
               ?.value,
         ),
       );

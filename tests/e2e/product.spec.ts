@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { whenHydrated } from "./helpers";
+import { setQuantity, whenHydrated } from "./helpers";
 
 // Needs the seeded catalog (CI seeds it; locally run `npm run db:seed` first).
 
@@ -105,12 +105,17 @@ test.describe("product page", () => {
     page,
   }) => {
     await page.goto(`/en/p/${PART}`);
-    const qty = page.getByLabel("Quantity");
-    // Stock is 2: the picker offers 1 and 2 only.
-    await expect(qty.locator("option")).toHaveCount(2);
+    const qty = page.getByLabel("Quantity", { exact: true });
+    // Stock is 2: neither plus nor typing goes past it.
+    await expect(qty).toHaveAttribute("aria-valuemax", "2");
+    await setQuantity(qty, 50);
+    await expect(qty).toHaveValue("2");
+    await expect(page.getByRole("status").filter({ hasText: "Up to 2 per order" })).toBeVisible();
+    await qty.fill("");
+    await qty.press("Tab");
+    await expect(qty).toHaveValue("2"); // an emptied field goes back
     const add = page.getByTestId("add-to-cart");
     await whenHydrated(add);
-    await qty.selectOption("2");
     await add.click();
     await expect(page.getByRole("status").filter({ hasText: "added to your cart" })).toBeVisible();
     await expect(page.getByTestId("cart-badge")).toHaveText("2");
@@ -225,7 +230,10 @@ test.describe("bundle page", () => {
   test("low bundle stock is shown and the picker is capped by it", async ({ page }) => {
     await page.goto(`/en/p/${SHORT_BUNDLE}`);
     await expect(page.getByTestId("stock-status")).toContainText("Only 2 left");
-    await expect(page.getByLabel("Quantity").locator("option")).toHaveCount(2);
+    await expect(page.getByLabel("Quantity", { exact: true })).toHaveAttribute(
+      "aria-valuemax",
+      "2",
+    );
   });
 
   test("Arabic bundle page: RTL table and translated compatibility text", async ({ page }) => {

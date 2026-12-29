@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { sectionPanel } from "@/components/ui/section-panel";
 import { Link } from "@/i18n/navigation";
 import type { ProductCardData } from "@/server/services/listing.service";
 import { ProductCard } from "@/features/catalog/product-card";
@@ -31,7 +32,11 @@ export function ProductRail({
   if (products.length === 0) return null;
   const headingId = `${id}-title`;
   return (
-    <section id={id} aria-labelledby={headingId} className="flex scroll-mt-24 flex-col gap-5">
+    <section
+      id={id}
+      aria-labelledby={headingId}
+      className={`${sectionPanel} flex scroll-mt-24 flex-col gap-5`}
+    >
       <div className="flex items-end justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <h2 id={headingId} className="text-section font-semibold">

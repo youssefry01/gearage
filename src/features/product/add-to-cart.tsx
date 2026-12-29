@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { buttonStyles } from "@/components/ui/button";
+import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { routes } from "@/config/routes";
 import { formatPrice } from "@/domain/money";
 import { purchasableLimit } from "@/domain/stock";
@@ -16,7 +17,7 @@ import { Link } from "@/i18n/navigation";
 import { BuyBar } from "./buy-bar";
 
 /**
- * Quantity picker + add button. The picker offers at most min(stock, per-order cap); adding clamps against what is
+ * Quantity + add button. The quantity goes up to min(stock, per-order cap); adding clamps against what is
  * already in the cart. A signed-in shopper's cart is the server's (the action re-checks stock and the 10-per-line cap
  * itself); a guest's is the browser's. `price` is what the page showed: it is remembered only so the cart can say
  * "Price changed" if it moves. Stock is re-validated at checkout; a client can never be trusted with it. The
@@ -38,7 +39,7 @@ export function AddToCart({
   const t = useTranslations("Product");
   const locale = useLocale();
   const limit = purchasableLimit(available);
-  const selectId = useId();
+  const quantityId = useId();
   const [qty, setQty] = useState(1);
   const [notice, setNotice] = useState<AddOutcome | null>(null);
   const [busy, setBusy] = useState(false);
@@ -69,21 +70,16 @@ export function AddToCart({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1">
-          <label htmlFor={selectId} className="text-muted-foreground text-xs">
+          <label htmlFor={quantityId} className="text-muted-foreground text-xs">
             {t("quantity")}
           </label>
-          <select
-            id={selectId}
-            value={qty}
-            onChange={(e) => setQty(Number(e.target.value))}
-            className="border-input bg-background text-foreground min-h-12 min-w-20 rounded-full border px-4"
-          >
-            {Array.from({ length: limit }, (_, i) => i + 1).map((n) => (
-              <option key={n} value={n}>
-                {number.format(n)}
-              </option>
-            ))}
-          </select>
+          <QuantityStepper
+            id={quantityId}
+            value={Math.min(qty, limit)}
+            max={limit}
+            onChange={setQty}
+            title={title}
+          />
         </div>
         <button
           ref={button}

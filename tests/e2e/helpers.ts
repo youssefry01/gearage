@@ -26,6 +26,13 @@ export const minTarget = (page: Page): Promise<number> =>
     window.matchMedia("(min-width: 64rem) and (pointer: fine)").matches ? 41 : 44,
   );
 
+/** Types a quantity into the field between minus and plus, as a shopper would. */
+export async function setQuantity(field: Locator, quantity: number): Promise<void> {
+  await whenHydrated(field);
+  await field.fill(String(quantity));
+  await field.press("Enter");
+}
+
 /** One rem in pixels: 16, or 15 on a wide screen with a mouse. */
 export const remPx = (page: Page): Promise<number> =>
   page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));

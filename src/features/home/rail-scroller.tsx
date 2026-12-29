@@ -44,7 +44,7 @@ export function RailScroller({ title, children }: { title: string; children: Rea
         ref={list}
         onScroll={measure}
         data-testid="product-rail"
-        className="-mx-gutter px-gutter scroll-ps-gutter flex snap-x snap-mandatory [scrollbar-width:none] gap-3 overflow-x-auto pb-2 lg:mx-0 lg:scroll-ps-0 lg:gap-5 lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden"
+        className="-mx-(--panel-pad) flex snap-x snap-mandatory scroll-ps-(--panel-pad) [scrollbar-width:none] gap-3 overflow-x-auto px-(--panel-pad) pb-2 lg:mx-0 lg:scroll-ps-0 lg:gap-5 lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden"
       >
         {children}
       </ul>

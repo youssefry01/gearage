@@ -11,6 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { sectionPanel } from "@/components/ui/section-panel";
 import Image from "next/image";
 import { categoryHref } from "@/domain/category-tree";
 import { isDrawn } from "@/domain/home";
@@ -39,7 +40,11 @@ export function CategoryTiles({ categories }: { categories: readonly HomeCategor
   const locale = useLocale() as Locale;
   if (categories.length === 0) return null;
   return (
-    <section id="categories" aria-labelledby="categories-title" className="flex flex-col gap-5">
+    <section
+      id="categories"
+      aria-labelledby="categories-title"
+      className={`${sectionPanel} flex flex-col gap-5`}
+    >
       <h2 id="categories-title" className="text-section font-semibold">
         {t("categoriesTitle")}
       </h2>
@@ -51,7 +56,7 @@ export function CategoryTiles({ categories }: { categories: readonly HomeCategor
               <Link
                 href={categoryHref(c.path)}
                 data-testid="category-tile"
-                className="group bg-card hover:bg-accent rounded-panel duration-base flex h-full flex-col items-center gap-3 px-3 py-6 text-center transition-colors"
+                className="group bg-background hover:bg-accent rounded-panel duration-base flex h-full flex-col items-center gap-3 px-1.5 py-6 text-center transition-colors"
               >
                 {c.image && !isDrawn(c.image) ? (
                   <span className="relative block size-12">

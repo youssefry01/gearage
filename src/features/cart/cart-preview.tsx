@@ -1,26 +1,30 @@
 "use client";
 
-import { ImageOff, ShoppingBag } from "lucide-react";
+import { ImageOff, ShoppingBag, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { buttonStyles } from "@/components/ui/button";
+import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { checkoutRoutes, routes } from "@/config/routes";
+import { productHref } from "@/domain/catalog";
 import { formatPrice } from "@/domain/money";
 import type { Locale } from "@/i18n/locales";
 import { Link } from "@/i18n/navigation";
 import { useCartHydrated, useCartView } from "./cart-client";
+import { useCartChanges } from "./use-cart-changes";
 
 /** Lines shown before "+N more"; the cart page has them all. */
 const MAX_LINES = 4;
 
 /**
  * What is in the cart, under the cart icon, while a mouse rests on it. The figures are the server's, asked for when it
- * opens. It only repeats the cart page, which the icon links to, so touch and keyboard users miss nothing.
+ * opens. Quantities can be changed and lines removed here. It only repeats the cart page, which the icon links to, so touch and keyboard users miss nothing.
  */
 export function CartPreview() {
   const t = useTranslations("Cart");
   const locale = useLocale() as Locale;
-  const { query } = useCartView(useCartHydrated());
+  const { query, signedIn } = useCartView(useCartHydrated());
+  const { announce, error, pending, setQuantity, remove } = useCartChanges(signedIn);
   const view = query.data;
   const money = (n: number) => formatPrice(n, locale);
 
@@ -52,18 +56,27 @@ export function CartPreview() {
   const more = view.lines.length - shown.length;
   return (
     <>
-      <ul className="flex max-h-[22rem] flex-col overflow-y-auto p-2">
+      <p role="status" className="sr-only">
+        {announce}
+      </p>
+      {error ? (
+        <p role="alert" className="text-small text-danger px-4 pt-3 font-medium">
+          {error}
+        </p>
+      ) : null}
+      <ul className="flex max-h-[25rem] flex-col overflow-y-auto p-2">
         {shown.map((line) => {
           const gone = line.status === "unavailable" || line.status === "out_of_stock";
+          const title = line.title[locale];
           return (
-            <li key={line.productId} className="flex items-center gap-3 p-2">
-              <span className="bg-secondary rounded-control relative grid size-14 shrink-0 place-items-center overflow-hidden">
+            <li key={line.productId} className="flex gap-3 p-2">
+              <span className="bg-secondary rounded-control relative grid size-16 shrink-0 place-items-center overflow-hidden">
                 {line.image ? (
                   <Image
                     src={line.image.url}
                     alt=""
                     fill
-                    sizes="56px"
+                    sizes="64px"
                     unoptimized={line.image.url.endsWith(".svg")}
                     className={`product-picture object-contain p-1 ${gone ? "opacity-60" : ""}`}
                   />
@@ -71,18 +84,51 @@ export function CartPreview() {
                   <ImageOff aria-hidden className="text-muted-foreground size-5" />
                 )}
               </span>
-              <span className="min-w-0 flex-1">
-                <bdi className="text-small line-clamp-2 font-medium">{line.title[locale]}</bdi>
-                <span className="text-small text-muted-foreground block">
-                  {gone ? (
-                    t(line.status === "unavailable" ? "noteUnavailable" : "noteOutOfStock")
+              <div className="flex min-w-0 flex-1 flex-col justify-between gap-1.5">
+                <div className="flex items-start gap-1">
+                  {line.slug ? (
+                    <Link
+                      href={productHref(line.slug)}
+                      className="text-small line-clamp-2 min-w-0 flex-1 font-medium underline-offset-4 hover:underline"
+                    >
+                      {title}
+                    </Link>
                   ) : (
-                    <>
-                      {line.quantity} × <bdi>{money(line.unitPrice)}</bdi>
-                    </>
+                    <span className="text-small line-clamp-2 min-w-0 flex-1 font-medium">
+                      {title}
+                    </span>
                   )}
-                </span>
-              </span>
+                  <button
+                    type="button"
+                    onClick={() => void remove(line)}
+                    aria-label={t("removeLabel", { title })}
+                    aria-busy={pending.has(line.productId)}
+                    className="text-muted-foreground hover:bg-accent hover:text-danger duration-fast -me-1 -mt-1 inline-flex size-8 shrink-0 items-center justify-center rounded-full transition-colors"
+                    data-testid="cart-preview-remove"
+                  >
+                    <Trash2 aria-hidden className="size-4" />
+                  </button>
+                </div>
+                {gone ? (
+                  <p className="text-small text-muted-foreground">
+                    {t(line.status === "unavailable" ? "noteUnavailable" : "noteOutOfStock")}
+                  </p>
+                ) : (
+                  <div className="flex items-center justify-between gap-2">
+                    <QuantityStepper
+                      value={line.quantity}
+                      max={line.maxQuantity}
+                      onChange={(quantity) => setQuantity(line, quantity)}
+                      title={title}
+                      label={t("quantityFor", { title })}
+                      settleMs={350}
+                      size="sm"
+                      className="text-small"
+                    />
+                    <bdi className="text-small font-medium">{money(line.lineTotal)}</bdi>
+                  </div>
+                )}
+              </div>
             </li>
           );
         })}

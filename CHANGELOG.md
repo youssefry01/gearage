@@ -6,7 +6,10 @@ What each milestone added, newest first. The milestones are listed in [HANDOFF.m
 
 - **Calmer and smaller** (ADR 0052): black, white and grey, with orange kept for the logo, the cart count, discounts and the running slide. Text, pictures and page width are sized for a normal desktop screen instead of filling it.
 - **Home page:** a slider with a pause button, categories as icons, five products per row and brands with their marks.
-- **Cart preview:** pointing at the cart shows what is in it, with links to the cart and the checkout.
+- **Cart preview:** pointing at the cart shows what is in it, with links to the cart and the checkout. Quantities can be changed and products removed right there.
+- **Quantity** is one control everywhere: minus, a number that can also be typed, and plus. Product cards have it too, next to "Add".
+- **Sections** of the home and product pages are separate blocks with an edge and a soft shadow.
+- **The slider** can be pulled with the mouse as well as swiped.
 - **Buttons, menus, tabs and status labels** have one modern style in the store and the back office.
 - **Product page:** a smaller picture, one clear button, and one full-width panel when there are no reviews yet. A bundle shows the photos of its parts.
 - **Empty pages, errors and "not found"** share one centred design.

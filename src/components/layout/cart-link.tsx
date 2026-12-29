@@ -69,15 +69,34 @@ export function CartLink() {
     );
   };
 
+  const wrap = useRef<HTMLDivElement>(null);
+  const inside = useRef(false);
+  /** Someone typing a quantity keeps it open, even if the pointer drifts away. */
+  const typing = () =>
+    document.activeElement instanceof HTMLInputElement &&
+    wrap.current?.contains(document.activeElement);
+
   const badge = new Intl.NumberFormat(locale, { numberingSystem: "latn" }).format(
     Math.min(count, MAX_BADGE),
   );
 
   return (
     <div
+      ref={wrap}
       className="relative"
-      onPointerEnter={(e) => e.pointerType === "mouse" && hoverable && later(true)}
-      onPointerLeave={(e) => e.pointerType === "mouse" && later(false)}
+      onPointerEnter={(e) => {
+        if (e.pointerType !== "mouse" || !hoverable) return;
+        inside.current = true;
+        later(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== "mouse") return;
+        inside.current = false;
+        if (!typing()) later(false);
+      }}
+      onBlur={(e) => {
+        if (open && !inside.current && !e.currentTarget.contains(e.relatedTarget)) later(false);
+      }}
     >
       <Link href={routes.cart} className={`${headerIconLink} inline-flex`}>
         {/* The accessible name is real (screen-reader only) text, not aria-label: the visible badge is aria-hidden, and

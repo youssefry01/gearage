@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { useDragToSlide } from "./use-drag-to-slide";
 
 const control =
   "hover:bg-accent text-muted-foreground hover:text-foreground duration-fast inline-flex size-11 items-center justify-center rounded-full transition-colors";
@@ -26,7 +27,7 @@ const subscribeCalm = (changed: () => void) => {
 
 /**
  * The moving panel at the top of the home page (WAI-ARIA carousel pattern). It is a scroll-snapped list, so it swipes on
- * touch, works before the script runs and in right-to-left pages. It moves by itself every seven seconds, but never
+ * touch, can be pulled with a mouse, works before the script runs and in right-to-left pages. It moves by itself every seven seconds, but never
  * while someone points at it, is inside it with the keyboard, has paused it, or asked for less motion.
  */
 export function Slider({ label, children }: { label: string; children: ReactNode }) {
@@ -66,6 +67,7 @@ export function Slider({ label, children }: { label: string; children: ReactNode
     return () => clearTimeout(timer);
   }, [running, index, show]);
 
+  const drag = useDragToSlide(index, show);
   const onScroll = () => {
     const el = list.current;
     if (el) setIndex(Math.round(Math.abs(el.scrollLeft) / el.clientWidth));
@@ -84,8 +86,9 @@ export function Slider({ label, children }: { label: string; children: ReactNode
       <div
         ref={list}
         onScroll={onScroll}
+        {...drag}
         // `relative` keeps the screen-reader texts inside: they are positioned, and would widen a right-to-left page.
-        className="rounded-panel ring-border relative flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain ring-1 sm:rounded-3xl [&::-webkit-scrollbar]:hidden"
+        className="rounded-panel ring-border relative flex cursor-grab snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain ring-1 data-dragging:cursor-grabbing data-dragging:select-none data-dragging:*:pointer-events-none sm:rounded-3xl [&::-webkit-scrollbar]:hidden"
       >
         {slides.map((slide, i) => (
           <div

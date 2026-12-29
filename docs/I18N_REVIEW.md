@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-2790 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+2804 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -271,6 +271,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Product.millimetres | {length} × {width} × {height} mm | {length} × {width} × {height} مم |
 | messages: Product.quantity | Quantity | الكمية |
 | messages: Product.addToCart | Add to cart | أضف إلى السلة |
+| messages: Product.quantityFor | Quantity for {title} | الكمية لـ {title} |
+| messages: Product.add | Add | أضف |
 | messages: Product.unavailable | Currently unavailable | غير متاح حاليًا |
 | messages: Product.addedToCart | {count, plural, one {# item added to your cart} other {# items added to your cart}} | {count, plural, one {تمت إضافة منتج واحد إلى سلتك} two {تمت إضافة منتجين إلى سلتك} few {تمت إضافة # منتجات إلى سلتك} many {تمت إضافة # منتجًا إلى سلتك} other {تمت إضافة # منتج إلى سلتك}} |
 | messages: Product.viewCart | View cart | عرض السلة |
@@ -441,6 +443,9 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: RecentlyViewed.lead | Products you looked at on this device. | المنتجات التي تصفّحتها على هذا الجهاز. |
 | messages: RecentlyViewed.clear | Clear history | مسح السجل |
 | messages: RecentlyViewed.clearLabel | Clear recently viewed products | مسح المنتجات التي شوهدت مؤخرًا |
+| messages: Quantity.less | One less: {title} | قطعة أقل: {title} |
+| messages: Quantity.more | One more: {title} | قطعة إضافية: {title} |
+| messages: Quantity.max | Up to {max} per order | حتى {max} في الطلب الواحد |
 | messages: Cart.title | Your cart | سلة التسوق |
 | messages: Cart.metaDescription | Review the items in your cart, see what is available and estimate delivery. | راجع المنتجات في سلتك، وتعرّف على المتاح منها، وقدّر تكلفة التوصيل. |
 | messages: Cart.loading | Loading your cart | جارٍ تحميل سلتك |
@@ -976,6 +981,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.addresses.listLabel | Saved addresses | العناوين المحفوظة |
 | messages: Account.addresses.empty | You haven't saved an address yet. | لم تحفظ أي عنوان بعد. |
 | messages: Account.addresses.emptyHint | Add one now and it will be ready at checkout. | أضف عنوانًا الآن ليكون جاهزًا عند إتمام الطلب. |
+| messages: Account.addresses.quantityFor | Quantity for {title} | الكمية لـ {title} |
 | messages: Account.addresses.add | Add an address | إضافة عنوان |
 | messages: Account.addresses.addFirst | Add your first address | أضف عنوانك الأول |
 | messages: Account.addresses.limitReached | You have saved the maximum of {max} addresses. Delete one to add another. | لقد وصلت إلى الحد الأقصى وهو {max} عناوين. احذف عنوانًا لتتمكن من إضافة آخر. |
@@ -1480,6 +1486,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.common.all | All | الكل |
 | messages: Admin.common.edit | Edit | تعديل |
 | messages: Admin.common.delete | Delete | حذف |
+| messages: Admin.common.quantityFor | Quantity for {title} | الكمية لـ {title} |
 | messages: Admin.common.add | Add | إضافة |
 | messages: Admin.common.cancel | Cancel | إلغاء |
 | messages: Admin.common.back | Back | رجوع |
@@ -1936,6 +1943,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.import.apply | Apply these changes | تطبيق التغييرات |
 | messages: Admin.import.columns | Columns | الأعمدة |
 | messages: Admin.import.columnsBody | Only sku is always needed. A missing column changes nothing. New SKUs become drafts and also need both names and a category. | العمود sku وحده مطلوب دائمًا. العمود الناقص لا يغيّر شيئًا. الرموز الجديدة تصبح مسودات وتحتاج الاسمين والفئة. |
+| messages: Admin.taxonomy.quantityFor | Quantity for {title} | الكمية لـ {title} |
 | messages: Admin.taxonomy.add.category | New category | فئة جديدة |
 | messages: Admin.taxonomy.add.brand | New brand | علامة جديدة |
 | messages: Admin.taxonomy.add.tag | New tag | وسم جديد |
@@ -1955,6 +1963,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.taxonomy.deleteQuestion | Delete “{name}”? | حذف «{name}»؟ |
 | messages: Admin.promo.title | Promo codes | أكواد الخصم |
 | messages: Admin.promo.body | One code per order. Percentage codes never discount bundles. | كود واحد لكل طلب. أكواد النسبة لا تخصم من التجميعات. |
+| messages: Admin.promo.quantityFor | Quantity for {title} | الكمية لـ {title} |
 | messages: Admin.promo.add | New code | كود جديد |
 | messages: Admin.promo.empty | No codes yet. | لا توجد أكواد بعد. |
 | messages: Admin.promo.usedNote | This code has been used, so its name and value can’t change. Turn it off and make a new one instead. | استُخدم هذا الكود، فلا يمكن تغيير اسمه أو قيمته. أوقفه وأنشئ كودًا جديدًا. |
@@ -1986,6 +1995,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.promo.states.used_up | Used up | استُنفد |
 | messages: Admin.zones.title | Shipping | الشحن |
 | messages: Admin.zones.body | Each governorate belongs to one zone with one fee. | تنتمي كل محافظة إلى منطقة واحدة برسوم واحدة. |
+| messages: Admin.zones.quantityFor | Quantity for {title} | الكمية لـ {title} |
 | messages: Admin.zones.add | New zone | منطقة جديدة |
 | messages: Admin.zones.empty | No zones yet. Nobody can order until there is one. | لا توجد مناطق بعد. لا يمكن لأحد الطلب قبل إضافة منطقة. |
 | messages: Admin.zones.uncovered | Customers here can’t order: {list} | لا يمكن للعملاء هنا الطلب: {list} |
@@ -2052,6 +2062,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.messages.topics.OTHER | Something else | شيء آخر |
 | messages: Admin.branch.title | Branches | الفروع |
 | messages: Admin.branch.body | Shown on the branches page with a map. | تظهر في صفحة الفروع مع خريطة. |
+| messages: Admin.branch.quantityFor | Quantity for {title} | الكمية لـ {title} |
 | messages: Admin.branch.add | New branch | فرع جديد |
 | messages: Admin.branch.empty | No branches yet. | لا توجد فروع بعد. |
 | messages: Admin.branch.nameEn | Name in English | الاسم بالإنجليزية |
@@ -2081,6 +2092,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.faq.body | Shown on the questions page, grouped by topic. | تظهر في صفحة الأسئلة الشائعة حسب الموضوع. |
 | messages: Admin.faq.builtIn | The store shows its built-in answers. Copy them here to edit them and add your own. | يعرض المتجر الإجابات المدمجة. انسخها هنا لتعديلها وإضافة إجاباتك. |
 | messages: Admin.faq.adopt | Copy and edit | نسخ وتعديل |
+| messages: Admin.faq.quantityFor | Quantity for {title} | الكمية لـ {title} |
 | messages: Admin.faq.add | New question | سؤال جديد |
 | messages: Admin.faq.topic | Topic | الموضوع |
 | messages: Admin.faq.questionEn | Question in English | السؤال بالإنجليزية |
@@ -2175,6 +2187,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.settings.removeLine | Remove line {number} | إزالة السطر {number} |
 | messages: Admin.staff.title | Staff | فريق العمل |
 | messages: Admin.staff.body | Staff run orders, stock, products and messages. Administrators also handle money, rules and people. | يدير الموظفون الطلبات والمخزون والمنتجات والرسائل. ويتولى المديرون أيضًا الأموال والقواعد والأشخاص. |
+| messages: Admin.staff.quantityFor | Quantity for {title} | الكمية لـ {title} |
 | messages: Admin.staff.add | Give someone access | منح صلاحية |
 | messages: Admin.staff.email | Their account email | بريد الحساب |
 | messages: Admin.staff.emailHint | They need a verified account first. They’ll be signed out and set up a code app next time. | يحتاج إلى حساب مؤكد أولًا. سيتم تسجيل خروجه ويُعد تطبيق الرموز في المرة التالية. |
@@ -2316,6 +2329,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Builder.choose | Choose | اختر |
 | messages: Builder.change | Change | تغيير |
 | messages: Builder.addAnother | Add another | إضافة قطعة أخرى |
+| messages: Builder.quantityFor | Quantity for {title} | الكمية لـ {title} |
 | messages: Builder.add | Add | إضافة |
 | messages: Builder.remove | Remove {title} | إزالة {title} |
 | messages: Builder.quantity | Quantity of {title} | كمية {title} |

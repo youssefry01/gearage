@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { sectionPanel } from "@/components/ui/section-panel";
 import { PageLinks } from "@/components/layout/page-links";
 import { routes } from "@/config/routes";
 import { productHref } from "@/domain/catalog";
@@ -76,7 +77,7 @@ export async function ReviewsSection({
     <section
       id="reviews"
       aria-labelledby="reviews-heading"
-      className="flex scroll-mt-[calc(var(--header-sticky-h)+1rem)] flex-col gap-6"
+      className={`${sectionPanel} flex scroll-mt-[calc(var(--header-sticky-h)+1rem)] flex-col gap-6`}
       data-testid="reviews"
     >
       <h2 id="reviews-heading" className="text-section font-semibold">
@@ -88,7 +89,7 @@ export async function ReviewsSection({
         data-empty={empty || undefined}
         className={
           empty
-            ? "bg-card rounded-panel px-6 py-12 sm:rounded-3xl"
+            ? "py-6"
             : "grid gap-8 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:items-start lg:gap-14"
         }
       >

@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./fixtures";
 import { whenHydrated } from "./helpers";
+import { registerAndVerify, uniqueEmail } from "./order-ui";
 
 /** Adding from a card, the panel under the cart icon, and the buy bar on phones. */
 const BADGE = "cart-badge";
@@ -108,3 +109,63 @@ test("pointing at the cart shows what is in it; Escape and leaving close it", as
   await expect(page).toHaveURL(/\/en\/cart$/);
   await expect(preview).toBeHidden();
 });
+
+test("a card adds as many as its quantity says, then starts again at one", async ({ page }) => {
+  await page.goto("/en/c/peripherals?in_stock=1");
+  const card = page.getByTestId("product-card").first();
+  const quantity = card.getByRole("spinbutton");
+  await whenHydrated(card.getByTestId("quick-add"));
+  await card.getByRole("button", { name: /^One more/ }).click();
+  await card.getByRole("button", { name: /^One more/ }).click();
+  await expect(quantity).toHaveValue("3");
+  await card.getByRole("button", { name: /^One less/ }).click();
+  await expect(quantity).toHaveValue("2");
+  await card.getByTestId("quick-add").click();
+  await expect(page.getByTestId(BADGE)).toHaveText("2");
+  await expect(quantity).toHaveValue("1");
+  // Typed and added at once, without pressing Enter.
+  await quantity.fill("٣");
+  await card.getByTestId("quick-add").click();
+  await expect(page.getByTestId(BADGE)).toHaveText("5");
+  await expect(page).toHaveURL(/peripherals/);
+});
+
+for (const who of ["guest", "customer"] as const)
+  test(`${who}: the cart preview changes quantities and removes lines`, async ({ page }) => {
+    if (who === "customer") await registerAndVerify(page, uniqueEmail("preview"));
+    await page.goto("/en/c/peripherals?in_stock=1");
+    const add = page.getByTestId("quick-add");
+    await whenHydrated(add.first());
+    await add.nth(0).click();
+    await expect(page.getByTestId(BADGE)).toHaveText("1");
+    await add.nth(1).click();
+    await expect(page.getByTestId(BADGE)).toHaveText("2");
+    const preview = page.getByTestId("cart-preview");
+    await page.getByRole("banner").getByRole("link", { name: /^Cart/ }).hover();
+    const lines = preview.getByRole("listitem");
+    await expect(lines).toHaveCount(2);
+
+    // Quick presses in a row all count, and the number never jumps back.
+    const line = lines.nth(1);
+    const more = line.getByRole("button", { name: /^One more/ });
+    for (let i = 0; i < 3; i += 1) await more.click();
+    await expect(line.getByRole("spinbutton")).toHaveValue("4");
+    await expect(page.getByTestId(BADGE)).toHaveText("5");
+    await expect(line.getByRole("spinbutton")).toHaveValue("4");
+
+    // Someone typing keeps it open although the pointer leaves.
+    await line.getByRole("spinbutton").click();
+    await page.mouse.move(300, 600);
+    await page.waitForTimeout(500);
+    await expect(preview).toBeVisible();
+    await page.keyboard.type("2");
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId(BADGE)).toHaveText("3");
+
+    await page.getByRole("banner").getByRole("link", { name: /^Cart/ }).hover();
+    await preview.getByTestId("cart-preview-remove").first().click();
+    await expect(lines).toHaveCount(1);
+    await preview.getByTestId("cart-preview-remove").first().click();
+    await expect(preview).toContainText("Your cart is empty");
+    await expect(page.getByTestId(BADGE)).toHaveCount(0);
+  });

@@ -52,7 +52,7 @@ export function OwnReviewPanel({
     return (
       <section
         aria-labelledby="own-review-title"
-        className="bg-card rounded-panel flex flex-col items-start gap-3 p-6 in-data-[empty]:items-center in-data-[empty]:bg-transparent in-data-[empty]:p-0"
+        className="bg-background rounded-panel flex flex-col items-start gap-3 p-6 in-data-[empty]:items-center in-data-[empty]:bg-transparent in-data-[empty]:p-0"
       >
         <h3 id="own-review-title" className="text-heading font-semibold in-data-[empty]:sr-only">
           {t("writeTitle")}
@@ -72,7 +72,7 @@ export function OwnReviewPanel({
     return (
       <section
         aria-labelledby="own-review-title"
-        className="bg-card rounded-panel flex flex-col items-start gap-3 p-6 in-data-[empty]:items-center in-data-[empty]:bg-transparent in-data-[empty]:p-0"
+        className="bg-background rounded-panel flex flex-col items-start gap-3 p-6 in-data-[empty]:items-center in-data-[empty]:bg-transparent in-data-[empty]:p-0"
       >
         <h3 id="own-review-title" className="text-heading font-semibold in-data-[empty]:sr-only">
           {t("writeTitle")}
@@ -140,7 +140,7 @@ export function OwnReviewPanel({
   return (
     <section
       aria-labelledby="own-review-title"
-      className="bg-card rounded-panel flex flex-col gap-3 p-6"
+      className="bg-background rounded-panel flex flex-col gap-3 p-6"
       data-testid="own-review"
     >
       <h3
