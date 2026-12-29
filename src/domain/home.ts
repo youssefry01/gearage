@@ -58,18 +58,36 @@ export function railFilters(key: HomeRailKey): ListingFilters {
  */
 export const railViewAllQuery = (key: HomeRailKey): string => listingQuery(railFilters(key));
 
+/** Drawn placeholders are the only SVG pictures in the store; uploads refuse SVG. */
+export const isDrawn = (image: string): boolean => image.endsWith(".svg");
+
+type Pictured = { image: { url: string } | null; partImages: readonly string[] };
+export const hasPhoto = (p: Pictured): boolean =>
+  p.partImages.length > 0 || (p.image !== null && !isDrawn(p.image.url));
+
+/**
+ * Products with a real photo come first, otherwise the order stays. On the home page this only rearranges a rail: which
+ * products are in it is decided by its name (the best sellers stay the real best sellers).
+ */
+export function photosFirst<T extends Pictured>(products: readonly T[]): T[] {
+  return [...products.filter(hasPhoto), ...products.filter((p) => !hasPhoto(p))];
+}
+
 /**
  * The hero shows one featured bundle (a bundle is the most characteristic thing the store sells: a parts list at one
- * price). The first featured bundle in popularity order wins; it is removed from the rail so it is not shown twice.
+ * price). The one with the most photos of its parts wins, then popularity order; it is removed from the rail so it is
+ * not shown twice. Featured is the store's own pick, so products with a photo are also chosen first.
  * With no featured bundle there is no hero panel and the rail keeps everything.
  */
-export function pickHero<T extends { id: string; type: string }>(
+export function pickHero<T extends { id: string; type: string } & Pictured>(
   featured: readonly T[],
   railSize: number = HOME_RAIL_SIZE,
 ): { hero: T | null; rail: T[] } {
-  const hero = featured.find((p) => p.type === "BUNDLE") ?? null;
+  const bundles = featured.filter((p) => p.type === "BUNDLE");
+  const most = Math.max(0, ...bundles.map((p) => p.partImages.length));
+  const hero = bundles.find((p) => p.partImages.length === most) ?? null;
   const rest = hero ? featured.filter((p) => p.id !== hero.id) : [...featured];
-  return { hero, rail: rest.slice(0, railSize) };
+  return { hero, rail: photosFirst(rest).slice(0, railSize) };
 }
 
 export type BrandCategoryCount = {

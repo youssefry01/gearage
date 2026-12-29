@@ -15,6 +15,7 @@ import {
   fetchTagNames,
   queryListing,
 } from "@/server/repositories/listing.repository";
+import { isDrawn } from "@/domain/home";
 import { publicImageUrl } from "@/server/storage/public-url";
 import { compareGroup } from "@/domain/compare";
 import { averageRating } from "@/domain/review";
@@ -42,6 +43,8 @@ export type ProductCardData = {
   available: number | null;
   lowStockThreshold: number;
   image: { url: string; alt: Bilingual } | null;
+  /** A bundle without a photo of its own is shown by the photos of its parts (two to four), or an empty list. */
+  partImages: string[];
   componentCount: number;
   /** The published reviews' average (one decimal) and how many there are; null when nobody has rated it. */
   rating: { average: number; count: number } | null;
@@ -75,9 +78,17 @@ export function toCardData(row: ListingRow, owner: SpecOwnerResolver): ProductCa
           alt: { en: row.imageAltEn ?? row.titleEn, ar: row.imageAltAr ?? row.titleAr },
         }
       : null,
+    partImages: partImages(row),
     componentCount: row.componentCount,
     rating: cardRating(row.reviewCount, row.ratingSum),
   };
+}
+
+/** One part says little about a whole PC, so there must be at least two. */
+function partImages(row: ListingRow): string[] {
+  const keys = row.partImageKeys ?? [];
+  const drawn = row.imageKey === null || isDrawn(row.imageKey);
+  return drawn && keys.length >= 2 ? keys.map((key) => publicImageUrl(key)) : [];
 }
 
 function cardRating(count: number, sum: number): ProductCardData["rating"] {

@@ -28,6 +28,8 @@ export type ListingRow = {
   imageAltAr: string | null;
   /** Bundles only; 0 otherwise. */
   componentCount: number;
+  /** Bundles only: the main pictures of its parts, drawn placeholders left out, in parts-list order. */
+  partImageKeys: string[] | null;
   /** Published reviews and the sum of their ratings (trigger-kept counters on the product). */
   reviewCount: number;
   ratingSum: number;
@@ -404,6 +406,13 @@ export async function queryListing(q: ListingQuery, db: Db = getDb()): Promise<L
            img."storageKey" AS "imageKey", img."altEn" AS "imageAltEn", img."altAr" AS "imageAltAr",
            (CASE WHEN p."type" = 'BUNDLE'
               THEN (SELECT COUNT(*)::int FROM "bundle_item" bi WHERE bi."bundleId" = p."id") ELSE 0 END) AS "componentCount",
+           (CASE WHEN p."type" = 'BUNDLE' THEN ARRAY(
+              SELECT part."storageKey" FROM "bundle_item" bi
+              JOIN LATERAL (
+                SELECT i."storageKey" FROM "product_image" i
+                WHERE i."productId" = bi."componentId" ORDER BY i."sortOrder", i."id" LIMIT 1) part ON TRUE
+              WHERE bi."bundleId" = p."id" AND part."storageKey" NOT LIKE '%.svg'
+              ORDER BY bi."sortOrder", bi."componentId" LIMIT 4) END) AS "partImageKeys",
            p."reviewCount", p."ratingSum"
     ${from(q)}
     LEFT JOIN LATERAL (

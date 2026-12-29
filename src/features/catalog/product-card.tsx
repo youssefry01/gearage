@@ -12,6 +12,7 @@ import { QuickAdd } from "@/features/cart/quick-add";
 import { CompareToggle } from "@/features/compare/compare-toggle";
 import { WishlistButton } from "@/features/wishlist/wishlist-button";
 import { toCompareItem } from "@/features/compare/item";
+import { PartPictures } from "./part-pictures";
 import type { ProductCardData } from "@/server/services/listing.service";
 
 /** Storefront URL of a product. */
@@ -60,7 +61,14 @@ export function ProductCard({
       data-testid="product-card"
     >
       <div className="bg-muted relative aspect-square">
-        {product.image ? (
+        {product.partImages.length > 0 ? (
+          <PartPictures
+            urls={product.partImages}
+            label={t("partPictures", { title })}
+            sizes="(min-width: 768px) 14vw, 24vw"
+            className={level === "out" ? "opacity-60" : ""}
+          />
+        ) : product.image ? (
           <Image
             src={product.image.url}
             alt={product.image.alt[locale]}

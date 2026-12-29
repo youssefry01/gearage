@@ -5,13 +5,19 @@ import {
   HOME_RAIL_SIZE,
   RAIL_SPECS,
   foldBrandStrip,
+  photosFirst,
   pickHero,
   railFilters,
   railViewAllQuery,
 } from "./home";
 import { SORTS, parseListingParams } from "./listing";
 
-const p = (id: string, type = "PHYSICAL") => ({ id, type });
+const p = (id: string, type = "PHYSICAL", photo = false, parts = 0) => ({
+  id,
+  type,
+  image: { url: photo ? `/uploads/${id}.jpg` : `/uploads/${id}.svg` },
+  partImages: Array.from({ length: parts }, (_, i) => `/uploads/${id}-${i}.jpg`),
+});
 
 describe("home rails", () => {
   it("lists every rail once and gives each a valid sort", () => {
@@ -62,6 +68,21 @@ describe("pickHero", () => {
     const many = Array.from({ length: 20 }, (_, i) => p(`x${i}`));
     expect(pickHero(many).rail).toHaveLength(HOME_RAIL_SIZE);
     expect(pickHero(many, 3).rail).toHaveLength(3);
+  });
+
+  it("prefers the bundle that can show most of its parts, and photos in the rail", () => {
+    const { hero, rail } = pickHero(
+      [
+        p("a", "BUNDLE", false, 2),
+        p("b", "BUNDLE", false, 4),
+        p("c", "BUNDLE", false, 4),
+        p("d"),
+        p("e", "PHYSICAL", true),
+      ],
+      3,
+    );
+    expect(hero?.id).toBe("b");
+    expect(rail.map((x) => x.id)).toEqual(["a", "c", "e"]);
   });
 
   it("handles an empty list", () => {
@@ -132,5 +153,21 @@ describe("rail view-all links", () => {
       );
       expect(parsed).toEqual(railFilters(key));
     }
+  });
+});
+
+describe("photosFirst", () => {
+  it("only rearranges: the same products, photos first, each group in its old order", () => {
+    const rail = [
+      p("a"),
+      p("b", "PHYSICAL", true),
+      p("c", "BUNDLE", false, 2),
+      p("d"),
+      p("e", "PHYSICAL", true),
+    ];
+    expect(photosFirst(rail).map((x) => x.id)).toEqual(["b", "c", "e", "a", "d"]);
+    expect(photosFirst([{ image: null, partImages: [] }, p("x", "PHYSICAL", true)])).toHaveLength(
+      2,
+    );
   });
 });

@@ -21,7 +21,7 @@
     "categoriesTitle": "Shop by category",
     "productCount": "{count, plural, one {# product} other {# products}}",
     "dealsTitle": "Deals",
-    "dealsLead": "Biggest savings first, in stock.",
+    "dealsLead": "Big savings, in stock.",
     "featuredTitle": "Featured",
     "featuredLead": "Picked by the store, in stock.",
     "bestSellersTitle": "Best sellers",
@@ -258,7 +258,8 @@
     "lowStock": "Only {count} left",
     "outOfStock": "Out of stock",
     "noImage": "No image available",
-    "ratingLabel": "Rated {rating} out of 5 from {count, plural, one {# review} other {# reviews}}"
+    "ratingLabel": "Rated {rating} out of 5 from {count, plural, one {# review} other {# reviews}}",
+    "partPictures": "Some of the parts: {title}"
   },
   "Pagination": {
     "label": "Pagination",

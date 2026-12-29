@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-2776 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+2777 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -32,7 +32,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Home.categoriesTitle | Shop by category | تسوّق حسب الفئة |
 | messages: Home.productCount | {count, plural, one {# product} other {# products}} | {count, plural, zero {لا توجد منتجات} one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}} |
 | messages: Home.dealsTitle | Deals | العروض |
-| messages: Home.dealsLead | Biggest savings first, in stock. | الأكثر توفيرًا أولًا، ومتوفرة في المخزون. |
+| messages: Home.dealsLead | Big savings, in stock. | توفير كبير، ومتوفرة في المخزون. |
 | messages: Home.featuredTitle | Featured | منتجات مميزة |
 | messages: Home.featuredLead | Picked by the store, in stock. | اختيارات المتجر، ومتوفرة في المخزون. |
 | messages: Home.bestSellersTitle | Best sellers | الأكثر مبيعًا |
@@ -228,6 +228,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: ProductCard.outOfStock | Out of stock | غير متوفر |
 | messages: ProductCard.noImage | No image available | لا توجد صورة |
 | messages: ProductCard.ratingLabel | Rated {rating} out of 5 from {count, plural, one {# review} other {# reviews}} | تقييمه {rating} من 5 بناءً على {count, plural, zero {لا توجد تقييمات} one {تقييم واحد} two {تقييمين} few {# تقييمات} many {# تقييمًا} other {# تقييم}} |
+| messages: ProductCard.partPictures | Some of the parts: {title} | بعض القطع: {title} |
 | messages: Pagination.label | Pagination | ترقيم الصفحات |
 | messages: Pagination.previous | Previous | السابق |
 | messages: Pagination.next | Next | التالي |

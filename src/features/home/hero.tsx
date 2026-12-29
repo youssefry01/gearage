@@ -5,6 +5,7 @@ import { routes } from "@/config/routes";
 import { cardSavings } from "@/domain/listing";
 import { formatPrice } from "@/domain/money";
 import { productHref } from "@/domain/catalog";
+import { PartPictures } from "@/features/catalog/part-pictures";
 import type { Locale } from "@/i18n/locales";
 import { Link } from "@/i18n/navigation";
 import type { HeroBundle } from "@/server/services/home.service";
@@ -33,7 +34,16 @@ function BundlePanel({ hero }: { hero: HeroBundle }) {
       className="border-border bg-card text-card-foreground rounded-panel flex flex-col overflow-hidden border"
       data-testid="hero-bundle"
     >
-      {product.image ? (
+      {product.partImages.length > 0 ? (
+        <div className="relative aspect-[2/1]">
+          <PartPictures
+            urls={product.partImages}
+            label={card("partPictures", { title: product.title[locale] })}
+            sizes="(min-width: 1024px) 20vw, 50vw"
+            priority
+          />
+        </div>
+      ) : product.image ? (
         <div className="bg-measure bg-muted relative aspect-[2/1]">
           <Image
             src={product.image.url}

@@ -2,7 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { HOME_RAILS, HOME_RAIL_SIZE } from "@/domain/home";
+import { hasPhoto, HOME_RAILS, HOME_RAIL_SIZE } from "@/domain/home";
 import { cardSavings } from "@/domain/listing";
 import { clearCategoryCaches, getCategoryTree } from "@/server/services/category.service";
 import { type HomeData, getHomeData } from "@/server/services/home.service";
@@ -100,6 +100,55 @@ describe("home: hero bundle", () => {
     const stored = await db().bundleItem.count({ where: { bundleId: hero.product.id } });
     expect(hero.parts).toHaveLength(stored);
     expect(hero.parts.every((p) => p.quantity >= 1 && p.title.en && p.title.ar)).toBe(true);
+  });
+});
+
+describe("home: real photos", () => {
+  const ids = (h: HomeData) =>
+    Object.fromEntries(HOME_RAILS.map((k) => [k, h.rails[k].map((p) => p.id)]));
+
+  it("come first without changing which products a rail shows, and bundles show their parts", async () => {
+    // Give every second product a photo in place of its drawing, as a store that is adding photos has it.
+    const products = await db().product.findMany({
+      where: { type: "PHYSICAL" },
+      orderBy: { slug: "asc" },
+      select: { id: true },
+    });
+    const chosen = products.filter((_, i) => i % 2 === 0).map((x) => x.id);
+    const where = { productId: { in: chosen }, sortOrder: 0 };
+    const before = await db().productImage.findMany({ where });
+    try {
+      for (const row of before)
+        await db().productImage.update({
+          where: { id: row.id },
+          data: { storageKey: `products/test/${row.id}.jpg` },
+        });
+      const now = await getHomeData();
+      for (const key of ["deals", "bestSellers", "newArrivals", "mostViewed"] as const) {
+        expect([...ids(now)[key]!].sort(), key).toEqual([...ids(home)[key]!].sort());
+        const photo = now.rails[key].map(hasPhoto);
+        expect(photo, key).toEqual([...photo].sort((x, y) => Number(y) - Number(x)));
+      }
+      const cards = [...Object.values(now.rails).flat(), now.hero!.product];
+      const bundles = cards.filter((c) => c.type === "BUNDLE");
+      expect(bundles.length).toBeGreaterThan(0);
+      for (const bundle of bundles) {
+        const parts = await db().bundleItem.findMany({
+          where: { bundleId: bundle.id, componentId: { in: chosen } },
+        });
+        expect(bundle.partImages).toHaveLength(parts.length < 2 ? 0 : Math.min(4, parts.length));
+        expect(bundle.partImages.every((u) => u.endsWith(".jpg"))).toBe(true);
+      }
+      expect(cards.filter((c) => c.type !== "BUNDLE").every((c) => !c.partImages.length)).toBe(
+        true,
+      );
+    } finally {
+      for (const row of before)
+        await db().productImage.update({
+          where: { id: row.id },
+          data: { storageKey: row.storageKey },
+        });
+    }
   });
 });
 

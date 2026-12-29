@@ -57,3 +57,7 @@ Below `lg` each rail is a swipeable scroll-snap row that bleeds to the screen ed
 - A shared `ProductCard` defect was found by the new page and fixed: the title link was only as tall as one line of text on wide cards (28px, below the 44px target rule). The link now has a 44px box with the line clamp inside it. Listings are unaffected visually except one-line titles, which get a taller hit area.
 - Two older e2e specs assumed the placeholder home (h1 = logo; instant hydration). They now assert the new contract and wait for hydration (`whenHydrated`).
 - Open for later: an all-products/deals listing and brand pages (so rails and brand chips can link to a full view), real brand logos, admin-editable featured selection (M10).
+
+## Photos first (2026-12-29)
+
+Products with a real photo come first in every rail. This only rearranges a rail: its name still decides which products are in it, so "Best sellers" are the real best sellers. The Deals text no longer promises an order. "Featured" is the store's own pick, so there photos also decide who gets in. The hero is the featured bundle that can show most of its parts. A bundle without a photo of its own is shown by two to four photos of its parts, on every product card. "View all" pages keep the plain order.

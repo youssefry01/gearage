@@ -6,6 +6,7 @@ import {
   type HomeRailKey,
   foldBrandStrip,
   pickHero,
+  photosFirst,
   railFilters,
 } from "@/domain/home";
 import { fetchBrandCategoryCounts } from "@/server/repositories/home.repository";
@@ -125,7 +126,13 @@ export async function getHomeData(): Promise<HomeData> {
           })),
         }
       : null,
-    rails: { featured, deals, bestSellers, newArrivals, mostViewed },
+    rails: {
+      featured,
+      deals: photosFirst(deals),
+      bestSellers: photosFirst(bestSellers),
+      newArrivals: photosFirst(newArrivals),
+      mostViewed: photosFirst(mostViewed),
+    },
     brands,
   };
 }

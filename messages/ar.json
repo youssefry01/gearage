@@ -21,7 +21,7 @@
     "categoriesTitle": "تسوّق حسب الفئة",
     "productCount": "{count, plural, zero {لا توجد منتجات} one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}}",
     "dealsTitle": "العروض",
-    "dealsLead": "الأكثر توفيرًا أولًا، ومتوفرة في المخزون.",
+    "dealsLead": "توفير كبير، ومتوفرة في المخزون.",
     "featuredTitle": "منتجات مميزة",
     "featuredLead": "اختيارات المتجر، ومتوفرة في المخزون.",
     "bestSellersTitle": "الأكثر مبيعًا",
@@ -258,7 +258,8 @@
     "lowStock": "متبقي {count} فقط",
     "outOfStock": "غير متوفر",
     "noImage": "لا توجد صورة",
-    "ratingLabel": "تقييمه {rating} من 5 بناءً على {count, plural, zero {لا توجد تقييمات} one {تقييم واحد} two {تقييمين} few {# تقييمات} many {# تقييمًا} other {# تقييم}}"
+    "ratingLabel": "تقييمه {rating} من 5 بناءً على {count, plural, zero {لا توجد تقييمات} one {تقييم واحد} two {تقييمين} few {# تقييمات} many {# تقييمًا} other {# تقييم}}",
+    "partPictures": "بعض القطع: {title}"
   },
   "Pagination": {
     "label": "ترقيم الصفحات",
