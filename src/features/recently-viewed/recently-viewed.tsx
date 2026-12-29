@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import type { SectionLook } from "@/components/ui/section-panel";
 import { shelfSlugs } from "@/domain/recently-viewed";
 import { ProductRail } from "@/features/home/product-rail";
 import type { ProductCardData } from "@/server/services/listing.service";
@@ -15,7 +16,7 @@ type CardsResponse = { ok: true; data: { items: ProductCardData[] } } | { ok: fa
  * /api/products/cards, so nothing shown is stale or invented. Shows nothing when the list is empty, when the request
  * fails, or when every product has since been hidden (those are dropped from the device list).
  */
-export function RecentlyViewed({ exceptSlug }: { exceptSlug?: string }) {
+export function RecentlyViewed({ exceptSlug, look }: { exceptSlug?: string; look?: SectionLook }) {
   const t = useTranslations("RecentlyViewed");
   const slugs = useRecentStore((s) => s.slugs);
   const [hydrated, setHydrated] = useState(false);
@@ -54,6 +55,7 @@ export function RecentlyViewed({ exceptSlug }: { exceptSlug?: string }) {
       title={t("title")}
       lead={t("lead")}
       products={visible}
+      look={look}
       action={
         <button
           type="button"

@@ -17,7 +17,7 @@ At 1920 x 1080 the store looked zoomed in: a 72 px headline, one product photo f
 7. **Brands show their mark** when Simple Icons has it (CC0), drawn in the text color, and their initial otherwise. The name is always there.
 8. **Pictures sit on white tiles** in both themes, because makers photograph on white. The drawn placeholders are now quiet grey lines on white too.
 9. **One quantity control** (`components/ui/quantity-stepper`) on cards, the product page, the cart and the preview: minus, a field, plus. Typing is allowed because it is quicker for larger amounts; what is over the limit becomes the limit, with a note. In a cart, quick presses are saved once, and a later press is never overwritten by the answer to an earlier one.
-10. **Long pages are made of blocks** (`components/ui/section-panel`): a slightly different surface, an edge and a soft shadow. On phones they run from edge to edge, so they cost no width.
+10. **Sections** (`components/ui/section-panel`). The home page takes turns: open on the page, then a flat, slightly different surface, so neighbours differ without lines or shadows. The details of a product page are blocks with an edge and a soft shadow. On phones both surfaces run from edge to edge, so they cost no width.
 11. **Nothing to show looks the same everywhere:** one centred icon, sentence and button (`components/ui/empty-state`).
 
 ## Consequences

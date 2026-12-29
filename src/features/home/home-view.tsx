@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { Fragment } from "react";
+import type { SectionLook } from "@/components/ui/section-panel";
 import { DemoNotice } from "@/features/catalog/demo-notice";
 import { routes } from "@/config/routes";
 import { HOME_RAILS, type HomeRailKey, railViewAllQuery } from "@/domain/home";
@@ -35,10 +35,25 @@ export function HomeView({ data }: { data: HomeData }) {
   const hasProducts = data.hero !== null || HOME_RAILS.some((key) => data.rails[key].length > 0);
   const isEmpty = !hasProducts && data.categories.length === 0;
 
+  // Below the PC Builder the shelves take turns: open, on a flat surface, open. Each one stands out from its neighbours
+  // without a line or a shadow.
+  const shelves = HOME_RAILS.filter((key) => key !== "deals" && data.rails[key].length > 0);
+  const rail = (key: HomeRailKey, look: SectionLook) => (
+    <ProductRail
+      key={key}
+      id={RAIL_ID[key]}
+      title={t(RAIL_COPY[key].title)}
+      lead={t(RAIL_COPY[key].lead)}
+      products={data.rails[key]}
+      viewAllHref={`${routes.search}${railViewAllQuery(key)}`}
+      look={look}
+    />
+  );
+
   return (
     <main
       id="main"
-      className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col gap-3 py-4 sm:gap-5 sm:py-6 lg:gap-6"
+      className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col gap-12 py-4 sm:py-6 lg:gap-16"
     >
       <div className="flex flex-col gap-2">
         <Hero data={data} />
@@ -53,18 +68,9 @@ export function HomeView({ data }: { data: HomeData }) {
         </section>
       ) : null}
       <CategoryTiles categories={data.categories} />
-      {HOME_RAILS.map((key, i) => (
-        <Fragment key={key}>
-          {i === 1 && hasProducts ? <BuilderBand /> : null}
-          <ProductRail
-            id={RAIL_ID[key]}
-            title={t(RAIL_COPY[key].title)}
-            lead={t(RAIL_COPY[key].lead)}
-            products={data.rails[key]}
-            viewAllHref={`${routes.search}${railViewAllQuery(key)}`}
-          />
-        </Fragment>
-      ))}
+      {rail("deals", "open")}
+      {hasProducts ? <BuilderBand /> : null}
+      {shelves.map((key, i) => rail(key, i % 2 === 0 ? "open" : "filled"))}
       <RecentlyViewed />
       <BrandStrip brands={data.brands} />
     </main>

@@ -1,7 +1,7 @@
 import { Box, CircuitBoard, Cpu, Fan, Gpu, HardDrive, MemoryStick, Zap } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { buttonStyles } from "@/components/ui/button";
-import { sectionPanel } from "@/components/ui/section-panel";
+import { filledSection } from "@/components/ui/section-panel";
 import { routes } from "@/config/routes";
 import type { PartRole } from "@/domain/compatibility";
 import { Link } from "@/i18n/navigation";
@@ -24,7 +24,7 @@ export function BuilderBand() {
   return (
     <section
       aria-labelledby="builder-band-title"
-      className={`${sectionPanel} grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16`}
+      className={`${filledSection} grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16`}
       data-testid="builder-band"
     >
       <div className="flex flex-col items-start gap-3">

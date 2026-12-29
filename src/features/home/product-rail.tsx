@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { sectionPanel } from "@/components/ui/section-panel";
+import { SECTION_LOOK, type SectionLook } from "@/components/ui/section-panel";
 import { Link } from "@/i18n/navigation";
 import type { ProductCardData } from "@/server/services/listing.service";
 import { ProductCard } from "@/features/catalog/product-card";
@@ -18,6 +18,7 @@ export function ProductRail({
   products,
   viewAllHref,
   action,
+  look = "open",
 }: {
   id: string;
   title: string;
@@ -27,6 +28,7 @@ export function ProductRail({
   viewAllHref?: string;
   /** Extra control beside the title (the recently viewed shelf puts \"Clear history\" here). */
   action?: React.ReactNode;
+  look?: SectionLook;
 }) {
   const t = useTranslations("Home");
   if (products.length === 0) return null;
@@ -35,7 +37,7 @@ export function ProductRail({
     <section
       id={id}
       aria-labelledby={headingId}
-      className={`${sectionPanel} flex scroll-mt-24 flex-col gap-5`}
+      className={`${SECTION_LOOK[look]} flex scroll-mt-24 flex-col gap-5`}
     >
       <div className="flex items-end justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">

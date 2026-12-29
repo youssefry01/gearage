@@ -328,7 +328,7 @@ export function ProductView({
       ) : null}
 
       <RecordView slug={product.slug} />
-      <RecentlyViewed exceptSlug={product.slug} />
+      <RecentlyViewed exceptSlug={product.slug} look="panel" />
     </main>
   );
 }
