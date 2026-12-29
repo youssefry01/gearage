@@ -560,9 +560,13 @@ export async function giveBackStockAndPromo(
  * AND a grace period for payments in flight have passed. Idempotent; each order is its own transaction, so one
  * failure never blocks the rest. Returns how many were closed.
  */
-export async function expireUnpaidCardOrders(deps: Deps = {}, limit = 100): Promise<number> {
+export async function expireUnpaidCardOrders(
+  deps: Deps = {},
+  limit = 100,
+  only: { userId?: string; number?: number } = {},
+): Promise<number> {
   const now = clock(deps);
-  const ids = await repo.listStaleAwaitingOrderIds(sweepCutoff(now), limit);
+  const ids = await repo.listStaleAwaitingOrderIds(sweepCutoff(now), limit, only);
   let closed = 0;
   for (const id of ids) {
     try {
@@ -620,7 +624,9 @@ export type OrderPage = {
  * One numbered page of the person's orders, newest first. `page` is 1-based; a page past the end returns the LAST page
  * (with `page` set to it) so a stale link or a hand-typed number never shows an empty list.
  */
-export async function listMyOrders(userId: string, page = 1): Promise<OrderPage> {
+export async function listMyOrders(userId: string, page = 1, deps: Deps = {}): Promise<OrderPage> {
+  // Never show an order as waiting when its time is up, however late the jobs are.
+  await expireUnpaidCardOrders(deps, 20, { userId });
   const total = await repo.countOrdersOfUser(userId);
   const pages = pageCount(total);
   const current = Math.min(Math.max(1, Math.trunc(page) || 1), pages);
@@ -652,9 +658,10 @@ export async function listMyOrders(userId: string, page = 1): Promise<OrderPage>
 }
 
 /** One order with everything it snapshotted. NOT_FOUND for an unknown id and for another person's order alike. */
-export async function getMyOrder(userId: string, orderId: string) {
+export async function getMyOrder(userId: string, orderId: string, deps: Deps = {}) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId))
     throw new AppError("NOT_FOUND", "Order not found");
+  await expireUnpaidCardOrders(deps, 20, { userId });
   const order = await repo.findOrderOfUser(userId, orderId);
   if (!order) throw new AppError("NOT_FOUND", "Order not found");
   return order;

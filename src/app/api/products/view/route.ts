@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { policies } from "@/domain/rate-limit";
 import { handle } from "@/lib/api-response";
+import { catchUpAfterResponse } from "@/server/jobs/catch-up";
 import { clientSubject, limitRequest } from "@/server/security/rate-limit/http";
 import { recordView } from "@/server/services/view.service";
 
@@ -31,6 +32,7 @@ export const POST = handle(async (request: Request) => {
     json = null;
   }
   const { slug } = bodySchema.parse(json);
+  catchUpAfterResponse();
   await recordView({
     slug,
     ip: clientSubject(request.headers),

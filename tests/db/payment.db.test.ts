@@ -19,6 +19,7 @@ const orders = await import("@/server/services/order.service");
 const payments = await import("@/server/services/payment.service");
 const { getAdminOrder } = await import("@/server/services/admin-order.service");
 const staff = await import("@/server/services/return-staff.service");
+const { runOverdueTick, runScheduledTick } = await import("@/server/jobs/catch-up");
 const route = await import("@/app/api/webhooks/payments/[provider]/route");
 const { MOCK_SIGNATURE_HEADER, signMockBody } = await import("@/server/payments/mock");
 
@@ -976,5 +977,49 @@ describe("a refund the gateway reports (ADR 0051)", () => {
     expect((await o.refund(o.payment.amount + 1)).outcome).toBe("refund_needs_staff");
     expect(await refundsOf(o.orderId)).toHaveLength(0);
     expect((await orderOf(o.orderId)).paymentStatus).toBe("REFUND_DUE");
+  });
+});
+
+describe("an unpaid order whose time is up", () => {
+  const LATE = PAYMENT_WINDOW_SECONDS + PAYMENT_GRACE_SECONDS + 1;
+  const closed = { status: "CANCELLED", paymentStatus: "ABANDONED" };
+
+  it("is closed when its buyer opens it or the list, without any job", async () => {
+    const s = await setup({ stock: 5, qty: 2 });
+    const placed = await placeCard(s);
+    const early = await orders.getMyOrder(s.user.id, placed.orderId, { now: at(LATE - 60) });
+    expect(early).toMatchObject({ status: "PENDING", paymentStatus: "AWAITING" });
+    const late = await orders.getMyOrder(s.user.id, placed.orderId, { now: at(LATE) });
+    expect(late).toMatchObject(closed);
+    expect(await reservationStates(placed.orderId)).toEqual(["RELEASED"]);
+
+    const t = await setup({ stock: 5, qty: 1 });
+    await placeCard(t);
+    const list = await orders.listMyOrders(t.user.id, 1, { now: at(LATE) });
+    expect(list.orders[0]).toMatchObject(closed);
+  });
+
+  it("is closed when staff open it, and nobody else's order is touched", async () => {
+    const [a, b] = [await setup(), await setup()];
+    const [mine, other] = [await placeCard(a), await placeCard(b)];
+    expect(await getAdminOrder(mine.number)).toMatchObject(closed); // placed weeks before today's date
+    expect(await orderOf(other.orderId)).toMatchObject({ paymentStatus: "AWAITING" });
+  });
+
+  it("is closed by an ordinary visit once ten minutes passed, and by only one of many", async () => {
+    const s = await setup();
+    const placed = await placeCard(s);
+    const start = Date.now();
+    await runScheduledTick(new Date(start));
+    const order = await orderOf(placed.orderId);
+    expect(order).toMatchObject(closed);
+
+    const visits = (minutes: number) =>
+      Promise.all(
+        Array.from({ length: 10 }, () => runOverdueTick(new Date(start + minutes * 60_000))),
+      );
+    expect((await visits(9)).filter(Boolean)).toHaveLength(0);
+    expect((await visits(10)).filter(Boolean)).toHaveLength(1);
+    expect((await visits(11)).filter(Boolean)).toHaveLength(0);
   });
 });

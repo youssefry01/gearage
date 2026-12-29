@@ -7,6 +7,7 @@ import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales";
 import { routing } from "@/i18n/routing";
 import { getSession, type AppSession } from "@/server/auth/session";
+import { catchUpAfterResponse } from "@/server/jobs/catch-up";
 import { getStaffAccess } from "@/server/services/staff.service";
 
 function localeOrNotFound(locale: string): Locale {
@@ -29,6 +30,7 @@ export async function requireStaff(rawLocale: string, capability: Capability, pa
   if (access.state !== "ready")
     return redirect({ href: `${adminRoutes.twoStep}?next=${encodeURIComponent(path)}`, locale });
   if (!can(access.role, capability)) notFound();
+  catchUpAfterResponse();
   return { locale, session, role: access.role, actor: access.actor };
 }
 

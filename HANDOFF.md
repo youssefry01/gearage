@@ -141,7 +141,7 @@ Search (ADR 0019): normalize with `domain/search-normalize` ONLY (its SQL twins 
 
 7. Back up `PASSWORD_PEPPER` in a password manager before the first registration. Losing it invalidates every password.
 8. Authenticate your own domain in Brevo (DKIM, DMARC) and send from it. The free plan sends about 300 emails a day; announcements of legal changes are spread over days for that reason.
-9. The schedule in `.github/workflows/cron-tick.yml` needs the repository secrets `APP_URL` and `CRON_SECRET`; until they are set its runs do nothing. Email retries, unpaid orders, stock alerts and clean-up depend on it.
+9. The schedule in `.github/workflows/cron-tick.yml` needs the repository secrets `APP_URL` and `CRON_SECRET`; until they are set its runs do nothing. The store also runs them itself while people use it (ADR 0007).
 10. Vercel's free plan is for non-commercial use. Selling needs a paid plan or another host. Supabase's free plan pauses when idle and has no point-in-time backups.
 
 **Card payments**

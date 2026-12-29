@@ -276,6 +276,8 @@ export async function lockOrderById(tx: Tx, orderId: string): Promise<LockedOrde
 export async function listStaleAwaitingOrderIds(
   cutoff: Date,
   limit: number,
+  /** Only one person's orders, or one order. */
+  only: { userId?: string; number?: number } = {},
   db: Db = getDb(),
 ): Promise<string[]> {
   const rows = await db.order.findMany({
@@ -284,6 +286,7 @@ export async function listStaleAwaitingOrderIds(
       paymentStatus: "AWAITING",
       status: "PENDING",
       placedAt: { lt: cutoff },
+      ...only,
     },
     orderBy: { placedAt: "asc" },
     take: limit,

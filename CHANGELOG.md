@@ -13,6 +13,7 @@ What each milestone added, newest first. The milestones are listed in [HANDOFF.m
 - **Real photos for nine products,** openly licensed. The product page names the photographer, the source and the licence, and the product editor has fields for them.
 - **Quieter header:** one link to the other language and one icon for the theme.
 - **Online as a demo** at [gearage-store.vercel.app](https://gearage-store.vercel.app). A release with a wrong database or picture address is stopped before it is built.
+- **Jobs no longer wait for an outside schedule:** visits start overdue ones, and an unpaid order whose time is up is closed when it is opened (ADR 0007).
 - **Card refunds record themselves** (ADR 0051): a refund made in Paymob closes the order and emails the customer. Anything unclear is shown to staff with the amount filled in.
 - **Paymob test mode,** proven with a real test payment on the hosted demo: the checkout says when no real money moves and which test card works. Test and live keys cannot be mixed, and live keys are refused while the catalog is a demo.
 - **Guided hosting:** `npm run hosting` prepares the settings, checks the accounts, creates the tables and the picture bucket, and names the first administrator. Connections to Supabase are encrypted and verified, and its public data API is shut out of the tables.

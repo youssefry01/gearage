@@ -3,6 +3,7 @@ import { policies } from "@/domain/rate-limit";
 import { handle, ok } from "@/lib/api-response";
 import { getSession } from "@/server/auth/session";
 import { hasSessionCookie } from "@/server/auth/session-cookie";
+import { catchUpAfterResponse } from "@/server/jobs/catch-up";
 import { getLimiter } from "@/server/security/rate-limit/limiter";
 import { clientSubject, limitRequest } from "@/server/security/rate-limit/http";
 import { getCartView, type CartView } from "@/server/services/cart.service";
@@ -27,6 +28,7 @@ const GOVERNORATE = /^[a-z]+(-[a-z]+)*$/;
 export const GET = handle(async (request: Request) => {
   const limited = await limitRequest(request, policies.cartRead);
   if (limited) return limited;
+  catchUpAfterResponse();
   const params = new URL(request.url).searchParams;
   const gov = params.get("gov");
   const session = hasSessionCookie(request.headers.get("cookie")) ? await getSession() : null;

@@ -6,3 +6,11 @@ model StoreSetting {
 
   @@map("store_setting")
 }
+
+/// When a group of jobs last started. Claimed with one atomic statement, so two visits never run them twice.
+model JobRun {
+  cadence   String   @id
+  startedAt DateTime
+
+  @@map("job_run")
+}

@@ -17,7 +17,7 @@ A PC hardware store for the Egyptian market: storefront, checkout and back offic
 - **Payments that never trust the browser.** Only a signed webhook can mark an order as paid. Events are idempotent, amounts are matched, and late, duplicate or after-cancel payments each have a defined outcome.
 - **Arabic as a first-class language.** Right-to-left layout, normalized Arabic search with typo tolerance, bilingual emails and invoices.
 - **Accounts that leak nothing.** Argon2id with a versioned pepper, breached-password check, progressive lockout, and the same answer whether or not an address has an account.
-- **Checked on every push.** 1,232 unit tests, 762 database tests and 1,704 end-to-end tests, including accessibility and responsive matrices in both languages.
+- **Checked on every push.** 1,235 unit tests, 765 database tests and 1,704 end-to-end tests, including accessibility and responsive matrices in both languages.
 
 ## Features
 
@@ -239,7 +239,7 @@ The target is Vercel for the app and Supabase for PostgreSQL and pictures. Both 
 2. **Settings.** `npm run hosting -- init` writes `.env.hosting` with new secrets. Fill in the five values at its top, then run `npm run hosting -- check`: it completes the file and tries the database, the storage and the sender. Back the file up in a password manager.
 3. **Database and pictures.** `npm run hosting -- setup` creates the tables and the public `images` bucket, and loads the sample catalog into an empty database. Do this before the first deployment: the build reads the catalog.
 4. **Vercel.** Import the repository and `.env.hosting`, for the Production environment. An incomplete or unsafe setup stops the build and says why, so the previous release stays online. Its address comes from Vercel; set `APP_URL` only to force another one. Only `main` is deployed, so no other branch can reach the live database.
-5. **Schedule.** Add the repository secrets `APP_URL` and `CRON_SECRET` for the 10-minute jobs in [cron-tick.yml](.github/workflows/cron-tick.yml). Email retries, unpaid orders, stock alerts and clean-up depend on it.
+5. **Schedule.** Add the repository secrets `APP_URL` and `CRON_SECRET` for the 10-minute jobs in [cron-tick.yml](.github/workflows/cron-tick.yml). The store also runs these jobs itself while people use it, so a late schedule harms nothing; it covers the quiet hours.
 6. **First administrator.** Register on the site, then run `npm run hosting -- admin <email>`.
 7. **Check.** `/api/health/ready` answers, `/en/status` is green, a test order arrives in the back office, and its email arrives in a real inbox.
 

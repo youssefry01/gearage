@@ -2,6 +2,7 @@
 # Needs the repository secrets APP_URL (e.g. https://your-domain, no slash at the end) and CRON_SECRET (same value as the
 # app's). Without them a run ends at once and does nothing, so a fork is not affected.
 # Purpose: sub-daily trigger for /api/cron/tick (Vercel Hobby cron is daily-only; see docs/adr/0007).
+# The store also runs these jobs itself while people use it (docs/adr/0007), so a late run harms nothing.
 # Best-effort: GitHub may delay runs and disables schedules on inactive public repos after 60 days.
 name: cron-tick
 on:

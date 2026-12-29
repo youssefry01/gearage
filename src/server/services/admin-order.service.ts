@@ -9,6 +9,7 @@ import * as repo from "@/server/repositories/admin-order.repository";
 import { gatewayRefundReports } from "@/server/repositories/payment.repository";
 import { loadLedger } from "@/server/repositories/return.repository";
 import { recordAudit } from "@/server/services/audit.service";
+import { expireUnpaidCardOrders } from "@/server/services/order.service";
 import { balanceOf } from "@/server/services/return-ledger";
 
 export const ADMIN_PAGE_SIZE = 25;
@@ -49,6 +50,7 @@ export async function listAdminOrders(query: RawQuery) {
 /** Everything staff need on one screen, with what may happen next already decided by the state machine. */
 export async function getAdminOrder(number: number) {
   if (!Number.isInteger(number) || number < 1 || number > 2_000_000_000) return null;
+  await expireUnpaidCardOrders({}, 1, { number });
   const order = await repo.findOrderByNumber(number);
   if (!order) return null;
   const [ledger, reports, names] = await Promise.all([
