@@ -2,15 +2,9 @@
 
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
-import {
-  Children,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { Children, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { endlessRow, type EndlessRow } from "./endless-row";
 import { useDragToSlide } from "./use-drag-to-slide";
 
 const control =
@@ -27,14 +21,18 @@ const subscribeCalm = (changed: () => void) => {
 
 /**
  * The moving panel at the top of the home page (WAI-ARIA carousel pattern). It is a scroll-snapped list, so it swipes on
- * touch, can be pulled with a mouse, works before the script runs and in right-to-left pages. It moves by itself every five and a half seconds, but never
+ * touch, can be pulled with a mouse, works before the script runs and in right-to-left pages. It goes round without an end. It moves by itself every five and a half seconds, but never
  * while someone points at it, is inside it with the keyboard, has paused it, or asked for less motion.
  */
 export function Slider({ label, children }: { label: string; children: ReactNode }) {
   const t = useTranslations("Home");
   const slides = Children.toArray(children);
+  const count = slides.length;
   const list = useRef<HTMLDivElement>(null);
+  const row = useRef<EndlessRow | null>(null);
   const [index, setIndex] = useState(0);
+  /** The slide standing first in the row. Only `order` changes: the document keeps the slides as written. */
+  const [first, setFirst] = useState(0);
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
   const calm = useSyncExternalStore(
@@ -42,36 +40,25 @@ export function Slider({ label, children }: { label: string; children: ReactNode
     () => window.matchMedia(CALM).matches,
     () => true,
   );
-  const running = !paused && !held && !calm && slides.length > 1;
+  const running = !paused && !held && !calm && count > 1;
 
-  const show = useCallback(
-    (to: number) => {
-      const el = list.current;
-      const target = el?.children[(to + slides.length) % slides.length];
-      const first = el?.children[0];
-      if (!el || !(target instanceof HTMLElement) || !(first instanceof HTMLElement)) return;
-      el.scrollTo({
-        // From the first slide, so it is right in both writing directions.
-        left: target.offsetLeft - first.offsetLeft,
-        behavior: window.matchMedia(CALM).matches ? "auto" : "smooth",
-      });
-    },
-    [slides.length],
-  );
+  useEffect(() => {
+    if (!list.current || count < 2) return;
+    // Drawn at once, so no frame shows the order changed and the row not yet scrolled along.
+    const ring = endlessRow(list.current, count, (i) => flushSync(() => setFirst(i)), setIndex);
+    row.current = ring;
+    return () => ring.stop();
+  }, [count]);
 
   useEffect(() => {
     if (!running) return;
     const timer = setTimeout(() => {
-      if (document.visibilityState === "visible") show(index + 1);
+      if (document.visibilityState === "visible") row.current?.step(1);
     }, SLIDE_MS);
     return () => clearTimeout(timer);
-  }, [running, index, show]);
+  }, [running, index]);
 
-  const drag = useDragToSlide(index, show);
-  const onScroll = () => {
-    const el = list.current;
-    if (el) setIndex(Math.round(Math.abs(el.scrollLeft) / el.clientWidth));
-  };
+  const drag = useDragToSlide(row);
   return (
     <section
       aria-label={label}
@@ -85,7 +72,6 @@ export function Slider({ label, children }: { label: string; children: ReactNode
     >
       <div
         ref={list}
-        onScroll={onScroll}
         {...drag}
         // `relative` keeps the screen-reader texts inside: they are positioned, and would widen a right-to-left page.
         className="rounded-panel ring-border relative flex cursor-grab snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto overscroll-x-contain ring-1 data-dragging:cursor-grabbing data-dragging:select-none data-dragging:*:pointer-events-none sm:rounded-3xl [&::-webkit-scrollbar]:hidden"
@@ -95,22 +81,23 @@ export function Slider({ label, children }: { label: string; children: ReactNode
             key={i}
             role="group"
             inert={i !== index}
+            style={{ order: (i - first + count) % count }}
             aria-roledescription={t("slide")}
-            aria-label={t("slideOf", { number: i + 1, total: slides.length })}
+            aria-label={t("slideOf", { number: i + 1, total: count })}
             className="w-full shrink-0 snap-start snap-always"
           >
             {slide}
           </div>
         ))}
       </div>
-      {slides.length > 1 ? (
+      {count > 1 ? (
         <div className="flex items-center justify-between">
           <div className="-ms-2 flex items-center">
             {slides.map((_, i) => (
               <button
                 key={i}
                 type="button"
-                onClick={() => show(i)}
+                onClick={() => row.current?.show(i)}
                 aria-label={t("slideShow", { number: i + 1 })}
                 aria-current={i === index ? "true" : undefined}
                 className="group text-input hover:text-foreground inline-flex size-11 items-center justify-center"
@@ -146,7 +133,7 @@ export function Slider({ label, children }: { label: string; children: ReactNode
             )}
             <button
               type="button"
-              onClick={() => show(index - 1)}
+              onClick={() => row.current?.step(-1)}
               aria-label={t("slideBack")}
               className={control}
             >
@@ -154,7 +141,7 @@ export function Slider({ label, children }: { label: string; children: ReactNode
             </button>
             <button
               type="button"
-              onClick={() => show(index + 1)}
+              onClick={() => row.current?.step(1)}
               aria-label={t("slideNext")}
               className={control}
             >

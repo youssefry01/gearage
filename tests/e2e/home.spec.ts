@@ -100,6 +100,10 @@ test.describe("home", () => {
       expect(new URL(page.url()).pathname).toBe(`/${locale}`);
       await pull(-onward * 300);
       await expect(slides.first()).toBeInViewport({ ratio: 0.9 });
+      await pull(-onward * 300); // back past the first: the last one
+      await expect(slides.last()).toBeInViewport({ ratio: 0.9 });
+      await pull(onward * 300);
+      await expect(slides.first()).toBeInViewport({ ratio: 0.9 });
       await slides
         .first()
         .getByRole("link", { name: locale === "ar" ? "جمّع جهازك بنفسك" : "Build your own PC" })
@@ -135,7 +139,20 @@ test.describe("home", () => {
 
     await slider.getByRole("button", { name: `Show slide ${total}` }).click();
     await expect(slides.nth(total - 1)).toBeInViewport({ ratio: 0.9 });
-    // From the last one the arrow starts again at the first.
+    // It has no end: the first slide is waiting right after the last one, and the other way round.
+    const width = (await slides.first().boundingBox())!.width;
+    const distance = async (from: number, to: number) =>
+      Math.round(
+        ((await slides.nth(to).boundingBox())!.x - (await slides.nth(from).boundingBox())!.x) /
+          width,
+      );
+    await expect.poll(() => distance(total - 1, 0)).toBe(1);
+    await next.click();
+    await expect(slides.first()).toBeInViewport({ ratio: 0.9 });
+    await expect.poll(() => distance(0, total - 1)).toBe(-1);
+    await slider.getByRole("button", { name: "Previous slide" }).click();
+    await expect(slides.nth(total - 1)).toBeInViewport({ ratio: 0.9 });
+    await expect(slides.nth(total - 1)).not.toHaveAttribute("inert");
     await next.click();
     await expect(slides.first()).toBeInViewport({ ratio: 0.9 });
 

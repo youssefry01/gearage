@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, type MouseEvent, type PointerEvent } from "react";
+import { useRef, type MouseEvent, type PointerEvent, type RefObject } from "react";
+import type { EndlessRow } from "./endless-row";
 
 /** Less than this is a click with an unsteady hand. */
 const DRAG_FROM_PX = 6;
@@ -11,7 +12,7 @@ const TURN_AT = 0.12;
  * Grab and pull with a mouse, for a scroll-snapped list with one item per view. Touch, pens and trackpads already scroll it
  * by themselves, so only a mouse is handled. A pull that starts on a link or button does not press it.
  */
-export function useDragToSlide(index: number, show: (index: number) => void) {
+export function useDragToSlide(row: RefObject<EndlessRow | null>) {
   const drag = useRef<{ x: number; left: number; from: number; moved: boolean } | null>(null);
   const swallowClick = useRef(false);
 
@@ -23,25 +24,15 @@ export function useDragToSlide(index: number, show: (index: number) => void) {
     swallowClick.current = true;
     setTimeout(() => (swallowClick.current = false));
     delete el.dataset.dragging;
-    // Right-to-left pages count scrollLeft down from zero; its size works for both directions.
-    const turned = Math.abs(el.scrollLeft) / el.clientWidth - pull.from;
-    const last = el.children.length - 1;
+    const turned = (row.current?.place() ?? 0) - pull.from;
     const by = turned > TURN_AT ? 1 : turned < -TURN_AT ? -1 : 0;
-    show(Math.min(Math.max(pull.from + by, 0), last));
-    // Snapping comes back once it has arrived; earlier, it would jump there.
-    const snapAgain = () => {
-      clearTimeout(late);
-      el.removeEventListener("scrollend", snapAgain);
-      if (!drag.current?.moved) el.style.removeProperty("scroll-snap-type");
-    };
-    const late = setTimeout(snapAgain, 800);
-    el.addEventListener("scrollend", snapAgain);
+    row.current?.settle(pull.from + by);
   };
 
   return {
     onPointerDown: (e: PointerEvent<HTMLElement>) => {
-      if (e.pointerType !== "mouse" || e.button !== 0) return;
-      drag.current = { x: e.clientX, left: e.currentTarget.scrollLeft, from: index, moved: false };
+      if (e.pointerType !== "mouse" || e.button !== 0 || !row.current) return;
+      drag.current = { x: e.clientX, left: 0, from: 0, moved: false };
     },
     onPointerMove: (e: PointerEvent<HTMLElement>) => {
       const el = e.currentTarget;
@@ -53,8 +44,10 @@ export function useDragToSlide(index: number, show: (index: number) => void) {
         pull.moved = true;
         // Only now: capturing on the first press would take the click away from links and buttons.
         el.setPointerCapture(e.pointerId);
-        el.style.scrollSnapType = "none";
         el.dataset.dragging = "";
+        row.current?.grab();
+        pull.left = el.scrollLeft;
+        pull.from = Math.round(row.current?.place() ?? 0);
         window.getSelection()?.removeAllRanges();
       }
       el.scrollLeft = pull.left - by;

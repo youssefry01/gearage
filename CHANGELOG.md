@@ -9,7 +9,7 @@ What each milestone added, newest first. The milestones are listed in [HANDOFF.m
 - **Cart preview:** pointing at the cart shows what is in it, with links to the cart and the checkout. Quantities can be changed and products removed right there.
 - **Quantity** is one control everywhere: minus, a number that can also be typed, and plus. Product cards have it too, next to "Add".
 - **Sections** are easy to tell apart: on the home page open rows and flat blocks take turns, and the details of a product page are blocks with an edge and a soft shadow.
-- **The slider** can be pulled with the mouse as well as swiped.
+- **The slider** has no end in either direction, and can be pulled with the mouse as well as swiped.
 - **Buttons, menus, tabs and status labels** have one modern style in the store and the back office.
 - **Product page:** a smaller picture, one clear button, and one full-width panel when there are no reviews yet. A bundle shows the photos of its parts.
 - **Empty pages, errors and "not found"** share one centred design.
