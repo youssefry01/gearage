@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { productSchema, productImageSchema } from "@/domain/product-admin";
+import { importPictures } from "../../scripts/lib/hosted-pictures";
+import { ICECAT_PREFIX, ICECAT_PRODUCTS } from "../../scripts/lib/icecat";
 import { db, makeCategory, makeProduct, onHandOf, resetData, expectDbError } from "./helpers";
 
 const { LocalStorageProvider } = await import("@/server/storage/local");
@@ -27,6 +29,7 @@ const image = (id: string, over: Record<string, unknown> = {}) =>
     id,
     altEn: "a",
     altAr: "b",
+    fillsFrame: false,
     credit: "",
     sourceUrl: "",
     license: "",
@@ -180,13 +183,22 @@ describe("images", () => {
     });
     await products.saveImages(
       p.id,
-      [image(y!.id, { altEn: "Front", altAr: "أمام", credit: "Mona", license: "CC BY 4.0" })],
+      [
+        image(y!.id, {
+          altEn: "Front",
+          altAr: "أمام",
+          fillsFrame: true,
+          credit: "Mona",
+          license: "CC BY 4.0",
+        }),
+      ],
       ME,
     );
     expect(await db().productImage.findMany({ where: { productId: p.id } })).toMatchObject([
       {
         id: y!.id,
         altEn: "Front",
+        fillsFrame: true,
         sortOrder: 0,
         credit: "Mona",
         license: "CC BY 4.0",
@@ -204,6 +216,43 @@ describe("images", () => {
     await expect(products.saveImages(p.id, [image(x!.id)], ME)).rejects.toMatchObject({
       code: "CONFLICT",
     });
+  });
+});
+
+describe("the picture import (npm run hosting -- pictures)", () => {
+  it("leaves a product alone once staff changed its pictures, even by only removing one", async () => {
+    const [sku, other] = Object.keys(ICECAT_PRODUCTS) as [string, string];
+    const [mine, untouched] = [await makeProduct({ sku }), await makeProduct({ sku: other })];
+    for (const { id } of [mine, untouched])
+      await db().productImage.createMany({
+        data: [0, 1].map((i) => ({
+          productId: id,
+          storageKey: `${ICECAT_PREFIX}x-${i}.webp`,
+          altEn: "a",
+          altAr: "b",
+          width: 10,
+          height: 10,
+          sortOrder: i,
+        })),
+      });
+    const [, kept] = await db().productImage.findMany({
+      where: { productId: mine.id },
+      orderBy: { sortOrder: "asc" },
+    });
+    await products.saveImages(mine.id, [image(kept!.id)], ME);
+    const asked = vi.fn(async (_url: string) => new Response("", { status: 404 }));
+    vi.stubGlobal("fetch", asked);
+    const said: string[] = [];
+    try {
+      // Only the other one is looked up; its answer is an error here, so it keeps what it had.
+      await expect(importPictures(store, "someone", (l) => said.push(l))).rejects.toThrow(other);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(said).toContain(`${sku}: has its own pictures, left alone`);
+    const wanted = new URL(asked.mock.calls[0]![0]).searchParams;
+    expect([...wanted.values()]).toContain(ICECAT_PRODUCTS[other]![1]);
+    expect(await db().productImage.count({ where: { productId: mine.id } })).toBe(1);
   });
 });
 

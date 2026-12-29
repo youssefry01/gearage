@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import sharp from "sharp";
 import { expect, test } from "./fixtures";
 import { whenHydrated } from "./helpers";
 import { KEYBOARD, placeOrderAsNewAccount, registerAndVerify, uniqueEmail } from "./order-ui";
@@ -52,6 +53,12 @@ test("staff cannot open the screens kept for administrators", async ({ page }) =
   test.slow();
   await signInAsStaff(page, "staff");
   await expect(page.getByRole("link", { name: "Orders" }).first()).toBeVisible();
+  // The way in from the store is shown to administrators.
+  await page.goto("/en");
+  const user = page.getByTestId("account-menu-trigger");
+  await expect(user).toContainText("Hello,");
+  await user.click();
+  await expect(page.getByTestId("account-menu-panel").getByRole("link")).toHaveCount(2);
   for (const path of ["/staff", "/audit", "/settings", "/legal", "/promo-codes", "/shipping"])
     expect((await page.goto(`/en/admin${path}`))?.status(), path).toBe(404);
   const csv = await page.request.get("/api/admin/newsletter.csv");
@@ -81,6 +88,73 @@ test("every screen opens, is accessible and fits a phone, in both languages", as
     }
   }
   expect(problems).toEqual([]);
+});
+
+test("the pictures of a product: added, made the main one, shown edge to edge, and seen in the store", async ({
+  page,
+}) => {
+  test.slow();
+  await signInAsStaff(page);
+  // From the store, an administrator reaches the back office through the menu under their name.
+  await page.goto("/en");
+  const user = page.getByTestId("account-menu-trigger");
+  await expect(user).toContainText("Hello,");
+  await user.click();
+  await page.getByTestId("account-menu-panel").getByRole("link", { name: "Back office" }).click();
+  await expect(page).toHaveURL(/\/en\/admin$/);
+  // A product of its own: the seeded ones are measured by other specs.
+  await page.goto("/en/admin/products/new");
+  const name = `Picture test ${Date.now()}`;
+  await whenHydrated(page.getByRole("button", { name: "Save" }).first());
+  await page.getByLabel("Name in English").fill(name);
+  await page.getByLabel("Name in Arabic").fill("اختبار الصور");
+  await page.getByLabel("SKU", { exact: true }).fill(`PIC-${Date.now()}`);
+  await page.getByLabel("Category").selectOption({ index: 1 });
+  await page.getByLabel("Full text in English").fill("Quiet.\n\n# In the box\n- Cable\n- Stand");
+  // The preview shows a list as a list.
+  await page.getByText("Preview in English").click();
+  await expect(page.getByRole("listitem").filter({ hasText: "Stand" })).toBeVisible();
+  const save = page.getByRole("button", { name: "Save" }).first();
+  await save.click();
+  const price = page.getByLabel("Price in EGP");
+  await expect(price).toHaveAttribute("aria-invalid", "true"); // also a draft needs one
+  await price.fill("100");
+  await save.click();
+  await expect(page).toHaveURL(/\/admin\/products\/[0-9a-f-]{36}/);
+
+  const picture = async (background: string) => ({
+    name: `${background}.png`,
+    mimeType: "image/png",
+    buffer: await sharp({ create: { width: 300, height: 300, channels: 3, background } })
+      .png()
+      .toBuffer(),
+  });
+  const rows = page.getByTestId("product-image");
+  const add = page.getByTestId("upload-input").first();
+  await whenHydrated(page.getByRole("button", { name: "Add a block" }));
+  await add.setInputFiles([await picture("white")]);
+  await expect(rows).toHaveCount(1);
+  // What is typed stays when another picture arrives.
+  await rows.first().getByLabel("Description of the image in English").fill("Front");
+  await add.setInputFiles([await picture("navy")]);
+  await expect(rows).toHaveCount(2);
+  const words = rows.getByLabel("Description of the image in English");
+  await expect(words.first()).toHaveValue("Front");
+  // A studio picture keeps space around it, a scene is found by itself.
+  const edge = rows.getByLabel("Show it from edge to edge");
+  await expect(edge.first()).not.toBeChecked();
+  await expect(edge.nth(1)).toBeChecked();
+
+  await page.getByRole("button", { name: "Make main: image 2" }).click();
+  await expect(words.nth(1)).toHaveValue("Front");
+  await edge.nth(1).check();
+  const { violations } = await new AxeBuilder({ page }).include("main").analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  await page.getByRole("button", { name: "Save images" }).click();
+  await expect(page.getByText("Saved.").last()).toBeVisible();
+  await page.reload();
+  await expect(words.nth(1)).toHaveValue("Front");
+  await expect(edge.nth(1)).toBeChecked();
 });
 
 test("an order goes from new to delivered, and the customer hears about it", async ({

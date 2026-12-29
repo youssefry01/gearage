@@ -2,7 +2,7 @@
 
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type HTMLAttributes, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { adminRoutes } from "@/config/admin-routes";
 import { parsePounds } from "@/domain/admin-input";
@@ -11,6 +11,7 @@ import { analyzeBuild, roleOfCategoryPath } from "@/domain/compatibility";
 import { formatPrice } from "@/domain/money";
 import { bundleMargin, quoteBundle, type BundlePricing } from "@/domain/pricing";
 import type { SpecDef } from "@/domain/specs";
+import { Description } from "@/features/product/description";
 import { useRouter } from "@/i18n/navigation";
 import { ConfirmButton, StatusLine } from "../ui/controls";
 import { Check, Input, Select, Textarea } from "../ui/fields";
@@ -53,6 +54,23 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
       </div>
       {children}
     </fieldset>
+  );
+}
+
+/** What shoppers will see of a long text, with its lists and headings. */
+function TextPreview({
+  label,
+  text,
+  ...props
+}: { label: string; text: string } & HTMLAttributes<HTMLDivElement>) {
+  if (!text.trim()) return null;
+  return (
+    <details>
+      <summary className="text-small hover:text-link min-h-11 content-center">{label}</summary>
+      <div {...props} className="bg-card rounded-control p-4">
+        <Description text={text} />
+      </div>
+    </details>
   );
 }
 
@@ -436,23 +454,39 @@ export function ProductEditor({
               maxLength={400}
               {...bind("shortDescriptionAr")}
             />
-            <Textarea
-              label={t("longEn")}
-              hint={t("longHint")}
-              dir="ltr"
-              rows={7}
-              maxLength={8000}
-              {...bind("descriptionEn")}
-            />
-            <Textarea
-              label={t("longAr")}
-              hint={t("longHint")}
-              dir="rtl"
-              lang="ar"
-              rows={7}
-              maxLength={8000}
-              {...bind("descriptionAr")}
-            />
+            <div className="flex flex-col gap-2">
+              <Textarea
+                label={t("longEn")}
+                hint={t("longHint")}
+                dir="ltr"
+                rows={7}
+                maxLength={8000}
+                {...bind("descriptionEn")}
+              />
+              <TextPreview
+                label={t("previewEn")}
+                text={v.text.descriptionEn ?? ""}
+                dir="ltr"
+                lang="en"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Textarea
+                label={t("longAr")}
+                hint={t("longHint")}
+                dir="rtl"
+                lang="ar"
+                rows={7}
+                maxLength={8000}
+                {...bind("descriptionAr")}
+              />
+              <TextPreview
+                label={t("previewAr")}
+                text={v.text.descriptionAr ?? ""}
+                dir="rtl"
+                lang="ar"
+              />
+            </div>
           </div>
         </Section>
         {bundle ? null : (

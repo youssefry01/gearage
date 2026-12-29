@@ -56,7 +56,8 @@ describe("the product form", () => {
   });
   it("explains each mistake at its field", () => {
     expect(issues({ price: "" })).toEqual(["price:required"]);
-    expect(issues({ status: "DRAFT", price: "" })).toEqual([]);
+    // The database wants one for a draft too.
+    expect(issues({ status: "DRAFT", price: "" })).toEqual(["price:required"]);
     expect(issues({ compareAtPrice: "900" })).toEqual(["compareAtPrice:compare_at"]);
     expect(issues({ slug: "Bad Slug", ean: "123" })).toEqual(["slug:slug", "ean:ean"]);
   });

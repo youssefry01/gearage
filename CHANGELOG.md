@@ -12,11 +12,16 @@ What each milestone added, newest first. The milestones are listed in [HANDOFF.m
 - **The slider** has no end in either direction, and can be pulled with the mouse as well as swiped.
 - **Buttons, menus, tabs and status labels** have one modern style in the store and the back office.
 - **Product page in tabs:** Description, Specifications and Reviews (and what a bundle contains), with a bar that stays in view. Links to the reviews open the right tab, and a product nobody described starts with its specifications.
-- **Gallery:** several pictures to swipe or pull with the mouse, a strip of small ones, and a large view that opens by pressing the picture, with the same strip.
+- **Gallery:** several pictures to swipe or pull with the mouse, round and round, a strip of small ones, and a large view that opens by pressing the picture, with the same strip.
 - **Descriptions** in both languages for 36 more products, with lists and small headings, and feature sheets for three products.
 - **Product page:** a smaller picture, one clear button, and one full-width panel when there are no reviews yet. A bundle shows the photos of its parts.
 - **Empty pages, errors and "not found"** share one centred design.
+- **Reviews** are written by customers who received the product (ADR 0054). Everyone else reads when they can write one.
+- **Account menu:** My account, Orders and Sign out, plus the back office for an administrator. The rest are tabs of the account pages.
+- **Light and dark** fade into each other.
+- **Product editor:** a preview of the long description, a button that makes a picture the main one, a choice between space around a picture and edge to edge, and small pictures in the showcase. A new picture no longer discards what was typed but not saved.
 - **Drawn placeholders** are quiet lines on white, so they sit next to real photos.
+- **Fixed:** swiping back on the first product picture left the page, saving a product without a price failed without saying why, and importing official pictures again would have undone changes made in the back office.
 - **Fixed:** many boxes had square corners because their style did not exist, the agreement sentence at checkout broke into columns, and the review summary showed more filled stars than the rating.
 
 ## M13 — Hardening (2026-12-28)

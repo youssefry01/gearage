@@ -5,12 +5,13 @@ import { requireAdminRequest } from "@/server/auth/admin-request";
 import { addImage, storeUpload } from "@/server/services/admin-product.service";
 import { refreshCatalog } from "@/server/services/revalidate";
 import { MAX_IMAGE_BYTES } from "@/server/storage/images";
+import { publicImageUrl } from "@/server/storage/public-url";
 
 export const dynamic = "force-dynamic";
 
 const scopes = z.enum(["products", "showcase"]);
 
-/** One picture per request. `products` also attaches it to the product; `showcase` only stores it and returns its key. */
+/** One picture per request. `products` also attaches it to the product; `showcase` only stores it and says where it is. */
 export const POST = handle(async (request: Request) => {
   const staff = await requireAdminRequest(request, "catalog");
   if (Number(request.headers.get("content-length") ?? 0) > MAX_IMAGE_BYTES + 10_000)
@@ -28,5 +29,5 @@ export const POST = handle(async (request: Request) => {
     await addImage(productId.data, stored, staff.actor);
     refreshCatalog();
   }
-  return ok(stored);
+  return ok({ ...stored, url: publicImageUrl(stored.key) });
 });

@@ -60,13 +60,13 @@ export default async function ProductPage({ params }: Props) {
       <ProductEditor key={p.updatedAt.toISOString()} {...editorProps(editor, locale, "PHYSICAL")} />
       <Card title={t("images")}>
         <ImageManager
-          key={p.images.map((i) => i.id).join()}
           productId={p.id}
           images={p.images.map((i) => ({
             id: i.id,
             url: publicImageUrl(i.storageKey),
             altEn: i.altEn,
             altAr: i.altAr,
+            fillsFrame: i.fillsFrame,
             credit: i.credit ?? "",
             sourceUrl: i.sourceUrl ?? "",
             license: i.license ?? "",

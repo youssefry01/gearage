@@ -105,13 +105,32 @@ const productsOf = (skus: readonly string[]) =>
   });
 type Product = Awaited<ReturnType<typeof productsOf>>[number];
 
+/** Products on which staff did one of these things. Whatever they chose stays, also when they only removed something. */
+async function touched(products: readonly Product[], actions: string[]): Promise<Set<string>> {
+  const rows = await getDb().auditLog.findMany({
+    where: {
+      entityType: "product",
+      entityId: { in: products.map((p) => p.id) },
+      action: { in: actions },
+    },
+    select: { entityId: true },
+    distinct: ["entityId"],
+  });
+  return new Set(rows.map((r) => r.entityId));
+}
+
 async function putAll(storage: StorageProvider, files: ReadonlyMap<string, Uint8Array>) {
   await inGroups([...files], ([key, body]) =>
     patiently(() => storage.put({ key, body, contentType: "image/webp", overwrite: true })),
   );
 }
 
-async function importProduct(storage: StorageProvider, username: string, product: Product) {
+async function importProduct(
+  storage: StorageProvider,
+  username: string,
+  product: Product,
+  ownShowcase: boolean,
+) {
   const sku = product.sku!;
   const [brand, code] = ICECAT_PRODUCTS[sku]!;
   const { gallery, banners } = openPictures(
@@ -119,7 +138,8 @@ async function importProduct(storage: StorageProvider, username: string, product
   );
   if (gallery.length === 0) throw new Error("no open picture");
   const sheet = SHEETS[sku];
-  const mayWriteSheet = sheet && product.showcaseBlocks.every((b) => b.licenseNote === SHEET_NOTE);
+  const mayWriteSheet =
+    sheet && !ownShowcase && product.showcaseBlocks.every((b) => b.licenseNote === SHEET_NOTE);
   const had = [
     ...product.images.map((i) => i.storageKey),
     ...(mayWriteSheet ? sheetKeys(product) : []),
@@ -228,8 +248,13 @@ export async function importPictures(
   if (!username) throw new Error("ICECAT_USERNAME is missing: add your Open Icecat username");
   let added = 0;
   const failed: string[] = [];
-  const products = (await productsOf(Object.keys(ICECAT_PRODUCTS))).filter((product) => {
-    const ours = product.images.every((i) => isOurs(i.storageKey));
+  const all = await productsOf(Object.keys(ICECAT_PRODUCTS));
+  const [arranged, showcased] = await Promise.all([
+    touched(all, ["product.image_added", "product.images_changed"]),
+    touched(all, ["product.showcase_changed"]),
+  ]);
+  const products = all.filter((product) => {
+    const ours = !arranged.has(product.id) && product.images.every((i) => isOurs(i.storageKey));
     if (!ours) say(`${product.sku}: has its own pictures, left alone`);
     return ours;
   });
@@ -238,7 +263,7 @@ export async function importPictures(
     async (product) => {
       try {
         // Counted after waiting: two products finish at the same time.
-        const count = await importProduct(storage, username, product);
+        const count = await importProduct(storage, username, product, showcased.has(product.id));
         added += count;
       } catch (err) {
         failed.push(`${product.sku}: ${(err as Error).message}`);

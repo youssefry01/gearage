@@ -81,7 +81,7 @@ export const productSchema = z
       if (p.bundle.mode === "DISCOUNT_FIXED" && p.bundle.discount === null)
         bad("bundle.discount", "required");
       if (p.status === "ACTIVE" && p.bundle.items.length < 2) bad("bundle.items", "two_parts");
-    } else if (p.status === "ACTIVE" && p.price === null) bad("price", "required");
+    } else if (p.price === null) bad("price", "required");
   });
 export type ProductInput = z.output<typeof productSchema>;
 
@@ -178,6 +178,7 @@ export const productImageSchema = z
     id: z.uuid(),
     altEn: requiredText(200),
     altAr: requiredText(200),
+    fillsFrame: z.boolean(),
     credit: optionalText(160),
     sourceUrl: httpsLink,
     license: optionalText(60),

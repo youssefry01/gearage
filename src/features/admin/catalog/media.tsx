@@ -1,17 +1,17 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ImagePlus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ImagePlus, Star, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useId, useState } from "react";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { StatusLine } from "../ui/controls";
-import { Input, Select, Textarea } from "../ui/fields";
+import { Check, Input, Select, Textarea } from "../ui/fields";
 import { useAdminAction } from "../ui/use-admin-action";
 import { arrangeShowcaseAction, saveImagesAction, saveShowcaseAction } from "./catalog.actions";
 
-type Stored = { key: string; width: number; height: number };
+type Stored = { key: string; url: string };
 
 function useUpload(scope: "products" | "showcase", productId: string) {
   const t = useTranslations("Admin.errors");
@@ -141,16 +141,40 @@ const shift = <T,>(list: T[], i: number, by: number): T[] => {
 };
 
 const CREDIT_FIELDS = ["credit", "sourceUrl", "license", "licenseUrl"] as const;
-export type EditorImage = { id: string; url: string; altEn: string; altAr: string } & Record<
-  (typeof CREDIT_FIELDS)[number],
-  string
->;
+export type EditorImage = {
+  id: string;
+  url: string;
+  altEn: string;
+  altAr: string;
+  fillsFrame: boolean;
+} & Record<(typeof CREDIT_FIELDS)[number], string>;
+
+function Thumb({ url, fills = false }: { url: string; fills?: boolean }) {
+  return (
+    <Image
+      src={url}
+      alt=""
+      width={96}
+      height={96}
+      unoptimized
+      className={`border-border rounded-control product-picture size-24 shrink-0 border ${fills ? "object-cover" : "object-contain"}`}
+    />
+  );
+}
 
 export function ImageManager({ productId, images }: { productId: string; images: EditorImage[] }) {
   const t = useTranslations("Admin.product");
   const c = useTranslations("Admin.common");
   const router = useRouter();
   const [list, setList] = useState(images);
+  // A picture that was just added joins the list; what is typed or moved but not saved yet stays.
+  const [stored, setStored] = useState(images);
+  if (stored !== images) {
+    setStored(images);
+    const before = new Set(stored.map((i) => i.id));
+    const now = new Set(images.map((i) => i.id));
+    setList((l) => [...l.filter((i) => now.has(i.id)), ...images.filter((i) => !before.has(i.id))]);
+  }
   const { upload, busy, error } = useUpload("products", productId);
   const { run, pending, message, fields } = useAdminAction(saveImagesAction, {
     success: c("saved"),
@@ -167,14 +191,28 @@ export function ImageManager({ productId, images }: { productId: string; images:
               className="flex flex-wrap items-start gap-3"
               data-testid="product-image"
             >
-              <Image
-                src={img.url}
-                alt=""
-                width={96}
-                height={96}
-                unoptimized
-                className="border-border rounded-control bg-muted product-picture size-24 border object-contain"
-              />
+              <div className="flex w-24 flex-col gap-1">
+                <Thumb url={img.url} fills={img.fillsFrame} />
+                {i === 0 ? (
+                  <span
+                    className="text-muted-foreground flex min-h-11 items-center justify-center gap-1.5 text-xs"
+                    data-testid="main-image"
+                  >
+                    <Star aria-hidden className="size-4 fill-current" />
+                    {t("mainImage")}
+                  </span>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    className="gap-1.5 px-0! text-xs"
+                    onClick={() => setList((l) => shift(l, i, -i))}
+                    aria-label={t("makeMain", { title: t("image", { number: i + 1 }) })}
+                  >
+                    <Star aria-hidden className="size-4" />
+                    {t("setMain")}
+                  </Button>
+                )}
+              </div>
               <div className="grid min-w-0 flex-1 basis-60 gap-2 sm:grid-cols-2">
                 <Input
                   label={t("altEn")}
@@ -197,6 +235,17 @@ export function ImageManager({ productId, images }: { productId: string; images:
                     setList((l) => l.map((x) => (x === img ? { ...x, altAr: e.target.value } : x)))
                   }
                 />
+                <div className="sm:col-span-2">
+                  <Check
+                    label={t("fillsFrame")}
+                    checked={img.fillsFrame}
+                    onChange={(e) =>
+                      setList((l) =>
+                        l.map((x) => (x === img ? { ...x, fillsFrame: e.target.checked } : x)),
+                      )
+                    }
+                  />
+                </div>
                 <details
                   className="sm:col-span-2"
                   open={CREDIT_FIELDS.some((k) => fields[`images.${i}.${k}`]) || undefined}
@@ -256,6 +305,9 @@ export function ImageManager({ productId, images }: { productId: string; images:
         ) : null}
       </div>
       <p className="text-small text-muted-foreground">{t("imageRules")}</p>
+      {list.length > 0 ? (
+        <p className="text-small text-muted-foreground">{t("fillsFrameHint")}</p>
+      ) : null}
       <StatusLine message={error ? { tone: "bad", text: error } : message} />
     </div>
   );
@@ -291,7 +343,8 @@ export function ShowcaseManager({
       <ol className="divide-border divide-y">
         {blocks.map((b, i) => (
           <li key={b.id} className="flex flex-col gap-3 py-3">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
+              {b.imageUrl ? <Thumb url={b.imageUrl} /> : null}
               <span className="min-w-0 flex-1 basis-40 font-medium">
                 {t(`blocks.${b.type}`)}{" "}
                 <bdi className="text-muted-foreground font-normal">
@@ -349,7 +402,8 @@ function BlockForm({
   const c = useTranslations("Admin.common");
   const [type, setType] = useState<BlockType>(block?.type ?? "IMAGE_TEXT");
   const [key, setKey] = useState(block?.values.imageKey ?? "");
-  const [picked, setPicked] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null);
+  const shown = picked ?? block?.imageUrl;
   const { upload, busy, error } = useUpload("showcase", productId);
   const { run, pending, message, fields } = useAdminAction(saveShowcaseAction, {
     onSuccess: onDone,
@@ -421,19 +475,20 @@ function BlockForm({
         {picture ? (
           <>
             <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+              {shown ? <Thumb url={shown} /> : null}
               <FileButton
-                label={busy ? t("uploading") : t("pickImage")}
+                label={busy ? t("uploading") : t(shown ? "changeImage" : "pickImage")}
                 busy={busy}
                 onPick={async (files) => {
                   const [done] = await upload(files);
                   if (done) {
                     setKey(done.key);
-                    setPicked(true);
+                    setPicked(done.url);
                   }
                 }}
               />
               <p className="text-small text-muted-foreground">
-                {picked ? t("imageReady") : key ? t("imageKept") : t("imageNeeded")}
+                {picked ? t("imageReady") : key ? null : t("imageNeeded")}
               </p>
               {error || fields.imageKey ? (
                 <p role="alert" className="text-small text-danger">
