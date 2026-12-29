@@ -401,7 +401,9 @@
     "suggestLoading": "Searching…",
     "suggestError": "Suggestions are not available right now. Press Enter to search.",
     "outOfStock": "Out of stock",
-    "bundle": "Bundle"
+    "bundle": "Bundle",
+    "deals": "Deals",
+    "dealsLead": "Everything on sale right now."
   },
   "Compare": {
     "title": "Compare products",
@@ -2543,7 +2545,6 @@
     "phone": "Phone",
     "whatsapp": "WhatsApp",
     "address": "Address",
-    "formOnly": "The form is the quickest way to reach us.",
     "topics": {
       "ORDER": "An order",
       "PRODUCT": "A product",

@@ -145,3 +145,16 @@ test.describe("category listing", () => {
     }
   });
 });
+
+test("filter and sort share one row on the smallest phone, in both languages", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const [locale, filters] of [
+    ["en", "Filters"],
+    ["ar", "تصفية"],
+  ] as const) {
+    await page.goto(`/${locale}/c/components`);
+    const button = page.getByRole("button", { name: filters }).first();
+    const [a, b] = [await button.boundingBox(), await page.locator("main select").boundingBox()];
+    expect(Math.abs(a!.y - b!.y)).toBeLessThanOrEqual(2);
+  }
+});

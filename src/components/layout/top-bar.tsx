@@ -16,6 +16,20 @@ const ICONS: Record<TopBarIcon, LucideIcon> = {
 const topLink =
   "inline-flex items-center gap-2 rounded-control py-1 hover:text-foreground min-h-8 pointer-coarse:min-h-11";
 
+/** The first information line on phones, where the utility bar is hidden. It scrolls away with the page. */
+export function PhoneInfoLine({ line }: { line: TopBarLine }) {
+  const Icon = ICONS[line.icon];
+  return (
+    <p
+      data-phone-info
+      className="border-border bg-card text-small text-muted-foreground px-gutter flex h-(--topbar-h) items-center justify-center gap-2 border-b md:hidden"
+    >
+      <Icon aria-hidden="true" className="size-4 shrink-0" />
+      <span className="truncate">{line.text}</span>
+    </p>
+  );
+}
+
 /**
  * Slim utility bar (md and up). Start side: information lines from StoreSetting (none by default, so no delivery or
  * payment claim is ever hardcoded), then the support link and phone. End side: language and theme.

@@ -131,7 +131,8 @@ export function SearchResults({
   const { filters } = view;
   const seo = searchSeo(filters);
   const clearHref = hrefFor(clearedFilters(filters));
-  const title = filters.q ? t("titleFor", { query: filters.q }) : t("allProducts");
+  const all = filters.onSale ? "deals" : "allProducts";
+  const title = filters.q ? t("titleFor", { query: filters.q }) : t(all);
   const lastCategory = view.categoryTrail[view.categoryTrail.length - 1];
 
   return (
@@ -140,10 +141,7 @@ export function SearchResults({
       className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col gap-5 py-6 sm:py-8"
     >
       <Breadcrumbs
-        items={[
-          { label: crumbsT("home"), href: "/" },
-          { label: filters.q ? t("title") : t("allProducts") },
-        ]}
+        items={[{ label: crumbsT("home"), href: "/" }, { label: filters.q ? t("title") : t(all) }]}
         currentPath={routes.search}
       />
       <header className="flex flex-col gap-2">
@@ -158,7 +156,7 @@ export function SearchResults({
             </Link>
           </p>
         ) : (
-          <p className="text-muted-foreground max-w-prose">{t("allProductsLead")}</p>
+          <p className="text-muted-foreground max-w-prose">{t(`${all}Lead`)}</p>
         )}
       </header>
       <DemoNotice />

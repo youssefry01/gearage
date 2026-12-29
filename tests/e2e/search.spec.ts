@@ -343,8 +343,11 @@ test.describe("home page 'View all' links and Deals", () => {
     await page.goto("/en/deals");
     await expect(page).toHaveURL(/\/en\/search\?/);
     await expect(page.getByTestId("product-card").first()).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Deals");
+    await expect(page).toHaveTitle(/^Deals/);
     await page.goto("/ar/deals");
     await expect(page).toHaveURL(/\/ar\/search\?/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("العروض");
   });
 });
 

@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-2771 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+2772 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -363,6 +363,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Search.suggestError | Suggestions are not available right now. Press Enter to search. | الاقتراحات غير متاحة حاليًا. اضغط Enter للبحث. |
 | messages: Search.outOfStock | Out of stock | غير متوفر |
 | messages: Search.bundle | Bundle | تجميعة |
+| messages: Search.deals | Deals | العروض |
+| messages: Search.dealsLead | Everything on sale right now. | كل المنتجات التي عليها خصم الآن. |
 | messages: Compare.title | Compare products | مقارنة المنتجات |
 | messages: Compare.metaDescription | Compare specifications, prices and availability side by side at {brand}. | قارن المواصفات والأسعار والتوفر جنبًا إلى جنب في {brand}. |
 | messages: Compare.lead | Compare up to {max} products from the same category. | قارن حتى {max} منتجات من الفئة نفسها. |
@@ -2214,7 +2216,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Contact.phone | Phone | الهاتف |
 | messages: Contact.whatsapp | WhatsApp | واتساب |
 | messages: Contact.address | Address | العنوان |
-| messages: Contact.formOnly | The form is the quickest way to reach us. | النموذج هو أسرع طريقة للوصول إلينا. |
 | messages: Contact.topics.ORDER | An order | طلب |
 | messages: Contact.topics.PRODUCT | A product | منتج |
 | messages: Contact.topics.RETURN | A return or warranty | إرجاع أو ضمان |

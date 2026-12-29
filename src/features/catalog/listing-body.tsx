@@ -78,7 +78,7 @@ export function ListingBody({
           <p role="status" className="text-muted-foreground">
             {t("resultCount", { count: view.total })}
           </p>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 max-sm:w-full">
             <FilterDrawer data={panel} clearHref={clearHref} />
             <SortSelect filters={view.filters} />
           </div>

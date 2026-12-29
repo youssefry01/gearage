@@ -35,6 +35,7 @@ export default async function ContactPage({ params, searchParams }: Props) {
   ]);
   const crumbs = await getTranslations({ locale, namespace: "Breadcrumb" });
   const address = contact.address[locale] ?? contact.address.en;
+  const reachable = contact.phone || contact.whatsapp || contact.email || address;
   const row = "flex min-h-11 flex-col justify-center";
   const link =
     "text-link hover:text-link-hover inline-flex min-h-11 min-w-11 items-center font-semibold underline underline-offset-4";
@@ -62,54 +63,53 @@ export default async function ContactPage({ params, searchParams }: Props) {
             topic: CONTACT_TOPICS.find((x) => x === query.topic) ?? (order ? "ORDER" : ""),
           }}
         />
-        <aside className="border-border bg-card rounded-panel flex flex-col gap-4 border p-5">
-          <h2 className="font-semibold">{t("other")}</h2>
-          <dl className="flex flex-col gap-3">
-            {contact.phone ? (
-              <div className={row}>
-                <dt className="text-small text-muted-foreground">{t("phone")}</dt>
-                <dd>
-                  <a href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`} className={link}>
-                    <bdi dir="ltr">{contact.phone}</bdi>
-                  </a>
-                </dd>
-              </div>
-            ) : null}
-            {contact.whatsapp ? (
-              <div className={row}>
-                <dt className="text-small text-muted-foreground">{t("whatsapp")}</dt>
-                <dd>
-                  <a
-                    href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`}
-                    rel="noopener noreferrer"
-                    className={link}
-                  >
-                    <bdi dir="ltr">{contact.whatsapp}</bdi>
-                  </a>
-                </dd>
-              </div>
-            ) : null}
-            {contact.email ? (
-              <div className={row}>
-                <dt className="text-small text-muted-foreground">{t("email")}</dt>
-                <dd>
-                  <a href={`mailto:${contact.email}`} className={`${link} break-all`}>
-                    <bdi dir="ltr">{contact.email}</bdi>
-                  </a>
-                </dd>
-              </div>
-            ) : null}
-            {address ? (
-              <div className={row}>
-                <dt className="text-small text-muted-foreground">{t("address")}</dt>
-                <dd>{address}</dd>
-              </div>
-            ) : null}
-          </dl>
-          {!contact.phone && !contact.whatsapp && !contact.email ? (
-            <p className="text-small text-muted-foreground">{t("formOnly")}</p>
-          ) : null}
-        </aside>
+        {reachable ? (
+          <aside className="border-border bg-card rounded-panel flex flex-col gap-4 border p-5">
+            <h2 className="font-semibold">{t("other")}</h2>
+            <dl className="flex flex-col gap-3">
+              {contact.phone ? (
+                <div className={row}>
+                  <dt className="text-small text-muted-foreground">{t("phone")}</dt>
+                  <dd>
+                    <a href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`} className={link}>
+                      <bdi dir="ltr">{contact.phone}</bdi>
+                    </a>
+                  </dd>
+                </div>
+              ) : null}
+              {contact.whatsapp ? (
+                <div className={row}>
+                  <dt className="text-small text-muted-foreground">{t("whatsapp")}</dt>
+                  <dd>
+                    <a
+                      href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`}
+                      rel="noopener noreferrer"
+                      className={link}
+                    >
+                      <bdi dir="ltr">{contact.whatsapp}</bdi>
+                    </a>
+                  </dd>
+                </div>
+              ) : null}
+              {contact.email ? (
+                <div className={row}>
+                  <dt className="text-small text-muted-foreground">{t("email")}</dt>
+                  <dd>
+                    <a href={`mailto:${contact.email}`} className={`${link} break-all`}>
+                      <bdi dir="ltr">{contact.email}</bdi>
+                    </a>
+                  </dd>
+                </div>
+              ) : null}
+              {address ? (
+                <div className={row}>
+                  <dt className="text-small text-muted-foreground">{t("address")}</dt>
+                  <dd>{address}</dd>
+                </div>
+              ) : null}
+            </dl>
+          </aside>
+        ) : null}
       </div>
     </main>
   );

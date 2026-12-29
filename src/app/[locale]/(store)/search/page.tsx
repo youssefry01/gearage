@@ -27,7 +27,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const t = await getTranslations({ locale, namespace: "Search" });
   const list = await getTranslations({ locale, namespace: "Listing" });
   const store = storeName(locale);
-  const base = filters.q ? t("metaTitleFor", { query: filters.q }) : t("allProducts");
+  const base = filters.q
+    ? t("metaTitleFor", { query: filters.q })
+    : t(filters.onSale ? "deals" : "allProducts");
   const title = filters.page > 1 ? `${base} - ${list("pageSuffix", { page: filters.page })}` : base;
   const description = filters.q
     ? t("metaDescriptionFor", { query: filters.q, store })

@@ -16,12 +16,13 @@ import { MegaMenu } from "./mega-menu";
 import { toMenuTree } from "./menu-tree";
 import { MobileNav } from "./mobile-nav";
 import { ThemeToggle } from "./theme-toggle";
-import { TopBar } from "./top-bar";
+import { PhoneInfoLine, TopBar } from "./top-bar";
 
 /**
- * Store header. One <header> landmark that is sticky: from md up the slim top bar scrolls away (negative `top` equal
- * to its height) while the main row and category row stay. On short landscape phones it is not sticky at all, so it
- * never eats a third of the screen. Below lg the category row becomes the drawer and search drops to its own row.
+ * Store header. One <header> landmark that is sticky: the slim top bar (on phones the first information line, when there
+ * is one) scrolls away (negative `top` equal to its height) while the main row and category row stay. On short landscape
+ * phones it is not sticky at all, so it never eats a third of the screen. Below lg the category row becomes the drawer
+ * and search drops to its own row.
  */
 export function SiteHeader({
   supportPhone,
@@ -35,10 +36,16 @@ export function SiteHeader({
   const t = useTranslations("Nav");
   const locale = useLocale() as Locale;
   const categories = toMenuTree(categoryTree, locale);
+  const [firstLine] = topBarLines;
 
   return (
-    <header className="border-border bg-background sticky top-0 z-40 border-b [--topbar-h:2.25rem] md:top-[calc(var(--topbar-h)*-1)] pointer-coarse:[--topbar-h:2.75rem] [@media(max-height:32rem)]:static">
+    <header
+      className={`border-border bg-background sticky z-40 border-b [--topbar-h:2.25rem] md:top-[calc(var(--topbar-h)*-1)] md:pointer-coarse:[--topbar-h:2.75rem] [@media(max-height:32rem)]:static ${
+        firstLine ? "top-[calc(var(--topbar-h)*-1)]" : "top-0"
+      }`}
+    >
       <HeaderOffset />
+      {firstLine ? <PhoneInfoLine line={firstLine} /> : null}
       <TopBar supportPhone={supportPhone} lines={topBarLines} />
 
       <div className="max-w-page px-gutter mx-auto flex flex-wrap items-center gap-x-2 gap-y-2 py-2 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-6 lg:py-3">

@@ -13,8 +13,12 @@ export function SortSelect({ filters }: { filters: ListingFilters }) {
   const locale = useLocale();
   const id = useId();
   return (
-    <div className="flex items-center gap-2">
-      <label htmlFor={id} className="text-small text-muted-foreground whitespace-nowrap">
+    // On a phone the chosen order says enough; the label would push the box onto a second line.
+    <div className="flex min-w-0 items-center gap-2 max-sm:flex-1">
+      <label
+        htmlFor={id}
+        className="text-small text-muted-foreground whitespace-nowrap max-sm:sr-only"
+      >
         {t("sortLabel")}
       </label>
       <select
@@ -25,7 +29,7 @@ export function SortSelect({ filters }: { filters: ListingFilters }) {
           const next = e.target.value as Sort;
           router.push(`${pathname}${listingQuery(withSort(filters, next))}`, { scroll: false });
         }}
-        className="rounded-control border-input bg-background text-foreground min-h-11 min-w-0 border px-3"
+        className="rounded-control border-input bg-background text-foreground min-h-11 min-w-0 border px-3 max-sm:w-full"
       >
         {sortsFor(filters).map((s) => (
           <option key={s} value={s}>
