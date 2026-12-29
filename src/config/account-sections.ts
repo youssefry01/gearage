@@ -1,9 +1,7 @@
 import { accountRoutes, routes } from "./routes";
 
 /**
- * The sections of the account area, in menu order. One list feeds the account pages' side menu and the header's account
- * menu, so a new section is added in one place. The key is also the
- * message key under `Account.nav`.
+ * The sections of the account area, in menu order. The key is also the message key under `Account.nav`.
  */
 export const ACCOUNT_SECTIONS = [
   { key: "overview", href: routes.account },

@@ -31,14 +31,27 @@ const getSnapshot = (): ThemePreference =>
   parseTheme(document.documentElement.getAttribute("data-theme")) ?? DEFAULT_THEME;
 const getServerSnapshot = (): ThemePreference => DEFAULT_THEME;
 
+/** The page fades from one theme to the other. Browsers without view transitions, and people who want less motion, just switch. */
+function fade(change: () => void) {
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (calm || !("startViewTransition" in document)) {
+    change();
+    return;
+  }
+  // A second choice during the fade ends the first one early, which rejects this promise. Nothing is wrong then.
+  document.startViewTransition(change).ready.catch(() => undefined);
+}
+
 export function chooseTheme(next: ThemePreference) {
-  document.documentElement.setAttribute("data-theme", next);
   try {
     localStorage.setItem(THEME_STORAGE_KEY, next);
   } catch {
     // Storage can be unavailable (private mode); the choice still applies for this page view.
   }
-  window.dispatchEvent(new Event(EVENT));
+  fade(() => {
+    document.documentElement.setAttribute("data-theme", next);
+    window.dispatchEvent(new Event(EVENT));
+  });
 }
 
 export const THEME_LABEL_KEYS = {

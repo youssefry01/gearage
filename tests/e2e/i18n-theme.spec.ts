@@ -171,3 +171,29 @@ test.describe("theme", () => {
     await expect(page).toHaveURL(/#main$/);
   });
 });
+
+test("light and dark fade into each other, and simply switch for people who want less motion", async ({
+  page,
+}) => {
+  for (const [motion, fades] of [
+    ["no-preference", true],
+    ["reduce", false],
+  ] as const) {
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.goto("/en");
+    // Listens before the choice: the fade is over in less than half a second.
+    await page.evaluate(() => {
+      const html = document.documentElement;
+      new MutationObserver(() => {
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            html.dataset.faded = String(html.matches(":active-view-transition"));
+          }),
+        );
+      }).observe(html, { attributeFilter: ["data-theme"] });
+    });
+    await pickTheme(page, fades ? "Light" : "Dark");
+    await expect(page.locator("html")).toHaveAttribute("data-faded", String(fades));
+    await expect(page.locator("html")).toHaveAttribute("data-theme", fades ? "light" : "dark");
+  }
+});

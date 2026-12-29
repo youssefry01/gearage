@@ -10,8 +10,8 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-import { ACCOUNT_SECTIONS } from "@/config/account-sections";
-import { routes } from "@/config/routes";
+import { adminRoutes } from "@/config/admin-routes";
+import { accountRoutes, routes } from "@/config/routes";
 import { isAuthArea } from "@/domain/account-state";
 import { useAccountStateStore } from "@/features/account/account-state-store";
 import { useSignOut } from "@/features/auth/use-sign-out";
@@ -32,7 +32,9 @@ const RECHECK_AFTER_MS = 60_000;
  * opens it; Escape closes it and returns focus to the button; a click outside, focus moving out, or navigating closes
  * it; Tab moves from the button into the panel because the panel is the next element. Unlike the mega-menu it does not
  * open on hover (a sign-out button in a hover panel is too easy to trigger by accident).
- * Signed in: the first-name initial, and My account / Profile / Security / Sign out. Signed out: Sign in and Create account.
+ * Signed in: the first-name initial, and My account, Orders and Sign out; the rest are tabs of the account pages. An
+ * administrator also finds the back office here.
+ * Signed out: Sign in and Create account.
  */
 export function AccountMenu() {
   const t = useTranslations("Nav");
@@ -40,6 +42,7 @@ export function AccountMenu() {
   const status = useAccountStateStore((s) => s.status);
   const name = useAccountStateStore((s) => s.name);
   const initial = useAccountStateStore((s) => s.initial);
+  const admin = useAccountStateStore((s) => s.admin);
   const refresh = useAccountStateStore((s) => s.refresh);
   const pathname = usePathname();
   const panelId = useId();
@@ -185,14 +188,25 @@ export function AccountMenu() {
               <p className="text-small text-muted-foreground truncate px-3 py-2">
                 {t("signedInAs", { name })}
               </p>
-              <ul>
-                {ACCOUNT_SECTIONS.map((section) => (
-                  <li key={section.key}>
-                    <Link href={section.href} className={item}>
-                      {section.key === "overview" ? t("myAccount") : tn(section.key)}
+              {/* A link to the page someone is on already changes no address, so it closes the panel itself. */}
+              <ul onClick={() => setOpen(false)}>
+                <li>
+                  <Link href={routes.account} className={item}>
+                    {t("myAccount")}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={accountRoutes.orders} className={item}>
+                    {tn("orders")}
+                  </Link>
+                </li>
+                {admin ? (
+                  <li>
+                    <Link href={adminRoutes.home} className={item}>
+                      {t("backOffice")}
                     </Link>
                   </li>
-                ))}
+                ) : null}
               </ul>
               <div className="border-border mt-1 border-t pt-1">
                 <button

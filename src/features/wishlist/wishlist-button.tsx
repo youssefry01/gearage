@@ -98,7 +98,7 @@ export function WishlistButton({
           aria-pressed={saved}
           aria-label={t("saveLabel", { title })}
           data-testid="wishlist-toggle"
-          className="bg-background/80 text-foreground hover:bg-background focus-visible:outline-ring duration-base absolute end-2 top-2 z-10 flex size-11 items-center justify-center rounded-full backdrop-blur transition-[background-color,opacity] focus-visible:outline-2 focus-visible:outline-offset-2 lg:pointer-fine:opacity-0 lg:pointer-fine:group-hover:opacity-100 lg:pointer-fine:focus-visible:opacity-100 lg:pointer-fine:aria-pressed:opacity-100"
+          className="bg-popover text-popover-foreground border-border hover:bg-accent hover:text-accent-foreground focus-visible:outline-ring duration-base absolute end-2 top-2 z-10 flex size-11 items-center justify-center rounded-full border shadow-md transition-[background-color,opacity] focus-visible:outline-2 focus-visible:outline-offset-2 lg:pointer-fine:opacity-0 lg:pointer-fine:group-hover:opacity-100 lg:pointer-fine:focus-visible:opacity-100 lg:pointer-fine:aria-pressed:opacity-100"
         >
           <Heart
             aria-hidden="true"

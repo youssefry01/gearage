@@ -80,7 +80,7 @@ test.describe("header account menu: signed out", () => {
 });
 
 test.describe("header account menu: signed in", () => {
-  test("shows the initial, lists the sections, follows a profile edit, and signs out from the menu", async ({
+  test("shows the initial, the two main links, follows a profile edit, and signs out from the menu", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -91,10 +91,11 @@ test.describe("header account menu: signed in", () => {
 
     await trigger(page).click();
     await expect(panel(page)).toContainText("Signed in as Mona");
-    for (const name of ["My account", "Orders", "Profile", "Security", "Addresses"]) {
-      await expect(panel(page).getByRole("link", { name })).toBeVisible();
-    }
-    await panel(page).getByRole("link", { name: "Profile" }).click();
+    // Two ways in and one out; the rest are tabs of the account pages.
+    await expect(panel(page).getByRole("link")).toHaveText(["My account", "Orders"]);
+    await panel(page).getByRole("link", { name: "My account" }).click();
+    await expect(panel(page)).toHaveCount(0);
+    await page.getByTestId("account-nav-profile").click();
     await expect(page).toHaveURL(/\/en\/account\/profile$/);
     await expect(panel(page)).toHaveCount(0);
 

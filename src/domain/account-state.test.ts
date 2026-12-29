@@ -31,6 +31,16 @@ describe("account state for the header", () => {
     }
   });
 
+  it("offers the back office to an administrator only, and only on a plain yes", () => {
+    const state = accountStateFor("Mona", { admin: true });
+    expect(state).toMatchObject({ admin: true });
+    expect(parseAccountState({ ok: true, data: state })).toEqual(state);
+    expect(accountStateFor("Mona", { termsWaiting: true })).not.toHaveProperty("admin");
+    expect(parseAccountState({ ok: true, data: { ...state, admin: "yes" } })).not.toHaveProperty(
+      "admin",
+    );
+  });
+
   it("knows which pages start or end a session", () => {
     for (const p of [
       "/login",

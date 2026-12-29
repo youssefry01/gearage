@@ -1,11 +1,12 @@
 /**
  * What the header may learn about the visitor (ADR 0028): whether a session exists and the first name for the
- * greeting, and whether new terms wait. Nothing else (no email, no id) leaves the server through this shape.
+ * greeting, whether new terms wait, and whether to offer the way to the back office. Nothing else (no email, no id) leaves the server through this shape.
  */
 export type AccountState =
   | { signedIn: false }
   /** `terms`: a new version of the terms or the privacy policy waits for this person's agreement. */
-  | { signedIn: true; name: string; initial: string; terms?: true };
+  /** `admin`: show the link to the back office. Only a sign on the door: every admin page asks the database itself. */
+  | { signedIn: true; name: string; initial: string; terms?: true; admin?: true };
 
 /** The first letter the person would recognise (a whole character, so an Arabic or emoji initial is not cut in half). */
 export function initialOf(name: string): string {
@@ -13,7 +14,10 @@ export function initialOf(name: string): string {
   return first ? first.toLocaleUpperCase() : "?";
 }
 
-export function accountStateFor(firstName: string | null, termsWaiting = false): AccountState {
+export function accountStateFor(
+  firstName: string | null,
+  { termsWaiting = false, admin = false } = {},
+): AccountState {
   if (firstName === null) return { signedIn: false };
   const name = firstName.trim();
   return {
@@ -21,6 +25,7 @@ export function accountStateFor(firstName: string | null, termsWaiting = false):
     name,
     initial: initialOf(name),
     ...(termsWaiting ? { terms: true } : {}),
+    ...(admin ? { admin: true } : {}),
   };
 }
 
@@ -34,6 +39,7 @@ export function parseAccountState(value: unknown): AccountState | null {
     name?: unknown;
     initial?: unknown;
     terms?: unknown;
+    admin?: unknown;
   };
   if (data.signedIn === false) return { signedIn: false };
   if (data.signedIn === true && typeof data.name === "string" && typeof data.initial === "string") {
@@ -42,6 +48,7 @@ export function parseAccountState(value: unknown): AccountState | null {
       name: data.name,
       initial: data.initial,
       ...(data.terms === true ? { terms: true } : {}),
+      ...(data.admin === true ? { admin: true } : {}),
     };
   }
   return null;

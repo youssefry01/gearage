@@ -13,6 +13,8 @@ export type AccountStateStore = {
   initial: string;
   /** New terms wait for this person's agreement. */
   terms: boolean;
+  /** This person runs the store: the menu shows the way to the back office. */
+  admin: boolean;
   /** Ask the server. Calls that overlap are merged, and one that arrives while another is in flight runs after it. */
   refresh: () => Promise<void>;
 };
@@ -25,6 +27,7 @@ export const useAccountStateStore = create<AccountStateStore>()((set) => ({
   name: "",
   initial: "",
   terms: false,
+  admin: false,
   refresh: () => {
     if (running) {
       again = true;
@@ -46,8 +49,9 @@ export const useAccountStateStore = create<AccountStateStore>()((set) => ({
               name: state.name,
               initial: state.initial,
               terms: state.terms === true,
+              admin: state.admin === true,
             });
-          else set({ status: "signed-out", name: "", initial: "", terms: false });
+          else set({ status: "signed-out", name: "", initial: "", terms: false, admin: false });
         } catch {
           // offline or aborted: same as a failed check
         }
