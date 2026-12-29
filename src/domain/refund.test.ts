@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isFullyRefunded, refundBalance, type RefundFacts } from "./refund";
+import { isFullyRefunded, looksLikeAccountNumber, refundBalance, type RefundFacts } from "./refund";
 
 const base: RefundFacts = {
   status: "DELIVERED",
@@ -50,5 +50,14 @@ describe("refundBalance", () => {
     expect(
       isFullyRefunded({ ...base, status: "RETURNED", receivedReturns: [1000], refunds: [1000] }),
     ).toBe(true);
+  });
+});
+
+describe("looksLikeAccountNumber", () => {
+  it("finds card, account and phone numbers, however they are spaced", () => {
+    for (const v of ["4111 1111 1111 1111", "0100-1234-567", "IBAN 12345678901"])
+      expect(looksLikeAccountNumber(v)).toBe(true);
+    for (const v of ["TRX-991", "Paymob 604596313", "2026-12-29"])
+      expect(looksLikeAccountNumber(v)).toBe(false);
   });
 });

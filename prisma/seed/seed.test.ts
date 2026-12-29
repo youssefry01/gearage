@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { roleOfCategoryPath } from "@/domain/compatibility";
 import { fromPounds } from "@/domain/money";
@@ -207,10 +207,10 @@ describe("data-only files", () => {
   });
 });
 
-describe("real photos", () => {
+describe("licensed pictures", () => {
   it("belong to a product, are small, carry no hidden data, and name author, source and licence", async () => {
     const { default: sharp } = await import("sharp");
-    const files = readdirSync("prisma/seed/photos");
+    const files = existsSync("prisma/seed/photos") ? readdirSync("prisma/seed/photos") : [];
     expect(files.sort()).toEqual(
       Object.keys(photos)
         .map((sku) => `${sku.toLowerCase()}.webp`)
@@ -227,7 +227,7 @@ describe("real photos", () => {
       expect(meta.exif ?? meta.xmp, sku).toBeUndefined();
       expect(statSync(file).size, sku).toBeLessThan(500_000);
       expect(p.credit.length, sku).toBeGreaterThan(1);
-      expect(p.sourceUrl, sku).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+      expect(p.sourceUrl, sku).toMatch(/^https:\/\//);
       // Licences that forbid selling or changing would not cover a shop.
       expect(p.license, sku).toMatch(/^(CC BY(-SA)? [234]\.0|CC0|Public domain|Free Art License)$/);
       expect(p.licenseUrl === null, sku).toBe(p.license === "Public domain");

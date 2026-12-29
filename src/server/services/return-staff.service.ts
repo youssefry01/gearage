@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { gatewayReference } from "@/domain/gateway-refund";
 import { formatPrice } from "@/domain/money";
+import { looksLikeAccountNumber } from "@/domain/refund";
 import { canTransition, restockEntries } from "@/domain/order";
 import { restocksByDefault, type ReturnStatus } from "@/domain/returns";
 import type { StaffActor } from "@/domain/staff";
@@ -7,6 +9,7 @@ import { AppError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
 import { getDb } from "@/server/db";
 import * as orderRepo from "@/server/repositories/order.repository";
+import { gatewayRefundReports } from "@/server/repositories/payment.repository";
 import * as repo from "@/server/repositories/return.repository";
 import { recordAudit } from "@/server/services/audit.service";
 import { enqueueEmail } from "@/server/services/email.service";
@@ -29,8 +32,8 @@ const TX_OPTIONS = { maxWait: 10_000, timeout: 20_000 } as const;
 
 export class StaffError extends AppError {
   /** `issue` is what the admin area translates; the message is for the command line. */
-  constructor(message: string, issue = "conflict") {
-    super("CONFLICT", message, { details: { issue } });
+  constructor(message: string, issue = "conflict", field?: string) {
+    super("CONFLICT", message, { details: { issue, ...(field ? { field } : {}) } });
   }
 }
 
@@ -233,15 +236,7 @@ const refundInput = z.object({
   returnNumber: z.number().int().positive().nullable(),
   amount: z.number().int().positive(),
   method: z.enum(["CARD_REVERSAL", "BANK_TRANSFER", "MOBILE_WALLET", "CASH"]),
-  reference: z
-    .string()
-    .trim()
-    .min(1)
-    .max(100)
-    // A reference, never an account, card or phone number.
-    .refine((v) => !/\d{11,}/.test(v.replace(/[\s-]/g, "")), {
-      message: "That looks like an account or card number. Record the transfer's reference only.",
-    }),
+  reference: z.string().trim().min(1).max(100),
 });
 
 export type RecordRefundInput = z.input<typeof refundInput>;
@@ -260,6 +255,18 @@ export async function recordRefund(
   if (!orderId) throw new StaffError(`No order number ${input.orderNumber}.`);
   return getDb().$transaction(async (tx) => {
     const ledger = await lockedLedger(tx, orderId);
+    // The gateway's own reference for this order's payment may be a long number; anything else that long is refused.
+    if (
+      looksLikeAccountNumber(input.reference) &&
+      !(await gatewayRefundReports(orderId, tx)).some(
+        (r) => gatewayReference(r.provider, r.transactionId) === input.reference,
+      )
+    )
+      throw new StaffError(
+        "That looks like an account or card number. Record the transfer's reference only.",
+        "reference_number",
+        "reference",
+      );
     const same = ledger.refunds.find((r) => r.reference === input.reference);
     if (same) {
       if (same.amount !== input.amount)

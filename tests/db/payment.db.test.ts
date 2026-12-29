@@ -971,6 +971,38 @@ describe("a refund the gateway reports (ADR 0051)", () => {
     expect((await getAdminOrder(o.number))?.gatewayRefund).toBeNull();
   });
 
+  it("accepts the gateway's own long number as the reference, and no other long number", async () => {
+    const s = await setup({ stock: 5, qty: 1 });
+    const placed = await placeCard(s);
+    const { payment } = await startAndGet(s, placed.orderId);
+    const paid = (kind: GatewayEvent["kind"], over: Partial<GatewayEvent> = {}) =>
+      payments.applyGatewayEvent(event(payment, kind, { transactionId: "604596313604", ...over }), {
+        now: at(60),
+      });
+    await paid("SUCCEEDED");
+    await paid("REFUNDED", { refundedTotal: payment.amount });
+    await staff.cancelOrderByStaff(placed.number, "refunded first", { now: at(70) });
+    const record = (reference: string) =>
+      staff.recordRefund(
+        {
+          orderNumber: placed.number,
+          returnNumber: null,
+          amount: payment.amount,
+          method: "CARD_REVERSAL",
+          reference,
+        },
+        { now: at(80) },
+      );
+    for (const other of ["4111 1111 1111 1111", "Mock 604596313605", "604596313604"])
+      await expect(record(other)).rejects.toMatchObject({
+        details: { issue: "reference_number", field: "reference" },
+      });
+    const shown = (await getAdminOrder(placed.number))!.gatewayRefund!;
+    expect(shown.reference).toBe("Mock 604596313604");
+    expect((await record(shown.reference)).status).toBe("recorded");
+    expect((await orderOf(placed.orderId)).paymentStatus).toBe("REFUNDED");
+  });
+
   it("never records an amount that is unknown or more than was paid", async () => {
     const o = await paidOrder();
     expect((await o.refund(null)).outcome).toBe("refund_needs_staff");

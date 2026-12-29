@@ -6,10 +6,8 @@ All product, category, brand and showcase images in the seed are **generated SVG
 They are simple line illustrations in the store's colors, labelled "ILLUSTRATIVE PLACEHOLDER", and show no real product, photo,
 trade dress or manufacturer logo. Brand tiles are plain text wordmarks.
 
-**Nine products have a real photo** (`prisma/seed/photos`, credits in `prisma/seed/data/photos.ts`). They come from Wikimedia
-Commons, show exactly that model, and were only made smaller. The product page names the photographer, the source and the
-licence under the picture, and so does the full-screen view. Photos under CC BY-SA or the Free Art License stay under that
-licence.
+**No product has a photo at the moment.** Nine openly licensed snapshots were used for a day and taken out: next to drawn
+placeholders they looked uneven. `prisma/seed/data/photos.ts` stays ready for licensed product pictures.
 
 ## Real product images
 

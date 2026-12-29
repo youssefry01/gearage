@@ -56,5 +56,9 @@ export const isFullyRefunded = (f: RefundFacts): boolean => {
   );
 };
 
+/** A long run of digits is an account, card or phone number, which must never be stored as a reference. */
+export const looksLikeAccountNumber = (reference: string): boolean =>
+  /\d{11,}/.test(reference.replace(/[\s-]/g, ""));
+
 /** Days the store gives itself to send money back (shown to the shopper). Needs legal review. */
 export const REFUND_DAYS = 7;

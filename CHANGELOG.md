@@ -10,9 +10,10 @@ What each milestone added, newest first. The milestones are listed in [HANDOFF.m
 - **Product pictures in Supabase Storage** for hosts with a read-only disk (ADR 0048), checked at startup. `npm run db:seed:demo` fills an empty hosted database with the sample catalog.
 - **Product feed** for Google Merchant Center in both languages, an app manifest, and swipeable product rows on the home page.
 - **Shopping flow** (ADR 0050): add to the cart from any product card, a small panel that confirms it, and a buy bar on phones.
-- **Real photos for nine products,** openly licensed. The product page names the photographer, the source and the licence, and the product editor has fields for them.
+- **Picture credits:** the product page names the owner, the source and the licence of a picture, and the product editor has fields for them. The catalog itself uses drawn placeholders again.
 - **Quieter header:** one link to the other language and one icon for the theme.
 - **Online as a demo** at [gearage-store.vercel.app](https://gearage-store.vercel.app). A release with a wrong database or picture address is stopped before it is built.
+- **Fixed:** the refund form refused the payment service's own reference when it contained a long number.
 - **Clearer for visitors:** the Deals page is called Deals, the store's first information line also shows on phones, filter and sort share one row there, and the contact page only lists other ways to reach the store when there are any.
 - **Jobs no longer wait for an outside schedule:** visits start overdue ones, and an unpaid order whose time is up is closed when it is opened (ADR 0007).
 - **Card refunds record themselves** (ADR 0051): a refund made in Paymob closes the order and emails the customer. Anything unclear is shown to staff with the amount filled in.

@@ -256,18 +256,6 @@ describe("cancelling a paid order", () => {
       "late_payment",
     ]);
   });
-
-  it("refuses to record a card or account number as the reference", async () => {
-    await expect(
-      staff.recordRefund({
-        orderNumber: 1,
-        returnNumber: null,
-        amount: 1,
-        method: "BANK_TRANSFER",
-        reference: "4111 1111 1111 1111",
-      }),
-    ).rejects.toThrow(/reference/);
-  });
 });
 
 describe("requesting a return", () => {

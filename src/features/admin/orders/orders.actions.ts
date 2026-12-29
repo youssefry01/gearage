@@ -103,10 +103,7 @@ export const recordRefundAction = staffAction("refunds")
       returnNumber: returnNumber.nullable(),
       amount: pounds.pipe(z.number().min(1, "amount")),
       method: z.enum(["CARD_REVERSAL", "BANK_TRANSFER", "MOBILE_WALLET", "CASH"]),
-      reference: requiredText(100).refine(
-        (v) => !/\d{11,}/.test(v.replace(/[\s-]/g, "")),
-        "reference_number",
-      ),
+      reference: requiredText(100),
     }),
   )
   .action(async ({ parsedInput, ctx }) => {

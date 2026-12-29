@@ -6,7 +6,7 @@
 
 - **Everything planned is built** (M1 to M13): the store, accounts, checkout with Cash on Delivery and cards, orders, returns, invoices, the back office, legal texts, the PC Builder and the hardening.
 - **Not done, because it needs a person, an account or a device:** see the launch checklist in section 6.
-- The catalog is sample data; nine products have real photos and the rest drawn placeholder pictures. The store says so on every catalog page until `CATALOG_DEMO_NOTICE=false`.
+- The catalog is sample data; its pictures are drawn placeholders. The store says so on every catalog page until `CATALOG_DEMO_NOTICE=false`.
 
 ## 2. Milestones
 
@@ -131,7 +131,7 @@ Search (ADR 0019): normalize with `domain/search-normalize` ONLY (its SQL twins 
 **Before anyone can order for real**
 
 1. Replace the sample catalog: real products, prices, stock, warranty and delivery fees. 56 seeded specs are flagged for checking ([docs/SEEDING.md](docs/SEEDING.md)). Then set `CATALOG_DEMO_NOTICE=false`, which also turns on the product feed and offer data for search engines.
-2. Real product photos for the rest of the catalog, licensed or used with permission ([docs/ASSETS.md](docs/ASSETS.md)). Nine products already have openly licensed ones.
+2. Real product pictures, licensed or used with permission ([docs/ASSETS.md](docs/ASSETS.md)).
 3. A lawyer checks every legal text, which language prevails, the minimum age, the VAT treatment and whether an electronic tax invoice (ETA) is required. Then publish the texts in the back office: until then each page says it is a draft.
 4. A native speaker reads the Arabic ([docs/I18N_REVIEW.md](docs/I18N_REVIEW.md)).
 5. Fill in **Settings** in the back office: contact details and the seller printed on invoices. An invoice issued without them stays without them.
