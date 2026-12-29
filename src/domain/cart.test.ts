@@ -34,6 +34,7 @@ const product = (n: number, over: Partial<CartProduct> = {}): CartProduct => ({
   listTotal: 100_000,
   compareAtPrice: null,
   available: 20,
+  ordersPaused: false,
   lowStockThreshold: 3,
   ...over,
 });
@@ -165,6 +166,12 @@ describe("priceCart", () => {
     expect(lines[0]).toMatchObject({ status: "out_of_stock", quantity: 0, lineTotal: 0 });
     expect(totals.goodsTotal).toBe(200_000);
     expect(totals.purchasableLines).toBe(1);
+  });
+  it("says why a paused product cannot be bought: it is not simply out of stock", () => {
+    const paused = product(1, { available: 0, ordersPaused: true });
+    const { lines, totals } = priceCart([line(1, 2)], catalog(paused));
+    expect(lines[0]).toMatchObject({ status: "out_of_stock", stockLevel: "paused", quantity: 0 });
+    expect(totals.purchasableLines).toBe(0);
   });
   it("marks a hidden product unavailable and gives it no link", () => {
     const { lines, totals } = priceCart([line(1, 3)], catalog(product(1, { visible: false })));

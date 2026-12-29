@@ -23,6 +23,7 @@ export type BuilderPart = {
   price: number;
   /** null = not stock-tracked. */
   available: number | null;
+  ordersPaused: boolean;
   image: string | null;
   specs: Record<string, unknown>;
 };
@@ -41,6 +42,7 @@ function toPart(r: CompareRow): BuilderPart | null {
     brand: r.brandNameEn ? { en: r.brandNameEn, ar: r.brandNameAr ?? r.brandNameEn } : null,
     price: r.effectivePrice,
     available: r.available,
+    ordersPaused: r.ordersPaused,
     image: r.imageKey ? publicImageUrl(r.imageKey) : null,
     specs: Object.fromEntries(
       RULE_SPECS[role].flatMap((k) => (r.specs[k] === undefined ? [] : [[k, r.specs[k]]])),

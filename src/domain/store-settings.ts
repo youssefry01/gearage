@@ -88,6 +88,39 @@ export function resolveTopBarLines(
 }
 
 /**
+ * Proof for Google Search Console that this is the owner's site (StoreSetting key "search"). Google hands out a whole tag;
+ * pasting that or only its code both work. The code is public: it is shown in every page.
+ */
+export const SEARCH_SETTINGS_KEY = "search";
+export const searchSettingsSchema = z.strictObject({
+  google: z
+    .string()
+    .trim()
+    .transform((v) => /content=["']([^"']+)["']/.exec(v)?.[1] ?? v)
+    .pipe(z.string().regex(/^[A-Za-z0-9_-]{20,100}$/))
+    .nullable()
+    .default(null),
+});
+export type SearchSettings = z.infer<typeof searchSettingsSchema>;
+export const defaultSearchSettings: SearchSettings = searchSettingsSchema.parse({});
+
+/**
+ * Whether the store takes orders (StoreSetting key "ordering"). Paused, people still browse and fill their cart; the
+ * checkout is closed and every page says so, with the owner's own words when there are any. Orders already placed go on.
+ */
+export const ORDERING_SETTINGS_KEY = "ordering";
+export const orderingSettingsSchema = z.strictObject({
+  paused: z.boolean().default(false),
+  note: z.record(z.string(), z.string().trim().max(200)).default({}),
+});
+export type OrderingSettings = z.infer<typeof orderingSettingsSchema>;
+export const defaultOrderingSettings: OrderingSettings = orderingSettingsSchema.parse({});
+
+/** The owner's words in this language, else in the other one, else null (the store's own sentence is shown). */
+export const orderingNote = (s: OrderingSettings, locale: string): string | null =>
+  s.note[locale] || Object.values(s.note).find(Boolean) || null;
+
+/**
  * Who the invoice is from (StoreSetting key "seller", set with `npm run ops -- seller set <file.json>`). Copied onto each
  * document when it is issued, so a later change never rewrites an old one. Nothing is assumed: unset means the document
  * carries only the store name.

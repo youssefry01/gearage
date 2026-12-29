@@ -6,6 +6,10 @@ import {
   resolveTopBarLines,
   sellerSettingsSchema,
   topBarSettingsSchema,
+  defaultOrderingSettings,
+  orderingNote,
+  orderingSettingsSchema,
+  searchSettingsSchema,
 } from "./store-settings";
 
 describe("contactSettingsSchema", () => {
@@ -84,5 +88,29 @@ describe("seller settings", () => {
     expect(sellerSettingsSchema.safeParse(ok).success).toBe(true);
     expect(sellerSettingsSchema.safeParse({ ...ok, legalName: { en: "A" } }).success).toBe(false);
     expect(sellerSettingsSchema.safeParse({ ...ok, taxNumber: "1" }).success).toBe(false);
+  });
+});
+
+describe("pausing orders", () => {
+  it("takes orders unless told otherwise, and shows the owner's words in the language there is", () => {
+    expect(defaultOrderingSettings).toEqual({ paused: false, note: {} });
+    const s = orderingSettingsSchema.parse({ paused: true, note: { en: "Back on Sunday" } });
+    expect(orderingNote(s, "en")).toBe("Back on Sunday");
+    expect(orderingNote(s, "ar")).toBe("Back on Sunday");
+    expect(orderingNote({ paused: true, note: {} }, "en")).toBeNull();
+    expect(orderingSettingsSchema.safeParse({ paused: "yes" }).success).toBe(false);
+  });
+});
+
+describe("Google's code", () => {
+  const code = "abcDEF123_-abcDEF123_-abcDEF";
+  it("is read from the whole tag or alone, and anything else is refused", () => {
+    const read = (google: unknown) => searchSettingsSchema.safeParse({ google });
+    expect(read(` ${code} `).data?.google).toBe(code);
+    const tag = `<meta name="google-site-verification" content="${code}" />`;
+    expect(read(tag).data?.google).toBe(code);
+    expect(read(null).data?.google).toBeNull();
+    for (const bad of ["short", '"><script>alert(1)</script>', `${code}" onload="x`])
+      expect(read(bad).success).toBe(false);
   });
 });

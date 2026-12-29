@@ -115,6 +115,7 @@ describe("makeRow / cellKey", () => {
     const stock = (available: number | null): CompareCell => ({
       kind: "stock",
       available,
+      ordersPaused: false,
       lowStockThreshold: 5,
     });
     expect(cellKey(stock(3))).toBe(cellKey(stock(40)));

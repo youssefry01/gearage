@@ -3,6 +3,13 @@ export type TextBlock =
   | { kind: "paragraph"; text: string }
   | { kind: "list"; items: string[] };
 
+/** The same text without its marks, for places that show plain words (search engines, shopping feeds). */
+export const plainText = (text: string): string =>
+  textBlocks(text)
+    .map((b) => (b.kind === "list" ? b.items.join(", ") : b.text.replace(/\n/g, " ")))
+    .map((line) => (/[.!?؟:]$/.test(line) ? line : `${line}.`))
+    .join(" ");
+
 /**
  * A long description as staff type it: an empty line starts a new paragraph, lines that start with "- " are a list, and a
  * line that starts with "# " is a small heading. Nothing else is special, so no markup can get in.

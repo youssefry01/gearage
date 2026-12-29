@@ -135,7 +135,7 @@ export async function saveProduct(
       await tx.inventory.create({ data: { productId: saved.id, onHand: 0, updatedAt: now } });
     const changed = existing
       ? Object.fromEntries(
-          (["status", "price", "compareAtPrice", "cost", "slug", "sku"] as const)
+          (["status", "ordersPaused", "price", "compareAtPrice", "cost", "slug", "sku"] as const)
             .filter((k) => existing[k] !== saved[k])
             .map((k) => [k, { from: existing[k], to: saved[k] }]),
         )
@@ -163,12 +163,13 @@ async function refuseIfInLiveBundle(tx: Prisma.TransactionClient, productId: str
   if (live > 0) throw fieldError("status", "in_bundle");
 }
 
-/** Changes many products at once: status, or a percentage on the price. Each product is audited by name. */
+/** Changes many products at once: status, pausing orders, or a percentage on the price. Each product is audited by name. */
 export async function bulkEdit(
   input: {
     ids: string[];
     change:
       | { kind: "status"; status: (typeof PRODUCT_STATUSES)[number] }
+      | { kind: "orders"; paused: boolean }
       | { kind: "price"; percent: number };
   },
   actor: StaffActor,
@@ -198,6 +199,25 @@ export async function bulkEdit(
             entityId: p.id,
             label: p.titleEn,
             details: { status: { from: p.status, to } },
+          },
+          now,
+        );
+      } else if (input.change.kind === "orders") {
+        const to = input.change.paused;
+        if (p.ordersPaused === to) continue;
+        await tx.product.update({
+          where: { id: p.id },
+          data: { ordersPaused: to, updatedAt: now },
+        });
+        await recordAudit(
+          tx,
+          actor,
+          {
+            action: "product.updated",
+            entityType: "product",
+            entityId: p.id,
+            label: p.titleEn,
+            details: { ordersPaused: { from: p.ordersPaused, to } },
           },
           now,
         );

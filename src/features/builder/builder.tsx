@@ -214,7 +214,14 @@ export function Builder({ initial, missing }: { initial: readonly ChosenPart[]; 
                       </p>
                       {purchasableLimit(p.available) < p.quantity ? (
                         <p className="text-small text-danger font-medium">
-                          {t(p.available ? "fewLeft" : "outOfStock", { count: p.available ?? 0 })}
+                          {t(
+                            p.ordersPaused
+                              ? "ordersPaused"
+                              : p.available
+                                ? "fewLeft"
+                                : "outOfStock",
+                            { count: p.available ?? 0 },
+                          )}
                         </p>
                       ) : null}
                     </div>

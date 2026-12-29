@@ -85,9 +85,15 @@ export function bundleMaxSellable(
   );
 }
 
-export type StockLevel = "out" | "low" | "in";
+/** `paused`: staff stopped orders for it, however many there are. */
+export type StockLevel = "paused" | "out" | "low" | "in";
 
-export function stockLevel(available: number | null, lowStockThreshold: number): StockLevel {
+export function stockLevel(
+  available: number | null,
+  lowStockThreshold: number,
+  ordersPaused = false,
+): StockLevel {
+  if (ordersPaused) return "paused";
   if (available === null) return "in"; // not stock-tracked (gift cards, digital)
   if (available <= 0) return "out";
   return available <= lowStockThreshold ? "low" : "in";

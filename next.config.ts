@@ -28,6 +28,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Every picture on a page starts with this address, so the browser may know it too (the compare list checks against it).
+  env: { NEXT_PUBLIC_PICTURES: storage?.startsWith("https://") ? storage.replace(/\/+$/, "") : "" },
   reactStrictMode: true,
   poweredByHeader: false,
   // Native addons must not be bundled: pg (optional native bindings) and the Argon2 binary (.node files).

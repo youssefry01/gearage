@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, CircleX, ImageOff, Info } from "lucide-react";
+import { CircleAlert, CircleCheck, CirclePause, CircleX, ImageOff, Info } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
@@ -15,6 +15,13 @@ import type { ComparisonView } from "@/server/services/compare.service";
 import { PruneMissing } from "./compare-client";
 import { CompareEmptyCard } from "./empty-card";
 import { RemoveFromCompare } from "./remove-button";
+
+const STOCK_TEXT = {
+  paused: "ordersPaused",
+  out: "outOfStock",
+  low: "lowStock",
+  in: "inStock",
+} as const;
 
 const ROW_LABEL = {
   price: "rowPrice",
@@ -81,14 +88,18 @@ function Cell({ cell }: { cell: CompareCell }) {
     case "condition":
       return <>{cell.value === "NEW" ? t("conditionNEW") : t("conditionREFURBISHED")}</>;
     case "stock": {
-      const level = stockLevel(cell.available, cell.lowStockThreshold);
-      const Icon = level === "out" ? CircleX : level === "low" ? CircleAlert : CircleCheck;
-      const tone =
-        level === "out" ? "text-danger" : level === "low" ? "text-warning" : "text-success";
+      const level = stockLevel(cell.available, cell.lowStockThreshold, cell.ordersPaused);
+      const Icon = { paused: CirclePause, out: CircleX, low: CircleAlert, in: CircleCheck }[level];
+      const tone = {
+        paused: "text-muted-foreground",
+        out: "text-danger",
+        low: "text-warning",
+        in: "text-success",
+      }[level];
       return (
         <span className={`${tone} inline-flex items-center gap-1 font-medium`}>
           <Icon aria-hidden="true" className="size-4 shrink-0" />
-          {level === "out" ? t("outOfStock") : level === "low" ? t("lowStock") : t("inStock")}
+          {t(STOCK_TEXT[level])}
         </span>
       );
     }

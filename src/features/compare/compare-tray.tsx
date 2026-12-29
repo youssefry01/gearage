@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { routes } from "@/config/routes";
+import { PartPictures } from "@/features/catalog/part-pictures";
 import { COMPARE_MAX, compareParam } from "@/domain/compare";
 import type { Locale } from "@/i18n/locales";
 import { Link } from "@/i18n/navigation";
@@ -96,15 +97,19 @@ export function CompareTray() {
                       onClick={() => useCompareStore.getState().remove(item.slug)}
                       aria-label={t("trayRemove", { title: item.title[locale] })}
                       data-testid="compare-tray-remove"
-                      className="rounded-control border-border bg-muted hover:border-input relative size-11 border transition-colors"
+                      className="rounded-control border-border hover:border-input relative size-14 border bg-white transition-colors"
                     >
-                      {item.image ? (
+                      {item.images.length > 1 ? (
+                        <span className="rounded-control absolute inset-0 overflow-hidden">
+                          <PartPictures urls={item.images} label="" sizes="28px" />
+                        </span>
+                      ) : item.images[0] ? (
                         <Image
-                          src={item.image}
+                          src={item.images[0]}
                           alt=""
                           fill
-                          sizes="44px"
-                          unoptimized={item.image.endsWith(".svg")}
+                          sizes="56px"
+                          unoptimized={item.images[0].endsWith(".svg")}
                           className="rounded-control product-picture object-contain p-1"
                         />
                       ) : (

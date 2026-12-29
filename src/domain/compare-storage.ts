@@ -10,22 +10,29 @@ export type CompareItem = {
   slug: string;
   group: string;
   title: { en: string; ar: string };
-  /** A site-relative image path (our own storage) or null. */
-  image: string | null;
+  /** Pictures from our own storage: one, two to four parts of a bundle, or none. */
+  images: string[];
 };
 
 const str = (v: unknown, max: number): string | null =>
   typeof v === "string" && v.length > 0 && v.length <= max ? v : null;
 
-/** Only paths on our own origin: no scheme, no protocol-relative URL, no traversal. */
-export const isSafeImagePath = (v: unknown): v is string =>
+/** The address hosted pictures start with (next.config.ts); empty when the site serves them itself. */
+const PICTURES = process.env.NEXT_PUBLIC_PICTURES ?? "";
+
+/** Only our own pictures: a path on this site, or an address under the picture storage. No other host, no traversal. */
+export const isOwnImage = (v: unknown, pictures = PICTURES): v is string =>
   typeof v === "string" &&
-  v.length <= 300 &&
-  v.startsWith("/") &&
-  !v.startsWith("//") &&
+  v.length <= 400 &&
+  ((v.startsWith("/") && !v.startsWith("//")) ||
+    (pictures !== "" && v.startsWith(`${pictures}/`))) &&
   !v.includes("\\") &&
   !v.includes("..") &&
   !/[\u0000-\u001f]/.test(v);
+
+const MAX_IMAGES = 4;
+export const ownImages = (list: unknown): string[] =>
+  Array.isArray(list) ? list.filter((v) => isOwnImage(v)).slice(0, MAX_IMAGES) : [];
 
 export function parseStoredCompare(raw: unknown): CompareItem[] {
   if (!Array.isArray(raw)) return [];
@@ -46,7 +53,8 @@ export function parseStoredCompare(raw: unknown): CompareItem[] {
       slug,
       group,
       title: { en, ar },
-      image: isSafeImagePath(e["image"]) ? e["image"] : null,
+      // Lists saved before had one `image`.
+      images: ownImages(e["images"] ?? [e["image"]]),
     });
     if (out.length >= COMPARE_MAX) break;
   }

@@ -132,6 +132,8 @@ model Product {
   id                   String             @id @default(uuid(7)) @db.Uuid
   type                 ProductType        @default(PHYSICAL)
   status               ProductStatus      @default(DRAFT)
+  /// Staff stopped orders for it: it stays visible but cannot be bought, nor can bundles with it.
+  ordersPaused         Boolean            @default(false)
   /// Unique among non-deleted products (partial unique index in the migration).
   slug                 String
   /// Unique among non-deleted products (partial unique index in the migration). Upper-case.

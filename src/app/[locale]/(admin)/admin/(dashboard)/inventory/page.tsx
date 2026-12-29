@@ -79,14 +79,26 @@ export default async function InventoryPage({ params, searchParams }: Props) {
               <Cell>
                 <Badge
                   tone={
-                    r.available <= 0 ? "bad" : r.available <= r.lowStockThreshold ? "warn" : "good"
+                    r.ordersPaused || r.available <= 0
+                      ? "bad"
+                      : r.available <= r.lowStockThreshold
+                        ? "warn"
+                        : "good"
                   }
                 >
-                  {t(r.available <= 0 ? "out" : r.available <= r.lowStockThreshold ? "low" : "ok")}
+                  {t(
+                    r.ordersPaused
+                      ? "paused"
+                      : r.available <= 0
+                        ? "out"
+                        : r.available <= r.lowStockThreshold
+                          ? "low"
+                          : "ok",
+                  )}
                 </Badge>
               </Cell>
               <Cell end>{r.onHand}</Cell>
-              <Cell end>{r.onHand - r.available}</Cell>
+              <Cell end>{r.ordersPaused ? "–" : r.onHand - r.available}</Cell>
               <Cell end className="font-bold">
                 {r.available}
               </Cell>

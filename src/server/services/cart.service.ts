@@ -88,6 +88,7 @@ const toCartProduct = (r: repo.CartProductRow): CartProduct => ({
   listTotal: r.listTotal,
   compareAtPrice: r.compareAtPrice,
   available: r.available,
+  ordersPaused: r.ordersPaused,
   lowStockThreshold: r.lowStockThreshold,
 });
 

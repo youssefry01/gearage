@@ -3,16 +3,22 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { CirclePause } from "lucide-react";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { buttonStyles } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { checkoutRoutes, routes } from "@/config/routes";
 import { formatAddressLines, MAX_ADDRESSES } from "@/domain/address";
 import { toLocalMobile } from "@/domain/auth";
+import { orderingNote } from "@/domain/store-settings";
 import { requireSession } from "@/features/account/require-session";
 import { CheckoutBody, type CheckoutAddress } from "@/features/checkout/checkout-body";
+import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { pageMetadata } from "@/lib/seo";
 import { getProfile } from "@/server/services/account.service";
 import { listAddresses } from "@/server/services/address.service";
+import { getOrderingSettings } from "@/server/services/store-settings.service";
 
 /** Per-visitor page: it reads the session cookie, so it is never prerendered or cached (ADR 0024). */
 export const dynamic = "force-dynamic";
@@ -48,13 +54,14 @@ export default async function CheckoutPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const session = await requireSession(locale, checkoutRoutes.checkout);
-  const [profile, addresses, t, crumbs, tcart, ta] = await Promise.all([
+  const [profile, addresses, t, crumbs, tcart, ta, ordering] = await Promise.all([
     getProfile(session.user.id),
     listAddresses(session.user.id),
     getTranslations("Checkout"),
     getTranslations("Breadcrumb"),
     getTranslations("Cart"),
     getTranslations({ locale, namespace: "Account.addresses" }),
+    getOrderingSettings(),
   ]);
   const words = {
     floor: ta("floorWord"),
@@ -84,16 +91,29 @@ export default async function CheckoutPage({ params }: Props) {
         currentPath={checkoutRoutes.checkout}
       />
       <h1 className="text-title font-semibold">{t("title")}</h1>
-      <CheckoutBody
-        addresses={cards}
-        max={MAX_ADDRESSES}
-        cardEnabled={cardPaymentsEnabled()}
-        cardTestMode={cardPaymentsInTestMode()}
-        defaults={{
-          recipientName: `${profile.firstName} ${profile.lastName}`,
-          phone: toLocalMobile(profile.phone),
-        }}
-      />
+      {ordering.paused ? (
+        <EmptyState
+          icon={CirclePause}
+          title={t("pausedTitle")}
+          body={orderingNote(ordering, locale) ?? t("pausedCheckout")}
+          testId="checkout-paused"
+        >
+          <Link href={routes.cart} className={buttonStyles()}>
+            {t("backToCart")}
+          </Link>
+        </EmptyState>
+      ) : (
+        <CheckoutBody
+          addresses={cards}
+          max={MAX_ADDRESSES}
+          cardEnabled={cardPaymentsEnabled()}
+          cardTestMode={cardPaymentsInTestMode()}
+          defaults={{
+            recipientName: `${profile.firstName} ${profile.lastName}`,
+            phone: toLocalMobile(profile.phone),
+          }}
+        />
+      )}
     </main>
   );
 }

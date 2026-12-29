@@ -27,6 +27,7 @@ export const bulkEditAction = staffAction("catalog")
       ids: z.array(id).min(1, "pick_some").max(200),
       change: z.discriminatedUnion("kind", [
         z.object({ kind: z.literal("status"), status: z.enum(PRODUCT_STATUSES) }),
+        z.object({ kind: z.literal("orders"), paused: z.boolean() }),
         z.object({
           kind: z.literal("price"),
           percent: z

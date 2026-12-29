@@ -1,7 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import { adminRoutes } from "@/config/admin-routes";
 import { requireStaff } from "@/features/admin/require-staff";
-import { ContactSettingsForm, SellerForm, TopBarForm } from "@/features/admin/store/forms";
+import {
+  ContactSettingsForm,
+  OrderingForm,
+  SearchForm,
+  SellerForm,
+  TopBarForm,
+} from "@/features/admin/store/forms";
 import { Card, PageHeader } from "@/features/admin/ui/kit";
 import { getSettingsAdmin } from "@/server/services/admin-store.service";
 
@@ -23,11 +29,17 @@ export default async function SettingsPage({ params }: Props) {
           {t("sellerMissing")}
         </p>
       )}
+      <Card title={t("ordering")}>
+        <OrderingForm value={s.ordering} />
+      </Card>
       <Card title={t("contact")}>
         <ContactSettingsForm value={s.contact} />
       </Card>
       <Card title={t("seller")}>
         <SellerForm value={s.seller} />
+      </Card>
+      <Card title={t("search")}>
+        <SearchForm value={s.search} />
       </Card>
       <Card title={t("topbar")}>
         <TopBarForm value={s.topbar} />

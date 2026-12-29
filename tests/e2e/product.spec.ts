@@ -4,6 +4,7 @@ import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 import { expect, test } from "./fixtures";
 import { openTab, setQuantity, whenHydrated } from "./helpers";
+import { pauseOrdersForE2E } from "./restock";
 
 // Needs the seeded catalog (CI seeds it; locally run `npm run db:seed` first).
 
@@ -106,6 +107,47 @@ test.describe("product page", () => {
     await page.goto(`/en/p/${DISCOUNTED}`);
     await expect(page.getByText(/% off/)).toBeVisible();
     await expect(page.getByTestId("product-savings")).toContainText("You save");
+  });
+
+  test("a part whose orders are paused stays on the page and says so", async ({ page }) => {
+    // No other spec uses this one.
+    const slug = "logitech-g640-large-cloth-gaming-mouse-pad";
+    await pauseOrdersForE2E(slug, true);
+    try {
+      for (const [locale, words] of [
+        ["en", en],
+        ["ar", ar],
+      ] as const) {
+        await page.goto(`/${locale}/p/${slug}`);
+        await expect(page.getByTestId("stock-status")).toContainText(
+          words.ProductCard.ordersPaused,
+        );
+        await expect(page.getByTestId("add-to-cart")).toHaveCount(0);
+        await page.goto(`/${locale}/c/accessories/mouse-pads`);
+        const card = page.getByTestId("product-card").filter({ hasText: "G640" });
+        await expect(card).toContainText(words.ProductCard.ordersPaused);
+        await expect(card.getByTestId("quick-add")).toHaveCount(0);
+      }
+    } finally {
+      await pauseOrdersForE2E(slug, false);
+    }
+    await page.reload();
+    await expect(page.getByTestId("quick-add").first()).toBeVisible();
+  });
+
+  test("key specifications and tags open the products that share them", async ({ page }) => {
+    await page.goto(`/en/p/${PART}`);
+    const topics = page.getByTestId("product-topics").getByRole("link");
+    await expect(topics.filter({ hasText: "High-end" })).toHaveCount(1);
+    await expect(topics.filter({ hasText: "Featured" })).toHaveCount(0);
+    const memory = topics.filter({ hasText: "Memory type GDDR7" });
+    await expect(memory).toHaveAttribute("rel", "nofollow");
+    await memory.click();
+    await expect(page).toHaveURL(/\/en\/c\/components\/graphics-cards\?spec\.memory_type=GDDR7$/);
+    const cards = page.getByTestId("product-card");
+    expect(await cards.count()).toBeGreaterThan(1);
+    await expect(cards.filter({ hasText: "RTX 5080" })).toHaveCount(1);
+    await expect(cards.filter({ hasText: "RX 7600" })).toHaveCount(0);
   });
 
   test("a sold-out part cannot be added to the cart", async ({ page }) => {

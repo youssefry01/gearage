@@ -81,7 +81,12 @@ export type CompareCell =
   | { kind: "number"; value: number; unit: "months" | "gb" | "w" | "parts" }
   | { kind: "money"; amount: number }
   | { kind: "list"; items: Bilingual[] }
-  | { kind: "stock"; available: number | null; lowStockThreshold: number }
+  | {
+      kind: "stock";
+      available: number | null;
+      ordersPaused: boolean;
+      lowStockThreshold: number;
+    }
   | { kind: "condition"; value: "NEW" | "REFURBISHED" }
   | { kind: "compat"; status: "ok" | "notes" | "problem" }
   | { kind: "none" };

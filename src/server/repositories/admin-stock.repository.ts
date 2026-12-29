@@ -11,6 +11,7 @@ export type StockRow = {
   status: string;
   onHand: number;
   available: number;
+  ordersPaused: boolean;
   lowStockThreshold: number;
   cost: number | null;
 };
@@ -33,7 +34,7 @@ export async function listStock(
   const [rows, count] = await Promise.all([
     db.$queryRaw<StockRow[]>`
       SELECT p."id", p."sku", p."titleEn", p."titleAr", p."status"::text AS "status", COALESCE(i."onHand", 0)::int AS "onHand",
-             COALESCE(a."available", 0)::int AS "available", p."lowStockThreshold", p."cost"
+             COALESCE(a."available", 0)::int AS "available", p."ordersPaused", p."lowStockThreshold", p."cost"
       ${from} WHERE ${where} ORDER BY COALESCE(a."available", 0), p."titleEn" LIMIT ${page.take} OFFSET ${page.skip}`,
     db.$queryRaw<{ n: number }[]>`SELECT COUNT(*)::int AS n ${from} WHERE ${where}`,
   ]);

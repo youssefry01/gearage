@@ -41,6 +41,7 @@ export type ProductCardData = {
   listTotal: number;
   compareAtPrice: number | null;
   available: number | null;
+  ordersPaused: boolean;
   lowStockThreshold: number;
   image: { url: string; alt: Bilingual } | null;
   /** A bundle without a photo of its own is shown by the photos of its parts (two to four), or an empty list. */
@@ -71,6 +72,7 @@ export function toCardData(row: ListingRow, owner: SpecOwnerResolver): ProductCa
     listTotal: row.listTotal,
     compareAtPrice: row.compareAtPrice,
     available: row.available,
+    ordersPaused: row.ordersPaused,
     lowStockThreshold: row.lowStockThreshold,
     image: row.imageKey
       ? {

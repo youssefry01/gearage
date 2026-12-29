@@ -8,7 +8,7 @@ import { parseMarkdown } from "@/domain/markdown";
 import type { LegalType } from "@/domain/store-content";
 import { routing } from "@/i18n/routing";
 import { formatDate } from "@/lib/format-datetime";
-import { pageMetadata } from "@/lib/seo";
+import { clip, pageMetadata } from "@/lib/seo";
 import { getPublicLegal } from "@/server/services/legal.service";
 import { Markdown } from "./markdown";
 
@@ -28,7 +28,15 @@ export const legalMetadata =
     const { locale } = await params;
     if (!hasLocale(routing.locales, locale)) return {};
     const t = await getTranslations({ locale, namespace: "Routes" });
-    return pageMetadata(locale, { path: routes[ROUTE[type]], title: t(ROUTE[type]) });
+    // The text's own first words say best what is on the page.
+    const first = parseMarkdown((await getPublicLegal(type, locale)).body).find(
+      (b) => b.kind === "paragraph",
+    );
+    return pageMetadata(locale, {
+      path: routes[ROUTE[type]],
+      title: t(ROUTE[type]),
+      description: first && clip(first.content.map((part) => part.text).join("")),
+    });
   };
 
 /** One legal text: the version in force, a table of contents, and a note about a version that is coming. */

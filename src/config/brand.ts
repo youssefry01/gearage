@@ -32,8 +32,8 @@ export const brand = {
       ar: "متجر قطع الكمبيوتر في مصر",
     } as Localized,
     description: {
-      en: "Shop CPUs, graphics cards, motherboards, memory, storage, laptops and PC bundles.",
-      ar: "تسوّق المعالجات وكروت الشاشة واللوحات الأم والذاكرة والتخزين واللابتوب وتجميعات الكمبيوتر.",
+      en: "Shop CPUs, graphics cards, motherboards, memory, storage, laptops and PC bundles in Egypt. Compare parts and check that they fit together.",
+      ar: "تسوّق المعالجات وكروت الشاشة واللوحات الأم والذاكرة والتخزين واللابتوب وتجميعات الكمبيوتر في مصر. قارن القطع وتأكد من توافقها معًا.",
     } as Localized,
   },
   /** Default Open Graph / Twitter image (icon-only logo on the dark surface, derived by `npm run brand:assets`). */

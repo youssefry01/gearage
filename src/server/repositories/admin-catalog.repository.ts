@@ -46,6 +46,7 @@ export async function listProducts(
         id: true,
         type: true,
         status: true,
+        ordersPaused: true,
         sku: true,
         titleEn: true,
         titleAr: true,

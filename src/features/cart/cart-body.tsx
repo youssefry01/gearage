@@ -219,7 +219,7 @@ function CartLine({
     line.status === "unavailable"
       ? t("noteUnavailable")
       : line.status === "out_of_stock"
-        ? t("noteOutOfStock")
+        ? t(line.stockLevel === "paused" ? "notePaused" : "noteOutOfStock")
         : line.status === "reduced"
           ? t("noteReduced", {
               available: line.maxQuantity,

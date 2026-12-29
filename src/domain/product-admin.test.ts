@@ -7,6 +7,7 @@ const base = {
   id: null,
   type: "PHYSICAL",
   status: "ACTIVE",
+  ordersPaused: false,
   titleEn: "A",
   titleAr: "أ",
   slug: "a",

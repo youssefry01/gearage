@@ -15,6 +15,7 @@ export function editorProps(e: Editor, locale: Locale, type: "PHYSICAL" | "BUNDL
     id: p?.id ?? null,
     type: p ? (p.type === "BUNDLE" ? "BUNDLE" : "PHYSICAL") : type,
     status: p?.status ?? "DRAFT",
+    ordersPaused: p?.ordersPaused ?? false,
     condition: p?.condition ?? "NEW",
     taxClass: p?.taxClass ?? "STANDARD",
     tagIds: p?.tags.map((t) => t.tagId) ?? [],

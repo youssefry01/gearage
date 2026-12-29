@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { textBlocks } from "./text-blocks";
+import { plainText, textBlocks } from "./text-blocks";
 
 describe("textBlocks", () => {
   it("reads paragraphs, a heading and a list", () => {
@@ -23,5 +23,14 @@ describe("textBlocks", () => {
   it("keeps markup as plain text and an empty text empty", () => {
     expect(textBlocks("<b>x</b> - y")).toEqual([{ kind: "paragraph", text: "<b>x</b> - y" }]);
     expect(textBlocks(" \n\n ")).toEqual([]);
+  });
+});
+
+describe("plainText", () => {
+  it("keeps the words and drops the marks", () => {
+    expect(plainText("Quiet and small.\n\n# In the box\n- Cable\n- Stand\n\nEnjoy")).toBe(
+      "Quiet and small. In the box. Cable, Stand. Enjoy.",
+    );
+    expect(plainText("")).toBe("");
   });
 });

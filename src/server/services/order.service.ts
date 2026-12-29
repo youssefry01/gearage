@@ -27,6 +27,7 @@ import { cardPaymentsEnabled } from "@/server/payments";
 import { dispatchAfterResponse } from "@/server/services/after-response";
 import { enqueueEmail } from "@/server/services/email.service";
 import { currentLegalLabel, recordAcceptance } from "@/server/services/legal.service";
+import { getOrderingSettings } from "@/server/services/store-settings.service";
 import { enforceLimit } from "@/server/services/enforce-limit";
 import {
   releaseReservations,
@@ -124,6 +125,8 @@ async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<Plac
   const earlier = await repo.findOrderByKey(input.userId, input.idempotencyKey);
   if (earlier) return { orderId: earlier.id, number: earlier.number, created: false };
 
+  if ((await getOrderingSettings()).paused) throw conflict("orders_paused");
+
   const now = clock(deps);
   try {
     const placed: PlacedInternal = await getDb().$transaction(async (tx) => {
@@ -169,6 +172,7 @@ async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<Plac
             listTotal: r.listTotal,
             compareAtPrice: r.compareAtPrice,
             available: r.available,
+            ordersPaused: r.ordersPaused,
             lowStockThreshold: r.lowStockThreshold,
           },
         ]),

@@ -5,11 +5,12 @@ import { cache } from "react";
 import { productHref } from "@/domain/catalog";
 import { parsePageParam } from "@/domain/order-view";
 import { parseReviewSort } from "@/domain/review";
+import { plainText } from "@/domain/text-blocks";
 import { ProductView } from "@/features/product/product-view";
 import { permanentRedirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales";
 import { routing } from "@/i18n/routing";
-import { pageMetadata } from "@/lib/seo";
+import { clip, pageMetadata } from "@/lib/seo";
 import { getProductPage, getRenamedSlug } from "@/server/services/product.service";
 
 type Props = {
@@ -21,9 +22,6 @@ type Props = {
 // `cache` lets generateMetadata and the page share ONE load per request.
 const loadProduct = cache(getProductPage);
 
-const clip = (text: string, max = 160) =>
-  text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
@@ -34,8 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const rawDescription =
     product.seoDescription?.[l] ??
     product.shortDescription?.[l] ??
-    product.description?.[l] ??
-    undefined;
+    (product.description ? plainText(product.description[l]) : undefined);
   const description = rawDescription ? clip(rawDescription) : undefined;
   const meta = pageMetadata(l, { title, description, path: productHref(slug) });
   // Social platforms do not render SVG: use the product image only when it is a raster one, else the brand image.
@@ -44,7 +41,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     ...meta,
     ...(raster && meta.openGraph
-      ? { openGraph: { ...meta.openGraph, images: [{ url: raster.url, alt: raster.alt[l] }] } }
+      ? {
+          openGraph: { ...meta.openGraph, images: [{ url: raster.url, alt: raster.alt[l] }] },
+          twitter: { card: "summary_large_image", images: [raster.url] },
+        }
       : {}),
   };
 }

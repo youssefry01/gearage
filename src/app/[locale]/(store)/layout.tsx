@@ -4,14 +4,19 @@ import { Analytics } from "@/components/layout/analytics";
 import { CookieBanner } from "@/components/layout/cookie-banner";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { resolveTopBarLines } from "@/domain/store-settings";
+import { OrdersPausedNotice } from "@/components/layout/orders-paused";
+import { orderingNote, resolveTopBarLines } from "@/domain/store-settings";
 import { AddedPanel } from "@/features/cart/added-panel";
 import { CartProviders } from "@/features/cart/cart-client";
 import { TermsNotice } from "@/features/content/terms-notice";
 import { CompareTray } from "@/features/compare/compare-tray";
 import { routing } from "@/i18n/routing";
 import { getCategoryTree } from "@/server/services/category.service";
-import { getContactSettings, getTopBarSettings } from "@/server/services/store-settings.service";
+import {
+  getContactSettings,
+  getOrderingSettings,
+  getTopBarSettings,
+} from "@/server/services/store-settings.service";
 
 /**
  * Pages under this layout are statically generated and refreshed hourly (ISR), which also refreshes the contact and
@@ -25,10 +30,11 @@ type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
 export default async function StoreLayout({ children, params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  const [contact, topBar, categoryTree] = await Promise.all([
+  const [contact, topBar, categoryTree, ordering] = await Promise.all([
     getContactSettings(),
     getTopBarSettings(),
     getCategoryTree(),
+    getOrderingSettings(),
   ]);
   return (
     <CartProviders>
@@ -37,6 +43,7 @@ export default async function StoreLayout({ children, params }: Props) {
         topBarLines={resolveTopBarLines(topBar, locale)}
         categoryTree={categoryTree}
       />
+      {ordering.paused ? <OrdersPausedNotice note={orderingNote(ordering, locale)} /> : null}
       <TermsNotice />
       {children}
       <SiteFooter contact={contact} categoryTree={categoryTree} />

@@ -5,7 +5,13 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { LegalType } from "@/domain/store-content";
-import type { ContactSettings, SellerSettings, TopBarSettings } from "@/domain/store-settings";
+import type {
+  ContactSettings,
+  OrderingSettings,
+  SearchSettings,
+  SellerSettings,
+  TopBarSettings,
+} from "@/domain/store-settings";
 import { ConfirmButton, StatusLine } from "../ui/controls";
 import { Check, Input, Select, Textarea } from "../ui/fields";
 import { useAdminAction } from "../ui/use-admin-action";
@@ -23,6 +29,90 @@ import {
 
 const grid = "grid gap-4 sm:grid-cols-2";
 const orNull = (v: string) => v.trim() || null;
+
+/** One switch for the whole store. It needs no second question: turning it back on is the same press. */
+export function OrderingForm({ value }: { value: OrderingSettings }) {
+  const t = useTranslations("Admin.settings");
+  const c = useTranslations("Admin.common");
+  const [paused, setPaused] = useState(value.paused);
+  const { run, pending, message } = useAdminAction(saveSettingAction, { success: c("saved") });
+  return (
+    <form
+      noValidate
+      className="flex flex-col gap-4"
+      data-testid="settings-ordering"
+      onSubmit={(e) => {
+        const f = reader(e);
+        const note = Object.fromEntries(
+          (["en", "ar"] as const).flatMap((l) =>
+            f.text(`note.${l}`).trim() ? [[l, f.text(`note.${l}`).trim()]] : [],
+          ),
+        );
+        run({ name: "ordering", value: { paused, note } });
+      }}
+    >
+      <Check
+        label={t("pauseAll")}
+        hint={t("pauseAllHint")}
+        checked={paused}
+        onChange={(e) => setPaused(e.target.checked)}
+      />
+      <div className={grid}>
+        <Input
+          label={t("pauseNoteEn")}
+          hint={t("pauseNoteHint")}
+          name="note.en"
+          dir="ltr"
+          maxLength={200}
+          defaultValue={value.note.en ?? ""}
+        />
+        <Input
+          label={t("pauseNoteAr")}
+          name="note.ar"
+          dir="rtl"
+          lang="ar"
+          maxLength={200}
+          defaultValue={value.note.ar ?? ""}
+        />
+      </div>
+      <Button type="submit" disabled={pending} className="self-start">
+        {c("save")}
+      </Button>
+      <StatusLine message={message} />
+    </form>
+  );
+}
+
+/** The one thing Google asks an owner to put on the site before it shows them their searches. */
+export function SearchForm({ value }: { value: SearchSettings }) {
+  const t = useTranslations("Admin.settings");
+  const c = useTranslations("Admin.common");
+  const { run, pending, message, fields } = useAdminAction(saveSettingAction, {
+    success: c("saved"),
+  });
+  return (
+    <form
+      noValidate
+      className="flex flex-col gap-4"
+      data-testid="settings-search"
+      onSubmit={(e) => run({ name: "search", value: { google: orNull(reader(e).text("google")) } })}
+    >
+      <Input
+        label={t("googleCode")}
+        hint={t("googleCodeHint")}
+        name="google"
+        dir="ltr"
+        maxLength={300}
+        error={fields.google}
+        defaultValue={value.google ?? ""}
+      />
+      <Button type="submit" disabled={pending} className="self-start">
+        {c("save")}
+      </Button>
+      <StatusLine message={message} />
+    </form>
+  );
+}
 
 export function ContactSettingsForm({ value }: { value: ContactSettings }) {
   const t = useTranslations("Admin.settings");

@@ -166,13 +166,16 @@ export default async function ProductsPage({ params, searchParams }: Props) {
                   </Link>
                 </Cell>
                 <Cell>
-                  <Badge
-                    tone={
-                      r.status === "ACTIVE" ? "good" : r.status === "DRAFT" ? "warn" : "neutral"
-                    }
-                  >
-                    {p(`statuses.${r.status}`)}
-                  </Badge>
+                  <span className="flex flex-wrap gap-1.5">
+                    <Badge
+                      tone={
+                        r.status === "ACTIVE" ? "good" : r.status === "DRAFT" ? "warn" : "neutral"
+                      }
+                    >
+                      {p(`statuses.${r.status}`)}
+                    </Badge>
+                    {r.ordersPaused ? <Badge tone="bad">{t("paused")}</Badge> : null}
+                  </span>
                 </Cell>
                 <Cell end>{r.available}</Cell>
                 <Cell end className="whitespace-nowrap">

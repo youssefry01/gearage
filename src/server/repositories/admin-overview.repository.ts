@@ -41,7 +41,7 @@ export async function waitingCounts() {
     db.contactMessage.count({ where: { status: "NEW" } }),
     db.$queryRaw<{ n: number }[]>`
       SELECT COUNT(*)::int AS n FROM "product" p JOIN "product_availability" a ON a."productId" = p."id"
-      WHERE p."type" = 'PHYSICAL' AND p."status" = 'ACTIVE' AND p."deletedAt" IS NULL AND a."available" <= p."lowStockThreshold"`,
+      WHERE p."type" = 'PHYSICAL' AND p."status" = 'ACTIVE' AND p."deletedAt" IS NULL AND NOT p."ordersPaused" AND a."available" <= p."lowStockThreshold"`,
   ]);
   return { orders, returns, messages, inventory: stock[0]?.n ?? 0 };
 }

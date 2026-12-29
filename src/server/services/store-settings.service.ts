@@ -1,12 +1,20 @@
 import type { ZodType } from "zod";
 import {
   CONTACT_SETTINGS_KEY,
+  ORDERING_SETTINGS_KEY,
+  SEARCH_SETTINGS_KEY,
   TOP_BAR_SETTINGS_KEY,
   contactSettingsSchema,
   defaultContactSettings,
+  defaultOrderingSettings,
+  defaultSearchSettings,
   defaultTopBarSettings,
+  orderingSettingsSchema,
+  searchSettingsSchema,
   topBarSettingsSchema,
   type ContactSettings,
+  type OrderingSettings,
+  type SearchSettings,
   type TopBarSettings,
 } from "@/domain/store-settings";
 import { logger } from "@/lib/logger";
@@ -64,3 +72,11 @@ export const getContactSettings = (): Promise<ContactSettings> =>
 /** Top-bar information lines. Empty (neutral) until the owner configures them. */
 export const getTopBarSettings = (): Promise<TopBarSettings> =>
   readValidatedSetting(TOP_BAR_SETTINGS_KEY, topBarSettingsSchema, defaultTopBarSettings);
+
+/** Whether the store takes orders now. Read from the database each time, so a pause works at once. */
+export const getOrderingSettings = (): Promise<OrderingSettings> =>
+  readValidatedSetting(ORDERING_SETTINGS_KEY, orderingSettingsSchema, defaultOrderingSettings);
+
+/** What search engines need to recognize the owner. */
+export const getSearchSettings = (): Promise<SearchSettings> =>
+  readValidatedSetting(SEARCH_SETTINGS_KEY, searchSettingsSchema, defaultSearchSettings);

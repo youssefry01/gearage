@@ -119,6 +119,7 @@ test("the pictures of a product: added, made the main one, shown edge to edge, a
   const price = page.getByLabel("Price in EGP");
   await expect(price).toHaveAttribute("aria-invalid", "true"); // also a draft needs one
   await price.fill("100");
+  await page.getByLabel("Pause orders").check();
   await save.click();
   await expect(page).toHaveURL(/\/admin\/products\/[0-9a-f-]{36}/);
 
@@ -155,6 +156,7 @@ test("the pictures of a product: added, made the main one, shown edge to edge, a
   await page.reload();
   await expect(words.nth(1)).toHaveValue("Front");
   await expect(edge.nth(1)).toBeChecked();
+  await expect(page.getByLabel("Pause orders")).toBeChecked();
 });
 
 test("an order goes from new to delivered, and the customer hears about it", async ({

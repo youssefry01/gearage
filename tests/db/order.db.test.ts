@@ -18,6 +18,8 @@ vi.mock("@/server/services/after-response", () => ({ dispatchAfterResponse: () =
 
 const cart = await import("@/server/services/cart.service");
 const orders = await import("@/server/services/order.service");
+const { saveSetting } = await import("@/server/services/admin-store.service");
+const ME = { id: "00000000-0000-4000-8000-000000000001", label: "Sara" };
 const orderRepo = await import("@/server/repositories/order.repository");
 const { getDb } = await import("@/server/db");
 
@@ -329,6 +331,28 @@ describe("placing a Cash on Delivery order", () => {
     await db().product.update({ where: { id: b.id }, data: { status: "ARCHIVED" } });
     expect(await issueOf(place(s, { expectedTotal: expected }))).toBe("cart_changed");
     expect(await db().order.count()).toBe(0);
+  });
+
+  it("refuses while orders are paused, for one product or the whole store, and takes them again afterwards", async () => {
+    const p = await makeProduct({ price: 500_00, onHand: 5 });
+    const s = await shopper([{ id: p.id, qty: 1 }]);
+    const expectedTotal = await seenTotal(s.user.id);
+    const tryIt = () => issueOf(place(s, { expectedTotal }));
+
+    await db().product.update({ where: { id: p.id }, data: { ordersPaused: true } });
+    expect(await tryIt()).toBe("cart_changed");
+    expect(
+      await issueOf(cart.addToCart(s.user.id, { productId: p.id, quantity: 1, seenPrice: null })),
+    ).toBe("out_of_stock");
+    await db().product.update({ where: { id: p.id }, data: { ordersPaused: false } });
+
+    await saveSetting("ordering", { paused: true, note: {} }, ME, NOW);
+    expect(await tryIt()).toBe("orders_paused");
+    expect(await db().order.count()).toBe(0);
+    expect(await onHand(p.id)).toBe(5);
+    await saveSetting("ordering", { paused: false, note: {} }, ME, NOW);
+    expect(await tryIt()).toBeUndefined();
+    expect(await db().order.count()).toBe(1);
   });
 
   it("refuses an empty cart, another person's address, an unverified account, missing terms and no delivery zone", async () => {

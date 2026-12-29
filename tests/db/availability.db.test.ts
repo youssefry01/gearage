@@ -61,6 +61,43 @@ describe("product_availability: physical products", () => {
   });
 });
 
+describe("product_availability: paused orders", () => {
+  it("counts a paused product as 0, with every bundle that needs it, and gives all of it back afterwards", async () => {
+    const [a, b] = [await makeProduct({ onHand: 9 }), await makeProduct({ onHand: 9 })];
+    const bundle = await makeBundle({
+      components: [{ product: a, quantity: 2 }, { product: b }],
+    });
+    const alone = await makeBundle({ components: [{ product: b }] });
+    const now = async () =>
+      Object.fromEntries(
+        (
+          await db().$queryRaw<{ id: string; n: bigint; paused: boolean }[]>`
+            SELECT "productId" AS id, "available" AS n, "ordersPaused" AS paused FROM "product_availability"`
+        ).map((r) => [r.id, [Number(r.n), r.paused]]),
+      );
+    const pause = (id: string, ordersPaused: boolean) =>
+      db().product.update({ where: { id }, data: { ordersPaused } });
+
+    await pause(a.id, true);
+    let rows = await now();
+    expect([rows[a.id], rows[b.id], rows[bundle.id], rows[alone.id]]).toEqual([
+      [0, true],
+      [9, false],
+      [0, true],
+      [9, false],
+    ]);
+    await pause(a.id, false);
+    await pause(alone.id, true);
+    rows = await now();
+    expect([rows[a.id], rows[b.id], rows[bundle.id], rows[alone.id]]).toEqual([
+      [9, false],
+      [9, false],
+      [4, false],
+      [0, true],
+    ]);
+  });
+});
+
 describe("product_availability: bundles are derived, never stored", () => {
   it("is the minimum over floor(component available / quantity)", async () => {
     const cpu = await makeProduct({ onHand: 10 });

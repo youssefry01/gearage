@@ -165,6 +165,7 @@ export type CartProduct = {
   compareAtPrice: Piastres | null;
   /** null = not stock-tracked. */
   available: number | null;
+  ordersPaused: boolean;
   lowStockThreshold: number;
 };
 
@@ -272,7 +273,7 @@ export function priceCart(
         p.visible && input.seenPrice !== null && input.seenPrice !== p.effectivePrice
           ? { from: input.seenPrice, to: p.effectivePrice }
           : null,
-      stockLevel: p.visible ? stockLevel(p.available, p.lowStockThreshold) : "out",
+      stockLevel: p.visible ? stockLevel(p.available, p.lowStockThreshold, p.ordersPaused) : "out",
       available: p.available,
     });
   }

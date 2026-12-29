@@ -10,6 +10,7 @@ import { Badge, Card, PageHeader, rowLink } from "@/features/admin/ui/kit";
 import { Link } from "@/i18n/navigation";
 import { formatDateTime } from "@/lib/format-datetime";
 import { getOverview, RANGES, type Range } from "@/server/services/admin-overview.service";
+import { getOrderingSettings } from "@/server/services/store-settings.service";
 
 export const dynamic = "force-dynamic";
 type Props = {
@@ -30,7 +31,7 @@ export default async function OverviewPage({ params, searchParams }: Props) {
   const { locale } = await requireStaff((await params).locale, "orders", adminRoutes.home);
   const { days: raw } = await searchParams;
   const days: Range = RANGES.find((r) => String(r) === raw) ?? 30;
-  const o = await getOverview(days);
+  const [o, ordering] = await Promise.all([getOverview(days), getOrderingSettings()]);
   const t = await getTranslations({ locale, namespace: "Admin.overview" });
   const st = await getTranslations({ locale, namespace: "Admin.orderStatus" });
   const n = new Intl.NumberFormat(locale, { numberingSystem: "latn" });
@@ -116,6 +117,15 @@ export default async function OverviewPage({ params, searchParams }: Props) {
           />
         }
       />
+      {ordering.paused ? (
+        <p
+          role="status"
+          className="border-warning text-warning rounded-control border p-3 font-medium"
+          data-testid="admin-orders-paused"
+        >
+          {t("ordersPaused")}
+        </p>
+      ) : null}
       <Card title={t("needsYou")} data-testid="admin-waiting">
         {waiting.length === 0 ? (
           <p className="text-small text-muted-foreground">{t("allClear")}</p>

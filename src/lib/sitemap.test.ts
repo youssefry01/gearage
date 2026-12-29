@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { routes } from "@/config/routes";
 import { locales } from "@/i18n/locales";
 import type { CategoryNode } from "@/domain/category-tree";
-import { buildSitemapEntries, categorySitemapPaths, INDEXABLE_PATHS } from "./sitemap";
+import {
+  buildSitemapEntries,
+  categorySitemapPaths,
+  INDEXABLE_PATHS,
+  productSitemapPages,
+} from "./sitemap";
 
 describe("sitemap", () => {
   const entries = buildSitemapEntries("https://shop.example/");
@@ -18,6 +23,7 @@ describe("sitemap", () => {
 
   it("leaves out pages for one person and search results", () => {
     for (const key of [
+      "deals",
       "search",
       "cart",
       "wishlist",
@@ -46,10 +52,26 @@ describe("sitemap", () => {
     const tree = [node("components", [node("components/cpus")]), node("monitors")];
     const paths = categorySitemapPaths(tree);
     expect(paths).toEqual(["/c/components", "/c/components/cpus", "/c/monitors"]);
-    const urls = buildSitemapEntries("https://shop.example", paths).map((e) => e.url);
+    const pages = paths.map((path) => ({ path }));
+    const urls = buildSitemapEntries("https://shop.example", pages).map((e) => e.url);
     expect(urls).toHaveLength(paths.length * locales.length);
     expect(urls.every((u) => !u.includes("?"))).toBe(true);
     expect(urls).toContain("https://shop.example/ar/c/components/cpus");
+  });
+
+  it("tells when a product changed and where its photos are, without drawings", () => {
+    const updatedAt = new Date("2026-12-29T10:00:00Z");
+    const images = ["/uploads/a.webp", "https://pictures.example/b.webp", "/uploads/c.svg"];
+    const pages = productSitemapPages([
+      { slug: "a", updatedAt, images },
+      { slug: "b", updatedAt, images: ["/uploads/c.svg"] },
+    ]);
+    const [first, , , last] = buildSitemapEntries("https://shop.example", pages);
+    expect(first).toMatchObject({
+      lastModified: updatedAt,
+      images: ["https://shop.example/uploads/a.webp", "https://pictures.example/b.webp"],
+    });
+    expect(last).not.toHaveProperty("images");
   });
 
   it("tolerates a trailing slash on the origin", () => {

@@ -50,7 +50,8 @@ export function ProductCard({
   const locale = useLocale() as Locale;
   const title = product.title[locale];
   const savings = cardSavings(product);
-  const level = stockLevel(product.available, product.lowStockThreshold);
+  const level = stockLevel(product.available, product.lowStockThreshold, product.ordersPaused);
+  const buyable = level === "low" || level === "in";
   const isBundle = product.type === "BUNDLE";
   const money = (amount: number) => formatPrice(amount, locale);
   const compareItem = showCompare ? toCompareItem(product) : null;
@@ -63,7 +64,7 @@ export function ProductCard({
             urls={product.partImages}
             label={t("partPictures", { title })}
             sizes="(min-width: 768px) 14vw, 24vw"
-            className={level === "out" ? "opacity-60" : ""}
+            className={buyable ? "" : "opacity-60"}
           />
         ) : product.image ? (
           <Image
@@ -74,7 +75,7 @@ export function ProductCard({
             priority={priority}
             // Seed placeholders are local SVGs, which the optimizer does not process. Real raster images are optimized.
             unoptimized={product.image.url.endsWith(".svg")}
-            className={`product-picture object-contain p-5 transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${level === "out" ? "opacity-60" : ""}`}
+            className={`product-picture object-contain p-5 transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${buyable ? "" : "opacity-60"}`}
           />
         ) : (
           <div
@@ -158,7 +159,9 @@ export function ProductCard({
                 <span className="text-muted-foreground font-normal">{t("vsParts")}</span>
               </p>
             ) : null}
-            {level === "out" ? (
+            {level === "paused" ? (
+              <p className="text-muted-foreground text-xs font-medium">{t("ordersPaused")}</p>
+            ) : level === "out" ? (
               <p className="text-danger text-xs font-medium">{t("outOfStock")}</p>
             ) : level === "low" ? (
               <p className="text-warning text-xs font-medium">

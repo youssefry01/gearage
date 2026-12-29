@@ -4,7 +4,7 @@ import { INDEXABLE_PATHS } from "@/lib/sitemap";
 import { createSitemapService } from "./sitemap.service";
 
 vi.mock("./category.service", () => ({ getCategoryTree: vi.fn() }));
-vi.mock("./product.service", () => ({ listPublicProductSlugs: vi.fn() }));
+vi.mock("./product.service", () => ({ listSitemapProducts: vi.fn() }));
 
 const node = (path: string): CategoryNode => ({
   id: path,
@@ -20,6 +20,9 @@ const node = (path: string): CategoryNode => ({
   children: [],
 });
 
+const pages = (...paths: string[]) => paths.map((path) => ({ path }));
+const product = (slug: string) => ({ slug, updatedAt: new Date(0), images: [] });
+
 const clock = () => {
   let t = 0;
   return { now: () => t, advance: (ms: number) => void (t += ms) };
@@ -29,11 +32,15 @@ describe("sitemap service", () => {
   it("lists static pages, categories and products", async () => {
     const svc = createSitemapService({
       loadCategories: async () => [node("components")],
-      loadProductSlugs: async () => ["ryzen-5-7600"],
+      loadProducts: async () => [product("ryzen-5-7600")],
     });
     const { value, degraded } = await svc.get();
     expect(degraded).toBe(false);
-    expect(value).toEqual([...INDEXABLE_PATHS, "/c/components", "/p/ryzen-5-7600"]);
+    expect(value.map((p) => p.path)).toEqual([
+      ...INDEXABLE_PATHS,
+      "/c/components",
+      "/p/ryzen-5-7600",
+    ]);
   });
 
   it("serves the last good sitemap when the database fails later, never throwing", async () => {
@@ -42,9 +49,9 @@ describe("sitemap service", () => {
     const onError = vi.fn();
     const svc = createSitemapService({
       loadCategories: async () => [node("components")],
-      loadProductSlugs: async () => {
+      loadProducts: async () => {
         if (fail) throw new Error("connection terminated");
-        return ["a"];
+        return [product("a")];
       },
       onError,
       now: c.now,
@@ -62,20 +69,20 @@ describe("sitemap service", () => {
       loadCategories: async () => {
         throw new Error("db down");
       },
-      loadProductSlugs: async () => ["a"],
+      loadProducts: async () => [product("a")],
     });
-    await expect(svc.get()).resolves.toEqual({ value: [...INDEXABLE_PATHS], degraded: true });
+    await expect(svc.get()).resolves.toEqual({ value: pages(...INDEXABLE_PATHS), degraded: true });
   });
 
   it("does not publish a half-built list: a failing product read fails the whole load", async () => {
     const svc = createSitemapService({
       loadCategories: async () => [node("components")],
-      loadProductSlugs: async () => {
+      loadProducts: async () => {
         throw new Error("timeout");
       },
     });
     const { value } = await svc.get();
-    expect(value).toEqual([...INDEXABLE_PATHS]);
+    expect(value).toEqual(pages(...INDEXABLE_PATHS));
   });
 
   it("recovers after the retry window", async () => {
@@ -86,14 +93,14 @@ describe("sitemap service", () => {
         if (fail) throw new Error("x");
         return [node("components")];
       },
-      loadProductSlugs: async () => [],
+      loadProducts: async () => [],
       now: c.now,
     });
     expect((await svc.get()).degraded).toBe(true);
     fail = false;
     c.advance(31_000);
     expect(await svc.get()).toEqual({
-      value: [...INDEXABLE_PATHS, "/c/components"],
+      value: pages(...INDEXABLE_PATHS, "/c/components"),
       degraded: false,
     });
   });

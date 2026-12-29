@@ -244,7 +244,7 @@ export async function logZeroResult(term: string, now: Date = new Date()): Promi
 
 export type SuggestionProduct = Pick<
   ProductCardData,
-  "id" | "slug" | "title" | "effectivePrice" | "available" | "image" | "type"
+  "id" | "slug" | "title" | "effectivePrice" | "available" | "ordersPaused" | "image" | "type"
 > & { brandName: Bilingual | null };
 
 export type Suggestions = {
@@ -334,6 +334,7 @@ export async function getSuggestions(rawQuery: string): Promise<Suggestions> {
         title: p.title,
         effectivePrice: p.effectivePrice,
         available: p.available,
+        ordersPaused: p.ordersPaused,
         image: p.image,
         brandName: p.brand?.name ?? null,
       })),

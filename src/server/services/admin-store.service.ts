@@ -9,7 +9,13 @@ import type { promoSchema, zoneSchema } from "@/domain/store-content";
 import {
   CONTACT_SETTINGS_KEY,
   contactSettingsSchema,
+  ORDERING_SETTINGS_KEY,
   SELLER_SETTINGS_KEY,
+  SEARCH_SETTINGS_KEY,
+  defaultOrderingSettings,
+  defaultSearchSettings,
+  orderingSettingsSchema,
+  searchSettingsSchema,
   sellerSettingsSchema,
   TOP_BAR_SETTINGS_KEY,
   topBarSettingsSchema,
@@ -185,6 +191,8 @@ const SCHEMAS = {
   contact: [CONTACT_SETTINGS_KEY, contactSettingsSchema],
   topbar: [TOP_BAR_SETTINGS_KEY, topBarSettingsSchema],
   seller: [SELLER_SETTINGS_KEY, sellerSettingsSchema],
+  ordering: [ORDERING_SETTINGS_KEY, orderingSettingsSchema],
+  search: [SEARCH_SETTINGS_KEY, searchSettingsSchema],
   shipping: [SHIPPING_SETTINGS_KEY, shippingSettingsSchema],
 } as const;
 export type SettingName = keyof typeof SCHEMAS;
@@ -196,6 +204,12 @@ export async function getSettingsAdmin() {
     contact: contactSettingsSchema
       .catch(contactSettingsSchema.parse({}))
       .parse(read(CONTACT_SETTINGS_KEY) ?? {}),
+    search: searchSettingsSchema
+      .catch(defaultSearchSettings)
+      .parse(read(SEARCH_SETTINGS_KEY) ?? {}),
+    ordering: orderingSettingsSchema
+      .catch(defaultOrderingSettings)
+      .parse(read(ORDERING_SETTINGS_KEY) ?? {}),
     topbar: topBarSettingsSchema.catch({ lines: [] }).parse(read(TOP_BAR_SETTINGS_KEY) ?? {}),
     seller: sellerSettingsSchema
       .nullable()

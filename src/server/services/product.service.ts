@@ -16,6 +16,7 @@ import {
   type PartAvailability,
   type SpecRow,
 } from "@/domain/product-page";
+import { productTopics, type ProductTopic } from "@/domain/product-topics";
 import { parseVideoEmbed, type VideoEmbed } from "@/domain/embed";
 import { quoteBundle, type BundlePricing, type BundleQuote } from "@/domain/pricing";
 import { queryListing } from "@/server/repositories/listing.repository";
@@ -24,7 +25,7 @@ import {
   fetchBundlePricing,
   fetchProductBySlug,
   fetchProductMedia,
-  fetchPublicProductSlugs,
+  fetchSitemapProducts,
   type BundlePartRow,
   type ProductRow,
   findRenamedSlug,
@@ -37,6 +38,7 @@ import {
   type SpecOwnerResolver,
 } from "./category.service";
 import { toCardData, type ProductCardData } from "./listing.service";
+import { getTopicCounts } from "./topic-counts.service";
 
 export type { ProductCardData };
 
@@ -129,6 +131,7 @@ export type ProductPage = {
   /** Savings vs the compare-at price (parts) or vs the parts total (bundles), as the cards compute them. */
   savings: ReturnType<typeof cardSavings>;
   available: number | null;
+  ordersPaused: boolean;
   lowStockThreshold: number;
   /** Published reviews and the sum of their stars; the average is sum / count (domain/review). */
   reviewCount: number;
@@ -140,7 +143,8 @@ export type ProductPage = {
   trail: { slug: string; path: string; name: Bilingual }[];
   images: PageImage[];
   showcase: ShowcaseView[];
-  tags: { slug: string; name: Bilingual }[];
+  /** Links to products that share a key specification or a tag. */
+  topics: ProductTopic[];
   specRows: SpecRow[];
   facts: {
     weightGrams: number | null;
@@ -236,7 +240,7 @@ async function fetchRelated(
  * deleted, inactive category or brand, or never existed): the route answers 404.
  *
  * Statements: product row (1), media (3, parallel), spec definitions (cached), then for a bundle its parts (1) and
- * pricing (1), for a part its bundles (2), plus related products (2 to 4). All bounded; none per component.
+ * pricing (1), for a part its bundles (2), plus related products (2 to 4) and the counts of its category (cached). All bounded; none per component.
  */
 export async function getProductPage(slug: string): Promise<ProductPage | null> {
   if (!process.env.DATABASE_URL || !isValidSlug(slug)) return null;
@@ -246,23 +250,30 @@ export async function getProductPage(slug: string): Promise<ProductPage | null> 
   const title = { en: row.titleEn, ar: row.titleAr };
   const isBundle = row.type === "BUNDLE";
   const owner = await getSpecOwnerResolver();
-  const [media, specDefs, found, partRows, pricing, includedIn, related] = await Promise.all([
-    fetchProductMedia(row.id),
-    isBundle ? Promise.resolve([]) : getSpecDefinitions(row.categoryPath),
-    getCategory(row.categoryPath.split("/")),
-    isBundle ? fetchBundleParts(row.id) : Promise.resolve([]),
-    isBundle ? fetchBundlePricing(row.id) : Promise.resolve(null),
-    isBundle
-      ? Promise.resolve([])
-      : queryListing({
-          filters: parseListingParams({}),
-          specDefs: [],
-          pageSize: 6,
-          withFacets: false,
-          componentId: row.id,
-        }).then((r) => r.rows.map((x) => toCardData(x, owner))),
-    fetchRelated(row.categoryPath, row.id, owner),
-  ]);
+  const [media, specDefs, found, partRows, pricing, includedIn, related, counts] =
+    await Promise.all([
+      fetchProductMedia(row.id),
+      getSpecDefinitions(row.categoryPath),
+      getCategory(row.categoryPath.split("/")),
+      isBundle ? fetchBundleParts(row.id) : Promise.resolve([]),
+      isBundle ? fetchBundlePricing(row.id) : Promise.resolve(null),
+      isBundle
+        ? Promise.resolve([])
+        : queryListing({
+            filters: parseListingParams({}),
+            specDefs: [],
+            pageSize: 6,
+            withFacets: false,
+            componentId: row.id,
+          }).then((r) => r.rows.map((x) => toCardData(x, owner))),
+      fetchRelated(row.categoryPath, row.id, owner),
+      // The category its specifications belong to (all graphics cards, not one brand of them), and the department.
+      Promise.all(
+        [...new Set([owner(row.categoryPath), row.categoryPath.split("/")[0]!])].map(
+          getTopicCounts,
+        ),
+      ),
+    ]);
 
   const parts = partRows.map(toPartView);
   let bundle: ProductPage["bundle"] = null;
@@ -316,6 +327,7 @@ export async function getProductPage(slug: string): Promise<ProductPage | null> 
       compareAtPrice: row.compareAtPrice,
     }),
     available: row.available,
+    ordersPaused: row.ordersPaused,
     lowStockThreshold: row.lowStockThreshold,
     reviewCount: row.reviewCount,
     ratingSum: row.ratingSum,
@@ -368,7 +380,12 @@ export async function getProductPage(slug: string): Promise<ProductPage | null> 
           };
       }
     }),
-    tags: media.tags.map((t) => ({ slug: t.slug, name: { en: t.nameEn, ar: t.nameAr } })),
+    topics: productTopics({
+      defs: specDefs,
+      specs: row.specs,
+      tags: media.tags.map((t) => ({ slug: t.slug, name: { en: t.nameEn, ar: t.nameAr } })),
+      counts,
+    }),
     specRows: isBundle ? [] : buildSpecRows(specDefs, row.specs),
     facts: {
       weightGrams: row.weightGrams,
@@ -382,9 +399,12 @@ export async function getProductPage(slug: string): Promise<ProductPage | null> 
   };
 }
 
-/** Slugs of every product a shopper can see (the sitemap). */
-export const listPublicProductSlugs = (): Promise<string[]> =>
-  process.env.DATABASE_URL ? fetchPublicProductSlugs() : Promise.resolve([]);
+/** Every product a shopper can see, for the sitemap. */
+export async function listSitemapProducts() {
+  if (!process.env.DATABASE_URL) return [];
+  const rows = await fetchSitemapProducts();
+  return rows.map(({ keys, ...p }) => ({ ...p, images: keys.map((key) => publicImageUrl(key)) }));
+}
 
 /** Where a renamed product lives now, or null. */
 export const getRenamedSlug = (slug: string) => findRenamedSlug(slug);

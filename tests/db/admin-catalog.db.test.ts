@@ -41,6 +41,7 @@ const form = (over: Record<string, unknown>) =>
     id: null,
     type: "PHYSICAL",
     status: "DRAFT",
+    ordersPaused: false,
     titleEn: "New CPU",
     titleAr: "معالج",
     slug: "new-cpu",
@@ -151,6 +152,23 @@ describe("saving products", () => {
       price: 127_400,
       compareAtPrice: null,
     });
+  });
+});
+
+describe("pausing orders for products", () => {
+  it("changes many at once, writes down who did it, and leaves the rest alone", async () => {
+    const [a, b] = [await makeProduct(), await makeProduct()];
+    const pause = (paused: boolean, ids = [a.id]) =>
+      products.bulkEdit({ ids, change: { kind: "orders", paused } }, ME);
+    expect(await pause(true)).toEqual({ changed: 1 });
+    expect(await pause(true)).toEqual({ changed: 0 });
+    const paused = await db().product.findMany({ where: { ordersPaused: true } });
+    expect(paused.map((p) => p.id)).toEqual([a.id]);
+    expect(await pause(false, [a.id, b.id])).toEqual({ changed: 1 });
+    expect(await db().auditLog.findMany({ orderBy: { createdAt: "asc" } })).toMatchObject([
+      { entityId: a.id, details: { ordersPaused: { from: false, to: true } } },
+      { entityId: a.id, details: { ordersPaused: { from: true, to: false } } },
+    ]);
   });
 });
 

@@ -13,6 +13,10 @@ export function localeAlternates(locale: Locale, path = "") {
   };
 }
 
+/** Search results show about this much of a description. */
+export const clip = (text: string, max = 160): string =>
+  text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
+
 type OpenGraphInput = { title?: string; description?: string; path?: string };
 
 /** Full Open Graph object. Next.js REPLACES (not merges) nested metadata objects, so pages must use this, never a partial one. */
@@ -37,10 +41,11 @@ export function openGraphFor(locale: Locale, { title, description, path }: OpenG
   };
 }
 
-/** What every page returns from generateMetadata (plus its own `title`): canonical, hreflang and a complete OG object. */
+/** What every page returns from generateMetadata: its title, canonical, hreflang and a complete OG object. */
 export function pageMetadata(locale: Locale, input: OpenGraphInput = {}): Metadata {
   const path = input.path ?? "";
   return {
+    ...(input.title ? { title: input.title } : {}),
     alternates: localeAlternates(locale, path),
     ...(input.description ? { description: input.description } : {}),
     openGraph: openGraphFor(locale, { ...input, path }),

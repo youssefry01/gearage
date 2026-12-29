@@ -44,7 +44,12 @@ export const saveThresholdAction = staffAction("shipping")
     return done();
   });
 export const saveSettingAction = staffAction("settings")
-  .inputSchema(z.object({ name: z.enum(["contact", "topbar", "seller"]), value: z.unknown() }))
+  .inputSchema(
+    z.object({
+      name: z.enum(["contact", "topbar", "seller", "ordering", "search"]),
+      value: z.unknown(),
+    }),
+  )
   .action(async ({ parsedInput: i, ctx }) => {
     await store.saveSetting(i.name, i.value, ctx.staff.actor);
     return done();

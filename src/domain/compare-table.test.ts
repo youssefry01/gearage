@@ -7,6 +7,7 @@ const base = (over: Partial<CompareInput>): CompareInput => ({
   price: 100_00,
   savingsAmount: null,
   available: 5,
+  ordersPaused: false,
   lowStockThreshold: 3,
   brand: { en: "Acme", ar: "أكمي" },
   modelName: null,

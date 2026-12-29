@@ -16,6 +16,7 @@ export type CompareInput = {
   /** Money saved against the compare-at price (parts) or the parts total (bundles); null when nothing is saved. */
   savingsAmount: number | null;
   available: number | null;
+  ordersPaused: boolean;
   lowStockThreshold: number;
   brand: Bilingual | null;
   modelName: string | null;
@@ -75,6 +76,7 @@ export function buildComparison(
       items.map((i): CompareCell => ({
         kind: "stock",
         available: i.available,
+        ordersPaused: i.ordersPaused,
         lowStockThreshold: i.lowStockThreshold,
       })),
     ),

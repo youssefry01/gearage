@@ -1,5 +1,6 @@
 import { localized, brand, storeName } from "@/config/brand";
 import { productHref } from "@/domain/catalog";
+import { plainText } from "@/domain/text-blocks";
 import type { Locale } from "@/i18n/locales";
 import { productFeed } from "@/lib/product-feed";
 import { siteUrl } from "@/lib/site-url";
@@ -35,7 +36,7 @@ export async function buildProductFeed(locale: Locale): Promise<string> {
         title,
         description:
           pick(r.shortDescriptionEn, r.shortDescriptionAr) ||
-          pick(r.descriptionEn, r.descriptionAr) ||
+          plainText(pick(r.descriptionEn, r.descriptionAr)) ||
           title,
         url: `${origin}/${locale}${productHref(r.slug)}`,
         image: new URL(publicImageUrl(r.imageKey!), origin).href,

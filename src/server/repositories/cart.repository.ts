@@ -23,6 +23,7 @@ export type CartProductRow = {
   listTotal: number;
   compareAtPrice: number | null;
   available: number | null;
+  ordersPaused: boolean;
   lowStockThreshold: number;
 };
 
@@ -42,7 +43,7 @@ export async function findCartProducts(
            img."storageKey" AS "imageKey", img."altEn" AS "imageAltEn", img."altAr" AS "imageAltAr",
            (${VISIBLE_PRODUCT}) AS "visible",
            pr."effectivePrice"::int AS "effectivePrice", pr."listTotal"::int AS "listTotal",
-           p."compareAtPrice", av."available"::int AS "available", p."lowStockThreshold"
+           p."compareAtPrice", av."available"::int AS "available", av."ordersPaused", p."lowStockThreshold"
     FROM "product" p
     JOIN "category" cat ON cat."id" = p."categoryId"
     JOIN "product_pricing" pr ON pr."productId" = p."id"

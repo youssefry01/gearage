@@ -34,6 +34,7 @@ export type CompareColumn = {
   compareAtPrice: number | null;
   savings: ReturnType<typeof cardSavings>;
   available: number | null;
+  ordersPaused: boolean;
   lowStockThreshold: number;
 };
 
@@ -82,6 +83,7 @@ function toColumn(r: CompareRow): CompareColumn {
       compareAtPrice: r.compareAtPrice,
     }),
     available: r.available,
+    ordersPaused: r.ordersPaused,
     lowStockThreshold: r.lowStockThreshold,
   };
 }
@@ -102,6 +104,7 @@ function toInput(
     price: r.effectivePrice,
     savingsAmount: savings?.amount ?? null,
     available: r.available,
+    ordersPaused: r.ordersPaused,
     lowStockThreshold: r.lowStockThreshold,
     brand: bi(r.brandNameEn, r.brandNameAr),
     modelName: r.modelName,

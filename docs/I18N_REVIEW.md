@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-2855 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+2882 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -210,7 +210,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Listing.noResultsBody | Try removing a filter or two, or clear them all to see everything in this category. | جرّب إزالة مرشح أو اثنين، أو امسحها جميعًا لعرض كل منتجات هذا القسم. |
 | messages: Listing.clearFilters | Clear filters | مسح المرشحات |
 | messages: Listing.pageSuffix | Page {page} | صفحة {page} |
-| messages: Listing.metaDescription | Browse {category} at {store}. | تصفح {category} في {store}. |
+| messages: Listing.metaDescription | {category} in Egypt at {store}: filter by price, brand and specifications, compare them side by side and see what fits your PC. | {category} في مصر من {store}: صفِّ حسب السعر والعلامة التجارية والمواصفات، وقارن بينها واعرف ما يناسب جهازك. |
 | messages: Listing.demoNotice | Demo catalog: prices, discounts, stock levels and specifications are illustrative samples, not live offers. | كتالوج تجريبي: الأسعار والخصومات ومستويات المخزون والمواصفات المعروضة أمثلة توضيحية وليست عروضًا فعلية. |
 | messages: Listing.productsHeading | Products | المنتجات |
 | messages: Listing.subcategories | Browse subcategories | تصفح الأقسام الفرعية |
@@ -238,6 +238,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: ProductCard.inStock | In stock | متوفر |
 | messages: ProductCard.lowStock | Only {count} left | متبقي {count} فقط |
 | messages: ProductCard.outOfStock | Out of stock | غير متوفر |
+| messages: ProductCard.ordersPaused | Orders paused | الطلب متوقف مؤقتًا |
+| messages: ProductCard.ordersPausedBody | You can’t order this right now, but it will be back. | لا يمكن طلبه الآن، لكنه سيعود. |
 | messages: ProductCard.noImage | No image available | لا توجد صورة |
 | messages: ProductCard.ratingLabel | Rated {rating} out of 5 from {count, plural, one {# review} other {# reviews}} | تقييمه {rating} من 5 بناءً على {count, plural, zero {لا توجد تقييمات} one {تقييم واحد} two {تقييمين} few {# تقييمات} many {# تقييمًا} other {# تقييم}} |
 | messages: ProductCard.partPictures | Some of the parts: {title} | بعض القطع: {title} |
@@ -289,7 +291,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Product.general | General | معلومات عامة |
 | messages: Product.yes | Yes | نعم |
 | messages: Product.no | No | لا |
-| messages: Product.tags | Tags | الوسوم |
+| messages: Product.topicsTitle | Shop similar | تسوّق المشابه |
 | messages: Product.showcaseTitle | From the manufacturer | من الشركة المصنّعة |
 | messages: Product.showcaseSource | Source: {credit} | المصدر: {credit} |
 | messages: Product.videoTitle | Product video | فيديو المنتج |
@@ -380,6 +382,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Search.suggestLoading | Searching… | جارٍ البحث… |
 | messages: Search.suggestError | Suggestions are not available right now. Press Enter to search. | الاقتراحات غير متاحة حاليًا. اضغط Enter للبحث. |
 | messages: Search.outOfStock | Out of stock | غير متوفر |
+| messages: Search.ordersPaused | Orders paused | الطلب متوقف مؤقتًا |
 | messages: Search.bundle | Bundle | تجميعة |
 | messages: Search.deals | Deals | العروض |
 | messages: Search.dealsLead | Everything on sale right now. | كل المنتجات التي عليها خصم الآن. |
@@ -433,6 +436,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Compare.inStock | In stock | متوفر |
 | messages: Compare.lowStock | Low stock | كمية محدودة |
 | messages: Compare.outOfStock | Out of stock | غير متوفر |
+| messages: Compare.ordersPaused | Orders paused | الطلب متوقف مؤقتًا |
 | messages: Compare.conditionNEW | New | جديد |
 | messages: Compare.conditionREFURBISHED | Refurbished | مجدّد |
 | messages: Compare.months | {count, plural, one {# month} other {# months}} | {count, plural, zero {بدون ضمان} one {شهر واحد} two {شهران} few {# أشهر} many {# شهرًا} other {# شهر}} |
@@ -470,6 +474,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Cart.lowStock | {count, plural, one {Only # left} other {Only # left}} | {count, plural, one {متبقي واحد فقط} two {متبقي اثنان فقط} few {متبقي # فقط} many {متبقي # فقط} other {متبقي # فقط}} |
 | messages: Cart.noteUnavailable | This product is no longer available. It is not included in your total. | لم يعد هذا المنتج متاحًا، ولا يدخل في إجمالي طلبك. |
 | messages: Cart.noteOutOfStock | Out of stock right now. It is not included in your total. | غير متوفر حاليًا، ولا يدخل في إجمالي طلبك. |
+| messages: Cart.notePaused | Orders for this product are paused. It is not included in your total. | الطلب على هذا المنتج متوقف مؤقتًا. لم يُحتسب في الإجمالي. |
 | messages: Cart.noteReduced | {available, plural, one {Only # is available} other {Only # are available}}, so we reduced the quantity from {requested} to {quantity}. | {available, plural, one {المتاح واحد فقط} two {المتاح اثنان فقط} few {المتاح # فقط} many {المتاح # فقط} other {المتاح # فقط}}، لذلك خفّضنا الكمية من {requested} إلى {quantity}. |
 | messages: Cart.notePrice | The price changed from {from} to {to}. Your total uses the new price. | تغيّر السعر من {from} إلى {to}. يعتمد إجمالي طلبك على السعر الجديد. |
 | messages: Cart.gotIt | Got it | تم |
@@ -1194,11 +1199,14 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.returns.errors.rateLimited | Too many attempts. Try again in a little while. | محاولات كثيرة. حاول بعد قليل. |
 | messages: Account.returns.errors.generic | We couldn’t send that. Try again. | تعذر الإرسال. حاول مرة أخرى. |
 | messages: Checkout.title | Checkout | إتمام الطلب |
+| messages: Checkout.pausedTitle | We’re not taking orders right now. | لا نستقبل الطلبات حاليًا. |
+| messages: Checkout.pausedBody | You can still browse and fill your cart. | لا يزال بإمكانك التصفح وتجهيز سلتك. |
+| messages: Checkout.pausedCheckout | Your cart is saved. Please come back soon to finish your order. | سلتك محفوظة. عُد قريبًا لإكمال طلبك. |
+| messages: Checkout.backToCart | Back to cart | العودة إلى السلة |
 | messages: Checkout.metaDescription | Review your order and place it. Pay in cash on delivery or by card. | راجع طلبك ثم أتمّه. ادفع نقداً عند الاستلام أو بالبطاقة. |
 | messages: Checkout.loading | Loading your order… | جارٍ تحميل طلبك… |
 | messages: Checkout.emptyTitle | Your cart is empty | سلتك فارغة |
 | messages: Checkout.emptyBody | Add something to your cart before you check out. | أضف منتجًا إلى السلة قبل إتمام الطلب. |
-| messages: Checkout.backToCart | Back to cart | العودة إلى السلة |
 | messages: Checkout.continueShopping | Continue shopping | متابعة التسوق |
 | messages: Checkout.problemTitle | Your cart needs a look first | سلتك تحتاج إلى مراجعة أولًا |
 | messages: Checkout.problemBody | Some items changed or are no longer available. Review your cart, then come back. | تغيّر بعض المنتجات أو لم تعد متاحة. راجع سلتك ثم عد إلى هنا. |
@@ -1239,6 +1247,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Checkout.errors.deliveryUnavailable | We cannot work out delivery for this address. Choose another address. | لا يمكننا حساب التوصيل لهذا العنوان. اختر عنوانًا آخر. |
 | messages: Checkout.errors.totalChanged | A price or the total changed since you last looked, so no order was placed. Review the new figures in your cart. | تغيّر سعر أو الإجمالي منذ آخر مراجعة، لذلك لم يُنشأ أي طلب. راجع الأرقام الجديدة في سلتك. |
 | messages: Checkout.errors.outOfStock | The quantity you asked for is no longer in stock, so no order was placed. Review your cart. | لم تعد الكمية المطلوبة متوفرة، لذلك لم يُنشأ أي طلب. راجع سلتك. |
+| messages: Checkout.errors.ordersPaused | We’re not taking orders right now, so no order was placed. Your cart is saved. | لا نستقبل الطلبات حاليًا، لذلك لم يُنشأ أي طلب. سلتك محفوظة. |
 | messages: Checkout.errors.rateLimited | Too many attempts. Wait a little and try again. | محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى. |
 | messages: Checkout.errors.unavailable | The service is temporarily unavailable. Try again shortly. | الخدمة غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل. |
 | messages: Checkout.errors.signedOut | Your session ended. Sign in to continue. | انتهت جلستك. سجّل الدخول للمتابعة. |
@@ -1615,6 +1624,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.method.COD | Cash on Delivery | الدفع عند الاستلام |
 | messages: Admin.method.CARD | Card | بطاقة |
 | messages: Admin.overview.title | Overview | نظرة عامة |
+| messages: Admin.overview.ordersPaused | Orders are paused for the whole store. Turn them back on under Store settings. | الطلبات متوقفة مؤقتًا في المتجر كله. يمكنك استئنافها من إعدادات المتجر. |
 | messages: Admin.overview.range | Period | الفترة |
 | messages: Admin.overview.days | {days} days | {days} يومًا |
 | messages: Admin.overview.revenue | Sales | المبيعات |
@@ -1754,6 +1764,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.returns.restock | Put the units back on sale | أعد القطع إلى البيع |
 | messages: Admin.returns.updated | Return updated. | تم تحديث المرتجع. |
 | messages: Admin.stock.title | Stock | المخزون |
+| messages: Admin.stock.paused | Orders paused | الطلب متوقف مؤقتًا |
 | messages: Admin.stock.search | Name, SKU, part number or barcode | الاسم أو الرمز أو رقم القطعة أو الباركود |
 | messages: Admin.stock.low | Running low | أوشك على النفاد |
 | messages: Admin.stock.out | Sold out | نفد |
@@ -1814,6 +1825,9 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.products.make.DRAFT | Make draft | تحويل لمسودة |
 | messages: Admin.products.make.ARCHIVED | Archive | أرشفة |
 | messages: Admin.products.priceBy | Change price by | تغيير السعر بنسبة |
+| messages: Admin.products.pauseOrders | Pause orders | إيقاف الطلب مؤقتًا |
+| messages: Admin.products.resumeOrders | Resume orders | استئناف الطلب |
+| messages: Admin.products.paused | Orders paused | الطلب متوقف مؤقتًا |
 | messages: Admin.products.applyPrice | Change prices | تغيير الأسعار |
 | messages: Admin.products.bulkDone | Products updated. | تم تحديث المنتجات. |
 | messages: Admin.product.basics | Basics | الأساسيات |
@@ -1864,6 +1878,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.product.seoDescriptionAr | Search text in Arabic | نص البحث بالعربية |
 | messages: Admin.product.publish | Publishing | النشر |
 | messages: Admin.product.status | Status | الحالة |
+| messages: Admin.product.ordersPaused | Pause orders | إيقاف الطلب مؤقتًا |
+| messages: Admin.product.ordersPausedHint | It stays in the store, but nobody can buy it, nor a bundle with it. | يبقى ظاهرًا في المتجر، لكن لا يمكن شراؤه ولا شراء تجميعة تحتويه. |
 | messages: Admin.product.statuses.DRAFT | Draft | مسودة |
 | messages: Admin.product.statuses.ACTIVE | On sale | معروض للبيع |
 | messages: Admin.product.statuses.ARCHIVED | Archived | مؤرشف |
@@ -1895,6 +1911,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.product.new | New | جديد |
 | messages: Admin.product.refurbished | Refurbished | مُجدَّد |
 | messages: Admin.product.tags | Tags | الوسوم |
+| messages: Admin.product.tagsHint | Shoppers see them as links, after the key specifications, which are added by themselves. | يراها المتسوقون كروابط بعد أهم المواصفات التي تُضاف تلقائيًا. |
 | messages: Admin.product.deleteProduct | Delete product | حذف المنتج |
 | messages: Admin.product.deleteQuestion | Take it out of the store for good? Past orders keep it. | إزالته من المتجر نهائيًا؟ تحتفظ به الطلبات السابقة. |
 | messages: Admin.product.view | View in store | عرض في المتجر |
@@ -2170,6 +2187,15 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.legal.reagree | Customers must agree to this version before they can manage their account again. | يجب أن يوافق العملاء على هذه النسخة قبل متابعة إدارة حساباتهم. |
 | messages: Admin.settings.title | Store settings | إعدادات المتجر |
 | messages: Admin.settings.body | Changes show in the store at once. | تظهر التغييرات في المتجر فورًا. |
+| messages: Admin.settings.search | Google Search | بحث Google |
+| messages: Admin.settings.googleCode | Code from Google Search Console | الرمز من Google Search Console |
+| messages: Admin.settings.googleCodeHint | Choose “HTML tag” there and paste the whole tag or only its code. Then press Verify in Search Console. | اختر هناك "HTML tag" والصق الوسم كاملًا أو رمزه فقط، ثم اضغط Verify في Search Console. |
+| messages: Admin.settings.ordering | Taking orders | استقبال الطلبات |
+| messages: Admin.settings.pauseAll | Pause orders for the whole store | إيقاف الطلبات في المتجر كله مؤقتًا |
+| messages: Admin.settings.pauseAllHint | People can still browse and fill their cart, but not check out. Orders already placed go on as usual. | يمكن للزوار التصفح وتجهيز السلة لكن دون إتمام الشراء. الطلبات السابقة تستمر كالمعتاد. |
+| messages: Admin.settings.pauseNoteEn | Message in English | الرسالة بالإنجليزية |
+| messages: Admin.settings.pauseNoteAr | Message in Arabic | الرسالة بالعربية |
+| messages: Admin.settings.pauseNoteHint | Optional. For example, when you will be back. | اختيارية. مثلًا: موعد عودتكم. |
 | messages: Admin.settings.contact | Contact and social media | التواصل ووسائل التواصل الاجتماعي |
 | messages: Admin.settings.email | Email | البريد الإلكتروني |
 | messages: Admin.settings.emailHint | Shown to customers. Messages and stock warnings are sent here. | يظهر للعملاء. تصل إليه الرسائل وتنبيهات المخزون. |
@@ -2349,6 +2375,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Builder.remove | Remove {title} | إزالة {title} |
 | messages: Builder.quantity | Quantity of {title} | كمية {title} |
 | messages: Builder.outOfStock | Out of stock | غير متوفر |
+| messages: Builder.ordersPaused | Orders paused | الطلب متوقف مؤقتًا |
 | messages: Builder.fewLeft | Only {count} left | متبقٍ {count} فقط |
 | messages: Builder.summary | Your build | تجميعتك |
 | messages: Builder.status.empty | Choose at least two parts to check them. | اختر قطعتين على الأقل لفحصهما. |
@@ -2387,7 +2414,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | --- | --- | --- |
 | brand: tagline | PC parts, laptops and bundles. | قطع الكمبيوتر واللابتوب والتجميعات. |
 | brand: seo.title | PC hardware store in Egypt | متجر قطع الكمبيوتر في مصر |
-| brand: seo.description | Shop CPUs, graphics cards, motherboards, memory, storage, laptops and PC bundles. | تسوّق المعالجات وكروت الشاشة واللوحات الأم والذاكرة والتخزين واللابتوب وتجميعات الكمبيوتر. |
+| brand: seo.description | Shop CPUs, graphics cards, motherboards, memory, storage, laptops and PC bundles in Egypt. Compare parts and check that they fit together. | تسوّق المعالجات وكروت الشاشة واللوحات الأم والذاكرة والتخزين واللابتوب وتجميعات الكمبيوتر في مصر. قارن القطع وتأكد من توافقها معًا. |
 
 ## Search synonyms (the Arabic words that find a product type, brand or unit; one row per group)
 

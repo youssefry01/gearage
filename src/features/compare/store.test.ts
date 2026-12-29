@@ -7,7 +7,7 @@ const item = (slug: string, group = "cat:components/graphics-cards"): CompareIte
   slug,
   group,
   title: { en: slug, ar: slug },
-  image: null,
+  images: [],
 });
 
 describe("compare store", () => {
@@ -84,7 +84,7 @@ describe("compare store", () => {
     await ensureCompareHydrated();
     expect(state().items).toHaveLength(1);
     expect(state().items[0]?.slug).toBe("ok");
-    expect(state().items[0]?.image).toBeNull();
+    expect(state().items[0]?.images).toEqual([]);
   });
   it("survives unreadable storage", async () => {
     localStorage.setItem("compare", "{not json");

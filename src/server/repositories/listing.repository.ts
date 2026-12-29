@@ -22,6 +22,7 @@ export type ListingRow = {
   compareAtPrice: number | null;
   /** null = not stock-tracked. */
   available: number | null;
+  ordersPaused: boolean;
   lowStockThreshold: number;
   imageKey: string | null;
   imageAltEn: string | null;
@@ -402,7 +403,7 @@ export async function queryListing(q: ListingQuery, db: Db = getDb()): Promise<L
            b."slug" AS "brandSlug", b."nameEn" AS "brandNameEn", b."nameAr" AS "brandNameAr",
            cat."path" AS "categoryPath",
            pr."effectivePrice"::int AS "effectivePrice", pr."listTotal"::int AS "listTotal",
-           p."compareAtPrice", av."available"::int AS "available", p."lowStockThreshold",
+           p."compareAtPrice", av."available"::int AS "available", av."ordersPaused", p."lowStockThreshold",
            img."storageKey" AS "imageKey", img."altEn" AS "imageAltEn", img."altAr" AS "imageAltAr",
            (CASE WHEN p."type" = 'BUNDLE'
               THEN (SELECT COUNT(*)::int FROM "bundle_item" bi WHERE bi."bundleId" = p."id") ELSE 0 END) AS "componentCount",

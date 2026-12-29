@@ -94,6 +94,16 @@ export function ProductTable({
               {t(`make.${s}`)}
             </Button>
           ))}
+          {([true, false] as const).map((paused) => (
+            <Button
+              key={String(paused)}
+              variant="secondary"
+              disabled={pending}
+              onClick={() => run({ ids, change: { kind: "orders", paused } })}
+            >
+              {t(paused ? "pauseOrders" : "resumeOrders")}
+            </Button>
+          ))}
           <form
             className="flex items-center gap-2"
             onSubmit={(e) => {

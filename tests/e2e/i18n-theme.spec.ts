@@ -44,6 +44,31 @@ test.describe("locale routing (ADR 0006)", () => {
 });
 
 test.describe("SEO and branding", () => {
+  test("every page search engines list has a title and a description of its own", async ({
+    request,
+  }) => {
+    const xml = await (await request.get("/sitemap.xml")).text();
+    const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname);
+    const fixed = urls.filter((u) => u.startsWith("/en") && !/^\/en\/[cp]\//.test(u));
+    expect(fixed.length).toBeGreaterThan(8);
+    const sample = [...fixed, ...urls.filter((u) => u.startsWith("/en/c/")).slice(0, 4)];
+    const pick = (html: string, re: RegExp) => re.exec(html)?.[1] ?? "";
+    const pages = await Promise.all(
+      sample.map(async (u) => {
+        const res = await request.get(u, { maxRedirects: 0 });
+        expect(res.status(), u).toBe(200); // a listed page is the page itself, not a way to another
+        const html = await res.text();
+        expect(html, u).not.toMatch(/<meta name="robots" content="[^"]*noindex/);
+        return [
+          pick(html, /<title>([^<]*)<\/title>/),
+          pick(html, /<meta name="description" content="([^"]*)"/),
+        ];
+      }),
+    );
+    for (const i of [0, 1])
+      expect(new Set(pages.map((p) => p[i])).size, JSON.stringify(pages)).toBe(sample.length);
+  });
+
   for (const locale of ["en", "ar"] as const) {
     test(`${locale}: title, hreflang, canonical and OG come from the brand config`, async ({
       page,

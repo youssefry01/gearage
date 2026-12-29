@@ -26,6 +26,7 @@ export const productSchema = z
     id: z.uuid().nullable(),
     type: z.enum(["PHYSICAL", "BUNDLE"]),
     status: z.enum(PRODUCT_STATUSES),
+    ordersPaused: z.boolean(),
     titleEn: requiredText(200),
     titleAr: requiredText(200),
     slug: requiredText(80).regex(SLUG_PATTERN, "slug"),

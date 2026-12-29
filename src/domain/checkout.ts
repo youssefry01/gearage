@@ -38,6 +38,7 @@ export type CheckoutMessageKey =
   | "cartChanged"
   | "unsupportedProduct"
   | "cardUnavailable"
+  | "ordersPaused"
   | "promoUnavailable"
   | "deliveryUnavailable"
   | "totalChanged"
@@ -84,6 +85,8 @@ export function checkoutOutcome(
       return stay("deliveryUnavailable");
     case "card_unavailable":
       return stay("cardUnavailable");
+    case "orders_paused":
+      return stay("ordersPaused");
     case "cart_empty":
       return cart("cartEmpty");
     case "cart_changed":

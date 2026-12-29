@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isSafeImagePath, parseStoredCompare } from "./compare-storage";
+import { isOwnImage, parseStoredCompare } from "./compare-storage";
 
-const item = (slug: string, group = "cat:x", image: unknown = "/uploads/a.svg") => ({
+const item = (slug: string, group = "cat:x", images: unknown = ["/uploads/a.svg"]) => ({
   slug,
   group,
   title: { en: slug, ar: slug },
-  image,
+  images,
 });
 
 describe("parseStoredCompare", () => {
@@ -30,20 +30,29 @@ describe("parseStoredCompare", () => {
     const out = parseStoredCompare(["a", "b", "c", "d", "e"].map((s) => item(s)));
     expect(out).toHaveLength(4);
   });
-  it("nulls an unsafe image instead of keeping it", () => {
-    expect(
-      parseStoredCompare([item("a", "cat:x", "https://evil.example/x.png")])[0]?.image,
-    ).toBeNull();
-    expect(parseStoredCompare([item("a", "cat:x", "javascript:alert(1)")])[0]?.image).toBeNull();
+  it("drops an unsafe picture instead of keeping it, and keeps the rest", () => {
+    const images = ["https://evil.example/x.png", "/uploads/b.webp", "javascript:alert(1)"];
+    expect(parseStoredCompare([item("a", "cat:x", images)])[0]?.images).toEqual([
+      "/uploads/b.webp",
+    ]);
+    expect(parseStoredCompare([item("a", "cat:x", "/uploads/b.webp")])[0]?.images).toEqual([]);
+  });
+  it("still reads a list saved when an item had one picture", () => {
+    const { images: _images, ...old } = { ...item("a"), image: "/uploads/a.svg" };
+    expect(parseStoredCompare([old])[0]?.images).toEqual(["/uploads/a.svg"]);
   });
 });
 
-describe("isSafeImagePath", () => {
-  it("accepts own-origin paths only", () => {
-    expect(isSafeImagePath("/uploads/seed/a.svg")).toBe(true);
+describe("isOwnImage", () => {
+  it("accepts paths on this site, and addresses under the picture storage", () => {
+    const pictures = "https://pictures.example/public/shop";
+    expect(isOwnImage("/uploads/seed/a.svg", "")).toBe(true);
+    expect(isOwnImage(`${pictures}/products/a.webp`, pictures)).toBe(true);
     for (const bad of [
       "//evil.com/a.png",
       "https://x/a.png",
+      `${pictures}.evil.com/a.png`,
+      `${pictures}/../../other/a.png`,
       "/a/../b",
       "a.png",
       "/a\\b",
@@ -51,6 +60,7 @@ describe("isSafeImagePath", () => {
       5,
       null,
     ])
-      expect(isSafeImagePath(bad)).toBe(false);
+      expect(isOwnImage(bad, pictures)).toBe(false);
+    expect(isOwnImage(`${pictures}/products/a.webp`, "")).toBe(false);
   });
 });

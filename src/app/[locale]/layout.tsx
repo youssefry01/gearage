@@ -11,6 +11,7 @@ import { directionOf } from "@/i18n/locales";
 import { routing } from "@/i18n/routing";
 import { openGraphFor } from "@/lib/seo";
 import { siteUrl } from "@/lib/site-url";
+import { getSearchSettings } from "@/server/services/store-settings.service";
 
 // Self-hosted fonts via @fontsource (no Google request at build or runtime). Arabic glyphs load only when used.
 import "@fontsource/ibm-plex-sans/latin-400.css";
@@ -44,6 +45,7 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
   const name = storeName(locale);
   const title = localized(brand.seo.title, locale);
   const description = localized(brand.seo.description, locale);
+  const { google } = await getSearchSettings();
   return {
     metadataBase: siteUrl(),
     applicationName: name,
@@ -51,6 +53,9 @@ export async function generateMetadata({ params }: LayoutProps): Promise<Metadat
     description,
     openGraph: openGraphFor(locale),
     twitter: { card: "summary_large_image", images: [brand.ogImage.src] },
+    // Lets Google show product photos large. Pages that ask not to be listed replace this whole object.
+    robots: { googleBot: { "max-image-preview": "large" } },
+    ...(google ? { verification: { google } } : {}),
     // Canonical and hreflang are set per page via lib/seo.ts#localeAlternates, never here.
   };
 }

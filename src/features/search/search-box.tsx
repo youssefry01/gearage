@@ -29,7 +29,8 @@ type Option = {
   label: string;
   detail?: string;
   image?: { url: string; alt: string } | null;
-  outOfStock?: boolean;
+  /** Why it cannot be bought now. */
+  note?: "outOfStock" | "ordersPaused" | undefined;
 };
 
 /** The results URL for a term, encoded exactly like a native form submit and like the canonical URL ("+" for spaces). */
@@ -115,7 +116,11 @@ export function SearchBox({ className = "" }: { className?: string }) {
         label: p.title[locale],
         detail: formatPrice(p.effectivePrice, locale),
         image: p.image ? { url: p.image.url, alt: "" } : null,
-        outOfStock: p.available !== null && p.available <= 0,
+        note: p.ordersPaused
+          ? "ordersPaused"
+          : p.available !== null && p.available <= 0
+            ? "outOfStock"
+            : undefined,
       });
     for (const c of data.categories)
       options.push({
@@ -315,7 +320,6 @@ export function SearchBox({ className = "" }: { className?: string }) {
                           option={o}
                           id={optionId(i)}
                           selected={i === activeIndex}
-                          outOfStock={t("outOfStock")}
                           onChoose={() => go(o.href)}
                           onHover={() => setActive(i)}
                         />
@@ -336,7 +340,6 @@ export function SearchBox({ className = "" }: { className?: string }) {
                         option={o}
                         id={optionId(i)}
                         selected={i === activeIndex}
-                        outOfStock={t("outOfStock")}
                         onChoose={() => go(o.href)}
                         onHover={() => setActive(i)}
                         emphasized
@@ -355,7 +358,6 @@ function Row({
   option,
   id,
   selected,
-  outOfStock,
   onChoose,
   onHover,
   emphasized = false,
@@ -363,11 +365,11 @@ function Row({
   option: Option;
   id: string;
   selected: boolean;
-  outOfStock: string;
   onChoose: () => void;
   onHover: () => void;
   emphasized?: boolean;
 }) {
+  const t = useTranslations("Search");
   return (
     <li
       id={id}
@@ -393,8 +395,8 @@ function Row({
       ) : null}
       <span className="min-w-0 flex-1">
         <span className="line-clamp-2 break-words">{option.label}</span>
-        {option.outOfStock ? (
-          <span className="text-small text-muted-foreground block">{outOfStock}</span>
+        {option.note ? (
+          <span className="text-small text-muted-foreground block">{t(option.note)}</span>
         ) : null}
       </span>
       {option.detail ? (

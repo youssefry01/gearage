@@ -166,7 +166,9 @@ export function PartPicker({
                     {formatPrice(part.price, locale)}
                   </bdi>
                   {part.available === 0 ? (
-                    <span className="text-small text-muted-foreground">{t("outOfStock")}</span>
+                    <span className="text-small text-muted-foreground">
+                      {t(part.ordersPaused ? "ordersPaused" : "outOfStock")}
+                    </span>
                   ) : (
                     <Button
                       variant={conflicts.length === 0 ? "primary" : "secondary"}

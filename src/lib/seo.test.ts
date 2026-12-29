@@ -29,6 +29,7 @@ describe("pageMetadata", () => {
   });
   it("uses a page title and description when given", () => {
     const meta = pageMetadata("ar", { path: "/x", title: "T", description: "D" });
+    expect(meta.title).toBe("T"); // forgotten once, and ten pages had the home page's title
     expect(meta.description).toBe("D");
     expect(meta.openGraph).toMatchObject({
       title: `T | ${storeName("ar")}`,

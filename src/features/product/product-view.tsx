@@ -10,6 +10,7 @@ import { productHref } from "@/domain/catalog";
 import { formatPrice } from "@/domain/money";
 import { RETURN_WINDOW_DAYS } from "@/domain/returns";
 import { buildQueryOf } from "@/domain/pc-build";
+import { plainText } from "@/domain/text-blocks";
 import { DemoNotice } from "@/features/catalog/demo-notice";
 import { PartPictures } from "@/features/catalog/part-pictures";
 import { ProductGrid } from "@/features/catalog/product-card";
@@ -33,6 +34,7 @@ import { BundleSection } from "./bundle-section";
 import { Description } from "./description";
 import { ProductGallery } from "./gallery";
 import { ProductTabs, type ProductTab } from "./product-tabs";
+import { ProductTopics } from "./product-topics";
 import { Showcase } from "./showcase";
 import { GeneralFacts, SpecsTable } from "./specs-table";
 import { StockStatus } from "./stock-status";
@@ -62,7 +64,17 @@ export function ProductView({
       { slug: product.slug, categoryPath: product.categoryPath, quantity: 1 },
     ],
   );
-  const compareItem = toCompareItem({ ...product, image: product.images[0] ?? null });
+  // Like the cards: a bundle nobody photographed shows its parts. A picture of its own always wins.
+  const partPhotos = product.images.every((i) => i.isSvg)
+    ? (product.bundle?.parts ?? [])
+        .flatMap((part) => (part.image && !part.image.isSvg ? [part.image.url] : []))
+        .slice(0, 4)
+    : [];
+  const compareItem = toCompareItem({
+    ...product,
+    image: product.images[0] ?? null,
+    partImages: partPhotos.length > 1 ? partPhotos : [],
+  });
 
   const crumbs = [
     { label: crumbsT("home"), href: "/" },
@@ -74,7 +86,9 @@ export function ProductView({
   // be published to search engines as facts. Search engines also ignore SVG, so only raster images are listed.
   const ld = productJsonLd({
     name: title,
-    description: (product.description ?? product.shortDescription)?.[locale] ?? null,
+    description: product.description
+      ? plainText(product.description[locale])
+      : (product.shortDescription?.[locale] ?? null),
     url: `${origin}/${locale}${path}`,
     images: product.images.filter((i) => !i.isSvg).map((i) => absolute(origin, i.url)),
     sku: product.sku,
@@ -86,12 +100,6 @@ export function ProductView({
     inLanguage: locale,
   });
 
-  // Like the cards: a bundle nobody photographed shows its parts. A picture of its own always wins.
-  const partPhotos = product.images.every((i) => i.isSvg)
-    ? (product.bundle?.parts ?? [])
-        .flatMap((part) => (part.image && !part.image.isSvg ? [part.image.url] : []))
-        .slice(0, 4)
-    : [];
   // The rows under the reviews take turns; one that is not there must not leave two of the same kind side by side.
   const included = product.includedIn.length > 0 ? 1 : 0;
   const rowsBefore = {
@@ -259,6 +267,7 @@ export function ProductView({
 
             <StockStatus
               available={product.available}
+              ordersPaused={product.ordersPaused}
               lowStockThreshold={product.lowStockThreshold}
             />
             <AddToCart
@@ -317,18 +326,7 @@ export function ProductView({
             </div>
           </section>
 
-          {product.tags.length > 0 ? (
-            <ul className="flex flex-wrap gap-2" aria-label={t("tags")}>
-              {product.tags.map((tag) => (
-                <li
-                  key={tag.slug}
-                  className="bg-secondary text-secondary-foreground rounded-full px-3 py-1 text-xs"
-                >
-                  {tag.name[locale]}
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <ProductTopics topics={product.topics} />
         </div>
       </div>
 

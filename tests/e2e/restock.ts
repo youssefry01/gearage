@@ -132,6 +132,16 @@ export async function deliverForE2E(email: string, slug: string): Promise<void> 
   );
 }
 
+/** Stops or resumes orders for one product, as the switch in the product editor does. */
+export async function pauseOrdersForE2E(slug: string, paused: boolean): Promise<void> {
+  await withLocalDb((client) =>
+    client.query(
+      `UPDATE "product" SET "ordersPaused" = $2 WHERE "slug" = $1 AND "deletedAt" IS NULL`,
+      [slug, paused],
+    ),
+  );
+}
+
 const quoteList = (columns: readonly string[]) => columns.map((c) => `"${c}"`).join(", ");
 
 async function columnsOf(

@@ -5,13 +5,12 @@ import { locales } from "@/i18n/locales";
 
 /**
  * Locale-less paths of the fixed pages that search engines should list. Pages for one person (cart, account, sign-in),
- * search results and the comparison are left out. Categories and products come from the database.
+ * search results (Deals is a view of them) and the comparison are left out. Categories and products come from the database.
  */
 export const INDEXABLE_PATHS: readonly string[] = [
   "",
   ...(
     [
-      "deals",
       "builder",
       "about",
       "contact",
@@ -31,20 +30,36 @@ export const INDEXABLE_PATHS: readonly string[] = [
 export const categorySitemapPaths = (tree: readonly CategoryNode[]): string[] =>
   allCategoryPaths(tree).map(categoryHref);
 
-/** Locale-less URL paths of product and bundle pages. */
-export const productSitemapPaths = (slugs: readonly string[]): string[] => slugs.map(productHref);
+/** A page to list: its locale-less path, and what is known about it. */
+export type SitemapPage = { path: string; lastModified?: Date; images?: string[] };
+export type SitemapProduct = { slug: string; updatedAt: Date; images: string[] };
 
-export type SitemapEntry = { url: string; alternates: { languages: Record<string, string> } };
+/** Product and bundle pages, with their photos (search engines ignore drawings) and when they last changed. */
+export const productSitemapPages = (products: readonly SitemapProduct[]): SitemapPage[] =>
+  products.map((p) => ({
+    path: productHref(p.slug),
+    lastModified: p.updatedAt,
+    images: p.images.filter((url) => !url.endsWith(".svg")),
+  }));
+
+export type SitemapEntry = {
+  url: string;
+  lastModified?: Date;
+  images?: string[];
+  alternates: { languages: Record<string, string> };
+};
 
 /** One entry per locale and path, each carrying hreflang alternates for every locale. */
 export function buildSitemapEntries(
   origin: string,
-  paths: readonly string[] = INDEXABLE_PATHS,
+  pages: readonly SitemapPage[] = INDEXABLE_PATHS.map((path) => ({ path })),
 ): SitemapEntry[] {
   const base = origin.replace(/\/+$/, "");
-  return paths.flatMap((path) =>
+  return pages.flatMap(({ path, lastModified, images = [] }) =>
     locales.map((locale) => ({
       url: `${base}/${locale}${path}`,
+      ...(lastModified ? { lastModified } : {}),
+      ...(images.length > 0 ? { images: images.map((i) => new URL(i, `${base}/`).href) } : {}),
       alternates: { languages: Object.fromEntries(locales.map((l) => [l, `${base}/${l}${path}`])) },
     })),
   );

@@ -38,6 +38,7 @@ export type ProductRow = {
   listTotal: number;
   /** null = not stock-tracked. */
   available: number | null;
+  ordersPaused: boolean;
   brandSlug: string | null;
   brandNameEn: string | null;
   brandNameAr: string | null;
@@ -56,7 +57,7 @@ export async function fetchProductBySlug(
            p."seoTitleEn", p."seoTitleAr", p."seoDescriptionEn", p."seoDescriptionAr",
            cat."path" AS "categoryPath",
            pr."effectivePrice"::int AS "effectivePrice", pr."listTotal"::int AS "listTotal",
-           av."available"::int AS "available",
+           av."available"::int AS "available", av."ordersPaused",
            b."slug" AS "brandSlug", b."nameEn" AS "brandNameEn", b."nameAr" AS "brandNameAr"
     FROM "product" p
     JOIN "category" cat ON cat."id" = p."categoryId"
@@ -218,6 +219,20 @@ export async function fetchPublicProductSlugs(db: Db = getDb()): Promise<string[
   return rows.map((r) => r.slug);
 }
 
+/** The same products with their pictures and when they last changed. */
+export const fetchSitemapProducts = (
+  db: Db = getDb(),
+): Promise<{ slug: string; updatedAt: Date; keys: string[] }[]> =>
+  db.$queryRaw(Prisma.sql`
+    SELECT p."slug", p."updatedAt",
+           ARRAY(SELECT i."storageKey" FROM "product_image" i WHERE i."productId" = p."id"
+                 ORDER BY i."sortOrder", i."id") AS "keys"
+    FROM "product" p
+    JOIN "category" cat ON cat."id" = p."categoryId"
+    LEFT JOIN "brand" b ON b."id" = p."brandId"
+    WHERE ${VISIBLE_PRODUCT}
+    ORDER BY p."slug"`);
+
 export type CompareRow = ProductRow & {
   imageKey: string | null;
   imageAltEn: string | null;
@@ -241,7 +256,7 @@ export async function fetchCompareRows(
            p."seoTitleEn", p."seoTitleAr", p."seoDescriptionEn", p."seoDescriptionAr",
            cat."path" AS "categoryPath",
            pr."effectivePrice"::int AS "effectivePrice", pr."listTotal"::int AS "listTotal",
-           av."available"::int AS "available",
+           av."available"::int AS "available", av."ordersPaused",
            b."slug" AS "brandSlug", b."nameEn" AS "brandNameEn", b."nameAr" AS "brandNameAr",
            img."storageKey" AS "imageKey", img."altEn" AS "imageAltEn", img."altAr" AS "imageAltAr"
     FROM "product" p

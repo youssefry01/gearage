@@ -32,6 +32,7 @@ export type EditorValues = {
   id: string | null;
   type: "PHYSICAL" | "BUNDLE";
   status: "DRAFT" | "ACTIVE" | "ARCHIVED";
+  ordersPaused: boolean;
   text: Record<string, string>;
   condition: "NEW" | "REFURBISHED";
   taxClass: "STANDARD" | "ZERO" | "EXEMPT";
@@ -159,6 +160,7 @@ export function ProductEditor({
       id: v.id,
       type: v.type,
       status: v.status,
+      ordersPaused: v.ordersPaused,
       condition: v.condition,
       taxClass: v.taxClass,
       tagIds: v.tagIds,
@@ -556,6 +558,12 @@ export function ProductEditor({
               </option>
             ))}
           </Select>
+          <Check
+            label={t("ordersPaused")}
+            hint={t("ordersPausedHint")}
+            checked={v.ordersPaused}
+            onChange={(e) => setV((s) => ({ ...s, ordersPaused: e.target.checked }))}
+          />
           <Button type="submit" disabled={pending} data-testid="product-save">
             {pending ? c("saving") : c("save")}
           </Button>
@@ -668,7 +676,7 @@ export function ProductEditor({
             </Select>
           </Section>
         )}
-        <Section title={t("tags")}>
+        <Section title={t("tags")} hint={t("tagsHint")}>
           <div className="max-h-60 overflow-y-auto">
             {tags.map((g) => (
               <Check
