@@ -9,7 +9,7 @@ At 1920 x 1080 the store looked zoomed in: a 72 px headline, one product photo f
 ## Decision
 
 1. **The interface is black, white and grey.** `primary` is the inverse of the page (white on dark, ink on light). Links, focus rings and controls are neutral too.
-2. **Orange belongs to the brand and to news:** the logo, the number on the cart, a discount and the running slide. It has its own token (`brand`); nothing else may use it. Rating stars have their own amber token.
+2. **Orange belongs to the brand:** the logo, the number on the cart and the running slide. A discount is a black tag on the white picture tile, and a green one beside the price. It has its own token (`brand`); nothing else may use it. Rating stars have their own amber token.
 3. **A smaller scale.** Headlines stop at 3.25rem, page titles at 2.125rem, sections use a new `section` size, and the page is at most 84rem wide. From 64rem with a mouse the root size is 15 px. With touch it stays 16 px, so every target keeps its 44 px; with a mouse they are about 41 px.
 4. **Buttons are pills** with one solid button per view and quiet tones for the rest. Status labels are tones as well, never outlines.
 5. **The home page opens with a slider** of up to four slides, built on native scroll snapping without a library. It follows the WAI-ARIA carousel pattern: a pause button, no movement on hover, on focus or with reduced motion, and only the current slide can be reached with the keyboard. It is swiped on touch and pulled with a mouse; a pull never presses the button it started on.

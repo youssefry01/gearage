@@ -43,7 +43,7 @@ One number per milestone. Older notes sometimes split them further; those parts 
 | Email              | Brevo + React Email, via `EmailOutbox` with retries.                                                                                                        |
 | Rate limit         | Upstash free tier, Postgres fallback behind one interface.                                                                                                  |
 | Slugs              | One Latin slug for both locales. Prices use Western digits (`ar-EG` + `latn`).                                                                              |
-| Buttons            | Pills in black and white, one solid per view. Orange only for the logo, the cart count, discounts and the running slide (ADR 0052).                         |
+| Buttons            | Pills in black and white, one solid per view. Orange only for the logo, the cart count and the running slide (ADR 0052).                                    |
 | **Guest checkout** | **No.** Checkout requires a verified-email account. Guest _cart_ is allowed and merges on login.                                                            |
 | **Locale**         | **Accept-Language detection, fallback `en`, choice remembered in a cookie.** See ADR 0006.                                                                  |
 | **Stock model**    | **COD decrements at order creation; online payment reserves with expiry then converts.** See ADR 0008.                                                      |

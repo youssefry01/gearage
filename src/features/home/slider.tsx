@@ -16,7 +16,7 @@ import { useDragToSlide } from "./use-drag-to-slide";
 const control =
   "hover:bg-accent text-muted-foreground hover:text-foreground duration-fast inline-flex size-11 items-center justify-center rounded-full transition-colors";
 
-const SLIDE_MS = 7000;
+const SLIDE_MS = 5_500;
 const CALM = "(prefers-reduced-motion: reduce)";
 
 const subscribeCalm = (changed: () => void) => {
@@ -27,7 +27,7 @@ const subscribeCalm = (changed: () => void) => {
 
 /**
  * The moving panel at the top of the home page (WAI-ARIA carousel pattern). It is a scroll-snapped list, so it swipes on
- * touch, can be pulled with a mouse, works before the script runs and in right-to-left pages. It moves by itself every seven seconds, but never
+ * touch, can be pulled with a mouse, works before the script runs and in right-to-left pages. It moves by itself every five and a half seconds, but never
  * while someone points at it, is inside it with the keyboard, has paused it, or asked for less motion.
  */
 export function Slider({ label, children }: { label: string; children: ReactNode }) {

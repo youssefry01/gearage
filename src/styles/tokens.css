@@ -13,6 +13,8 @@
   --primary-foreground: #0D1114;
   --brand: #FF5A00;
   --brand-foreground: #0D1114;
+  --tag: #0D1114;
+  --tag-foreground: #FFFFFF;
   --secondary: #1E2429;
   --secondary-foreground: #F2F4F5;
   --muted: #1A2026;
@@ -45,6 +47,8 @@
   --primary-foreground: #FFFFFF;
   --brand: #FF5A00;
   --brand-foreground: #0D1114;
+  --tag: #0D1114;
+  --tag-foreground: #FFFFFF;
   --secondary: #EDF0F2;
   --secondary-foreground: #0D1114;
   --muted: #F1F3F5;
@@ -78,6 +82,8 @@
     --primary-foreground: #FFFFFF;
     --brand: #FF5A00;
     --brand-foreground: #0D1114;
+    --tag: #0D1114;
+    --tag-foreground: #FFFFFF;
     --secondary: #EDF0F2;
     --secondary-foreground: #0D1114;
     --muted: #F1F3F5;
@@ -114,6 +120,8 @@
     --primary-foreground: #FFFFFF;
     --brand: #FF5A00;
     --brand-foreground: #0D1114;
+    --tag: #0D1114;
+    --tag-foreground: #FFFFFF;
     --secondary: #EDF0F2;
     --secondary-foreground: #0D1114;
     --muted: #F1F3F5;
@@ -146,6 +154,8 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --color-tag: var(--tag);
+  --color-tag-foreground: var(--tag-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);

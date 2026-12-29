@@ -87,7 +87,7 @@ export function ProductCard({
         )}
         <div className="absolute start-2.5 top-2.5 flex flex-col items-start gap-1.5">
           {savings?.kind === "compare-at" ? (
-            <span className="bg-brand text-brand-foreground rounded-full px-2.5 py-0.5 text-xs font-semibold">
+            <span className="bg-tag text-tag-foreground rounded-full px-2.5 py-0.5 text-xs font-semibold">
               {t("percentOff", { percent: savings.percent })}
             </span>
           ) : null}

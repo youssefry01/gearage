@@ -31,6 +31,9 @@ const dark = {
   "primary-foreground": brandColors.ink,
   brand: brandColors.orange,
   "brand-foreground": brandColors.ink,
+  /** On a picture tile, which is white in both themes. */
+  tag: brandColors.ink,
+  "tag-foreground": "#FFFFFF",
   secondary: "#1E2429",
   "secondary-foreground": "#F2F4F5",
   muted: "#1A2026",
@@ -67,6 +70,8 @@ const light: Record<ColorToken, string> = {
   /** Its label is dark ink: white on the brand orange is only 3.1:1. */
   brand: brandColors.orange,
   "brand-foreground": brandColors.ink,
+  tag: brandColors.ink,
+  "tag-foreground": "#FFFFFF",
   secondary: "#EDF0F2",
   "secondary-foreground": brandColors.ink,
   muted: "#F1F3F5",
@@ -134,7 +139,8 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { fg: "success", bg: "card", kind: "text", use: "success text on cards" },
   { fg: "warning", bg: "background", kind: "text", use: "warning text" },
   { fg: "warning", bg: "card", kind: "text", use: "warning text on cards" },
-  { fg: "brand-foreground", bg: "brand", kind: "text", use: "cart count and discount badges" },
+  { fg: "brand-foreground", bg: "brand", kind: "text", use: "cart count" },
+  { fg: "tag-foreground", bg: "tag", kind: "text", use: "discount on a picture tile" },
   { fg: "link", bg: "secondary", kind: "text", use: "links on tonal surfaces" },
   { fg: "success", bg: "secondary", kind: "text", use: "status badge: good" },
   { fg: "warning", bg: "secondary", kind: "text", use: "status badge: needs attention" },

@@ -4,7 +4,7 @@ What each milestone added, newest first. The milestones are listed in [HANDOFF.m
 
 ## M14 — New look (2026-12-29)
 
-- **Calmer and smaller** (ADR 0052): black, white and grey, with orange kept for the logo, the cart count, discounts and the running slide. Text, pictures and page width are sized for a normal desktop screen instead of filling it.
+- **Calmer and smaller** (ADR 0052): black, white and grey, with orange kept for the logo, the cart count and the running slide. Discounts are black tags. Text, pictures and page width are sized for a normal desktop screen instead of filling it.
 - **Home page:** a slider with a pause button, categories as icons, five products per row and brands with their marks.
 - **Cart preview:** pointing at the cart shows what is in it, with links to the cart and the checkout. Quantities can be changed and products removed right there.
 - **Quantity** is one control everywhere: minus, a number that can also be typed, and plus. Product cards have it too, next to "Add".

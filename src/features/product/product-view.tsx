@@ -161,7 +161,7 @@ export function ProductView({
                       </span>
                       <bdi aria-hidden="true">{money(product.compareAtPrice)}</bdi>
                     </span>
-                    <span className="bg-brand text-brand-foreground self-center rounded-full px-2.5 py-0.5 text-xs font-semibold">
+                    <span className="bg-secondary text-success self-center rounded-full px-2.5 py-0.5 text-xs font-semibold">
                       {card("percentOff", { percent: savings.percent })}
                     </span>
                   </>
