@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { whenHydrated } from "./helpers";
+import { minTarget, whenHydrated } from "./helpers";
 import { BUNDLE, KEYBOARD, placeOrderAsNewAccount, uniqueEmail } from "./order-ui";
 import { advanceOrderForE2E, restockForE2E } from "./restock";
 
@@ -22,11 +22,12 @@ async function fits(page: Page) {
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
+  const min = await minTarget(page);
   for (const control of await page
     .locator("main button:visible, main select:visible, main textarea:visible")
     .all()) {
     const box = await control.boundingBox();
-    expect(Math.round(box!.height)).toBeGreaterThanOrEqual(44);
+    expect(Math.round(box!.height)).toBeGreaterThanOrEqual(min);
   }
 }
 

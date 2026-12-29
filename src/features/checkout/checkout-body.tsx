@@ -1,10 +1,11 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { CircleAlert, Info, ShoppingCart } from "lucide-react";
+import { CircleAlert, Info, ShoppingBag } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Button, buttonStyles } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { checkoutRoutes, accountRoutes, routes } from "@/config/routes";
 import { checkoutOutcome } from "@/domain/checkout";
 import { PAYMOB_TEST_CARD } from "@/domain/paymob-mode";
@@ -187,7 +188,7 @@ export function CheckoutBody({ addresses, max, defaults, cardEnabled, cardTestMo
           {problems ? (
             <div
               role="alert"
-              className="border-warning bg-card rounded-card flex flex-col items-start gap-2 border p-4"
+              className="border-warning bg-card rounded-panel flex flex-col items-start gap-2 border p-4"
               data-testid="checkout-problem"
             >
               <h2 className="text-heading flex items-center gap-2 font-bold">
@@ -203,11 +204,11 @@ export function CheckoutBody({ addresses, max, defaults, cardEnabled, cardTestMo
 
           <section
             aria-labelledby="checkout-address-heading"
-            className="border-border bg-card rounded-card flex flex-col gap-4 border p-4 sm:p-6"
+            className="border-border bg-card rounded-panel flex flex-col gap-4 border p-4 sm:p-6"
             data-testid="checkout-address"
           >
             <div className="flex flex-col gap-1">
-              <h2 id="checkout-address-heading" className="text-heading font-bold">
+              <h2 id="checkout-address-heading" className="text-heading font-semibold">
                 {t("stepAddress")}
               </h2>
               <p className="text-small text-muted-foreground">{t("addressIntro")}</p>
@@ -309,10 +310,10 @@ export function CheckoutBody({ addresses, max, defaults, cardEnabled, cardTestMo
 
           <section
             aria-labelledby="checkout-payment-heading"
-            className="border-border bg-card rounded-card flex flex-col gap-2 border p-4 sm:p-6"
+            className="border-border bg-card rounded-panel flex flex-col gap-2 border p-4 sm:p-6"
             data-testid="checkout-payment"
           >
-            <h2 id="checkout-payment-heading" className="text-heading font-bold">
+            <h2 id="checkout-payment-heading" className="text-heading font-semibold">
               {t("stepPayment")}
             </h2>
             {cardEnabled ? (
@@ -358,10 +359,10 @@ export function CheckoutBody({ addresses, max, defaults, cardEnabled, cardTestMo
 
           <section
             aria-labelledby="checkout-items-heading"
-            className="border-border bg-card rounded-card flex flex-col gap-3 border p-4 sm:p-6"
+            className="border-border bg-card rounded-panel flex flex-col gap-3 border p-4 sm:p-6"
             data-testid="checkout-items"
           >
-            <h2 id="checkout-items-heading" className="text-heading font-bold">
+            <h2 id="checkout-items-heading" className="text-heading font-semibold">
               {t("stepReview")}
             </h2>
             <ul className="divide-border flex flex-col divide-y">
@@ -389,10 +390,10 @@ export function CheckoutBody({ addresses, max, defaults, cardEnabled, cardTestMo
         <aside
           aria-labelledby="checkout-summary-heading"
           aria-busy={query.isFetching}
-          className="border-border bg-card rounded-card flex flex-col gap-4 border p-4 lg:sticky lg:top-[calc(var(--header-sticky-h)+1rem)]"
+          className="border-border bg-card rounded-panel flex flex-col gap-4 border p-4 lg:sticky lg:top-[calc(var(--header-sticky-h)+1rem)]"
           data-testid="checkout-summary"
         >
-          <h2 id="checkout-summary-heading" className="text-heading font-bold">
+          <h2 id="checkout-summary-heading" className="text-heading font-semibold">
             {t("summaryTitle")}
           </h2>
           <dl className="flex flex-col gap-2">
@@ -606,7 +607,7 @@ function SummaryRow({
 }) {
   return (
     <div
-      className={`flex items-baseline justify-between gap-3 ${strong ? "text-heading font-bold" : ""}`}
+      className={`flex items-baseline justify-between gap-3 ${strong ? "text-heading font-semibold" : ""}`}
     >
       <dt className={strong ? "" : "text-muted-foreground"}>{label}</dt>
       <dd className="text-end font-semibold tabular-nums">{children}</dd>
@@ -618,8 +619,8 @@ function CheckoutSkeleton({ label }: { label: string }) {
   return (
     <div role="status" aria-busy="true" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <span className="sr-only">{label}</span>
-      <div className="border-border bg-card rounded-card h-64 animate-pulse border motion-reduce:animate-none" />
-      <div className="border-border bg-card rounded-card h-64 animate-pulse border motion-reduce:animate-none" />
+      <div className="border-border bg-card rounded-panel h-64 animate-pulse border motion-reduce:animate-none" />
+      <div className="border-border bg-card rounded-panel h-64 animate-pulse border motion-reduce:animate-none" />
     </div>
   );
 }
@@ -627,16 +628,15 @@ function CheckoutSkeleton({ label }: { label: string }) {
 function EmptyCheckout() {
   const t = useTranslations("Checkout");
   return (
-    <div
-      className="border-border bg-card rounded-card flex flex-col items-start gap-3 border p-6"
-      data-testid="checkout-empty"
+    <EmptyState
+      icon={ShoppingBag}
+      title={t("emptyTitle")}
+      body={t("emptyBody")}
+      testId="checkout-empty"
     >
-      <ShoppingCart aria-hidden="true" className="text-muted-foreground size-8" />
-      <h2 className="text-heading font-bold">{t("emptyTitle")}</h2>
-      <p className="text-muted-foreground">{t("emptyBody")}</p>
       <Link href={routes.home} className={buttonStyles()}>
         {t("continueShopping")}
       </Link>
-    </div>
+    </EmptyState>
   );
 }

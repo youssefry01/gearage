@@ -28,9 +28,9 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
         <title>{copy.title}</title>
         <main
           id="main"
-          className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col justify-center gap-4 py-12"
+          className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col items-center justify-center gap-4 py-24 text-center"
         >
-          <h1 className="text-title font-bold text-balance">{copy.title}</h1>
+          <h1 className="text-title font-semibold text-balance">{copy.title}</h1>
           <p className="text-muted-foreground max-w-prose">{copy.body}</p>
           <Button onClick={retry} className="w-fit">
             {copy.tryAgain}

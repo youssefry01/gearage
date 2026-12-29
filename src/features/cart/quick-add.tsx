@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ShoppingCart } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { buttonStyles } from "@/components/ui/button";
@@ -49,19 +49,30 @@ export function QuickAdd({
         ? t(outcome.message)
         : null;
   return (
-    <div className="relative z-10 flex flex-col gap-1 pt-2">
+    <div className="relative z-10 shrink-0">
       <button
         type="button"
         onClick={() => void add()}
         aria-busy={busy} // not `disabled`: that would drop the keyboard focus
+        aria-label={`${t("addToCart")}: ${title}`}
+        title={t("addToCart")}
         data-testid="quick-add"
-        className={`${buttonStyles({ variant: "secondary" })} max-sm:text-small w-full px-2 max-sm:whitespace-nowrap`}
+        className={`${buttonStyles({ variant: "secondary", size: "icon" })} hover:bg-primary hover:text-primary-foreground`}
       >
-        <ShoppingCart aria-hidden className="size-4 shrink-0 max-[22rem]:hidden" />
-        {t("addToCart")}
-        <span className="sr-only">: {title}</span>
+        {outcome?.kind === "added" && !busy ? (
+          <Check aria-hidden className="size-5" strokeWidth={1.75} />
+        ) : (
+          <Plus aria-hidden className="size-5" strokeWidth={1.75} />
+        )}
       </button>
-      <p role="status" className={problem ? "text-small text-warning font-medium" : "sr-only"}>
+      <p
+        role="status"
+        className={
+          problem
+            ? "border-border bg-popover text-popover-foreground rounded-control text-small absolute end-0 bottom-full mb-2 w-48 border p-3 shadow-xl"
+            : "sr-only"
+        }
+      >
         {problem ?? (outcome?.kind === "added" ? t("addedToCart", { count: outcome.count }) : "")}
       </p>
     </div>

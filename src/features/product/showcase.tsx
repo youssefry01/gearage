@@ -47,7 +47,7 @@ export function Showcase({ blocks, title }: { blocks: readonly ShowcaseView[]; t
       className="flex flex-col gap-6"
       data-testid="showcase"
     >
-      <h2 id="showcase-heading" className="text-title font-bold">
+      <h2 id="showcase-heading" className="text-section font-semibold">
         {t("showcaseTitle")}
       </h2>
       <div className="flex flex-col gap-8">

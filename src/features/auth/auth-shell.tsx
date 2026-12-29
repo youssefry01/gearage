@@ -18,7 +18,7 @@ export function AuthShell({
       className="px-gutter mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 py-8 sm:py-14"
     >
       <header className="flex flex-col gap-2">
-        <h1 className="text-title font-bold text-balance">{title}</h1>
+        <h1 className="text-title font-semibold text-balance">{title}</h1>
         {intro ? <p className="text-muted-foreground">{intro}</p> : null}
       </header>
       <div className="border-border bg-card rounded-panel flex flex-col gap-5 border p-5 sm:p-6">

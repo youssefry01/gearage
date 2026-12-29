@@ -51,7 +51,7 @@ export default async function ContactPage({ params, searchParams }: Props) {
         currentPath={routes.contact}
       />
       <header className="flex max-w-prose flex-col gap-2">
-        <h1 className="text-title font-bold text-balance">{t("title")}</h1>
+        <h1 className="text-title font-semibold text-balance">{t("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
       </header>
       <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">

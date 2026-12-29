@@ -4,7 +4,7 @@
 
 ## 1. Status
 
-- **Everything planned is built** (M1 to M13): the store, accounts, checkout with Cash on Delivery and cards, orders, returns, invoices, the back office, legal texts, the PC Builder and the hardening.
+- **Everything planned is built** (M1 to M14): the store, accounts, checkout with Cash on Delivery and cards, orders, returns, invoices, the back office, legal texts, the PC Builder and the hardening.
 - **Not done, because it needs a person, an account or a device:** see the launch checklist in section 6.
 - The catalog is sample data; its pictures are drawn placeholders, and on the hosted demo official ones for 37 products (docs/ASSETS.md). The store says so on every catalog page until `CATALOG_DEMO_NOTICE=false`.
 
@@ -27,6 +27,7 @@ One number per milestone. Older notes sometimes split them further; those parts 
 | M11       | Back office for promo codes, shipping, customers, reviews, messages, content and settings; versioned legal texts                  |
 | M12       | Trust pages: legal texts, contact, questions, branches with a map, about, newsletter; serial numbers and warranty dates           |
 | M13       | Hardening: security policy and headers, error reporting, hosted image storage, product feed, installable app, documentation       |
+| M14       | New look: neutral colors, a normal scale, home slider, cart preview, brand marks, one style for buttons, menus and empty pages    |
 
 ## 3. Decisions
 
@@ -42,7 +43,7 @@ One number per milestone. Older notes sometimes split them further; those parts 
 | Email              | Brevo + React Email, via `EmailOutbox` with retries.                                                                                                        |
 | Rate limit         | Upstash free tier, Postgres fallback behind one interface.                                                                                                  |
 | Slugs              | One Latin slug for both locales. Prices use Western digits (`ar-EG` + `latn`).                                                                              |
-| Buttons            | Orange fill + dark label.                                                                                                                                   |
+| Buttons            | Pills in black and white, one solid per view. Orange only for the logo, the cart count, discounts and the running slide (ADR 0052).                         |
 | **Guest checkout** | **No.** Checkout requires a verified-email account. Guest _cart_ is allowed and merges on login.                                                            |
 | **Locale**         | **Accept-Language detection, fallback `en`, choice remembered in a cookie.** See ADR 0006.                                                                  |
 | **Stock model**    | **COD decrements at order creation; online payment reserves with expiry then converts.** See ADR 0008.                                                      |

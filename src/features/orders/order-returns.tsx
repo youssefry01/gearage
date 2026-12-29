@@ -38,10 +38,10 @@ export async function OrderReturns({
   return (
     <section
       aria-labelledby="order-returns"
-      className="border-border bg-card rounded-card flex flex-col gap-4 border p-4 sm:p-6"
+      className="border-border bg-card rounded-panel flex flex-col gap-4 border p-4 sm:p-6"
       data-testid="order-returns"
     >
-      <h2 id="order-returns" className="text-heading font-bold">
+      <h2 id="order-returns" className="text-heading font-semibold">
         {t("sectionTitle")}
       </h2>
 

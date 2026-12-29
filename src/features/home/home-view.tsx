@@ -38,10 +38,12 @@ export function HomeView({ data }: { data: HomeData }) {
   return (
     <main
       id="main"
-      className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col gap-10 py-6 sm:py-8 lg:gap-14"
+      className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col gap-12 py-4 sm:py-6 lg:gap-16"
     >
-      <Hero hero={data.hero} hasDeals={data.rails.deals.length > 0} />
-      <DemoNotice />
+      <div className="flex flex-col gap-2">
+        <Hero data={data} />
+        <DemoNotice />
+      </div>
       {isEmpty ? (
         <section aria-labelledby="empty-title" className="border-border rounded-panel border p-6">
           <h2 id="empty-title" className="text-heading font-semibold">

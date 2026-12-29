@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { whenHydrated } from "./helpers";
+import { minTarget, whenHydrated } from "./helpers";
 import { BUNDLE, KEYBOARD, placeOrderAsNewAccount, uniqueEmail } from "./order-ui";
 import { advanceOrderForE2E, receiveReturnForE2E, restockForE2E } from "./restock";
 
@@ -136,7 +136,7 @@ test.describe("invoices", () => {
             .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
           expect(Math.min(...labels)).toBeGreaterThan(80);
           const box = await page.getByTestId("document-print").boundingBox();
-          expect(Math.round(box!.height)).toBeGreaterThanOrEqual(44);
+          expect(Math.round(box!.height)).toBeGreaterThanOrEqual(await minTarget(page));
         }
       }
     }

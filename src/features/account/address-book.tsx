@@ -200,7 +200,7 @@ export function AddressBook({
                 {card.isDefault ? (
                   <span
                     data-testid="address-default-badge"
-                    className="border-primary text-small rounded-control border px-2 py-0.5 font-semibold"
+                    className="bg-secondary text-secondary-foreground rounded-full px-2.5 py-1 text-xs font-semibold"
                   >
                     {t("defaultBadge")}
                   </span>

@@ -53,7 +53,7 @@ export function ContactForm({
         className="border-success rounded-panel flex flex-col gap-2 border p-6 outline-none"
         data-testid="contact-sent"
       >
-        <h2 className="text-heading font-bold">{t("sentTitle")}</h2>
+        <h2 className="text-heading font-semibold">{t("sentTitle")}</h2>
         <p>{sent ? t("sentBody", { number: sent }) : t("sentPlain")}</p>
       </div>
     );

@@ -28,7 +28,7 @@ export default async function NewsletterPage({ params }: Props) {
       id="main"
       className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col gap-6 py-10 sm:py-16"
     >
-      <h1 className="text-title font-bold">{t("pageTitle")}</h1>
+      <h1 className="text-title font-semibold">{t("pageTitle")}</h1>
       <NewsletterLink />
     </main>
   );

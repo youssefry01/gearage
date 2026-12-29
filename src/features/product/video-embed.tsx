@@ -29,7 +29,7 @@ export function VideoEmbedPlayer({ embed, title }: { embed: VideoEmbed; title: s
           <button
             type="button"
             onClick={() => setLoaded(true)}
-            className="bg-primary text-primary-foreground hover:bg-primary-hover rounded-control inline-flex min-h-11 items-center gap-2 px-5 font-semibold"
+            className="bg-primary text-primary-foreground hover:bg-primary-hover inline-flex min-h-11 items-center gap-2 rounded-full px-5 font-medium"
           >
             <Play aria-hidden="true" className="size-5 rtl:-scale-x-100" />
             {t("videoPlay")}

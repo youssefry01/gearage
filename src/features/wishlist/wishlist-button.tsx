@@ -98,9 +98,13 @@ export function WishlistButton({
           aria-pressed={saved}
           aria-label={t("saveLabel", { title })}
           data-testid="wishlist-toggle"
-          className="rounded-control border-input bg-background/90 text-foreground hover:bg-accent focus-visible:outline-ring duration-fast absolute end-2 bottom-2 z-10 flex size-11 items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="bg-background/80 text-foreground hover:bg-background focus-visible:outline-ring duration-base absolute end-2 top-2 z-10 flex size-11 items-center justify-center rounded-full backdrop-blur transition-[background-color,opacity] focus-visible:outline-2 focus-visible:outline-offset-2 lg:pointer-fine:opacity-0 lg:pointer-fine:group-hover:opacity-100 lg:pointer-fine:focus-visible:opacity-100 lg:pointer-fine:aria-pressed:opacity-100"
         >
-          <Heart aria-hidden="true" className={`size-5 ${saved ? "text-link fill-current" : ""}`} />
+          <Heart
+            aria-hidden="true"
+            strokeWidth={1.75}
+            className={`size-5 ${saved ? "fill-current" : ""}`}
+          />
         </button>
         {status}
       </>
@@ -108,14 +112,18 @@ export function WishlistButton({
   }
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="-ms-5 flex flex-wrap items-center gap-1">
       <button
         type="button"
         onClick={() => void onClick()}
         data-testid="wishlist-toggle-full"
-        className={`${buttonStyles({ variant: "secondary" })} w-full`}
+        className={buttonStyles({ variant: "ghost" })}
       >
-        <Heart aria-hidden="true" className={`size-5 ${saved ? "text-link fill-current" : ""}`} />
+        <Heart
+          aria-hidden="true"
+          strokeWidth={1.75}
+          className={`size-5 ${saved ? "fill-current" : ""}`}
+        />
         {saved ? t("savedText") : t("saveText")}
       </button>
       {status}

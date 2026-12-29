@@ -96,9 +96,9 @@ export default async function ConfirmationPage({ params }: Props) {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <section
           aria-labelledby="confirm-items"
-          className="border-border bg-card rounded-card flex flex-col gap-3 border p-4 sm:p-6"
+          className="border-border bg-card rounded-panel flex flex-col gap-3 border p-4 sm:p-6"
         >
-          <h2 id="confirm-items" className="text-heading font-bold">
+          <h2 id="confirm-items" className="text-heading font-semibold">
             {t("itemsTitle")}
           </h2>
           <ul className="divide-border flex flex-col divide-y">
@@ -124,7 +124,7 @@ export default async function ConfirmationPage({ params }: Props) {
         <aside className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--header-sticky-h)+1rem)]">
           <section
             aria-labelledby="confirm-totals"
-            className="border-border bg-card rounded-card flex flex-col gap-3 border p-4"
+            className="border-border bg-card rounded-panel flex flex-col gap-3 border p-4"
           >
             <h2 id="confirm-totals" className="sr-only">
               {t("totalTitle")}
@@ -149,7 +149,7 @@ export default async function ConfirmationPage({ params }: Props) {
             </dl>
           </section>
 
-          <section className="border-border bg-card rounded-card flex flex-col gap-1 border p-4">
+          <section className="border-border bg-card rounded-panel flex flex-col gap-1 border p-4">
             <h2 className="font-bold">{t("deliveryTitle")}</h2>
             <p className="font-medium">{order.shipName}</p>
             <p className="text-small text-muted-foreground" dir="ltr">
@@ -171,7 +171,7 @@ export default async function ConfirmationPage({ params }: Props) {
             </p>
           </section>
 
-          <section className="border-border bg-card rounded-card flex flex-col gap-1 border p-4">
+          <section className="border-border bg-card rounded-panel flex flex-col gap-1 border p-4">
             <h2 className="font-bold">{t("paymentTitle")}</h2>
             <p data-testid="order-payment-method">
               {card ? t("paymentValueCard") : t("paymentValue")}
@@ -208,7 +208,7 @@ function Row({
 }) {
   return (
     <div
-      className={`flex items-baseline justify-between gap-3 ${strong ? "text-heading font-bold" : ""}`}
+      className={`flex items-baseline justify-between gap-3 ${strong ? "text-heading font-semibold" : ""}`}
     >
       <dt className={strong ? "" : "text-muted-foreground"}>{label}</dt>
       <dd className="text-end font-semibold tabular-nums">{children}</dd>

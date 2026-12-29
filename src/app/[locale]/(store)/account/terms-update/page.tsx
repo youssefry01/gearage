@@ -39,7 +39,7 @@ export default async function TermsUpdatePage({ params, searchParams }: Props) {
       className="px-gutter mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 py-10 sm:py-14"
     >
       <header className="flex flex-col gap-2">
-        <h1 className="text-title font-bold text-balance">{t("updateTitle")}</h1>
+        <h1 className="text-title font-semibold text-balance">{t("updateTitle")}</h1>
         <p className="text-muted-foreground">{t("updateBody")}</p>
       </header>
       {docs.map(({ type, doc }) => (
@@ -47,7 +47,9 @@ export default async function TermsUpdatePage({ params, searchParams }: Props) {
           key={type}
           className="border-border bg-card rounded-panel flex flex-col gap-3 border p-5"
         >
-          <h2 className="text-heading font-bold">{r(type === "TERMS" ? "terms" : "privacy")}</h2>
+          <h2 className="text-heading font-semibold">
+            {r(type === "TERMS" ? "terms" : "privacy")}
+          </h2>
           <p>{doc.summary}</p>
           <details>
             <summary className="text-link hover:text-link-hover min-h-11 content-center font-semibold">

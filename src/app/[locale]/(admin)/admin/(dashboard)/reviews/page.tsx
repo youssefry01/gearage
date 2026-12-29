@@ -51,7 +51,7 @@ export default async function ReviewsPage({ params, searchParams }: Props) {
             >
               <div className="flex min-w-0 flex-1 basis-72 flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Stars value={r.rating} tone="link" />
+                  <Stars value={r.rating} />
                   <span className="sr-only">{t("stars", { count: r.rating })}</span>
                   {r.status === "HIDDEN" ? <Badge tone="warn">{c("hidden")}</Badge> : null}
                 </div>

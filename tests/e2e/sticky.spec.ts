@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { whenHydrated } from "./helpers";
+import { remPx, whenHydrated } from "./helpers";
 
 // Needs the seeded catalog. Issue 124: the catalog filter rail and the product gallery stick 1rem below the REAL header
 // (the --header-sticky-h variable), not at a fixed offset. Same measurement as the account side menu test.
@@ -10,6 +10,7 @@ const WIDTHS = [1024, 1280, 1440] as const;
 async function expectStuckBelowHeader(page: Page, selector: string, label: string) {
   await page.evaluate(() => window.scrollTo(0, 500));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  const rem = await remPx(page);
   const { headerBottom, top } = await page.evaluate((sel) => {
     const el = document.querySelector(sel);
     if (!el) throw new Error(`missing ${sel}`);
@@ -18,7 +19,7 @@ async function expectStuckBelowHeader(page: Page, selector: string, label: strin
       top: el.getBoundingClientRect().top,
     };
   }, selector);
-  expect(Math.abs(top - (headerBottom + 16)), label).toBeLessThanOrEqual(1);
+  expect(Math.abs(top - (headerBottom + rem)), label).toBeLessThanOrEqual(1);
 }
 
 for (const locale of ["en", "ar"] as const) {
@@ -92,7 +93,10 @@ for (const locale of ["en", "ar"] as const) {
         const variable = await page.evaluate(() =>
           parseFloat(document.documentElement.style.getPropertyValue("--header-sticky-h")),
         );
-        expect(Math.abs(top - (variable + 16)), `gallery top ${width}px`).toBeLessThanOrEqual(1);
+        expect(
+          Math.abs(top - (variable + (await remPx(page)))),
+          `gallery top ${width}px`,
+        ).toBeLessThanOrEqual(1);
         await page.evaluate(() => window.scrollTo(0, 400));
         await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
         const stuckHeaderBottom = await page.evaluate(

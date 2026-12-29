@@ -14,7 +14,7 @@ import {
   MemoryStick,
   CircuitBoard,
   Plus,
-  ShoppingCart,
+  ShoppingBag,
   Trash2,
   Zap,
 } from "lucide-react";
@@ -263,7 +263,7 @@ export function Builder({ initial, missing }: { initial: readonly ChosenPart[]; 
         aria-labelledby="build-summary"
         className="border-border bg-card rounded-panel flex flex-col gap-4 border p-5 lg:sticky lg:top-[calc(var(--header-sticky-h)+1rem)] [@media(max-height:40rem)]:static"
       >
-        <h2 id="build-summary" className="text-heading font-bold">
+        <h2 id="build-summary" className="text-heading font-semibold">
           {t("summary")}
         </h2>
         <div
@@ -315,7 +315,7 @@ export function Builder({ initial, missing }: { initial: readonly ChosenPart[]; 
         ) : null}
         <p className="border-border flex items-baseline justify-between gap-3 border-t pt-3">
           <span>{t("total", { count: units })}</span>
-          <bdi className="text-heading font-bold" data-testid="build-total">
+          <bdi className="text-heading font-semibold" data-testid="build-total">
             {formatPrice(total, locale)}
           </bdi>
         </p>
@@ -324,7 +324,7 @@ export function Builder({ initial, missing }: { initial: readonly ChosenPart[]; 
           disabled={busy || parts.length === 0 || unavailable.length > 0}
           data-testid="build-add"
         >
-          <ShoppingCart aria-hidden className="size-5" />
+          <ShoppingBag aria-hidden className="size-5" />
           {t("addAll")}
         </Button>
         <div className="flex flex-wrap gap-2">

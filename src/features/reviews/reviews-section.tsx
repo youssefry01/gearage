@@ -51,7 +51,26 @@ export async function ReviewsSection({
   ]);
   const loginHref = `${routes.login}?next=${encodeURIComponent(`${productHref(slug)}#reviews`)}`;
   const viewer = !session ? "guest" : session.user.emailVerified ? "member" : "unverified";
-  const avg = averageRating(count, sum);
+  const empty = averageRating(count, sum) === null;
+
+  const panel = (
+    <OwnReviewPanel
+      productId={productId}
+      viewer={viewer}
+      loginHref={loginHref}
+      own={
+        own
+          ? {
+              id: own.id,
+              rating: own.rating,
+              title: own.title,
+              body: own.body,
+              hidden: own.status === "HIDDEN",
+            }
+          : null
+      }
+    />
+  );
 
   return (
     <section
@@ -60,36 +79,38 @@ export async function ReviewsSection({
       className="flex scroll-mt-[calc(var(--header-sticky-h)+1rem)] flex-col gap-6"
       data-testid="reviews"
     >
-      <h2 id="reviews-heading" className="text-title font-bold">
+      <h2 id="reviews-heading" className="text-section font-semibold">
         {t("title")}
       </h2>
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-start lg:gap-12">
-        <div className="flex flex-col gap-6">
-          {avg === null ? (
-            <p className="text-muted-foreground" data-testid="reviews-empty">
-              {t("none")}
-            </p>
+      {/* Nothing to read yet: one calm invitation across the page, not a lonely box in a column made for a summary. The
+          panel keeps its place in both layouts, so its thank-you survives the first review. */}
+      <div
+        data-empty={empty || undefined}
+        className={
+          empty
+            ? "bg-card rounded-panel px-6 py-12 sm:rounded-3xl"
+            : "grid gap-8 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:items-start lg:gap-14"
+        }
+      >
+        <div
+          className={
+            empty ? "flex flex-col items-center gap-3 text-center" : "flex min-w-0 flex-col gap-6"
+          }
+        >
+          {empty ? (
+            <div className="flex flex-col items-center gap-3">
+              <Stars value={0} className="size-6" />
+              <p className="text-heading font-semibold" data-testid="reviews-empty">
+                {t("none")}
+              </p>
+            </div>
           ) : (
             <RatingSummary count={count} sum={sum} distribution={data.distribution} />
           )}
-          <OwnReviewPanel
-            productId={productId}
-            viewer={viewer}
-            loginHref={loginHref}
-            own={
-              own
-                ? {
-                    id: own.id,
-                    rating: own.rating,
-                    title: own.title,
-                    body: own.body,
-                    hidden: own.status === "HIDDEN",
-                  }
-                : null
-            }
-          />
+          <div className={empty && viewer === "member" ? "mt-3 w-full max-w-xl text-start" : ""}>
+            {panel}
+          </div>
         </div>
-
         {data.total > 0 ? (
           <div className="flex min-w-0 flex-col gap-4">
             <nav aria-label={t("sortLabel")} className="flex flex-wrap items-center gap-2">
@@ -102,7 +123,7 @@ export async function ReviewsSection({
                   scroll={false}
                   aria-current={s === sort ? "true" : undefined}
                   data-testid={`review-sort-${s}`}
-                  className={`rounded-control inline-flex min-h-11 min-w-11 items-center justify-center px-3 font-medium ${
+                  className={`text-small inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-4 font-medium ${
                     s === sort
                       ? "bg-primary text-primary-foreground"
                       : "hover:bg-accent hover:text-accent-foreground"
@@ -114,7 +135,7 @@ export async function ReviewsSection({
             </nav>
             <ul
               aria-label={t("listLabel")}
-              className="flex flex-col gap-4"
+              className="flex flex-col gap-6"
               data-testid="review-list"
             >
               {data.reviews.map((r) => (
@@ -159,7 +180,7 @@ function ReviewItem({
   const state = r.mine ? "own" : verifiedEmail ? "member" : "guest";
   return (
     <li
-      className="border-border bg-background rounded-panel flex flex-col gap-3 border p-4 sm:p-5"
+      className="border-border flex flex-col gap-3 border-b pb-6 last:border-b-0"
       data-testid="review-item"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

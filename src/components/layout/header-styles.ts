@@ -4,4 +4,4 @@
  * (a baked-in `inline-flex` would beat `hidden` in the generated CSS).
  */
 export const headerIconLink =
-  "min-h-11 min-w-11 items-center justify-center gap-2 rounded-control px-2 text-foreground transition-colors duration-fast ease-standard hover:bg-accent hover:text-accent-foreground xl:px-3";
+  "min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2 text-foreground transition-colors duration-fast ease-standard hover:bg-accent hover:text-accent-foreground";

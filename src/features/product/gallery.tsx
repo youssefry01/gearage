@@ -79,7 +79,7 @@ export function ProductGallery({ images, title }: { images: readonly PageImage[]
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <div role="group" aria-label={t("galleryLabel")} className="flex flex-col gap-3">
-        <div className="bg-muted rounded-panel relative aspect-square overflow-hidden">
+        <div className="bg-card rounded-panel picture-frame relative aspect-square overflow-hidden sm:rounded-3xl">
           <Image
             key={current.url}
             src={current.url}
@@ -88,7 +88,7 @@ export function ProductGallery({ images, title }: { images: readonly PageImage[]
             sizes="(min-width: 1024px) 48vw, 100vw"
             priority={index === 0}
             unoptimized={current.isSvg}
-            className="product-picture object-contain p-4"
+            className="product-picture object-contain p-6 sm:p-10"
             data-testid="gallery-main"
           />
           {/* A real Dialog.Trigger, so Radix knows where to return focus when the viewer closes. */}
@@ -114,7 +114,7 @@ export function ProductGallery({ images, title }: { images: readonly PageImage[]
                   onClick={() => setIndex(i)}
                   aria-label={t("showImage", { number: i + 1, total })}
                   aria-current={i === index ? "true" : undefined}
-                  className={`bg-muted rounded-control relative block size-16 overflow-hidden border-2 sm:size-20 ${i === index ? "border-primary" : "hover:border-input border-transparent"}`}
+                  className={`bg-muted rounded-control relative block size-16 overflow-hidden border sm:size-18 ${i === index ? "border-foreground" : "hover:border-input border-border"}`}
                 >
                   <Image
                     src={img.url}

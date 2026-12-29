@@ -1,6 +1,6 @@
 "use client";
 
-import { ShoppingCart } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
@@ -69,14 +69,14 @@ export function AddToCart({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1">
-          <label htmlFor={selectId} className="text-small text-muted-foreground">
+          <label htmlFor={selectId} className="text-muted-foreground text-xs">
             {t("quantity")}
           </label>
           <select
             id={selectId}
             value={qty}
             onChange={(e) => setQty(Number(e.target.value))}
-            className="rounded-control border-input bg-background text-foreground min-h-11 min-w-20 border px-3"
+            className="border-input bg-background text-foreground min-h-12 min-w-20 rounded-full border px-4"
           >
             {Array.from({ length: limit }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>
@@ -90,17 +90,17 @@ export function AddToCart({
           type="button"
           onClick={() => void add()}
           aria-busy={busy} // not `disabled`: that would drop the keyboard focus
-          className={`${buttonStyles()} min-w-48 flex-1`}
+          className={`${buttonStyles({ size: "lg" })} min-w-48 flex-1`}
           data-testid="add-to-cart"
         >
-          <ShoppingCart aria-hidden="true" className="size-5" />
+          <ShoppingBag aria-hidden="true" className="size-5" strokeWidth={1.75} />
           {t("addToCart")}
         </button>
       </div>
-      <p className="text-small text-muted-foreground">
+      <p className="text-muted-foreground text-xs">
         {t("maxPerOrder", { max: number.format(limit) })}
       </p>
-      <p role="status" className="text-small min-h-6 font-medium">
+      <p role="status" className="text-small font-medium empty:hidden">
         {notice?.kind === "added" ? (
           <span className="text-success">
             {t("addedToCart", { count: notice.count })}{" "}

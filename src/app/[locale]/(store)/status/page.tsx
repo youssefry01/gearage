@@ -44,7 +44,7 @@ function Page() {
         currentPath={routes.status}
       />
       <div className="flex max-w-3xl flex-col gap-2">
-        <h1 className="text-title font-bold">{t("title")}</h1>
+        <h1 className="text-title font-semibold">{t("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
       </div>
       <div className="max-w-3xl">

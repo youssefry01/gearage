@@ -14,7 +14,7 @@ export function PageHeader({
   return (
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div className="flex min-w-0 flex-col gap-1">
-        <h1 className="text-heading font-bold text-balance wrap-anywhere">{title}</h1>
+        <h1 className="text-heading font-semibold text-balance wrap-anywhere">{title}</h1>
         {description ? (
           <p className="text-small text-muted-foreground max-w-prose">{description}</p>
         ) : null}
@@ -55,17 +55,17 @@ export function Card({
 
 export type Tone = "neutral" | "good" | "warn" | "bad" | "brand";
 const TONES: Record<Tone, string> = {
-  neutral: "border-input text-foreground",
-  good: "border-success text-success",
-  warn: "border-warning text-warning",
-  bad: "border-danger text-danger",
-  brand: "border-link text-link",
+  neutral: "text-secondary-foreground",
+  good: "text-success",
+  warn: "text-warning",
+  bad: "text-danger",
+  brand: "text-link",
 };
 
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
   return (
     <span
-      className={`text-small inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-semibold whitespace-nowrap ${TONES[tone]}`}
+      className={`bg-secondary inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${TONES[tone]}`}
     >
       {children}
     </span>
@@ -140,7 +140,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="border-border bg-card rounded-panel flex flex-col items-center gap-2 border border-dashed px-6 py-12 text-center">
+    <div className="bg-card rounded-panel flex flex-col items-center gap-2 px-6 py-14 text-center">
       <p className="font-semibold">{title}</p>
       {body ? <p className="text-small text-muted-foreground max-w-prose">{body}</p> : null}
       {action ? <div className="pt-2">{action}</div> : null}

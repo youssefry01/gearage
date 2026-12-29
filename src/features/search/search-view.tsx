@@ -2,6 +2,7 @@ import { SearchX } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { buttonStyles } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { routes } from "@/config/routes";
 import {
   clearedFilters,
@@ -81,7 +82,7 @@ function Empty({
               <li key={c.path}>
                 <Link
                   href={`/c/${c.path}`}
-                  className="rounded-control border-input bg-secondary text-secondary-foreground hover:bg-accent inline-flex min-h-11 items-center border px-4"
+                  className="text-small bg-secondary text-secondary-foreground hover:bg-accent inline-flex min-h-11 items-center rounded-full px-4"
                 >
                   {c.name[locale]}
                 </Link>
@@ -94,26 +95,8 @@ function Empty({
   );
 }
 
-function Panel({
-  title,
-  body,
-  children,
-}: {
-  title: string;
-  body: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <div
-      role="status"
-      className="border-border bg-card rounded-panel flex flex-col items-center gap-3 border px-6 py-12 text-center"
-    >
-      <SearchX aria-hidden="true" className="text-muted-foreground size-10" />
-      <h2 className="text-heading font-semibold break-words">{title}</h2>
-      <p className="text-muted-foreground max-w-prose">{body}</p>
-      {children}
-    </div>
-  );
+function Panel(props: { title: string; body: string; children?: React.ReactNode }) {
+  return <EmptyState icon={SearchX} role="status" {...props} />;
 }
 
 /** The search results page: also the all-products, deals, best-sellers and new-arrivals views (no search term). */
@@ -145,7 +128,7 @@ export function SearchResults({
         currentPath={routes.search}
       />
       <header className="flex flex-col gap-2">
-        <h1 className="text-title font-bold text-balance break-words">{title}</h1>
+        <h1 className="text-title font-semibold text-balance break-words">{title}</h1>
         {filters.q ? (
           <p>
             <Link

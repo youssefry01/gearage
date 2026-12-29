@@ -13,7 +13,6 @@
     "heroTitle": "كل ما تحتاجه لتجميع جهازك القادم",
     "heroLead": "تصفّح المعالجات وكروت الشاشة واللوحات الأم والذاكرة ووحدات التخزين وغيرها، أو ابدأ من حزمة قطع مختارة.",
     "ctaCategories": "تسوّق حسب الفئة",
-    "ctaDeals": "شاهد العروض",
     "bundleLabel": "حزمة مميزة",
     "bundleParts": "{count, plural, zero {بدون قطع} one {قطعة واحدة} two {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}}",
     "bundleMore": "+{count} أخرى",
@@ -39,7 +38,19 @@
     "railBack": "عرض المنتجات السابقة: {title}",
     "railNext": "عرض المزيد من المنتجات: {title}",
     "builderTitle": "جمّع جهازًا متوافق القطع",
-    "builderLead": "اختر القطع واحدة تلو الأخرى، ونحن نفحص المقبس والمقاسات والذاكرة والطاقة أثناء الاختيار."
+    "builderLead": "اختر القطع واحدة تلو الأخرى، ونحن نفحص المقبس والمقاسات والذاكرة والطاقة أثناء الاختيار.",
+    "slider": "شرائح متتابعة",
+    "slide": "شريحة",
+    "sliderLabel": "أبرز العروض",
+    "slideOf": "{number} من {total}",
+    "slideShow": "عرض الشريحة {number}",
+    "slideBack": "الشريحة السابقة",
+    "slideNext": "الشريحة التالية",
+    "slidePause": "إيقاف التنقل التلقائي",
+    "slidePlay": "تشغيل التنقل التلقائي",
+    "slideView": "عرض المنتج",
+    "slideDeal": "عليه خصم الآن",
+    "slideFaces": "بعض منتجات المتجر"
   },
   "NotFound": {
     "title": "الصفحة غير موجودة",
@@ -549,7 +560,9 @@
     "panelTitle": "أُضيف إلى سلتك",
     "panelClose": "إغلاق",
     "panelCart": "عرض السلة ({count})",
-    "panelCheckout": "إتمام الطلب"
+    "panelCheckout": "إتمام الطلب",
+    "previewMore": "{count, plural, one {+ منتج آخر} two {+ منتجان آخران} few {+ # منتجات أخرى} many {+ # منتجًا آخر} other {+ # منتج آخر}}",
+    "previewCart": "عرض السلة"
   },
   "Email": {
     "common": {

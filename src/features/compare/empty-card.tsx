@@ -1,5 +1,7 @@
+import { Scale } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { buttonStyles } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { routes } from "@/config/routes";
 import { COMPARE_MAX } from "@/domain/compare";
 import { Link } from "@/i18n/navigation";
@@ -8,18 +10,15 @@ import { Link } from "@/i18n/navigation";
 export function CompareEmptyCard() {
   const t = useTranslations("Compare");
   return (
-    <section
-      aria-labelledby="compare-empty-title"
-      className="border-border rounded-panel flex flex-col items-start gap-3 border p-6"
-      data-testid="compare-empty"
+    <EmptyState
+      icon={Scale}
+      title={t("emptyTitle")}
+      body={t("emptyBody", { max: COMPARE_MAX })}
+      testId="compare-empty"
     >
-      <h2 id="compare-empty-title" className="text-heading font-semibold">
-        {t("emptyTitle")}
-      </h2>
-      <p className="text-muted-foreground max-w-prose">{t("emptyBody", { max: COMPARE_MAX })}</p>
       <Link href={routes.search} className={buttonStyles()}>
         {t("emptyCta")}
       </Link>
-    </section>
+    </EmptyState>
   );
 }

@@ -109,7 +109,7 @@ export function ActiveFilters({
             <Link
               href={`${basePath}${listingQuery(withoutSelection(filters, chip.selection), { page: false })}`}
               aria-label={t("removeFilter", { label: chip.label })}
-              className="rounded-control border-input bg-secondary text-secondary-foreground text-small hover:bg-accent inline-flex min-h-11 items-center gap-2 border px-3"
+              className="text-small bg-secondary text-secondary-foreground text-small hover:bg-accent inline-flex min-h-11 items-center gap-2 rounded-full px-3"
             >
               <span className="break-words">{chip.label}</span>
               <X aria-hidden="true" className="size-4 shrink-0" />

@@ -40,7 +40,7 @@ export function SiteHeader({
 
   return (
     <header
-      className={`border-border bg-background sticky z-40 border-b [--topbar-h:2.25rem] md:top-[calc(var(--topbar-h)*-1)] md:pointer-coarse:[--topbar-h:2.75rem] [@media(max-height:32rem)]:static ${
+      className={`border-border bg-background/85 sticky z-40 border-b backdrop-blur-xl [--topbar-h:2.25rem] md:top-[calc(var(--topbar-h)*-1)] md:pointer-coarse:[--topbar-h:2.75rem] [@media(max-height:32rem)]:static ${
         firstLine ? "top-[calc(var(--topbar-h)*-1)]" : "top-0"
       }`}
     >
@@ -48,7 +48,7 @@ export function SiteHeader({
       {firstLine ? <PhoneInfoLine line={firstLine} /> : null}
       <TopBar supportPhone={supportPhone} lines={topBarLines} />
 
-      <div className="max-w-page px-gutter mx-auto flex flex-wrap items-center gap-x-2 gap-y-2 py-2 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-6 lg:py-3">
+      <div className="max-w-page px-gutter mx-auto flex flex-wrap items-center gap-x-2 gap-y-2 py-2 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-10 lg:pt-3 lg:pb-1">
         <MobileNav
           categories={categories}
           footer={
@@ -62,24 +62,22 @@ export function SiteHeader({
           <Logo
             variant="inline"
             preload
-            className="w-30 sm:w-36 lg:w-44"
-            sizes="(min-width: 1024px) 11rem, (min-width: 640px) 9rem, 7.5rem"
+            className="w-28 sm:w-34 lg:w-38"
+            sizes="(min-width: 1024px) 9.5rem, (min-width: 640px) 8.5rem, 7rem"
           />
         </Link>
-        <HeaderSearch className="order-last basis-full lg:order-none lg:basis-auto" />
+        <HeaderSearch className="order-last basis-full lg:order-none lg:mx-auto lg:w-full lg:max-w-2xl lg:basis-auto" />
         <div className="ms-auto flex items-center gap-1 lg:ms-0">
           <Link href={routes.wishlist} className={`${headerIconLink} hidden sm:inline-flex`}>
-            <Heart aria-hidden="true" className="size-6" />
-            <span className="xl:text-small sr-only xl:not-sr-only xl:font-semibold">
-              {t("wishlist")}
-            </span>
+            <Heart aria-hidden="true" className="size-5.5" strokeWidth={1.75} />
+            <span className="sr-only">{t("wishlist")}</span>
           </Link>
           <AccountMenu />
           <CartLink />
         </div>
       </div>
 
-      <div className="border-border bg-card hidden border-t lg:block">
+      <div className="hidden lg:block">
         <div className="max-w-page px-gutter mx-auto">
           <MegaMenu categories={categories} />
         </div>

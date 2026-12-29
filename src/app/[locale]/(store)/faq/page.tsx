@@ -67,13 +67,13 @@ export default async function FaqPage({ params }: Props) {
         currentPath={routes.faq}
       />
       <header className="flex max-w-prose flex-col gap-2">
-        <h1 className="text-title font-bold text-balance">{t("title")}</h1>
+        <h1 className="text-title font-semibold text-balance">{t("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
       </header>
       <div className="grid gap-10 lg:grid-cols-2">
         {FAQ_TOPICS.filter((x) => list.some((f) => f.topic === x)).map((topic) => (
           <section key={topic} aria-labelledby={`faq-${topic}`} className="flex flex-col gap-2">
-            <h2 id={`faq-${topic}`} className="text-heading font-bold">
+            <h2 id={`faq-${topic}`} className="text-heading font-semibold">
               {t(`topics.${topic}`)}
             </h2>
             <div className="border-border divide-border divide-y border-y">

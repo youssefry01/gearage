@@ -8,9 +8,12 @@ export default function NotFoundPage() {
   return (
     <main
       id="main"
-      className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col justify-center gap-4 py-12"
+      className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col items-center justify-center gap-4 py-24 text-center"
     >
-      <h1 className="text-title font-bold text-balance">{t("title")}</h1>
+      <p aria-hidden="true" className="text-muted-foreground/40 text-[7rem] leading-none font-bold">
+        404
+      </p>
+      <h1 className="text-title font-semibold text-balance">{t("title")}</h1>
       <p className="text-muted-foreground max-w-prose">{t("body")}</p>
       <Link href="/" className={`${buttonStyles()} w-fit`}>
         {common("backToHome")}

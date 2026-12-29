@@ -44,7 +44,7 @@ export default async function CartRoute({ params }: Props) {
         items={[{ label: crumbs("home"), href: "/" }, { label: t("title") }]}
         currentPath={routes.cart}
       />
-      <h1 className="text-title font-bold">{t("title")}</h1>
+      <h1 className="text-title font-semibold">{t("title")}</h1>
       <CartBody />
     </main>
   );

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { codeFrom, waitForEmail } from "./emails";
 import { expect, test } from "./fixtures";
-import { whenHydrated } from "./helpers";
+import { minTarget, whenHydrated } from "./helpers";
 
 // Address book (ADR 0029). Every test registers its own throw-away account (an address book is per account and
 // these tests change it). Rules that need two accounts at once (no cross-account access, the limit under concurrency)
@@ -335,7 +335,8 @@ test.describe("address book", () => {
         await whenHydrated(page.getByTestId("address-edit").first());
         await page.getByTestId("address-edit").first().click();
         await expect(page.getByTestId("address-form")).toBeVisible();
-        const sizes = await page.evaluate(() => {
+        const min = await minTarget(page);
+        const sizes = await page.evaluate((min) => {
           const controls = [
             ...document.querySelectorAll<HTMLElement>(
               "[data-testid=address-card] button, [data-testid=address-form] button, [data-testid=address-form] input:not([type=checkbox]), [data-testid=address-form] select",
@@ -348,9 +349,9 @@ test.describe("address book", () => {
                 name: el.textContent?.trim() || el.id,
                 h: Math.round(el.getBoundingClientRect().height),
               }))
-              .filter((c) => c.h < 44),
+              .filter((c) => c.h < min),
           };
-        });
+        }, min);
         expect(sizes.overflow, `${locale} ${width}`).toBeLessThanOrEqual(0);
         expect(sizes.small, `${locale} ${width}`).toEqual([]);
       }

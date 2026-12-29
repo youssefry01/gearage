@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-2777 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+2790 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -24,7 +24,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Home.heroTitle | Everything for your next PC build | كل ما تحتاجه لتجميع جهازك القادم |
 | messages: Home.heroLead | Browse CPUs, graphics cards, motherboards, memory, storage and more, or start from a curated bundle of parts. | تصفّح المعالجات وكروت الشاشة واللوحات الأم والذاكرة ووحدات التخزين وغيرها، أو ابدأ من حزمة قطع مختارة. |
 | messages: Home.ctaCategories | Shop by category | تسوّق حسب الفئة |
-| messages: Home.ctaDeals | See deals | شاهد العروض |
 | messages: Home.bundleLabel | Featured bundle | حزمة مميزة |
 | messages: Home.bundleParts | {count, plural, one {# part} other {# parts}} | {count, plural, zero {بدون قطع} one {قطعة واحدة} two {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}} |
 | messages: Home.bundleMore | +{count} more | +{count} أخرى |
@@ -51,6 +50,18 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Home.railNext | Show more products: {title} | عرض المزيد من المنتجات: {title} |
 | messages: Home.builderTitle | Build a PC that fits together | جمّع جهازًا متوافق القطع |
 | messages: Home.builderLead | Pick your parts one by one. We check the socket, sizes, memory and power as you go. | اختر القطع واحدة تلو الأخرى، ونحن نفحص المقبس والمقاسات والذاكرة والطاقة أثناء الاختيار. |
+| messages: Home.slider | carousel | شرائح متتابعة |
+| messages: Home.slide | slide | شريحة |
+| messages: Home.sliderLabel | Highlights | أبرز العروض |
+| messages: Home.slideOf | {number} of {total} | {number} من {total} |
+| messages: Home.slideShow | Show slide {number} | عرض الشريحة {number} |
+| messages: Home.slideBack | Previous slide | الشريحة السابقة |
+| messages: Home.slideNext | Next slide | الشريحة التالية |
+| messages: Home.slidePause | Pause the slides | إيقاف التنقل التلقائي |
+| messages: Home.slidePlay | Play the slides | تشغيل التنقل التلقائي |
+| messages: Home.slideView | View product | عرض المنتج |
+| messages: Home.slideDeal | On sale now | عليه خصم الآن |
+| messages: Home.slideFaces | Some of the products in the store | بعض منتجات المتجر |
 | messages: NotFound.title | Page not found | الصفحة غير موجودة |
 | messages: NotFound.body | That page doesn’t exist or has moved. | هذه الصفحة غير موجودة أو تم نقلها. |
 | messages: Error.title | Something went wrong | حدث خطأ ما |
@@ -505,6 +516,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Cart.panelClose | Close | إغلاق |
 | messages: Cart.panelCart | View cart ({count}) | عرض السلة ({count}) |
 | messages: Cart.panelCheckout | Checkout | إتمام الطلب |
+| messages: Cart.previewMore | {count, plural, one {+# more item} other {+# more items}} | {count, plural, one {+ منتج آخر} two {+ منتجان آخران} few {+ # منتجات أخرى} many {+ # منتجًا آخر} other {+ # منتج آخر}} |
+| messages: Cart.previewCart | View cart | عرض السلة |
 | messages: Email.common.footer | You received this email because this address was used at {brand}. If that wasn't you, you can ignore it. | وصلتك هذه الرسالة لأن هذا البريد استُخدم في {brand}. إن لم تكن أنت، يمكنك تجاهلها. |
 | messages: Email.common.automatic | This is an automatic message. Please don't reply to it with sensitive information. | هذه رسالة تلقائية. من فضلك لا ترد عليها بمعلومات حساسة. |
 | messages: Email.verifyCode.subject | Your {brand} verification code | رمز التحقق الخاص بك في {brand} |

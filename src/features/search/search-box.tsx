@@ -252,14 +252,14 @@ export function SearchBox({ className = "" }: { className?: string }) {
         }}
         onFocus={() => setOpen(true)}
         onKeyDown={onKeyDown}
-        className="rounded-control border-input bg-card text-foreground placeholder:text-muted-foreground min-h-11 w-full border ps-4 pe-12"
+        className="bg-secondary text-foreground placeholder:text-muted-foreground hover:border-border focus:border-input focus:bg-background duration-fast min-h-11 w-full rounded-full border border-transparent ps-5 pe-12 transition-colors"
       />
       <button
         type="submit"
         aria-label={nav("searchSubmit")}
-        className="rounded-e-control text-muted-foreground duration-fast hover:text-foreground absolute inset-y-0 end-0 inline-flex w-11 items-center justify-center transition-colors"
+        className="text-muted-foreground duration-fast hover:text-foreground absolute inset-y-0 end-0 inline-flex w-11 items-center justify-center rounded-e-full transition-colors"
       >
-        <Search aria-hidden="true" className="size-5" />
+        <Search aria-hidden="true" className="size-4.5" />
       </button>
 
       <div role="status" aria-live="polite" className="sr-only">
@@ -272,7 +272,7 @@ export function SearchBox({ className = "" }: { className?: string }) {
           onMouseDown={(e) => e.preventDefault()}
           ref={panelRef}
           {...(panelScrolls ? { tabIndex: 0, role: "group", "aria-label": t("suggestLabel") } : {})}
-          className="border-border bg-popover text-popover-foreground rounded-panel absolute inset-x-0 top-full z-50 mt-1 max-h-[70dvh] overflow-y-auto overscroll-contain border shadow-lg"
+          className="border-border bg-popover text-popover-foreground rounded-panel absolute inset-x-0 top-full z-50 mt-2 max-h-[70dvh] overflow-y-auto overscroll-contain border shadow-2xl"
         >
           <ul id={listId} role="listbox" aria-label={t("suggestLabel")} className="py-1">
             {state.kind === "loading" ? (

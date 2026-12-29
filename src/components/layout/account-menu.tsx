@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, User } from "lucide-react";
+import { User } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   useEffect,
@@ -122,10 +122,9 @@ export function AccountMenu() {
   if (status === "unknown") {
     return (
       <Link href={routes.account} className={`${headerIconLink} inline-flex`}>
-        <User aria-hidden="true" className="size-6" />
-        <span className="sr-only xl:not-sr-only xl:flex xl:flex-col xl:text-start xl:leading-tight">
-          <span className="text-muted-foreground text-xs">{t("signIn")}</span>
-          <span className="text-small font-semibold">{t("account")}</span>
+        <User aria-hidden="true" className="size-5.5" strokeWidth={1.75} />
+        <span className="sr-only">
+          {t("signIn")} {t("account")}
         </span>
       </Link>
     );
@@ -168,25 +167,18 @@ export function AccountMenu() {
             {initial}
           </span>
         ) : (
-          <User aria-hidden="true" className="size-6" />
+          <User aria-hidden="true" className="size-5.5" strokeWidth={1.75} />
         )}
-        <span className="sr-only xl:not-sr-only xl:flex xl:flex-col xl:text-start xl:leading-tight">
-          <span className="text-muted-foreground max-w-32 truncate text-xs">
-            {signedIn ? t("greeting", { name }) : t("signIn")}
-          </span>
-          <span className="text-small font-semibold">{t("account")}</span>
+        <span className="sr-only">
+          {signedIn ? t("greeting", { name }) : t("signIn")} {t("account")}
         </span>
-        <ChevronDown
-          aria-hidden="true"
-          className="duration-fast hidden size-4 transition-transform aria-expanded:rotate-180 motion-reduce:transition-none xl:block"
-        />
       </button>
       {open ? (
         <div
           ref={panelRef}
           id={panelId}
           data-testid="account-menu-panel"
-          className="border-border bg-popover text-popover-foreground rounded-panel motion-safe:animate-mega-in absolute end-0 top-full z-50 mt-1 w-72 max-w-[calc(100vw-1rem)] border p-2 shadow-lg"
+          className="border-border bg-popover text-popover-foreground rounded-panel motion-safe:animate-mega-in absolute end-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-1rem)] border p-2 shadow-2xl"
         >
           {signedIn ? (
             <>

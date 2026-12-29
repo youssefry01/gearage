@@ -145,7 +145,7 @@ export function ReviewForm({
                   aria-hidden="true"
                   strokeWidth={1.75}
                   className={`peer-focus-visible:outline-ring size-7 rounded-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 ${
-                    filled ? "text-primary fill-current" : "text-input"
+                    filled ? "text-star fill-current" : "text-input"
                   }`}
                 />
               </label>

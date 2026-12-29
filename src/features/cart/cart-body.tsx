@@ -1,11 +1,12 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { CircleAlert, ImageOff, Info, ShoppingCart, Trash2 } from "lucide-react";
+import { CircleAlert, ImageOff, Info, ShoppingBag, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useId, useState } from "react";
 import { buttonStyles } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { checkoutRoutes, routes } from "@/config/routes";
 import type { CartLineView } from "@/domain/cart";
 import { productHref } from "@/domain/catalog";
@@ -119,7 +120,7 @@ export function CartBody() {
     body = (
       <div
         role="alert"
-        className="border-border bg-card rounded-card flex flex-col items-start gap-3 border p-6"
+        className="border-border bg-card rounded-panel flex flex-col items-start gap-3 border p-6"
       >
         <p className="flex items-center gap-2 font-semibold">
           <CircleAlert aria-hidden="true" className="text-danger size-5" />
@@ -149,7 +150,7 @@ export function CartBody() {
             <h2 id="cart-items-heading" className="sr-only">
               {t("itemsHeading")}
             </h2>
-            <ul className="border-border divide-border rounded-card bg-card flex flex-col divide-y border">
+            <ul className="border-border divide-border rounded-panel bg-card flex flex-col divide-y border">
               {view.lines.map((line) => (
                 <CartLine
                   key={line.productId}
@@ -252,8 +253,8 @@ function CartSkeleton({ label }: { label: string }) {
   return (
     <div role="status" aria-busy="true" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <span className="sr-only">{label}</span>
-      <div className="border-border bg-card rounded-card h-64 animate-pulse border motion-reduce:animate-none" />
-      <div className="border-border bg-card rounded-card h-64 animate-pulse border motion-reduce:animate-none" />
+      <div className="border-border bg-card rounded-panel h-64 animate-pulse border motion-reduce:animate-none" />
+      <div className="border-border bg-card rounded-panel h-64 animate-pulse border motion-reduce:animate-none" />
     </div>
   );
 }
@@ -261,17 +262,16 @@ function CartSkeleton({ label }: { label: string }) {
 function EmptyCart() {
   const t = useTranslations("Cart");
   return (
-    <div
-      className="border-border bg-card rounded-card flex flex-col items-start gap-3 border p-6"
-      data-testid="cart-empty"
+    <EmptyState
+      icon={ShoppingBag}
+      title={t("emptyTitle")}
+      body={t("emptyBody")}
+      testId="cart-empty"
     >
-      <ShoppingCart aria-hidden="true" className="text-muted-foreground size-8" />
-      <h2 className="text-heading font-bold">{t("emptyTitle")}</h2>
-      <p className="text-muted-foreground">{t("emptyBody")}</p>
       <Link href={routes.home} className={buttonStyles()}>
         {t("continueShopping")}
       </Link>
-    </div>
+    </EmptyState>
   );
 }
 
@@ -482,10 +482,10 @@ function Summary({
     <aside
       aria-labelledby="cart-summary-heading"
       aria-busy={busy}
-      className="border-border bg-card rounded-card flex flex-col gap-4 border p-4 lg:sticky lg:top-[calc(var(--header-sticky-h)+1rem)]"
+      className="border-border bg-card rounded-panel flex flex-col gap-4 border p-4 lg:sticky lg:top-[calc(var(--header-sticky-h)+1rem)]"
       data-testid="cart-summary"
     >
-      <h2 id="cart-summary-heading" className="text-heading font-bold">
+      <h2 id="cart-summary-heading" className="text-heading font-semibold">
         {t("summaryTitle")}
       </h2>
       <dl className="flex flex-col gap-2">
@@ -614,7 +614,7 @@ function Row({
 }) {
   return (
     <div
-      className={`flex items-baseline justify-between gap-3 ${strong ? "text-heading font-bold" : ""}`}
+      className={`flex items-baseline justify-between gap-3 ${strong ? "text-heading font-semibold" : ""}`}
     >
       <dt className={strong ? "" : "text-muted-foreground"}>{label}</dt>
       <dd className="text-end font-semibold">{children}</dd>

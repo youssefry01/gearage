@@ -55,7 +55,7 @@ export function RatingSummary({
       data-testid="rating-summary"
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="text-display font-bold" data-testid="rating-average">
+        <p className="text-display font-semibold" data-testid="rating-average">
           <bdi>{number(avg, locale)}</bdi>
         </p>
         <div className="flex flex-col gap-1">
@@ -73,10 +73,10 @@ export function RatingSummary({
             </span>
             <span
               aria-hidden="true"
-              className="bg-secondary rounded-control h-2 flex-1 overflow-hidden"
+              className="bg-secondary h-1.5 flex-1 overflow-hidden rounded-full"
             >
               <span
-                className="bg-primary rounded-control block h-full"
+                className="bg-star block h-full rounded-full"
                 style={{ width: `${percents[stars]}%` }}
               />
             </span>

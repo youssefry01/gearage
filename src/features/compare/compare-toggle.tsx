@@ -13,7 +13,14 @@ import { ensureCompareHydrated, useCompareStore } from "./store";
  * product title is part of the accessible name (visually hidden), so a list of cards does not read "Compare,
  * Compare, Compare". Refusals (list full, other category) are shown and announced by the compare tray.
  */
-export function CompareToggle({ item }: { item: CompareItem }) {
+export function CompareToggle({
+  item,
+  quiet = false,
+}: {
+  item: CompareItem;
+  /** On cards: smaller words in the secondary color. */
+  quiet?: boolean;
+}) {
   const t = useTranslations("Compare");
   const locale = useLocale() as Locale;
   const checked = useCompareStore((s) => s.items.some((i) => i.slug === item.slug));
@@ -24,7 +31,9 @@ export function CompareToggle({ item }: { item: CompareItem }) {
   };
 
   return (
-    <label className="text-small rounded-control hover:bg-accent relative z-10 flex min-h-11 w-full cursor-pointer items-center gap-2 px-1">
+    <label
+      className={`relative z-10 flex min-h-11 w-fit cursor-pointer items-center gap-2 pe-2 ${quiet ? "text-muted-foreground hover:text-foreground text-xs" : "text-small"}`}
+    >
       <input
         type="checkbox"
         checked={checked}
@@ -34,9 +43,9 @@ export function CompareToggle({ item }: { item: CompareItem }) {
       />
       <span
         aria-hidden="true"
-        className="border-input bg-background text-primary-foreground peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:outline-ring pointer-events-none flex size-5 shrink-0 items-center justify-center rounded-[0.25rem] border-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-checked:[&_svg]:opacity-100"
+        className="border-input bg-background text-primary-foreground peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:outline-ring pointer-events-none flex size-4.5 shrink-0 items-center justify-center rounded-[0.3rem] border peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-checked:[&_svg]:opacity-100"
       >
-        <Check className="size-3.5 opacity-0" strokeWidth={3} />
+        <Check className="size-3 opacity-0" strokeWidth={3} />
       </span>
       <span className="pointer-events-none">
         {t("toggle")}

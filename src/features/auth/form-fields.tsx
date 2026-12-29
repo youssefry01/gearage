@@ -189,7 +189,8 @@ export function Checkbox({
         </span>
       </span>
       <label className="text-small flex min-h-11 flex-1 items-center py-2" htmlFor={props.id}>
-        {children}
+        {/* One box, so a sentence with links in it wraps as a sentence. */}
+        <span>{children}</span>
       </label>
     </div>
   );

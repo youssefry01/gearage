@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { codeFrom, waitForEmail } from "./emails";
 import { expect, test } from "./fixtures";
-import { signOut, whenHydrated } from "./helpers";
+import { minTarget, signOut, whenHydrated } from "./helpers";
 import { preparePage } from "./page-setup";
 import { LOCALES, THEMES, VIEWPORTS } from "./viewports";
 
@@ -161,9 +161,10 @@ test.describe("header account menu: the panel stays inside every viewport, in bo
             expect(box.x).toBeGreaterThanOrEqual(0);
             expect(box.x + box.width).toBeLessThanOrEqual(vp.width);
             const items = panel(page).locator("a, button");
+            const min = await minTarget(page);
             for (let i = 0; i < (await items.count()); i++) {
               const b = (await items.nth(i).boundingBox())!;
-              expect(Math.round(b.height), `item ${i}`).toBeGreaterThanOrEqual(44);
+              expect(Math.round(b.height), `item ${i}`).toBeGreaterThanOrEqual(min);
             }
             const overflow = await page.evaluate(
               () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -227,8 +228,9 @@ test.describe("account shell", () => {
           for (let i = 0; i < (await links.count()); i++)
             boxes.push((await links.nth(i).boundingBox())!);
           const out = (await page.getByTestId("logout").boundingBox())!;
+          const min = await minTarget(page);
           for (const b of [...boxes, out]) {
-            expect(Math.round(b.height)).toBeGreaterThanOrEqual(44);
+            expect(Math.round(b.height)).toBeGreaterThanOrEqual(min);
             expect(b.x).toBeGreaterThanOrEqual(0);
             expect(b.x + b.width).toBeLessThanOrEqual(width);
           }
@@ -271,13 +273,14 @@ test.describe("account shell", () => {
       await expect.poll(variable).toMatch(/^\d+px$/);
       await page.evaluate(() => window.scrollTo(0, 600));
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
-      const { headerBottom, navTop } = await page.evaluate(() => ({
+      const { headerBottom, navTop, rem } = await page.evaluate(() => ({
         headerBottom: document.querySelector("header")!.getBoundingClientRect().bottom,
         navTop: document
           .querySelector("nav[aria-label='Account sections']")!
           .getBoundingClientRect().top,
+        rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
       }));
-      expect(Math.abs(navTop - (headerBottom + 16)), `${width}px`).toBeLessThanOrEqual(1);
+      expect(Math.abs(navTop - (headerBottom + rem)), `${width}px`).toBeLessThanOrEqual(1);
       expect(
         Math.abs(parseFloat(await variable()) - headerBottom),
         `${width}px var`,

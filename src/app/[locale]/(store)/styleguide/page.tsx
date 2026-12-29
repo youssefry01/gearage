@@ -40,7 +40,7 @@ function Styleguide() {
         className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col gap-12 py-8"
       >
         <div className="flex flex-col gap-2">
-          <h1 className="text-title font-bold text-balance">{t("title")}</h1>
+          <h1 className="text-title font-semibold text-balance">{t("title")}</h1>
           <p className="text-muted-foreground max-w-prose">{t("intro")}</p>
         </div>
 

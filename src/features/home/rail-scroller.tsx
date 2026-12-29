@@ -4,6 +4,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+const button =
+  "bg-popover text-popover-foreground border-border hover:bg-accent absolute top-[30%] z-10 hidden size-11 items-center justify-center rounded-full border shadow-xl transition-colors lg:flex";
+
 /**
  * The scrolling row of a rail. Touch and trackpads swipe it, the keyboard moves it by tabbing through the cards, and from
  * `lg` up two buttons page through it. A button is there only while there is something on its side.
@@ -35,15 +38,13 @@ export function RailScroller({ title, children }: { title: string; children: Rea
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollBy({ left: toward * el.clientWidth, behavior: calm ? "auto" : "smooth" });
   };
-  const button =
-    "bg-popover text-popover-foreground border-input absolute top-1/3 z-10 hidden size-12 items-center justify-center rounded-full border shadow-lg transition-colors lg:flex";
   return (
     <div className="relative">
       <ul
         ref={list}
         onScroll={measure}
         data-testid="product-rail"
-        className="-mx-gutter px-gutter scroll-ps-gutter flex snap-x snap-mandatory [scrollbar-width:none] gap-3 overflow-x-auto pb-2 lg:mx-0 lg:scroll-ps-0 lg:gap-4 lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden"
+        className="-mx-gutter px-gutter scroll-ps-gutter flex snap-x snap-mandatory [scrollbar-width:none] gap-3 overflow-x-auto pb-2 lg:mx-0 lg:scroll-ps-0 lg:gap-5 lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden"
       >
         {children}
       </ul>
@@ -52,10 +53,10 @@ export function RailScroller({ title, children }: { title: string; children: Rea
           type="button"
           onClick={() => page(-1)}
           aria-label={t("railBack", { title })}
-          className={`${button} hover:border-primary -start-4`}
+          className={`${button} -start-5`}
           data-testid="rail-back"
         >
-          <ChevronLeft aria-hidden className="size-6 rtl:-scale-x-100" />
+          <ChevronLeft aria-hidden className="size-5 rtl:-scale-x-100" />
         </button>
       )}
       {edge.end ? null : (
@@ -63,10 +64,10 @@ export function RailScroller({ title, children }: { title: string; children: Rea
           type="button"
           onClick={() => page(1)}
           aria-label={t("railNext", { title })}
-          className={`${button} hover:border-primary -end-4`}
+          className={`${button} -end-5`}
           data-testid="rail-next"
         >
-          <ChevronRight aria-hidden className="size-6 rtl:-scale-x-100" />
+          <ChevronRight aria-hidden className="size-5 rtl:-scale-x-100" />
         </button>
       )}
     </div>

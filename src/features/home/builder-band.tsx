@@ -23,11 +23,11 @@ export function BuilderBand() {
   return (
     <section
       aria-labelledby="builder-band-title"
-      className="border-border bg-card rounded-panel grid items-center gap-6 border p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-12"
+      className="bg-card rounded-panel grid items-center gap-8 p-6 sm:rounded-3xl sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16"
       data-testid="builder-band"
     >
       <div className="flex flex-col items-start gap-3">
-        <h2 id="builder-band-title" className="text-title font-bold text-balance">
+        <h2 id="builder-band-title" className="text-section font-semibold text-balance">
           {t("builderTitle")}
         </h2>
         <p className="text-muted-foreground max-w-prose">{t("builderLead")}</p>
@@ -39,9 +39,9 @@ export function BuilderBand() {
         {PARTS.map(([role, Icon]) => (
           <li
             key={role}
-            className="border-border bg-background rounded-control text-small text-muted-foreground flex min-w-0 flex-col items-center gap-2 border px-1 py-4 text-center"
+            className="bg-background rounded-panel text-muted-foreground flex min-w-0 flex-col items-center gap-2 px-1 py-4 text-center text-xs"
           >
-            <Icon aria-hidden className="text-link size-6" />
+            <Icon aria-hidden strokeWidth={1.5} className="text-foreground size-5.5" />
             <span className="max-sm:sr-only">{roles(role)}</span>
           </li>
         ))}

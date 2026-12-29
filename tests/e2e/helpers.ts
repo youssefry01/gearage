@@ -17,6 +17,19 @@ export async function whenHydrated(target: Locator): Promise<void> {
     .toBe(true);
 }
 
+/**
+ * The smallest height a control may have here: 44px, or 41px on a wide screen with a mouse, where the whole page is one step
+ * smaller (ADR 0052, globals.css).
+ */
+export const minTarget = (page: Page): Promise<number> =>
+  page.evaluate(() =>
+    window.matchMedia("(min-width: 64rem) and (pointer: fine)").matches ? 41 : 44,
+  );
+
+/** One rem in pixels: 16, or 15 on a wide screen with a mouse. */
+export const remPx = (page: Page): Promise<number> =>
+  page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+
 /** Opens a mega-menu panel: wait for the trigger to hydrate, hover once, expect it to report aria-expanded. */
 export async function openMegaMenu(page: Page, name: string | RegExp): Promise<void> {
   const trigger = page.getByRole("button", { name });

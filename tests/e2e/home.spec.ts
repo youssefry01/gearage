@@ -1,4 +1,5 @@
 import { expect, test } from "./fixtures";
+import { whenHydrated } from "./helpers";
 
 // Needs the seeded catalog (CI seeds it; locally run `npm run db:seed` first).
 
@@ -12,8 +13,13 @@ test.describe("home", () => {
     );
     await expect(page.getByText(/Demo catalog/)).toBeVisible();
 
+    const slider = page.getByTestId("home-slider");
+    const second = slider.getByRole("button", { name: "Show slide 2" });
+    await whenHydrated(second);
+    await second.click();
     const hero = page.getByTestId("hero-bundle");
-    await expect(hero).toBeVisible();
+    await expect(hero).toBeInViewport({ ratio: 0.9 });
+    await expect(hero.getByRole("listitem").first()).toBeVisible();
     expect(await hero.getByRole("listitem").count()).toBeGreaterThan(2);
     await expect(hero.getByRole("link", { name: /View bundle/ })).toBeVisible();
     await expect(hero.getByText(/You save/)).toBeVisible();
@@ -70,11 +76,40 @@ test.describe("home", () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   });
 
-  test('the "See deals" button jumps to the deals shelf', async ({ page }) => {
+  test("the Deals shelf leads to every deal", async ({ page }) => {
     await page.goto("/en");
-    await page.getByRole("link", { name: "See deals" }).click();
-    await expect(page).toHaveURL(/#deals$/);
-    await expect(page.locator("#deals")).toBeInViewport();
+    const shelf = page.locator("#deals");
+    await shelf.getByRole("link", { name: /View all/ }).click();
+    await expect(page).toHaveURL(/\/en\/search\?.*sale=1/);
+    await expect(page.getByTestId("product-card").first()).toBeVisible();
+  });
+
+  test("the slider moves by button and dot, pauses, and keeps other slides out of the keyboard's way", async ({
+    page,
+  }) => {
+    await page.goto("/en");
+    const slider = page.getByTestId("home-slider");
+    const slides = slider.locator("[aria-roledescription=slide]");
+    const next = slider.getByRole("button", { name: "Next slide" });
+    await whenHydrated(next);
+    const total = await slides.count();
+    expect(total).toBeGreaterThan(1);
+    await expect(slides.first()).toBeInViewport({ ratio: 0.9 });
+
+    await next.click();
+    await expect(slides.nth(1)).toBeInViewport({ ratio: 0.9 });
+    // Only the current slide can be reached.
+    await expect(slides.nth(1)).not.toHaveAttribute("inert");
+    await expect(slides.first()).toHaveAttribute("inert");
+
+    await slider.getByRole("button", { name: `Show slide ${total}` }).click();
+    await expect(slides.nth(total - 1)).toBeInViewport({ ratio: 0.9 });
+    // From the last one the arrow starts again at the first.
+    await next.click();
+    await expect(slides.first()).toBeInViewport({ ratio: 0.9 });
+
+    await slider.getByRole("button", { name: "Pause the slides" }).click();
+    await expect(slider.getByRole("button", { name: "Play the slides" })).toBeVisible();
   });
 
   test("shelves never show an out-of-stock product", async ({ page }) => {

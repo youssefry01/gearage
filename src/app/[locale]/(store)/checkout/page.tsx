@@ -83,7 +83,7 @@ export default async function CheckoutPage({ params }: Props) {
         ]}
         currentPath={checkoutRoutes.checkout}
       />
-      <h1 className="text-title font-bold">{t("title")}</h1>
+      <h1 className="text-title font-semibold">{t("title")}</h1>
       <CheckoutBody
         addresses={cards}
         max={MAX_ADDRESSES}

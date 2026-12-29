@@ -157,7 +157,7 @@ export function CompareBody({
       </div>
 
       <header className="flex flex-col gap-2">
-        <h1 className="text-title font-bold text-balance" data-testid="compare-title">
+        <h1 className="text-title font-semibold text-balance" data-testid="compare-title">
           {heading}
         </h1>
         <p className="text-muted-foreground max-w-prose">{t("lead", { max: COMPARE_MAX })}</p>

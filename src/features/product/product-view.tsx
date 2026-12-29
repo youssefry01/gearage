@@ -2,6 +2,7 @@ import { Wrench } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { buttonStyles } from "@/components/ui/button";
 import { routes } from "@/config/routes";
 import { categoryHref } from "@/domain/category-tree";
 import { productHref } from "@/domain/catalog";
@@ -9,6 +10,7 @@ import { formatPrice } from "@/domain/money";
 import { RETURN_WINDOW_DAYS } from "@/domain/returns";
 import { buildQueryOf } from "@/domain/pc-build";
 import { DemoNotice } from "@/features/catalog/demo-notice";
+import { PartPictures } from "@/features/catalog/part-pictures";
 import { ProductGrid } from "@/features/catalog/product-card";
 import { CompareToggle } from "@/features/compare/compare-toggle";
 import { StockAlertButton } from "@/features/wishlist/stock-alert-button";
@@ -81,6 +83,12 @@ export function ProductView({
     inLanguage: locale,
   });
 
+  // Like the cards: a bundle nobody photographed shows its parts. A picture of its own always wins.
+  const partPhotos = product.images.every((i) => i.isSvg)
+    ? (product.bundle?.parts ?? [])
+        .flatMap((part) => (part.image && !part.image.isSvg ? [part.image.url] : []))
+        .slice(0, 4)
+    : [];
   const savings = product.savings;
   const description = product.description?.[locale];
   const short = product.shortDescription?.[locale];
@@ -88,7 +96,7 @@ export function ProductView({
   return (
     <main
       id="main"
-      className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col gap-10 py-6 sm:py-8"
+      className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col gap-12 py-5 sm:py-6 lg:gap-16"
     >
       <script
         type="application/ld+json"
@@ -99,18 +107,31 @@ export function ProductView({
         <DemoNotice />
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,33rem)_minmax(0,1fr)] lg:items-start lg:gap-14">
         <div className="lg:sticky lg:top-[calc(var(--header-sticky-h)+1rem)]">
-          <ProductGallery images={product.images} title={title} />
+          {partPhotos.length > 1 ? (
+            <div className="rounded-panel picture-frame relative aspect-square overflow-hidden sm:rounded-3xl">
+              <PartPictures
+                urls={partPhotos}
+                label={title}
+                sizes="(min-width: 1024px) 20rem, 50vw"
+                priority
+              />
+            </div>
+          ) : (
+            <ProductGallery images={product.images} title={title} />
+          )}
         </div>
 
         <div className="flex min-w-0 flex-col gap-5">
           <header className="flex flex-col gap-2">
             {product.brand ? (
-              <p className="text-muted-foreground font-medium">{product.brand.name[locale]}</p>
+              <p className="text-small text-muted-foreground font-medium">
+                {product.brand.name[locale]}
+              </p>
             ) : null}
             <h1
-              className="text-[clamp(1.5rem,1.25rem+1vw,2.125rem)] leading-tight font-bold text-balance break-words rtl:leading-snug"
+              className="text-title font-semibold text-balance break-words"
               data-testid="product-title"
             >
               {title}
@@ -124,14 +145,11 @@ export function ProductView({
             {short ? <p className="text-muted-foreground max-w-prose">{short}</p> : null}
           </header>
 
-          <section
-            aria-label={t("overview")}
-            className="border-border rounded-panel flex flex-col gap-4 border p-4 sm:p-5"
-          >
+          <section aria-label={t("overview")} className="flex max-w-xl flex-col gap-5">
             <div className="flex flex-col gap-1">
               <p className="flex flex-wrap items-baseline gap-x-3">
                 <span className="sr-only">{card("currentPrice")}</span>
-                <bdi className="text-heading font-bold" data-testid="product-price">
+                <bdi className="text-title font-semibold" data-testid="product-price">
                   {money(product.price)}
                 </bdi>
                 {savings?.kind === "compare-at" && product.compareAtPrice !== null ? (
@@ -142,14 +160,14 @@ export function ProductView({
                       </span>
                       <bdi aria-hidden="true">{money(product.compareAtPrice)}</bdi>
                     </span>
-                    <span className="rounded-control bg-primary text-small text-primary-foreground px-2 py-1 font-semibold">
+                    <span className="bg-brand text-brand-foreground self-center rounded-full px-2.5 py-0.5 text-xs font-semibold">
                       {card("percentOff", { percent: savings.percent })}
                     </span>
                   </>
                 ) : null}
               </p>
               {savings ? (
-                <p className="text-success font-medium" data-testid="product-savings">
+                <p className="text-small text-success font-medium" data-testid="product-savings">
                   {card("youSave", { amount: money(savings.amount) })}
                   {savings.kind === "bundle" ? (
                     <span className="text-muted-foreground font-normal"> {card("vsParts")}</span>
@@ -170,20 +188,26 @@ export function ProductView({
               price={product.price}
             />
             {product.available === 0 ? <StockAlertButton productId={product.id} /> : null}
-            <WishlistButton productId={product.id} title={title} variant="full" />
-            {compareItem ? <CompareToggle item={compareItem} /> : null}
-            {build ? (
-              <Link
-                href={`${routes.builder}?${build}`}
-                className="text-link hover:text-link-hover inline-flex min-h-11 items-center gap-2 self-start font-semibold"
-                data-testid="open-in-builder"
-              >
-                <Wrench aria-hidden="true" className="size-4" />
-                {t(isBundle ? "customizeBuild" : "buildWith")}
-              </Link>
-            ) : null}
+            <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
+              <WishlistButton productId={product.id} title={title} variant="full" />
+              {build ? (
+                <Link
+                  href={`${routes.builder}?${build}`}
+                  className={buttonStyles({ variant: "ghost" })}
+                  data-testid="open-in-builder"
+                >
+                  <Wrench aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
+                  {t(isBundle ? "customizeBuild" : "buildWith")}
+                </Link>
+              ) : null}
+              {compareItem ? (
+                <span className="px-3">
+                  <CompareToggle item={compareItem} />
+                </span>
+              ) : null}
+            </div>
 
-            <div className="border-border text-small flex flex-col gap-2 border-t pt-4">
+            <div className="border-border text-small text-muted-foreground [&_span]:text-foreground flex flex-col gap-2.5 border-t pt-5">
               {!isBundle && product.warrantyMonths > 0 ? (
                 <p>
                   <span className="font-medium">{t("warrantyLabel")}:</span>{" "}
@@ -216,7 +240,7 @@ export function ProductView({
               {product.tags.map((tag) => (
                 <li
                   key={tag.slug}
-                  className="rounded-control bg-secondary text-small text-secondary-foreground px-3 py-1"
+                  className="bg-secondary text-secondary-foreground rounded-full px-3 py-1 text-xs"
                 >
                   {tag.name[locale]}
                 </li>
@@ -237,7 +261,7 @@ export function ProductView({
 
       {description ? (
         <section aria-labelledby="description-heading" className="flex flex-col gap-3">
-          <h2 id="description-heading" className="text-title font-bold">
+          <h2 id="description-heading" className="text-section font-semibold">
             {t("description")}
           </h2>
           <p className="max-w-prose whitespace-pre-line">{description}</p>
@@ -245,7 +269,7 @@ export function ProductView({
       ) : null}
 
       <section aria-labelledby="specs-heading" className="flex flex-col gap-4">
-        <h2 id="specs-heading" className="text-title font-bold">
+        <h2 id="specs-heading" className="text-section font-semibold">
           {t("specifications")}
         </h2>
         <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
@@ -277,7 +301,7 @@ export function ProductView({
 
       {product.includedIn.length > 0 ? (
         <section aria-labelledby="included-heading" className="flex flex-col gap-4">
-          <h2 id="included-heading" className="text-title font-bold">
+          <h2 id="included-heading" className="text-section font-semibold">
             {t("includedInTitle")}
           </h2>
           <ProductGrid products={product.includedIn} eager={0} />
@@ -286,7 +310,7 @@ export function ProductView({
 
       {product.related.length > 0 ? (
         <section aria-labelledby="related-heading" className="flex flex-col gap-4">
-          <h2 id="related-heading" className="text-title font-bold">
+          <h2 id="related-heading" className="text-section font-semibold">
             {t("relatedTitle")}
           </h2>
           <ProductGrid products={product.related} eager={0} />

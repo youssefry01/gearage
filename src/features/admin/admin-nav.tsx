@@ -93,15 +93,15 @@ function Links({
                     data-testid={`admin-nav-${key}`}
                     className={`rounded-control duration-fast ease-standard flex min-h-11 items-center gap-3 px-3 font-medium transition-colors ${
                       active
-                        ? "bg-primary text-primary-foreground"
-                        : "text-foreground hover:bg-accent"
+                        ? "bg-accent text-accent-foreground"
+                        : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                     }`}
                   >
                     <Icon aria-hidden className="size-5 shrink-0" />
                     <span className="min-w-0 flex-1 truncate">{t(key)}</span>
                     {count > 0 ? (
                       <span
-                        className={`text-small rounded-full px-2 font-bold tabular-nums ${active ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground"}`}
+                        className={`bg-secondary text-secondary-foreground rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums`}
                       >
                         <span className="sr-only">{t("waiting")} </span>
                         {count}

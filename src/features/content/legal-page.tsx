@@ -52,7 +52,7 @@ export async function LegalPage({ type, params }: Props & { type: LegalType }) {
         currentPath={routes[ROUTE[type]]}
       />
       <header className="flex max-w-prose flex-col gap-2">
-        <h1 className="text-title font-bold text-balance">{r(ROUTE[type])}</h1>
+        <h1 className="text-title font-semibold text-balance">{r(ROUTE[type])}</h1>
         {doc.draft ? null : (
           <p className="text-small text-muted-foreground">
             {t("version", { version: doc.version!, date: formatDate(doc.effectiveAt!, locale) })}

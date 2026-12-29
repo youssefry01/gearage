@@ -10,8 +10,8 @@ export function DemoNotice() {
   const t = useTranslations("Listing");
   if (!isDemoCatalog()) return null;
   return (
-    <p className="border-border bg-card text-small text-muted-foreground rounded-control flex items-start gap-2 border px-3 py-2">
-      <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+    <p className="text-muted-foreground flex items-start gap-1.5 text-xs">
+      <Info aria-hidden="true" className="mt-px size-3.5 shrink-0" />
       <span>{t("demoNotice")}</span>
     </p>
   );

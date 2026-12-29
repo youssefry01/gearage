@@ -28,7 +28,7 @@ export default async function TwoStepPage({ params, searchParams }: Props) {
     <main id="main" className="flex flex-1 items-center justify-center px-4 py-10">
       <div className="border-border bg-card rounded-panel flex w-full max-w-md flex-col gap-5 border p-6 sm:p-8">
         <div className="flex flex-col gap-1">
-          <h1 className="text-heading font-bold">{t(setup ? "enrollTitle" : "verifyTitle")}</h1>
+          <h1 className="text-heading font-semibold">{t(setup ? "enrollTitle" : "verifyTitle")}</h1>
           <p className="text-small text-muted-foreground">
             {t(setup ? "enrollBody" : "verifyBody")}
           </p>

@@ -2,6 +2,17 @@
 
 What each milestone added, newest first. The milestones are listed in [HANDOFF.md](HANDOFF.md#2-milestones); how each was checked is in [docs/HISTORY.md](docs/HISTORY.md).
 
+## M14 — New look (2026-12-29)
+
+- **Calmer and smaller** (ADR 0052): black, white and grey, with orange kept for the logo, the cart count, discounts and the running slide. Text, pictures and page width are sized for a normal desktop screen instead of filling it.
+- **Home page:** a slider with a pause button, categories as icons, five products per row and brands with their marks.
+- **Cart preview:** pointing at the cart shows what is in it, with links to the cart and the checkout.
+- **Buttons, menus, tabs and status labels** have one modern style in the store and the back office.
+- **Product page:** a smaller picture, one clear button, and one full-width panel when there are no reviews yet. A bundle shows the photos of its parts.
+- **Empty pages, errors and "not found"** share one centred design.
+- **Drawn placeholders** are quiet lines on white, so they sit next to real photos.
+- **Fixed:** many boxes had square corners because their style did not exist, and the agreement sentence at checkout broke into columns.
+
 ## M13 — Hardening (2026-12-28)
 
 - **Content Security Policy.** Account, checkout and admin pages trust only scripts with that answer's nonce. Cached public pages allow no script, frame or picture from an origin that is not listed. Plus HSTS, frame, referrer and permission headers (ADR 0049).

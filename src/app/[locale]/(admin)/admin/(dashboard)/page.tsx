@@ -125,7 +125,7 @@ export default async function OverviewPage({ params, searchParams }: Props) {
               <li key={w.href}>
                 <Link
                   href={w.href}
-                  className="border-input hover:bg-accent rounded-control inline-flex min-h-11 items-center gap-2 border px-4 font-semibold"
+                  className="bg-secondary text-secondary-foreground hover:bg-accent text-small inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-medium"
                 >
                   {w.text}
                   <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
@@ -148,7 +148,7 @@ export default async function OverviewPage({ params, searchParams }: Props) {
               data-testid={`tile-${tile.key}`}
             >
               <dt className="text-small text-muted-foreground font-medium">{t(tile.key)}</dt>
-              <dd className="text-heading font-bold tabular-nums">{tile.text}</dd>
+              <dd className="text-heading font-semibold tabular-nums">{tile.text}</dd>
               <dd
                 className={`text-small flex items-start gap-1 ${change === null || change === 0 ? "text-muted-foreground" : change > 0 ? "text-success" : "text-danger"}`}
               >

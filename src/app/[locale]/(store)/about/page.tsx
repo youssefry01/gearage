@@ -47,7 +47,7 @@ export default async function AboutPage({ params }: Props) {
         {points.map(([key, Icon]) => (
           <li key={key} className="border-border flex flex-col gap-2 border-t py-6 sm:pe-8">
             <Icon aria-hidden className="text-link size-7" />
-            <h2 className="text-heading font-bold">{t(`points.${key}.title`)}</h2>
+            <h2 className="text-heading font-semibold">{t(`points.${key}.title`)}</h2>
             <p className="text-muted-foreground max-w-prose">{t(`points.${key}.body`)}</p>
           </li>
         ))}
@@ -57,7 +57,7 @@ export default async function AboutPage({ params }: Props) {
         aria-labelledby="pictures-heading"
         className="border-border flex max-w-prose flex-col gap-2 border-t pt-6"
       >
-        <h2 id="pictures-heading" className="text-heading font-bold">
+        <h2 id="pictures-heading" className="text-heading font-semibold">
           {t("pictures.title")}
         </h2>
         <p className="text-muted-foreground">{t("pictures.body")}</p>

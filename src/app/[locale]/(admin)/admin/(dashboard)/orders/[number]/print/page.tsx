@@ -68,13 +68,13 @@ export default async function PrintOrderPage({ params }: Props) {
         >
           <header className="border-border flex flex-wrap items-start justify-between gap-4 border-b pb-4">
             <div>
-              <p className="text-heading font-bold" translate="no">
+              <p className="text-heading font-semibold" translate="no">
                 {storeName(locale)}
               </p>
               <p>{i("title")}</p>
             </div>
             <div className="text-end">
-              <p className="text-heading font-bold tabular-nums">{o.number}</p>
+              <p className="text-heading font-semibold tabular-nums">{o.number}</p>
               <p>{formatDate(o.placedAt, locale)}</p>
             </div>
           </header>

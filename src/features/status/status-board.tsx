@@ -87,7 +87,7 @@ export function StatusBoard() {
         aria-live="polite"
         data-testid="status-overall"
         data-state={view.kind === "ready" ? view.status.overall : view.kind}
-        className="border-border bg-card rounded-card flex min-h-20 items-center gap-3 border p-4 sm:p-6"
+        className="border-border bg-card rounded-panel flex min-h-20 items-center gap-3 border p-4 sm:p-6"
       >
         {view.kind === "ready" ? (
           <>
@@ -118,7 +118,7 @@ export function StatusBoard() {
       ) : (
         <ul
           aria-label={t("listLabel")}
-          className="border-border bg-card rounded-card divide-border divide-y border"
+          className="border-border bg-card rounded-panel divide-border divide-y border"
         >
           {STATUS_COMPONENTS.map((key) => {
             const state = view.kind === "ready" ? view.status.components[key] : null;

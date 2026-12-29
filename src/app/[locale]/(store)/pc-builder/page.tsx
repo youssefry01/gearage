@@ -39,7 +39,7 @@ export default async function PcBuilderPage({ params, searchParams }: Props) {
         currentPath={routes.builder}
       />
       <header className="flex max-w-prose flex-col gap-2">
-        <h1 className="text-title font-bold text-balance">{t("title")}</h1>
+        <h1 className="text-title font-semibold text-balance">{t("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
       </header>
       <Builder initial={parts} missing={missing} />

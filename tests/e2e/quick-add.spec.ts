@@ -75,3 +75,36 @@ test("the top bar offers the other language only, and the choice of theme in one
   await expect(bar.getByRole("link", { name: "English" })).toHaveCount(0);
   await expect(bar.getByRole("button", { name: "Theme" })).toHaveCount(1);
 });
+
+test("pointing at the cart shows what is in it; Escape and leaving close it", async ({ page }) => {
+  await page.goto("/en/c/components/graphics-cards?in_stock=1");
+  const add = page.getByTestId("quick-add");
+  await whenHydrated(add.first());
+  const cart = page.getByRole("banner").getByRole("link", { name: /^Cart/ });
+  const preview = page.getByTestId("cart-preview");
+
+  await cart.hover();
+  await expect(preview).toContainText("Your cart is empty");
+  await page.mouse.move(400, 500);
+  await expect(preview).toBeHidden();
+
+  await add.nth(0).click();
+  await expect(page.getByTestId(BADGE)).toHaveText("1");
+  await cart.hover();
+  // The panel that confirmed the product makes room for it.
+  await expect(page.getByTestId("added-panel")).toBeHidden();
+  await expect(preview.getByRole("listitem")).toHaveCount(1);
+  await expect(preview.getByText(/EGP/).first()).toBeVisible();
+  const { violations } = await new AxeBuilder({ page })
+    .include('[data-testid="cart-preview"]')
+    .analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(preview).toBeHidden();
+
+  await page.mouse.move(400, 500);
+  await cart.hover();
+  await preview.getByRole("link", { name: "View cart" }).click();
+  await expect(page).toHaveURL(/\/en\/cart$/);
+  await expect(preview).toBeHidden();
+});

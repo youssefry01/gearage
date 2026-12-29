@@ -22,7 +22,7 @@ export function PhoneInfoLine({ line }: { line: TopBarLine }) {
   return (
     <p
       data-phone-info
-      className="border-border bg-card text-small text-muted-foreground px-gutter flex h-(--topbar-h) items-center justify-center gap-2 border-b md:hidden"
+      className="border-border text-muted-foreground px-gutter flex h-(--topbar-h) items-center justify-center gap-2 border-b text-xs md:hidden"
     >
       <Icon aria-hidden="true" className="size-4 shrink-0" />
       <span className="truncate">{line.text}</span>
@@ -43,8 +43,8 @@ export function TopBar({
 }) {
   const t = useTranslations("Nav");
   return (
-    <div data-topbar className="border-border bg-card hidden border-b md:block">
-      <div className="max-w-page px-gutter text-small text-muted-foreground mx-auto flex h-(--topbar-h) items-center justify-between gap-4">
+    <div data-topbar className="border-border hidden border-b md:block">
+      <div className="max-w-page px-gutter text-muted-foreground mx-auto flex h-(--topbar-h) items-center justify-between gap-4 text-xs">
         <ul className="flex min-w-0 items-center gap-5">
           {lines.map((line, i) => {
             const Icon = ICONS[line.icon];

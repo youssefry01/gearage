@@ -1,9 +1,11 @@
+import { Heart } from "lucide-react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { PageLinks } from "@/components/layout/page-links";
 import { buttonStyles } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { accountRoutes, routes } from "@/config/routes";
 import { parsePageParam } from "@/domain/order-view";
 import { MAX_WISHLIST } from "@/domain/wishlist";
@@ -56,16 +58,16 @@ export default async function WishlistPage({ params, searchParams }: Props) {
     <AccountShell locale={locale} current="wishlist" title={t("title")} intro={t("intro")}>
       <WishlistLive />
       {result.total === 0 ? (
-        <section
-          data-testid="wishlist-empty"
-          className="border-border bg-background rounded-panel flex flex-col items-start gap-3 border p-5 sm:p-6"
+        <EmptyState
+          icon={Heart}
+          title={t("emptyTitle")}
+          body={t("emptyBody")}
+          testId="wishlist-empty"
         >
-          <h2 className="text-lg font-semibold">{t("emptyTitle")}</h2>
-          <p className="text-muted-foreground">{t("emptyBody")}</p>
           <Link href={routes.search} className={buttonStyles({ variant: "primary" })}>
             {t("browse")}
           </Link>
-        </section>
+        </EmptyState>
       ) : (
         <>
           <p

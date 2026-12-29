@@ -97,12 +97,10 @@ export function ViewTabs({
             <Link
               href={i.href}
               aria-current={i.active ? "page" : undefined}
-              className={`rounded-control text-small inline-flex min-h-11 items-center gap-2 border px-3.5 font-semibold ${i.active ? "border-primary bg-primary text-primary-foreground" : "border-input hover:bg-accent"}`}
+              className={`text-small duration-fast inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-medium transition-colors ${i.active ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"}`}
             >
               {i.label}
-              {i.count !== undefined ? (
-                <span className="tabular-nums opacity-80">{i.count}</span>
-              ) : null}
+              {i.count !== undefined ? <span className="tabular-nums">{i.count}</span> : null}
             </Link>
           </li>
         ))}

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { whenHydrated } from "./helpers";
+import { minTarget, whenHydrated } from "./helpers";
 
 // Needs the seeded catalog (CI seeds it; locally run `npm run db:seed` first).
 
@@ -447,9 +447,10 @@ for (const locale of ["en", "ar"] as const) {
           ),
         ).toBe(true);
         // every option is a comfortable touch target
+        const min = await minTarget(page);
         for (const o of await list.getByRole("option").all()) {
           const ob = await o.boundingBox();
-          expect(ob?.height ?? 0).toBeGreaterThanOrEqual(43.5);
+          expect(ob?.height ?? 0).toBeGreaterThanOrEqual(min - 0.5);
         }
         // and the open list has no accessibility violations
         const results = await new AxeBuilder({ page })

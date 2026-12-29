@@ -5,7 +5,7 @@ import { formatPrice } from "@/domain/money";
 import { REFUND_DAYS } from "@/domain/refund";
 import { emailPayloads, type EmailPayload, type EmailTemplate } from "@/domain/email-outbox";
 import type { Locale } from "@/i18n/locales";
-import { colorTokens } from "@/design/tokens";
+import { brandColors, colorTokens } from "@/design/tokens";
 import { interpolateBrand } from "@/i18n/brand-messages";
 import type en from "../../../messages/en.json";
 
@@ -38,7 +38,7 @@ const fill = (template: string, values: Record<string, string | number>): string
 // Email clients support neither CSS variables nor dark-mode tokens, so the light palette is inlined from the tokens.
 const C = colorTokens.light;
 const HEADER_BG = colorTokens.dark.background;
-const BRAND_ORANGE = colorTokens.dark.primary;
+const BRAND_ORANGE = brandColors.orange;
 const FONT =
   "-apple-system,'Segoe UI',Roboto,'Noto Sans Arabic','Noto Naskh Arabic',Tahoma,Arial,sans-serif";
 

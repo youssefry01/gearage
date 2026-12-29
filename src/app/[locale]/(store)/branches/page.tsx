@@ -64,7 +64,7 @@ export default async function BranchesPage({ params }: Props) {
         currentPath={routes.branches}
       />
       <header className="flex max-w-prose flex-col gap-2">
-        <h1 className="text-title font-bold text-balance">{t("title")}</h1>
+        <h1 className="text-title font-semibold text-balance">{t("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
       </header>
       {list.length === 0 ? (
@@ -118,7 +118,7 @@ export default async function BranchesPage({ params }: Props) {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h2 className="text-lg font-bold">{name(b)}</h2>
                       <span
-                        className={`text-small rounded-full border px-2.5 py-0.5 font-semibold ${open ? "border-success text-success" : "border-input text-muted-foreground"}`}
+                        className={`bg-secondary rounded-full px-2.5 py-1 text-xs font-semibold ${open ? "text-success" : "text-muted-foreground"}`}
                       >
                         {t(open ? "open" : "closedNow")}
                       </span>

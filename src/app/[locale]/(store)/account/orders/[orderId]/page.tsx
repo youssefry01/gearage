@@ -132,7 +132,7 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
 
       <section
         aria-label={t("heading", { number: order.number })}
-        className="border-border bg-card rounded-card flex flex-col gap-3 border p-4 sm:p-6"
+        className="border-border bg-card rounded-panel flex flex-col gap-3 border p-4 sm:p-6"
         data-testid="order-summary"
       >
         <div className="flex flex-wrap items-center gap-3">
@@ -161,10 +161,10 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
           {awaiting ? (
             <section
               aria-labelledby="order-pay-heading"
-              className="border-border bg-card rounded-card flex flex-col gap-2 border p-4 sm:p-6"
+              className="border-border bg-card rounded-panel flex flex-col gap-2 border p-4 sm:p-6"
               data-testid="order-awaiting"
             >
-              <h2 id="order-pay-heading" className="text-heading font-bold">
+              <h2 id="order-pay-heading" className="text-heading font-semibold">
                 {t("awaitingTitle")}
               </h2>
               <p className="text-muted-foreground">
@@ -174,9 +174,9 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
           ) : (
             <section
               aria-labelledby="order-progress"
-              className="border-border bg-card rounded-card flex flex-col gap-4 border p-4 sm:p-6"
+              className="border-border bg-card rounded-panel flex flex-col gap-4 border p-4 sm:p-6"
             >
-              <h2 id="order-progress" className="text-heading font-bold">
+              <h2 id="order-progress" className="text-heading font-semibold">
                 {t("timelineTitle")}
               </h2>
               <OrderTimeline
@@ -216,9 +216,9 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
 
           <section
             aria-labelledby="order-items"
-            className="border-border bg-card rounded-card flex flex-col gap-3 border p-4 sm:p-6"
+            className="border-border bg-card rounded-panel flex flex-col gap-3 border p-4 sm:p-6"
           >
-            <h2 id="order-items" className="text-heading font-bold">
+            <h2 id="order-items" className="text-heading font-semibold">
               {t("itemsTitle")}
             </h2>
             <ul className="divide-border flex flex-col divide-y" data-testid="order-items">
@@ -281,7 +281,7 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
         <aside className="flex flex-col gap-4 xl:sticky xl:top-[calc(var(--header-sticky-h)+1rem)]">
           <section
             aria-labelledby="order-totals"
-            className="border-border bg-card rounded-card flex flex-col gap-3 border p-4"
+            className="border-border bg-card rounded-panel flex flex-col gap-3 border p-4"
           >
             <h2 id="order-totals" className="sr-only">
               {tc("totalTitle")}
@@ -306,7 +306,7 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
             </dl>
           </section>
 
-          <section className="border-border bg-card rounded-card flex flex-col gap-1 border p-4">
+          <section className="border-border bg-card rounded-panel flex flex-col gap-1 border p-4">
             <h2 className="font-bold">{tc("deliveryTitle")}</h2>
             <p className="font-medium">{order.shipName}</p>
             <p className="text-small text-muted-foreground" dir="ltr">
@@ -330,7 +330,7 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
             ) : null}
           </section>
 
-          <section className="border-border bg-card rounded-card flex flex-col gap-1 border p-4">
+          <section className="border-border bg-card rounded-panel flex flex-col gap-1 border p-4">
             <h2 className="font-bold">{tc("paymentTitle")}</h2>
             <p data-testid="order-payment-method">
               {card ? tc("paymentValueCard") : tc("paymentValue")}
@@ -348,7 +348,7 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
 
           {returns.ledger.deliveredAt ? (
             <section
-              className="border-border bg-card rounded-card flex flex-col items-start gap-2 border p-4"
+              className="border-border bg-card rounded-panel flex flex-col items-start gap-2 border p-4"
               data-testid="order-documents"
             >
               <h2 className="font-bold">{ti("documentsTitle")}</h2>
@@ -418,7 +418,7 @@ function Row({
 }) {
   return (
     <div
-      className={`flex items-baseline justify-between gap-3 ${strong ? "text-heading font-bold" : ""}`}
+      className={`flex items-baseline justify-between gap-3 ${strong ? "text-heading font-semibold" : ""}`}
     >
       <dt className={strong ? "" : "text-muted-foreground"}>{label}</dt>
       <dd className="text-end font-semibold tabular-nums">{children}</dd>

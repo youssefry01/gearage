@@ -3,8 +3,13 @@
 ## What the demo uses
 
 All product, category, brand and showcase images in the seed are **generated SVG placeholders** (`prisma/seed/placeholders/`).
-They are simple line illustrations in the store's colors, labelled "ILLUSTRATIVE PLACEHOLDER", and show no real product, photo,
-trade dress or manufacturer logo. Brand tiles are plain text wordmarks.
+They are simple grey line drawings on white, labelled "Illustration", and show no real product, photo, trade dress or
+manufacturer logo. Brand tiles are plain text wordmarks. After a change to the drawings, `npm run hosting -- pictures drawings`
+brings them to a hosted store.
+
+**Brand marks** on the home page come from [Simple Icons](https://simpleicons.org) 16.42.0 (CC0), kept as plain paths in
+`src/config/brand-logos.ts` and drawn in one color beside the name. CC0 covers the drawing, not the trademark: they only say whose
+products are sold. Brands without a mark there show their initial.
 
 **No product has a photo at the moment.** Nine openly licensed snapshots were used for a day and taken out: next to drawn
 placeholders they looked uneven. `prisma/seed/data/photos.ts` stays ready for licensed product pictures.

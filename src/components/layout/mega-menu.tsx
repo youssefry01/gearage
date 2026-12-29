@@ -9,7 +9,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import type { MenuNode } from "./menu-tree";
 
 const triggerClass =
-  "group inline-flex min-h-11 items-center gap-1 rounded-control px-2 text-small xl:px-3 font-medium text-foreground transition-colors duration-fast ease-standard hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent aria-expanded:text-accent-foreground";
+  "group inline-flex min-h-11 items-center gap-1 rounded-full px-2.5 text-small xl:px-3.5 text-muted-foreground transition-colors duration-fast ease-standard hover:text-foreground aria-expanded:bg-accent aria-expanded:text-accent-foreground";
 
 const OPEN_DELAY_MS = 120;
 const CLOSE_DELAY_MS = 220;
@@ -73,7 +73,7 @@ export function MegaMenu({ categories }: { categories: MenuNode[] }) {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpenSlug(null);
       }}
     >
-      <ul className="flex items-center gap-1">
+      <ul className="-mx-2.5 flex items-center pb-1.5 xl:-mx-3.5">
         {categories.map((cat) => {
           const open = openSlug === cat.slug;
           const panelId = `${baseId}-${cat.slug}`;
@@ -100,28 +100,28 @@ export function MegaMenu({ categories }: { categories: MenuNode[] }) {
                 {cat.label}
                 <ChevronDown
                   aria-hidden="true"
-                  className="duration-fast size-4 transition-transform group-aria-expanded:rotate-180 motion-reduce:transition-none"
+                  className="duration-fast size-3.5 opacity-60 transition-transform group-aria-expanded:rotate-180 motion-reduce:transition-none"
                 />
               </button>
               {open ? (
                 <div
                   id={panelId}
-                  className="border-border bg-popover text-popover-foreground motion-safe:animate-mega-in absolute inset-x-0 top-full z-30 border-b shadow-lg"
+                  className="border-border bg-popover text-popover-foreground motion-safe:animate-mega-in absolute inset-x-0 top-full z-30 border-y shadow-2xl"
                 >
-                  <div className="max-w-page px-gutter mx-auto max-h-[calc(100dvh-12rem)] overflow-y-auto py-6">
+                  <div className="max-w-page px-gutter mx-auto max-h-[calc(100dvh-12rem)] overflow-y-auto py-8">
                     <Link
                       href={categoryPath([cat.slug])}
-                      className="rounded-control text-heading text-link hover:text-link-hover mb-4 inline-flex min-h-11 items-center gap-2 font-semibold"
+                      className="rounded-control text-heading mb-4 inline-flex min-h-11 items-center gap-2 font-semibold"
                     >
                       {t("shopAll", { name: cat.label })}
-                      <ArrowRight aria-hidden="true" className="size-5 rtl:-scale-x-100" />
+                      <ArrowRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
                     </Link>
                     <ul className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-x-8 gap-y-4">
                       {cat.children?.map((group) => (
                         <li key={group.slug}>
                           <Link
                             href={categoryPath([cat.slug, group.slug])}
-                            className="rounded-control hover:text-link-hover inline-flex min-h-11 items-center font-semibold"
+                            className="rounded-control inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline pointer-fine:min-h-9"
                           >
                             {group.label}
                           </Link>
@@ -131,7 +131,7 @@ export function MegaMenu({ categories }: { categories: MenuNode[] }) {
                                 <li key={leaf.slug}>
                                   <Link
                                     href={categoryPath([cat.slug, group.slug, leaf.slug])}
-                                    className="rounded-control text-small text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center"
+                                    className="rounded-control text-small text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center pointer-fine:min-h-8"
                                   >
                                     {leaf.label}
                                   </Link>
@@ -149,15 +149,12 @@ export function MegaMenu({ categories }: { categories: MenuNode[] }) {
           );
         })}
         <li>
-          <Link href={routes.builder} className={`${triggerClass} font-semibold`}>
+          <Link href={routes.builder} className={triggerClass}>
             {t("builder")}
           </Link>
         </li>
         <li>
-          <Link
-            href={routes.deals}
-            className={`${triggerClass} text-link hover:text-link-hover font-semibold`}
-          >
+          <Link href={routes.deals} className={`${triggerClass} text-foreground font-medium`}>
             {t("deals")}
           </Link>
         </li>

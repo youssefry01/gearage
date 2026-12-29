@@ -52,9 +52,9 @@ export default async function MockGatewayPage({ params }: Props) {
     >
       <section
         aria-labelledby="mock-heading"
-        className="border-border bg-card rounded-card flex max-w-xl flex-col gap-4 border p-4 sm:p-6"
+        className="border-border bg-card rounded-panel flex max-w-xl flex-col gap-4 border p-4 sm:p-6"
       >
-        <h1 id="mock-heading" className="text-title font-bold">
+        <h1 id="mock-heading" className="text-title font-semibold">
           {t("heading")}
         </h1>
         <p className="text-muted-foreground">{t("intro")}</p>

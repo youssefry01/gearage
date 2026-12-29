@@ -1,143 +1,181 @@
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { routes } from "@/config/routes";
+import { productHref } from "@/domain/catalog";
+import { hasPhoto, isDrawn } from "@/domain/home";
 import { cardSavings } from "@/domain/listing";
 import { formatPrice } from "@/domain/money";
-import { productHref } from "@/domain/catalog";
 import { PartPictures } from "@/features/catalog/part-pictures";
 import type { Locale } from "@/i18n/locales";
 import { Link } from "@/i18n/navigation";
-import type { HeroBundle } from "@/server/services/home.service";
+import type { HomeData } from "@/server/services/home.service";
+import type { ProductCardData } from "@/server/services/listing.service";
+import { Slider } from "./slider";
 
-/** Parts listed in the hero panel; the rest is summarized as "+N more" (the bundle page lists them all). */
-const MAX_PARTS_SHOWN = 6;
+/** Parts named on the bundle's slide; its own page lists them all. */
+const MAX_PARTS_SHOWN = 4;
+const SIZES = "(min-width: 1024px) 40vw, 100vw";
 
-/**
- * The featured bundle as a parts list, the way PC builds are actually written down. Every number comes from the
- * database row (price and parts total are the bundle views); nothing here is invented. The grid sits only behind the
- * image, never behind text, so contrast is always measured against a solid surface.
- */
-function BundlePanel({ hero }: { hero: HeroBundle }) {
-  const t = useTranslations("Home");
-  const card = useTranslations("ProductCard");
-  const locale = useLocale() as Locale;
-  const { product, parts } = hero;
-  const savings = cardSavings(product);
-  const shown = parts.slice(0, MAX_PARTS_SHOWN);
-  const more = parts.length - shown.length;
-  const titleId = "hero-bundle-title";
-
+/** One slide: words on the reading side, a white studio area with the pictures on the other. */
+function Slide({ art, children }: { art: ReactNode; children: ReactNode }) {
   return (
-    <aside
-      aria-labelledby={titleId}
-      className="border-border bg-card text-card-foreground rounded-panel flex flex-col overflow-hidden border"
-      data-testid="hero-bundle"
-    >
-      {product.partImages.length > 0 ? (
-        <div className="relative aspect-[2/1]">
-          <PartPictures
-            urls={product.partImages}
-            label={card("partPictures", { title: product.title[locale] })}
-            sizes="(min-width: 1024px) 20vw, 50vw"
-            priority
-          />
-        </div>
-      ) : product.image ? (
-        <div className="bg-measure bg-muted relative aspect-[2/1]">
-          <Image
-            src={product.image.url}
-            alt={product.image.alt[locale]}
-            fill
-            priority
-            sizes="(min-width: 1024px) 40vw, 100vw"
-            unoptimized={product.image.url.endsWith(".svg")}
-            className="product-picture object-contain p-4"
-          />
-        </div>
-      ) : null}
-      <div className="flex flex-col gap-4 p-4 sm:p-5">
-        <div className="flex flex-col gap-1">
-          <p className="text-small text-muted-foreground flex flex-wrap gap-x-3">
-            <span>{t("bundleLabel")}</span>
-            <span>{t("bundleParts", { count: parts.length })}</span>
-          </p>
-          <h2 id={titleId} className="text-heading font-semibold text-balance">
-            {product.title[locale]}
-          </h2>
-        </div>
-
-        <ul className="border-border divide-border divide-y border-y">
-          {shown.map((part, i) => (
-            <li key={i} className="text-small flex items-baseline gap-3 py-2">
-              <span className="text-muted-foreground w-6 shrink-0 text-end tabular-nums">
-                {part.quantity}×
-              </span>
-              <bdi className="min-w-0 flex-1">{part.title[locale]}</bdi>
-            </li>
-          ))}
-          {more > 0 ? (
-            <li className="text-small text-muted-foreground py-2 ps-9">
-              {t("bundleMore", { count: more })}
-            </li>
-          ) : null}
-        </ul>
-
-        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-          <div className="flex flex-col">
-            <p>
-              <span className="sr-only">{card("currentPrice")}</span>
-              <bdi className="text-heading font-bold">
-                {formatPrice(product.effectivePrice, locale)}
-              </bdi>
-            </p>
-            {savings?.kind === "bundle" ? (
-              <p className="text-small text-success font-medium">
-                {card("youSave", { amount: formatPrice(savings.amount, locale) })}{" "}
-                <span className="text-muted-foreground font-normal">{card("vsParts")}</span>
-              </p>
-            ) : null}
-          </div>
-          <Link href={productHref(product.slug)} className={buttonStyles({ variant: "primary" })}>
-            {t("bundleView")}
-            <span className="sr-only"> {product.title[locale]}</span>
-          </Link>
-        </div>
+    <div className="bg-card grid h-full sm:grid-cols-2 lg:min-h-[27rem]">
+      <div className="order-last flex flex-col items-start gap-4 p-6 sm:order-none sm:justify-center sm:p-10 lg:p-14">
+        {children}
       </div>
-    </aside>
+      <div className="relative aspect-[8/5] overflow-hidden bg-white sm:aspect-auto sm:min-h-80">
+        {art}
+      </div>
+    </div>
   );
 }
 
-export function Hero({ hero, hasDeals }: { hero: HeroBundle | null; hasDeals: boolean }) {
-  const t = useTranslations("Home");
+function Label({ children }: { children: ReactNode }) {
+  return <p className="text-small text-muted-foreground font-medium">{children}</p>;
+}
+
+function ProductArt({ product, priority }: { product: ProductCardData; priority?: boolean }) {
+  const locale = useLocale() as Locale;
+  const card = useTranslations("ProductCard");
+  if (product.partImages.length > 0)
+    return (
+      <PartPictures
+        urls={product.partImages}
+        label={card("partPictures", { title: product.title[locale] })}
+        sizes="(min-width: 1024px) 20vw, 50vw"
+        priority={priority}
+        className="p-4 sm:p-8"
+      />
+    );
+  return product.image ? (
+    <Image
+      src={product.image.url}
+      alt={product.image.alt[locale]}
+      fill
+      sizes={SIZES}
+      priority={priority}
+      unoptimized={isDrawn(product.image.url)}
+      className="product-picture object-contain p-6 sm:p-10"
+    />
+  ) : null;
+}
+
+function Price({ product }: { product: ProductCardData }) {
+  const card = useTranslations("ProductCard");
+  const locale = useLocale() as Locale;
+  const savings = cardSavings(product);
   return (
-    <section
-      aria-labelledby="home-title"
-      className={`grid items-center gap-8 lg:gap-12 ${hero ? "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]" : ""}`}
-    >
-      <div className="flex flex-col gap-5">
-        <h1
-          id="home-title"
-          className="text-display tracking-display max-w-[18ch] font-bold text-balance"
-        >
+    <p className="flex flex-wrap items-baseline gap-x-3">
+      <span className="sr-only">{card("currentPrice")}</span>
+      <bdi className="text-section font-semibold">
+        {formatPrice(product.effectivePrice, locale)}
+      </bdi>
+      {savings ? (
+        <span className="text-small text-success font-medium">
+          {card("youSave", { amount: formatPrice(savings.amount, locale) })}
+        </span>
+      ) : null}
+    </p>
+  );
+}
+
+function ProductSlide({ product, label }: { product: ProductCardData; label: string }) {
+  const t = useTranslations("Home");
+  const locale = useLocale() as Locale;
+  return (
+    <Slide art={<ProductArt product={product} />}>
+      <Label>{label}</Label>
+      <h2 className="text-title font-semibold text-balance">{product.title[locale]}</h2>
+      <Price product={product} />
+      <Link href={productHref(product.slug)} className={buttonStyles({ size: "lg" })}>
+        {t("slideView")}
+        <span className="sr-only">: {product.title[locale]}</span>
+      </Link>
+    </Slide>
+  );
+}
+
+/**
+ * The top of the home page: what the store is, then its featured bundle, its best deal and a featured product. Every
+ * product and number comes from the database; a slide with nothing to show is left out.
+ */
+export function Hero({ data }: { data: HomeData }) {
+  const t = useTranslations("Home");
+  const locale = useLocale() as Locale;
+  const { hero, rails } = data;
+  const deal = rails.deals[0] ?? null;
+  const pick = rails.featured.find((p) => p.type !== "BUNDLE" && p.id !== deal?.id) ?? null;
+  // The first slide shows a few real products; without photos, the store's own first picks.
+  const faces = [...rails.featured, ...rails.bestSellers]
+    .filter(
+      (p, i, all) => p.type !== "BUNDLE" && p.image && all.findIndex((x) => x.id === p.id) === i,
+    )
+    .sort((a, b) => Number(hasPhoto(b)) - Number(hasPhoto(a)))
+    .slice(0, 4)
+    .map((p) => p.image!.url);
+
+  return (
+    <Slider label={t("sliderLabel")}>
+      <Slide
+        art={
+          faces.length > 1 ? (
+            <PartPictures
+              urls={faces}
+              label={t("slideFaces")}
+              sizes="(min-width: 1024px) 20vw, 50vw"
+              priority
+              className="p-3 sm:p-6"
+            />
+          ) : null
+        }
+      >
+        <h1 className="text-display tracking-display font-semibold text-balance">
           {t("heroTitle")}
         </h1>
         <p className="text-muted-foreground max-w-prose text-pretty">{t("heroLead")}</p>
-        <div className="flex flex-wrap gap-3">
-          <a href="#categories" className={buttonStyles({ variant: "primary" })}>
+        <div className="flex flex-wrap gap-2">
+          <a href="#categories" className={buttonStyles({ size: "lg" })}>
             {t("ctaCategories")}
           </a>
-          <Link href={routes.builder} className={buttonStyles({ variant: "secondary" })}>
+          <Link
+            href={routes.builder}
+            className={buttonStyles({ variant: "secondary", size: "lg" })}
+          >
             {t("ctaBuilder")}
           </Link>
-          {hasDeals ? (
-            <a href="#deals" className={buttonStyles({ variant: "secondary" })}>
-              {t("ctaDeals")}
-            </a>
-          ) : null}
         </div>
-      </div>
-      {hero ? <BundlePanel hero={hero} /> : null}
-    </section>
+      </Slide>
+      {hero ? (
+        <div data-testid="hero-bundle" className="h-full">
+          <Slide art={<ProductArt product={hero.product} />}>
+            <Label>
+              {t("bundleLabel")} · {t("bundleParts", { count: hero.parts.length })}
+            </Label>
+            <h2 className="text-title font-semibold text-balance">{hero.product.title[locale]}</h2>
+            {/* Left out on phones: it would make every slide as tall as this one. */}
+            <ul className="text-small text-muted-foreground flex flex-col gap-1 max-sm:hidden">
+              {hero.parts.slice(0, MAX_PARTS_SHOWN).map((part, i) => (
+                <li key={i}>
+                  {part.quantity > 1 ? `${part.quantity} × ` : ""}
+                  <bdi>{part.title[locale]}</bdi>
+                </li>
+              ))}
+              {hero.parts.length > MAX_PARTS_SHOWN ? (
+                <li>{t("bundleMore", { count: hero.parts.length - MAX_PARTS_SHOWN })}</li>
+              ) : null}
+            </ul>
+            <Price product={hero.product} />
+            <Link href={productHref(hero.product.slug)} className={buttonStyles({ size: "lg" })}>
+              {t("bundleView")}
+              <span className="sr-only"> {hero.product.title[locale]}</span>
+            </Link>
+          </Slide>
+        </div>
+      ) : null}
+      {deal ? <ProductSlide product={deal} label={t("slideDeal")} /> : null}
+      {pick ? <ProductSlide product={pick} label={t("featuredTitle")} /> : null}
+    </Slider>
   );
 }

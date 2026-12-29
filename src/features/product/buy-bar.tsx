@@ -1,6 +1,6 @@
 "use client";
 
-import { ShoppingCart } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { buttonStyles } from "@/components/ui/button";
@@ -80,7 +80,7 @@ export function BuyBar({
           className={buttonStyles()}
           data-testid="buy-bar-add"
         >
-          <ShoppingCart aria-hidden className="size-5" />
+          <ShoppingBag aria-hidden className="size-5" />
           {t("addToCart")}
         </button>
       </div>

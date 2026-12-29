@@ -4,7 +4,7 @@ import { pageWindow } from "@/domain/listing";
 import { Link } from "@/i18n/navigation";
 
 const item =
-  "rounded-control inline-flex min-h-11 min-w-11 items-center justify-center gap-1 px-3 font-medium";
+  "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3 font-medium";
 const idle = `${item} hover:bg-accent hover:text-accent-foreground`;
 const current = `${item} bg-primary text-primary-foreground`;
 const disabled = `${item} text-muted-foreground opacity-50`;

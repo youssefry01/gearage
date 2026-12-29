@@ -64,7 +64,7 @@ export default async function ReturnPage({ params }: Props) {
         <ArrowLeft aria-hidden="true" className="size-4" />
         {t("back")}
       </Link>
-      <div className="border-border bg-card rounded-card border p-4 sm:p-6">
+      <div className="border-border bg-card rounded-panel border p-4 sm:p-6">
         <ReturnForm
           orderId={orderId}
           locale={locale}

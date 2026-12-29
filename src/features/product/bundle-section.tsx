@@ -111,7 +111,7 @@ export function BundleSection({
       className="flex flex-col gap-6"
       data-testid="bundle-section"
     >
-      <h2 id="bundle-heading" className="text-title font-bold">
+      <h2 id="bundle-heading" className="text-section font-semibold">
         {t("bundlePartsTitle")}
       </h2>
 

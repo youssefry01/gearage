@@ -291,7 +291,7 @@ export function FilterPanel({
                   value={String(min)}
                   label={
                     <span className="flex flex-wrap items-center gap-2">
-                      <Stars value={min} tone="link" />
+                      <Stars value={min} />
                       <span>{t("ratingUp", { stars: min })}</span>
                     </span>
                   }

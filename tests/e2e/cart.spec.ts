@@ -2,7 +2,7 @@ import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { codeFrom, waitForEmail } from "./emails";
 import { SLUGS, guestCartJson, seedGuestCart, seededCards, setStoredCart } from "./cart-fixtures";
 import { expect, test } from "./fixtures";
-import { whenHydrated } from "./helpers";
+import { remPx, whenHydrated } from "./helpers";
 
 // The cart (ADR 0031). Guest carts live in localStorage, signed-in carts in the database. Rules that need the
 // database (limits under concurrency, no access to another person's cart, merge arithmetic) are proven against real
@@ -283,7 +283,7 @@ test.describe("guest cart", () => {
     const header = await page.evaluate(() =>
       parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-sticky-h")),
     );
-    expect(Math.round(parseFloat(top))).toBe(Math.round(header + 16));
+    expect(Math.round(parseFloat(top))).toBe(Math.round(header + (await remPx(page))));
   });
 });
 

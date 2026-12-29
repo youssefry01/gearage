@@ -72,7 +72,7 @@ export default async function PaymentReturnPage({ params }: Props) {
     >
       <section
         aria-labelledby="payment-return-heading"
-        className="border-border bg-card rounded-card flex max-w-2xl flex-col gap-4 border p-4 sm:p-6"
+        className="border-border bg-card rounded-panel flex max-w-2xl flex-col gap-4 border p-4 sm:p-6"
       >
         <h1 id="payment-return-heading" className="text-title flex items-center gap-3 font-bold">
           <Icon aria-hidden="true" className="size-8 shrink-0" />

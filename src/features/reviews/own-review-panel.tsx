@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
 import { routes } from "@/config/routes";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Stars } from "./stars";
@@ -52,15 +52,15 @@ export function OwnReviewPanel({
     return (
       <section
         aria-labelledby="own-review-title"
-        className="border-border rounded-panel flex flex-col items-start gap-3 border p-4 sm:p-5"
+        className="bg-card rounded-panel flex flex-col items-start gap-3 p-6 in-data-[empty]:items-center in-data-[empty]:bg-transparent in-data-[empty]:p-0"
       >
-        <h3 id="own-review-title" className="text-heading font-semibold">
+        <h3 id="own-review-title" className="text-heading font-semibold in-data-[empty]:sr-only">
           {t("writeTitle")}
         </h3>
         <p className="text-muted-foreground">{t("signInPrompt")}</p>
         <Link
           href={loginHref}
-          className="text-link hover:text-link-hover inline-flex min-h-11 items-center font-semibold underline"
+          className={buttonStyles({ variant: "secondary" })}
           data-testid="review-sign-in"
         >
           {t("signIn")}
@@ -72,16 +72,13 @@ export function OwnReviewPanel({
     return (
       <section
         aria-labelledby="own-review-title"
-        className="border-border rounded-panel flex flex-col items-start gap-3 border p-4 sm:p-5"
+        className="bg-card rounded-panel flex flex-col items-start gap-3 p-6 in-data-[empty]:items-center in-data-[empty]:bg-transparent in-data-[empty]:p-0"
       >
-        <h3 id="own-review-title" className="text-heading font-semibold">
+        <h3 id="own-review-title" className="text-heading font-semibold in-data-[empty]:sr-only">
           {t("writeTitle")}
         </h3>
         <p className="text-muted-foreground">{t("verifyPrompt")}</p>
-        <Link
-          href={routes.account}
-          className="text-link hover:text-link-hover inline-flex min-h-11 items-center font-semibold underline"
-        >
+        <Link href={routes.account} className={buttonStyles({ variant: "secondary" })}>
           {t("signIn")}
         </Link>
       </section>
@@ -132,7 +129,7 @@ export function OwnReviewPanel({
           {t("writeTitle")}
         </span>
         {status ? (
-          <p role="status" className="text-success">
+          <p role="status" className="text-success" data-testid="review-status">
             {status}
           </p>
         ) : null}
@@ -143,7 +140,7 @@ export function OwnReviewPanel({
   return (
     <section
       aria-labelledby="own-review-title"
-      className="border-border bg-background rounded-panel flex flex-col gap-3 border p-4 sm:p-5"
+      className="bg-card rounded-panel flex flex-col gap-3 p-6"
       data-testid="own-review"
     >
       <h3

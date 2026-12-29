@@ -62,7 +62,7 @@ async function EmptyCompare() {
         items={[{ label: crumbs("home"), href: "/" }, { label: t("title") }]}
         currentPath={routes.compare}
       />
-      <h1 className="text-title font-bold">{t("title")}</h1>
+      <h1 className="text-title font-semibold">{t("title")}</h1>
       <CompareFromDevice />
     </main>
   );

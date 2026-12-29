@@ -109,10 +109,10 @@ export async function InvoiceDocument({
     <article
       data-print-document
       data-testid="document"
-      className="border-border bg-card rounded-card flex min-w-0 flex-col gap-6 border p-4 wrap-anywhere sm:p-6 print:border-0 print:p-0"
+      className="border-border bg-card rounded-panel flex min-w-0 flex-col gap-6 border p-4 wrap-anywhere sm:p-6 print:border-0 print:p-0"
     >
       <header className="border-border flex flex-col gap-2 border-b pb-4">
-        <h2 className="text-heading font-bold">{both(note ? "creditTitle" : "title")}</h2>
+        <h2 className="text-heading font-semibold">{both(note ? "creditTitle" : "title")}</h2>
         <p className="text-small text-muted-foreground">{both("notTax")}</p>
         <dl className="flex flex-col gap-1">
           <Fact label={both("number")}>

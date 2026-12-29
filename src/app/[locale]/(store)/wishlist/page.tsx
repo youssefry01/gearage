@@ -36,7 +36,7 @@ export default async function WishlistEntry({ params }: Props) {
       id="main"
       className="max-w-page px-gutter mx-auto flex w-full flex-1 flex-col items-start gap-4 py-10 sm:py-16"
     >
-      <h1 className="text-title font-bold text-balance">{t("title")}</h1>
+      <h1 className="text-title font-semibold text-balance">{t("title")}</h1>
       <p className="text-muted-foreground">{t("intro")}</p>
       <p>{t("signInHint")}</p>
       <div className="flex flex-wrap gap-3">

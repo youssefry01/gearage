@@ -86,7 +86,7 @@ function CategoryListing({
     >
       <Breadcrumbs items={crumbs} currentPath={basePath} />
       <header className="flex flex-col gap-2">
-        <h1 className="text-title font-bold text-balance">{categoryName(node, locale)}</h1>
+        <h1 className="text-title font-semibold text-balance">{categoryName(node, locale)}</h1>
         {description ? <p className="text-muted-foreground max-w-prose">{description}</p> : null}
       </header>
       <DemoNotice />
@@ -98,7 +98,7 @@ function CategoryListing({
               <li key={c.id}>
                 <Link
                   href={categoryHref(c.path)}
-                  className="rounded-control border-input bg-secondary text-secondary-foreground hover:bg-accent inline-flex min-h-11 items-center gap-2 border px-4"
+                  className="text-small bg-secondary text-secondary-foreground hover:bg-accent inline-flex min-h-11 items-center gap-2 rounded-full px-4"
                 >
                   {categoryName(c, locale)}
                   <span className="text-small text-muted-foreground tabular-nums">

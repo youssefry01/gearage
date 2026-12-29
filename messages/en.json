@@ -13,7 +13,6 @@
     "heroTitle": "Everything for your next PC build",
     "heroLead": "Browse CPUs, graphics cards, motherboards, memory, storage and more, or start from a curated bundle of parts.",
     "ctaCategories": "Shop by category",
-    "ctaDeals": "See deals",
     "bundleLabel": "Featured bundle",
     "bundleParts": "{count, plural, one {# part} other {# parts}}",
     "bundleMore": "+{count} more",
@@ -39,7 +38,19 @@
     "railBack": "Show earlier products: {title}",
     "railNext": "Show more products: {title}",
     "builderTitle": "Build a PC that fits together",
-    "builderLead": "Pick your parts one by one. We check the socket, sizes, memory and power as you go."
+    "builderLead": "Pick your parts one by one. We check the socket, sizes, memory and power as you go.",
+    "slider": "carousel",
+    "slide": "slide",
+    "sliderLabel": "Highlights",
+    "slideOf": "{number} of {total}",
+    "slideShow": "Show slide {number}",
+    "slideBack": "Previous slide",
+    "slideNext": "Next slide",
+    "slidePause": "Pause the slides",
+    "slidePlay": "Play the slides",
+    "slideView": "View product",
+    "slideDeal": "On sale now",
+    "slideFaces": "Some of the products in the store"
   },
   "NotFound": {
     "title": "Page not found",
@@ -549,7 +560,9 @@
     "panelTitle": "Added to your cart",
     "panelClose": "Close",
     "panelCart": "View cart ({count})",
-    "panelCheckout": "Checkout"
+    "panelCheckout": "Checkout",
+    "previewMore": "{count, plural, one {+# more item} other {+# more items}}",
+    "previewCart": "View cart"
   },
   "Email": {
     "common": {

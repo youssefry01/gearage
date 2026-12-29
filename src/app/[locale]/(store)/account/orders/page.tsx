@@ -1,3 +1,4 @@
+import { Package } from "lucide-react";
 import { displayStatus } from "@/domain/payment-view";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
@@ -5,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { PageLinks } from "@/components/layout/page-links";
 import { buttonStyles } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { accountRoutes, routes } from "@/config/routes";
 import { formatPrice } from "@/domain/money";
 import { parsePageParam } from "@/domain/order-view";
@@ -54,16 +56,11 @@ export default async function OrdersPage({ params, searchParams }: Props) {
   return (
     <AccountShell locale={locale} current="orders" title={t("title")} intro={t("intro")}>
       {result.total === 0 ? (
-        <section
-          data-testid="orders-empty"
-          className="border-border bg-card rounded-panel flex flex-col items-start gap-3 border p-5 sm:p-6"
-        >
-          <h2 className="text-heading font-semibold">{t("empty")}</h2>
-          <p className="text-muted-foreground">{t("emptyHint")}</p>
+        <EmptyState icon={Package} title={t("empty")} body={t("emptyHint")} testId="orders-empty">
           <Link href={routes.home} className={buttonStyles()}>
             {t("startShopping")}
           </Link>
-        </section>
+        </EmptyState>
       ) : (
         <>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -79,7 +76,7 @@ export default async function OrdersPage({ params, searchParams }: Props) {
                 <li
                   key={o.id}
                   data-testid="order-card"
-                  className="border-border bg-card rounded-card duration-fast ease-standard has-[a:hover]:bg-accent has-[a:focus-visible]:outline-ring relative flex flex-col gap-2 border p-4 transition-colors has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 sm:p-5"
+                  className="border-border bg-card rounded-panel duration-fast ease-standard has-[a:hover]:bg-accent has-[a:focus-visible]:outline-ring relative flex flex-col gap-2 border p-4 transition-colors has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 sm:p-5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-heading font-semibold">
