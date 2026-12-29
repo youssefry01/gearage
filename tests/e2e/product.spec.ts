@@ -220,6 +220,25 @@ test.describe("product page", () => {
       await expect(picture).toBeFocused();
     });
 
+  for (const width of [320, 390, 768, 1280])
+    test(`a strip of twelve pictures scrolls inside itself at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/en/p/${PART}`);
+      const group = page.getByRole("group", { name: en.Product.galleryLabel });
+      await whenHydrated(group.getByRole("listitem").getByRole("button").first());
+      // The drawn catalog has two pictures per product; real ones have up to twelve.
+      await group.getByRole("list").evaluate((strip) => {
+        while (strip.children.length < 12) strip.append(strip.children[0]!.cloneNode(true));
+      });
+      const sizes = await page.evaluate(() => ({
+        page: document.documentElement.scrollWidth,
+        window: document.documentElement.clientWidth,
+      }));
+      expect(sizes.page).toBeLessThanOrEqual(sizes.window);
+      const strip = (await group.getByRole("list").boundingBox())!;
+      expect(strip.x + strip.width).toBeLessThanOrEqual(width);
+    });
+
   test("showcase video loads from YouTube only after pressing play", async ({ page }) => {
     const requested: string[] = [];
     page.on("request", (r) => requested.push(r.url()));

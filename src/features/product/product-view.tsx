@@ -189,7 +189,7 @@ export function ProductView({
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,33rem)_minmax(0,1fr)] lg:items-start lg:gap-14">
-        <div className="lg:sticky lg:top-[calc(var(--header-sticky-h)+1rem)]">
+        <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-sticky-h)+1rem)]">
           {partPhotos.length > 1 ? (
             <div className="rounded-panel picture-frame relative aspect-square overflow-hidden sm:rounded-3xl">
               <PartPictures

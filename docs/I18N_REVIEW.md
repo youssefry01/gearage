@@ -445,7 +445,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: RecentlyViewed.title | Recently viewed | شاهدتَها مؤخرًا |
 | messages: RecentlyViewed.lead | Products you looked at on this device. | المنتجات التي تصفّحتها على هذا الجهاز. |
 | messages: RecentlyViewed.clear | Clear history | مسح السجل |
-| messages: RecentlyViewed.clearLabel | Clear recently viewed products | مسح المنتجات التي شوهدت مؤخرًا |
+| messages: RecentlyViewed.clearLabel | Clear history of viewed products | مسح السجل للمنتجات التي شاهدتها |
 | messages: Quantity.less | One less: {title} | قطعة أقل: {title} |
 | messages: Quantity.more | One more: {title} | قطعة إضافية: {title} |
 | messages: Quantity.max | Up to {max} per order | حتى {max} في الطلب الواحد |

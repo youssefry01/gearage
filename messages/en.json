@@ -488,7 +488,7 @@
     "title": "Recently viewed",
     "lead": "Products you looked at on this device.",
     "clear": "Clear history",
-    "clearLabel": "Clear recently viewed products"
+    "clearLabel": "Clear history of viewed products"
   },
   "Quantity": {
     "less": "One less: {title}",
