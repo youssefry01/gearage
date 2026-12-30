@@ -1,3 +1,4 @@
+import type { PaymentMethod } from "@/domain/payment-settings";
 import type { LineSnapshot, OrderStatus, PartSource, PaymentStatus } from "@/domain/order";
 import type { VatClass } from "@/domain/money";
 import type { Prisma } from "@/generated/prisma/client";
@@ -114,9 +115,12 @@ export type NewOrder = {
   customerEmail: string;
   customerPhone: string;
   locale: "en" | "ar";
-  paymentMethod: "COD" | "CARD";
-  /** UNPAID for Cash on Delivery, AWAITING for a card order. */
+  paymentMethod: PaymentMethod;
+  /** UNPAID for Cash on Delivery, AWAITING for an order that is paid first. */
   paymentStatus?: "UNPAID" | "AWAITING";
+  /** TRANSFER only: when the order stops waiting. */
+  payBefore?: Date | null;
+  /** Null for an order of gift cards, which goes nowhere (ADR 0059). */
   ship: {
     name: string;
     phone: string;
@@ -128,13 +132,13 @@ export type NewOrder = {
     floor: string | null;
     apartment: string | null;
     landmark: string | null;
-  };
-  shippingZoneCode: string;
+  } | null;
+  shippingZoneCode: string | null;
   shippingBaseFee: number;
   shippingFee: number;
   shippingWaived: boolean;
-  etaMinDays: number;
-  etaMaxDays: number;
+  etaMinDays: number | null;
+  etaMaxDays: number | null;
   subtotal: number;
   promoCode: string | null;
   promoDiscount: number;
@@ -161,16 +165,19 @@ export async function insertOrder(
       status: "PENDING",
       paymentMethod: o.paymentMethod,
       paymentStatus: o.paymentStatus ?? "UNPAID",
-      shipName: o.ship.name,
-      shipPhone: o.ship.phone,
-      shipGovernorate: o.ship.governorate,
-      shipCity: o.ship.city,
-      shipArea: o.ship.area,
-      shipStreet: o.ship.street,
-      shipBuilding: o.ship.building,
-      shipFloor: o.ship.floor,
-      shipApartment: o.ship.apartment,
-      shipLandmark: o.ship.landmark,
+      payBefore: o.payBefore ?? null,
+      digital: o.ship === null,
+      codeTermsAcceptedAt: o.ship === null ? now : null,
+      shipName: o.ship?.name ?? null,
+      shipPhone: o.ship?.phone ?? null,
+      shipGovernorate: o.ship?.governorate ?? null,
+      shipCity: o.ship?.city ?? null,
+      shipArea: o.ship?.area ?? null,
+      shipStreet: o.ship?.street ?? null,
+      shipBuilding: o.ship?.building ?? null,
+      shipFloor: o.ship?.floor ?? null,
+      shipApartment: o.ship?.apartment ?? null,
+      shipLandmark: o.ship?.landmark ?? null,
       shippingZoneCode: o.shippingZoneCode,
       shippingBaseFee: o.shippingBaseFee,
       shippingFee: o.shippingFee,
@@ -249,8 +256,10 @@ export async function findOrderByKey(
 export type LockedOrder = {
   id: string;
   status: OrderStatus;
-  paymentMethod: "COD" | "CARD";
+  paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
+  digital: boolean;
+  total: number;
 };
 
 export async function lockOrderOfUser(
@@ -259,7 +268,7 @@ export async function lockOrderOfUser(
   userId: string,
 ): Promise<LockedOrder | null> {
   const rows = await tx.$queryRaw<LockedOrder[]>`
-    SELECT "id", "status", "paymentMethod", "paymentStatus" FROM "customer_order"
+    SELECT "id", "status", "paymentMethod", "paymentStatus", "digital", "total" FROM "customer_order"
     WHERE "id" = ${orderId}::uuid AND "userId" = ${userId}::uuid FOR UPDATE`;
   return rows[0] ?? null;
 }
@@ -267,14 +276,15 @@ export async function lockOrderOfUser(
 /** Locks an order by id alone, for the paths that act for the SYSTEM (a gateway callback, the expiry sweep). */
 export async function lockOrderById(tx: Tx, orderId: string): Promise<LockedOrder | null> {
   const rows = await tx.$queryRaw<LockedOrder[]>`
-    SELECT "id", "status", "paymentMethod", "paymentStatus" FROM "customer_order"
+    SELECT "id", "status", "paymentMethod", "paymentStatus", "digital", "total" FROM "customer_order"
     WHERE "id" = ${orderId}::uuid FOR UPDATE`;
   return rows[0] ?? null;
 }
 
-/** Unpaid card orders placed before `cutoff`: the expiry sweep's work list (oldest first, bounded). */
+/** Unpaid card orders placed before `cutoff` and transfers whose time is up: the expiry sweep's work list (oldest first, bounded). */
 export async function listStaleAwaitingOrderIds(
   cutoff: Date,
+  now: Date,
   limit: number,
   /** Only one person's orders, or one order. */
   only: { userId?: string; number?: number } = {},
@@ -282,10 +292,12 @@ export async function listStaleAwaitingOrderIds(
 ): Promise<string[]> {
   const rows = await db.order.findMany({
     where: {
-      paymentMethod: "CARD",
       paymentStatus: "AWAITING",
       status: "PENDING",
-      placedAt: { lt: cutoff },
+      OR: [
+        { paymentMethod: "CARD", placedAt: { lt: cutoff } },
+        { paymentMethod: "TRANSFER", payBefore: { lt: now } },
+      ],
       ...only,
     },
     orderBy: { placedAt: "asc" },
@@ -426,8 +438,10 @@ const detailSelect = {
   id: true,
   number: true,
   status: true,
+  digital: true,
   paymentMethod: true,
   paymentStatus: true,
+  payBefore: true,
   locale: true,
   customerName: true,
   customerEmail: true,

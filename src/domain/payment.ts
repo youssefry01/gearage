@@ -11,6 +11,8 @@
  *     tests cover every combination (late payment, double payment, paid after cancel, wrong amount) without a database.
  */
 
+import type { PaymentMethod } from "./payment-settings";
+
 export const PAYMENT_PROVIDERS = ["paymob", "mock"] as const;
 export type PaymentProviderName = (typeof PAYMENT_PROVIDERS)[number];
 
@@ -62,7 +64,7 @@ export type GatewayEvent = {
 export type DecisionInput = {
   event: GatewayEvent;
   payment: { status: PaymentAttemptStatus; amount: number; currency: string };
-  order: { status: string; paymentStatus: OrderPaymentStatus; paymentMethod: "COD" | "CARD" };
+  order: { status: string; paymentStatus: OrderPaymentStatus; paymentMethod: PaymentMethod };
   /** An ACTIVE, unexpired stock reservation still exists for the order. */
   reservationAlive: boolean;
 };
@@ -126,13 +128,13 @@ export function decideCallback({
   }
 }
 
-/** True when the order may still be paid: a card order waiting, not cancelled. */
+/** True when the order may still be paid: waiting for a card payment or a transfer, not cancelled. */
 export const orderAwaitsPayment = (o: {
   status: string;
   paymentStatus: OrderPaymentStatus;
-  paymentMethod: "COD" | "CARD";
+  paymentMethod: PaymentMethod;
 }): boolean =>
-  o.paymentMethod === "CARD" && o.paymentStatus === "AWAITING" && o.status === "PENDING";
+  o.paymentMethod !== "COD" && o.paymentStatus === "AWAITING" && o.status === "PENDING";
 
 /** The instant after which the sweeper closes an unpaid card order. */
 export const sweepCutoff = (now: Date): Date =>

@@ -17,7 +17,21 @@ import {
   type SearchSettings,
   type TopBarSettings,
 } from "@/domain/store-settings";
+import {
+  GIFT_SETTINGS_KEY,
+  defaultGiftSettings,
+  giftSettingsSchema,
+  type GiftSettings,
+} from "@/domain/gift-settings";
+import {
+  PAYMENT_SETTINGS_KEY,
+  defaultPaymentSettings,
+  offeredMethods,
+  paymentSettingsSchema,
+  type PaymentSettings,
+} from "@/domain/payment-settings";
 import { logger } from "@/lib/logger";
+import { cardPaymentsEnabled } from "@/server/payments";
 import { shared } from "@/server/cache/shared";
 import { readSetting } from "@/server/repositories/store-settings.repository";
 
@@ -82,6 +96,14 @@ export const getOrderingSettings = (): Promise<OrderingSettings> =>
 export const getSearchSettings = (): Promise<SearchSettings> =>
   readValidatedSetting(SEARCH_SETTINGS_KEY, searchSettingsSchema, defaultSearchSettings);
 
+/** Which ways to pay are switched on. Read from the database each time, so a pause works at once. */
+export const getPaymentSettings = (): Promise<PaymentSettings> =>
+  readValidatedSetting(PAYMENT_SETTINGS_KEY, paymentSettingsSchema, defaultPaymentSettings);
+
+/** Limits and terms for gift cards. */
+export const getGiftSettings = (): Promise<GiftSettings> =>
+  readValidatedSetting(GIFT_SETTINGS_KEY, giftSettingsSchema, defaultGiftSettings);
+
 /**
  * The settings around every store page, from the shared cache (ADR 0058). Saving one in the back office drops it at once.
  * The checkout asks the functions above instead.
@@ -91,4 +113,12 @@ export const shownSettings = {
   topBar: shared("settings-topbar", getTopBarSettings),
   ordering: shared("settings-ordering", getOrderingSettings),
   search: shared("settings-search", getSearchSettings),
+  /** The ways to pay the footer names. */
+  methods: shared("settings-methods", async () =>
+    offeredMethods(await getPaymentSettings(), {
+      // Without a database (the build in CI) there are no settings to read either.
+      cardReady: !process.env.DATABASE_URL || cardPaymentsEnabled(),
+      prepaidOnly: false,
+    }),
+  ),
 };

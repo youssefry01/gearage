@@ -41,7 +41,11 @@ export async function getReturnView(userId: string, orderId: string, deps: Deps 
   const lines = returnableLines(ledger);
   const anyLeft = lines.some((l) => l.parts.some((p) => p.takenQuantity < p.quantity));
   const reasons =
-    ledger.order.status === "DELIVERED" && ledger.deliveredAt && anyLeft
+    ledger.order.status === "DELIVERED" &&
+    // A code that was delivered cannot be given back; a code that does not work is reported instead (ADR 0059).
+    !ledger.order.digital &&
+    ledger.deliveredAt &&
+    anyLeft
       ? openReasons(ledger.deliveredAt, clock(deps))
       : [];
   return { ledger, lines, reasons, balance: balanceOf(ledger) };
@@ -77,6 +81,7 @@ export async function requestReturn(
     if (earlier)
       return { returnId: earlier.id, number: earlier.number, created: false, emailId: null };
 
+    if (ledger.order.digital) throw conflict("not_returnable");
     if (ledger.order.status !== "DELIVERED" || !ledger.deliveredAt) throw conflict("not_delivered");
     if (!withinWindow(ledger.deliveredAt, input.reason, now)) throw conflict("window_closed");
     const plan = planReturn({

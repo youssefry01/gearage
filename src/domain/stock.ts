@@ -21,7 +21,7 @@ export class StockError extends Error {
  * - bundle lines expand into their components (bundle quantity times component quantity);
  * - the same product appearing on several lines (or inside several bundles) is AGGREGATED, so availability is checked
  *   once against the total demand, never line by line;
- * - gift cards and digital products need no stock.
+ * - a gift card's stock is its free codes (ADR 0059), so it counts like a part; other digital products need none.
  * Callers lock inventory rows in this order, which makes concurrent checkouts deadlock-free (ADR 0008).
  */
 export function expandDemand(
@@ -36,7 +36,7 @@ export function expandDemand(
     if (!Number.isInteger(line.quantity) || line.quantity <= 0) {
       throw new StockError(`line quantity must be a positive integer, got ${line.quantity}`);
     }
-    if (line.type === "PHYSICAL") {
+    if (line.type === "PHYSICAL" || line.type === "GIFT_CARD") {
       bump(line.productId, line.quantity);
     } else if (line.type === "BUNDLE") {
       const items = compositions.get(line.productId);
@@ -94,7 +94,7 @@ export function stockLevel(
   ordersPaused = false,
 ): StockLevel {
   if (ordersPaused) return "paused";
-  if (available === null) return "in"; // not stock-tracked (gift cards, digital)
+  if (available === null) return "in"; // not stock-tracked (digital)
   if (available <= 0) return "out";
   return available <= lowStockThreshold ? "low" : "in";
 }

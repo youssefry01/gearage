@@ -1,6 +1,7 @@
 import {
   Box,
   Cable,
+  Gift,
   CircuitBoard,
   Headphones,
   Keyboard,
@@ -29,6 +30,7 @@ const ICONS: Readonly<Record<string, LucideIcon>> = {
   networking: Router,
   "audio-streaming": Headphones,
   accessories: Cable,
+  "gift-cards": Gift,
 };
 
 /**
@@ -39,6 +41,12 @@ export function CategoryTiles({ categories }: { categories: readonly HomeCategor
   const t = useTranslations("Home");
   const locale = useLocale() as Locale;
   if (categories.length === 0) return null;
+  // Full rows for any usual number of departments: no tile stands alone on a line of its own.
+  const tablet = categories.length % 4 === 0 ? "sm:grid-cols-4" : "sm:grid-cols-3";
+  const desktop =
+    categories.length <= 10
+      ? "xl:auto-cols-[minmax(0,1fr)] xl:grid-flow-col xl:grid-cols-none"
+      : "xl:grid-cols-8";
   return (
     <section
       id="categories"
@@ -48,11 +56,11 @@ export function CategoryTiles({ categories }: { categories: readonly HomeCategor
       <h2 id="categories-title" className="text-section font-semibold">
         {t("categoriesTitle")}
       </h2>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3 xl:grid-cols-8">
+      <ul className={`grid grid-cols-2 gap-2 sm:gap-3 ${tablet} ${desktop}`}>
         {categories.map((c) => {
           const Icon = ICONS[c.slug] ?? Box;
           return (
-            <li key={c.path} className="min-w-0">
+            <li key={c.path} className="min-w-0 max-sm:last:odd:col-span-2">
               <Link
                 href={categoryHref(c.path)}
                 data-testid="category-tile"

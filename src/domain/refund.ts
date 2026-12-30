@@ -3,17 +3,21 @@
  *
  * One function answers it, so the account-deletion blocker, the staff refund command and the order page cannot disagree.
  */
+import type { PaymentMethod } from "./payment-settings";
+
 export type RefundFacts = {
   status: string;
   paymentStatus: string;
-  paymentMethod: "COD" | "CARD";
+  paymentMethod: PaymentMethod;
   total: number;
-  /** Successful card payments on the order (more than one is a double charge). */
+  /** Successful payments on the order, by card or by transfer (more than one is a double charge). */
   succeededPayments: number;
   /** The parcel was handed over, so a Cash on Delivery order's cash was collected. */
   wasDelivered: boolean;
   /** The money promised by returns whose goods have ARRIVED (goods first, money after). */
   receivedReturns: readonly number[];
+  /** The money promised for gift card codes that did not work (ADR 0059). */
+  codeRefunds?: readonly number[];
   /** Refunds already recorded. */
   refunds: readonly number[];
 };
@@ -24,12 +28,9 @@ const add = (values: readonly number[]): number => values.reduce((n, v) => n + v
 
 export function refundBalance(f: RefundFacts): RefundBalance {
   let collected =
-    f.paymentMethod === "CARD" ? f.succeededPayments * f.total : f.wasDelivered ? f.total : 0;
+    f.paymentMethod !== "COD" ? f.succeededPayments * f.total : f.wasDelivered ? f.total : 0;
   // Both statuses are only ever set when money arrived; never let a missing attempt row hide it.
-  if (
-    f.paymentStatus === "REFUND_DUE" ||
-    (f.paymentMethod === "CARD" && f.paymentStatus === "PAID")
-  )
+  if (f.paymentStatus === "REFUND_DUE" || (f.paymentMethod !== "COD" && f.paymentStatus === "PAID"))
     collected = Math.max(collected, f.total);
 
   const everything =
@@ -37,10 +38,12 @@ export function refundBalance(f: RefundFacts): RefundBalance {
     f.status === "CANCELLED" ||
     // The parcel came back without a return request (refused at the door).
     (f.status === "RETURNED" && f.receivedReturns.length === 0);
-  const doubleCharge = f.paymentMethod === "CARD" ? Math.max(0, f.succeededPayments - 1) : 0;
+  const doubleCharge = f.paymentMethod !== "COD" ? Math.max(0, f.succeededPayments - 1) : 0;
   const due = Math.min(
     collected,
-    everything ? collected : doubleCharge * f.total + add(f.receivedReturns),
+    everything
+      ? collected
+      : doubleCharge * f.total + add(f.receivedReturns) + add(f.codeRefunds ?? []),
   );
   const refunded = add(f.refunds);
   return { collected, due, refunded, owed: Math.max(0, due - refunded) };

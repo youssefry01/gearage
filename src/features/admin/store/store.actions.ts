@@ -46,7 +46,7 @@ export const saveThresholdAction = staffAction("shipping")
 export const saveSettingAction = staffAction("settings")
   .inputSchema(
     z.object({
-      name: z.enum(["contact", "topbar", "seller", "ordering", "search"]),
+      name: z.enum(["contact", "topbar", "seller", "ordering", "search", "payments", "giftcards"]),
       value: z.unknown(),
     }),
   )

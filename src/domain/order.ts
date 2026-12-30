@@ -29,7 +29,8 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 /**
  * pending -> confirmed -> packed -> shipped -> delivered, with cancel allowed until the parcel leaves (pending,
  * confirmed, packed) and "returned" for a parcel that came back (refused at the door) or was returned after delivery.
- * CANCELLED and RETURNED are final. A COD order starts PENDING (stock already taken, nothing paid).
+ * CANCELLED and RETURNED are final. A COD order starts PENDING (stock already taken, nothing paid). An order of gift cards
+ * has no parcel: it goes from pending straight to delivered (`deliversAtOnce`), and never back.
  */
 const NEXT: Readonly<Record<OrderStatus, readonly OrderStatus[]>> = {
   PENDING: ["CONFIRMED", "CANCELLED"],
@@ -44,7 +45,12 @@ const NEXT: Readonly<Record<OrderStatus, readonly OrderStatus[]>> = {
 export const canTransition = (from: OrderStatus, to: OrderStatus): boolean =>
   NEXT[from].includes(to);
 
-export const nextStatuses = (from: OrderStatus): readonly OrderStatus[] => NEXT[from];
+/** Gift cards (ADR 0059): the only order that may skip the parcel's steps, and only when it holds nothing else. */
+export const deliversAtOnce = (o: { digital: boolean; status: OrderStatus }): boolean =>
+  o.digital && o.status === "PENDING";
+
+export const nextStatuses = (from: OrderStatus, digital = false): readonly OrderStatus[] =>
+  digital ? (from === "PENDING" ? ["DELIVERED", "CANCELLED"] : []) : NEXT[from];
 
 export const isFinalStatus = (status: OrderStatus): boolean => NEXT[status].length === 0;
 
@@ -67,6 +73,11 @@ export const customerCanCancel = (
 ): boolean =>
   status === "PENDING" &&
   (paymentStatus === "UNPAID" || paymentStatus === "AWAITING" || paymentStatus === "PAID");
+
+/** An order holds goods, or gift cards, never both (ADR 0059): gift cards have no address and are paid first. */
+export type OrderKind = "goods" | "codes";
+export const orderKindOf = (type: LineSource["type"]): OrderKind =>
+  type === "GIFT_CARD" ? "codes" : "goods";
 
 // --- Snapshot builder --------------------------------------------------------------------------------------------
 

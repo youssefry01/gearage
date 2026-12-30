@@ -39,6 +39,7 @@ export const refundFacts = (ledger: Ledger): RefundFacts => ({
   receivedReturns: ledger.returns
     .filter((r) => r.status === "RECEIVED")
     .map((r) => r.itemsRefund + r.shippingRefund),
+  codeRefunds: ledger.codeRefunds,
   refunds: ledger.refunds.map((r) => r.amount),
 });
 

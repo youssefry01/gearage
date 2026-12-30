@@ -3,18 +3,24 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { redeemPage } from "@/config/gift-cards";
 import { accountRoutes, routes } from "@/config/routes";
 import { formatAddressLines } from "@/domain/address";
 import { toLocalMobile } from "@/domain/auth";
+import { deliveryOf } from "@/domain/delivery-address";
 import { formatPrice } from "@/domain/money";
+import { ownCodeTerms } from "@/domain/gift-settings";
 import { customerCanCancel } from "@/domain/order";
 import { buildTimeline } from "@/domain/order-view";
+import { transferNote } from "@/domain/payment-settings";
 import { warrantyEnd } from "@/domain/serials";
 import { canPayNow, displayStatus, returnState } from "@/domain/payment-view";
 import { accountMetadata } from "@/features/account/account-metadata";
 import { buttonStyles } from "@/components/ui/button";
 import { AccountShell } from "@/features/account/account-shell";
 import { requireSession } from "@/features/account/require-session";
+import { OrderCodes } from "@/features/gift-cards/order-codes";
+import { TransferBox } from "@/features/orders/transfer-box";
 import { CancelOrder, ORDER_HEADING_ID } from "@/features/orders/cancel-order";
 import { FocusedNotice } from "@/features/orders/focused-notice";
 import { OrderReturns } from "@/features/orders/order-returns";
@@ -25,11 +31,24 @@ import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { isAppError } from "@/lib/errors";
 import { formatDate, formatDateTime } from "@/lib/format-datetime";
+import { storeMailbox } from "@/server/services/contact.service";
+import { getOrderCodes } from "@/server/services/gift-code.service";
 import { getMyOrder } from "@/server/services/order.service";
 import { getReturnView } from "@/server/services/return.service";
+import {
+  getContactSettings,
+  getGiftSettings,
+  getPaymentSettings,
+} from "@/server/services/store-settings.service";
 
 /** Per-visitor page: it reads the session cookie, so it is never prerendered or cached (ADR 0024). */
 export const dynamic = "force-dynamic";
+
+const METHOD_TEXT = {
+  COD: "paymentValue",
+  CARD: "paymentValueCard",
+  TRANSFER: "paymentValueTransfer",
+} as const;
 
 type Props = {
   params: Promise<{ locale: string; orderId: string }>;
@@ -58,9 +77,15 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
     throw e;
   });
   if (!order) notFound();
-  const [returns, tr] = await Promise.all([
+  const [returns, codes, payments, gifts, contact, mailbox, tr, tg] = await Promise.all([
     getReturnView(session.user.id, orderId),
+    getOrderCodes(session.user.id, orderId),
+    getPaymentSettings(),
+    getGiftSettings(),
+    getContactSettings(),
+    storeMailbox(),
     getTranslations({ locale, namespace: "Account.returns" }),
+    getTranslations({ locale, namespace: "GiftCards" }),
   ]);
 
   const t = await getTranslations({ locale, namespace: "Account.orderDetail" });
@@ -73,28 +98,25 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
   const number = new Intl.NumberFormat(locale, { numberingSystem: "latn" });
   const pick = (en: string, ar: string) => (locale === "ar" ? ar : en) || en;
 
-  const addressLines = formatAddressLines(
-    {
-      governorate: order.shipGovernorate,
-      city: order.shipCity,
-      area: order.shipArea,
-      street: order.shipStreet,
-      building: order.shipBuilding,
-      floor: order.shipFloor,
-      apartment: order.shipApartment,
-      landmark: order.shipLandmark,
-    },
-    locale,
-    { floor: ta("floorWord"), apartment: ta("apartmentWord"), landmark: ta("landmarkWord") },
-  );
+  // Null for gift cards: they go nowhere.
+  const ship = deliveryOf(order);
+  const addressLines = ship
+    ? formatAddressLines(ship, locale, {
+        floor: ta("floorWord"),
+        apartment: ta("apartmentWord"),
+        landmark: ta("landmarkWord"),
+      })
+    : [];
 
-  const timeline = buildTimeline(order.status, order.events, order.placedAt).map((step) => ({
-    status: step.status,
-    state: step.state,
-    label: to(`status.${step.status}`),
-    time: step.at ? formatDateTime(step.at, locale) : null,
-    iso: step.at ? step.at.toISOString() : null,
-  }));
+  const timeline = buildTimeline(order.status, order.events, order.placedAt, order.digital).map(
+    (step) => ({
+      status: step.status,
+      state: step.state,
+      label: to(`status.${step.status}`),
+      time: step.at ? formatDateTime(step.at, locale) : null,
+      iso: step.at ? step.at.toISOString() : null,
+    }),
+  );
 
   const now = new Date();
   const delivered = order.status === "DELIVERED" ? returns.ledger.deliveredAt : null;
@@ -103,11 +125,15 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
     return end ? { over: end < now, date: formatDate(end, locale) } : null;
   };
   const card = order.paymentMethod === "CARD";
+  const cod = order.paymentMethod === "COD";
   const pay = returnState(order, now);
+  const transfer = pay === "waiting_transfer";
   const awaiting = card && (pay === "waiting" || pay === "window_closed");
   const shown = displayStatus(order);
   const open = order.status !== "CANCELLED" && order.status !== "RETURNED";
   const showEta = open && order.status !== "DELIVERED";
+  // Paid gift cards that the store looks at first (ADR 0059).
+  const checking = order.digital && order.status === "PENDING" && order.paymentStatus === "PAID";
   const hasTracking = order.trackingNumber !== null;
 
   return (
@@ -150,14 +176,35 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
           orderId={order.id}
           canCancel={customerCanCancel(order.status, order.paymentStatus)}
           locked={order.status === "CONFIRMED" || order.status === "PACKED"}
-          unpaidCard={awaiting}
-          paidByCard={card && order.paymentStatus === "PAID" && order.status === "PENDING"}
+          unpaidCard={awaiting || transfer}
+          paidByCard={!cod && order.paymentStatus === "PAID" && order.status === "PENDING"}
         />
         {canPayNow(order, now) ? <PayNowButton orderId={order.id} /> : null}
       </section>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
         <div className="flex min-w-0 flex-col gap-6">
+          {transfer ? (
+            <TransferBox
+              number={order.number}
+              total={money(order.total)}
+              note={transferNote(payments, locale)}
+              until={order.payBefore ? formatDateTime(order.payBefore, locale) : null}
+              whatsapp={contact.whatsapp}
+            />
+          ) : null}
+          {checking ? (
+            <section
+              aria-labelledby="order-checking"
+              className="border-border bg-card rounded-panel flex flex-col gap-2 border p-4 sm:p-6"
+              data-testid="order-checking"
+            >
+              <h2 id="order-checking" className="text-heading font-semibold">
+                {tg("checking.title")}
+              </h2>
+              <p className="text-muted-foreground">{tg("checking.body")}</p>
+            </section>
+          ) : null}
           {awaiting ? (
             <section
               aria-labelledby="order-pay-heading"
@@ -244,6 +291,29 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
                       </span>
                       <bdi className="font-semibold tabular-nums">{money(item.lineSubtotal)}</bdi>
                     </div>
+                    {codes.has(item.id) ? (
+                      <OrderCodes
+                        title={pick(item.titleEn, item.titleAr)}
+                        codes={codes.get(item.id)!.map((c) => ({
+                          id: c.id,
+                          viewedAt: c.viewedAt ? formatDateTime(c.viewedAt, locale) : null,
+                          replacementFor: c.replacementFor,
+                          problem: c.problem && {
+                            number: c.problem.number,
+                            reason: c.problem.reason,
+                            status: c.problem.status,
+                            reply: c.problem.reply,
+                            refund:
+                              c.problem.refundAmount === null
+                                ? null
+                                : money(c.problem.refundAmount),
+                          },
+                        }))}
+                        redeemUrl={redeemPage(item.brandEn)}
+                        ownTerms={ownCodeTerms(gifts, locale)}
+                        mailbox={mailbox}
+                      />
+                    ) : null}
                     {item.type === "BUNDLE" ? null : (
                       <Warranty part={item.components[0]} until={until} t={t} />
                     )}
@@ -264,7 +334,7 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
                 );
               })}
             </ul>
-            {delivered ? (
+            {delivered && !order.digital ? (
               <Link
                 href={`${routes.contact}?topic=RETURN&order=${order.number}`}
                 className="text-link hover:text-link-hover inline-flex min-h-11 items-center self-start underline underline-offset-4"
@@ -275,7 +345,7 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
             ) : null}
           </section>
 
-          <OrderReturns view={returns} locale={locale} />
+          {order.digital ? null : <OrderReturns view={returns} locale={locale} />}
         </div>
 
         <aside className="flex flex-col gap-4 xl:sticky xl:top-[calc(var(--header-sticky-h)+1rem)]">
@@ -295,9 +365,11 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
                   <bdi className="text-success">{`\u2212${money(order.promoDiscount)}`}</bdi>
                 </Row>
               ) : null}
-              <Row label={tc("delivery")}>
-                <bdi>{order.shippingWaived ? tc("deliveryFree") : money(order.shippingFee)}</bdi>
-              </Row>
+              {ship ? (
+                <Row label={tc("delivery")}>
+                  <bdi>{order.shippingWaived ? tc("deliveryFree") : money(order.shippingFee)}</bdi>
+                </Row>
+              ) : null}
             </dl>
             <dl className="border-border border-t pt-3">
               <Row label={tc("totalTitle")} strong>
@@ -306,38 +378,38 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
             </dl>
           </section>
 
-          <section className="border-border bg-card rounded-panel flex flex-col gap-1 border p-4">
-            <h2 className="font-bold">{tc("deliveryTitle")}</h2>
-            <p className="font-medium">{order.shipName}</p>
-            <p className="text-small text-muted-foreground" dir="ltr">
-              {toLocalMobile(order.shipPhone)}
-            </p>
-            {addressLines.map((line) => (
-              <p key={line} className="text-small text-muted-foreground">
-                {line}
+          {ship ? (
+            <section className="border-border bg-card rounded-panel flex flex-col gap-1 border p-4">
+              <h2 className="font-bold">{tc("deliveryTitle")}</h2>
+              <p className="font-medium">{ship.name}</p>
+              <p className="text-small text-muted-foreground" dir="ltr">
+                {toLocalMobile(ship.phone)}
               </p>
-            ))}
-            {showEta ? (
-              <p className="text-small text-muted-foreground mt-2">
-                {tc("etaTitle")}:{" "}
-                {order.etaMinDays === order.etaMaxDays
-                  ? tcart("deliveryEtaSame", { days: order.etaMinDays })
-                  : tcart("deliveryEta", {
-                      min: number.format(order.etaMinDays),
-                      max: number.format(order.etaMaxDays),
-                    })}
-              </p>
-            ) : null}
-          </section>
+              {addressLines.map((line) => (
+                <p key={line} className="text-small text-muted-foreground">
+                  {line}
+                </p>
+              ))}
+              {showEta ? (
+                <p className="text-small text-muted-foreground mt-2">
+                  {tc("etaTitle")}:{" "}
+                  {ship.etaMinDays === ship.etaMaxDays
+                    ? tcart("deliveryEtaSame", { days: ship.etaMinDays })
+                    : tcart("deliveryEta", {
+                        min: number.format(ship.etaMinDays),
+                        max: number.format(ship.etaMaxDays),
+                      })}
+                </p>
+              ) : null}
+            </section>
+          ) : null}
 
           <section className="border-border bg-card rounded-panel flex flex-col gap-1 border p-4">
             <h2 className="font-bold">{tc("paymentTitle")}</h2>
-            <p data-testid="order-payment-method">
-              {card ? tc("paymentValueCard") : tc("paymentValue")}
-            </p>
-            {card ? (
+            <p data-testid="order-payment-method">{tc(METHOD_TEXT[order.paymentMethod])}</p>
+            {!cod ? (
               <p className="text-small text-muted-foreground" data-testid="order-payment-state">
-                {t(`cardState.${pay}` as never)}
+                {pay === "paid" && !card ? t("paid") : t(`cardState.${pay}` as never)}
               </p>
             ) : order.paymentStatus === "PAID" ? (
               <p className="text-small text-muted-foreground">{t("paid")}</p>

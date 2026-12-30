@@ -7,7 +7,7 @@ type Tx = Prisma.TransactionClient;
 export type ProductFilter = {
   q?: string;
   status?: "DRAFT" | "ACTIVE" | "ARCHIVED";
-  type?: "PHYSICAL" | "BUNDLE";
+  type?: "PHYSICAL" | "BUNDLE" | "GIFT_CARD";
   categoryPath?: string;
 };
 

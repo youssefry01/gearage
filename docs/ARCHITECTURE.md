@@ -39,9 +39,10 @@ flowchart LR
 
 - `prisma/schema/*.prisma` describes the tables. Migrations are written by hand because they also hold checks, triggers, views and search indexes ([ADR 0014](adr/0014-catalog-schema-and-db-testing.md)).
 - **Derived, never stored:** what can be bought (`product_availability`) and what it costs (`product_pricing`), for parts and bundles alike.
+- **Gift cards** ([ADR 0059](adr/0059-gift-cards.md)): an order holds goods or gift cards (`digital`), never both. `gift-code.service.ts` gives a paid order its codes and shows one to its buyer; `gift-code-staff.service.ts` uploads, withdraws and answers reports; `transfer.service.ts` confirms money from outside the site. `src/server/security/code-box.ts` is the only place that can read a code.
 - **Snapshots, never references:** an order copies names, prices, VAT, shares and the address.
 - Money is a whole number of piastres and only passes through `domain/money`. Times are UTC and set by the code.
-- Editable settings are rows of `store_setting`, read through `store-settings.service.ts` with safe defaults: contact, seller, delivery threshold, header lines, taking orders, search engines.
+- Editable settings are rows of `store_setting`, read through `store-settings.service.ts` with safe defaults: contact, seller, delivery threshold, header lines, taking orders, payment methods, gift cards, search engines.
 
 ## Background work
 

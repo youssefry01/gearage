@@ -118,11 +118,11 @@ test.describe("category listing", () => {
     await expect(card.getByText(/parts?$/)).toBeVisible();
   });
 
-  test("an unknown or inactive category is a real 404 with noindex and no products", async ({
+  test("an unknown category is a real 404 with noindex and no products", async ({
     page,
     request,
   }) => {
-    for (const path of ["/en/c/nope", "/en/c/gift-cards", "/en/c/components/nope"]) {
+    for (const path of ["/en/c/nope", "/en/c/components/nope"]) {
       const response = await page.goto(path);
       expect(response?.status(), path).toBe(404);
       await expect(page.getByTestId("product-card"), path).toHaveCount(0);

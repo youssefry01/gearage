@@ -11,6 +11,10 @@ brings them to a hosted store.
 `src/config/brand-logos.ts` and drawn in one color beside the name. CC0 covers the drawing, not the trademark: they only say whose
 products are sold. Brands without a mark there show their initial.
 
+**Gift cards** are our own design (`npm run giftcards:art` draws them into `prisma/seed/gift-cards/pictures`) with the marks of
+Valorant, League of Legends, Riot Games, Steam, Roblox and PlayStation from the same collection. They show which card is sold and are
+not the companies' official artwork; each company has rules for the use of its mark, to be checked before selling for real.
+
 **The catalog in this repository has no photos.** `prisma/seed/data/photos.ts` is ready for licensed product pictures.
 
 **The hosted demo shows official pictures for 37 products**, from [Open Icecat](https://icecat.com/structured-data-content-users/),

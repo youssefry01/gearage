@@ -316,22 +316,20 @@ export async function restockUnits(
   });
 }
 
-/**
- * Manual correction by staff (count, damage, goods received). Never takes stock below what active reservations hold:
- * that would oversell orders that are already paying.
- */
+type StockChange = {
+  productId: string;
+  delta: number;
+  reason: AdjustmentReason;
+  note?: string;
+  actorId?: string;
+  orderId?: string;
+};
+
+/** Manual correction by staff (count, damage, goods received). A gift card's stock changes only with its codes. */
 export async function adjustStock(
-  input: {
-    productId: string;
-    delta: number;
-    reason: AdjustmentReason;
-    note?: string;
-    actorId?: string;
-  },
+  input: StockChange,
   { tx, now = new Date() }: StockOptions = {},
 ): Promise<{ onHand: number }> {
-  if (!Number.isInteger(input.delta) || input.delta === 0)
-    throw new AppError("BAD_REQUEST", "delta must be a non-zero integer");
   return inTransaction(tx, async (t) => {
     const product = await t.product.findUnique({
       where: { id: input.productId },
@@ -340,7 +338,21 @@ export async function adjustStock(
     if (!product) throw new AppError("NOT_FOUND", "Product not found");
     if (product.type !== "PHYSICAL")
       throw new AppError("BAD_REQUEST", "Only physical products have stock");
+    return changeStock(input, { tx: t, now });
+  });
+}
 
+/**
+ * Adds or takes units, with a history row. Never takes stock below what active reservations hold: that would oversell
+ * orders that are already paying. Locks the product's stock row for the rest of the transaction.
+ */
+export async function changeStock(
+  input: StockChange,
+  { tx, now = new Date() }: StockOptions = {},
+): Promise<{ onHand: number }> {
+  if (!Number.isInteger(input.delta) || input.delta === 0)
+    throw new AppError("BAD_REQUEST", "delta must be a non-zero integer");
+  return inTransaction(tx, async (t) => {
     let onHand: number;
     if (input.delta > 0) {
       onHand = await incrementOnHand(t, input.productId, input.delta, now); // creates the row on first receipt
@@ -370,6 +382,7 @@ export async function adjustStock(
         reason: input.reason,
         note: input.note ?? null,
         actorId: input.actorId ?? null,
+        orderId: input.orderId ?? null,
         createdAt: now,
       },
     });

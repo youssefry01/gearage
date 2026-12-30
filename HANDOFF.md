@@ -4,7 +4,7 @@
 
 ## 1. Status
 
-- **Everything planned is built** (M1 to M14) and online as a demo at [gearage-store.vercel.app](https://gearage-store.vercel.app): the store, accounts, checkout with Cash on Delivery and cards, orders, returns, invoices, the back office, legal texts, the PC Builder and the hardening.
+- **Everything planned is built** (M1 to M15) and online as a demo at [gearage-store.vercel.app](https://gearage-store.vercel.app): the store, accounts, checkout with Cash on Delivery, cards and transfers, gift cards with codes, orders, returns, invoices, the back office, legal texts, the PC Builder and the hardening.
 - **Not done, because it needs a person, an account or a device:** see the launch checklist in section 6.
 - The catalog is sample data; its pictures are drawn placeholders, and on the hosted demo official ones for 37 products (docs/ASSETS.md). The store says so on every catalog page until `CATALOG_DEMO_NOTICE=false`.
 
@@ -26,22 +26,24 @@
 | M12       | Trust pages: legal texts, contact, questions, branches with a map, about, newsletter; serial numbers and warranty dates           |
 | M13       | Hardening: security policy and headers, error reporting, hosted image storage, product feed, installable app, documentation       |
 | M14       | New look, product pages in tabs with a gallery, reviews from customers only, pausing orders, a visitors page                      |
+| M15       | Gift cards with encrypted codes, payment methods that can be paused, a shared cache for the catalog                               |
 
 ## 3. Decisions
 
-| Area        | Decision                                                                                                                        |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| App         | One Next.js application with strict layers, no separate backend (ADR 0001)                                                      |
-| Database    | PostgreSQL through Prisma, raw SQL for locks, views and search; hand-written migrations (ADR 0014)                              |
-| Accounts    | Better Auth behind our own `getSession()` (ADR 0002, 0024). Checkout needs a verified email; a guest cart merges at sign-in     |
-| Payments    | Cash on Delivery, and cards through Paymob behind an interface (ADR 0036). Live cards need a merchant account, which has fees   |
-| Stock       | Cash on Delivery takes stock when the order is placed; a card order holds it for 30 minutes, then takes it (ADR 0008)           |
-| Search      | One document per product in both languages, with typo tolerance and synonyms, kept current by triggers (ADR 0019)               |
-| Email       | Brevo through an outbox with retries (ADR 0022)                                                                                 |
-| Rate limits | Upstash, with PostgreSQL behind it (ADR 0021)                                                                                   |
-| Languages   | English and Arabic; the browser's language first, then the visitor's choice (ADR 0006). One address per product, Western digits |
-| Look        | Black and white. Orange only for the logo, the cart count and the running slide (ADR 0052)                                      |
-| Hosting     | Vercel and Supabase, both free for a demo. Real sales need a paid plan or another host                                          |
+| Area        | Decision                                                                                                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| App         | One Next.js application with strict layers, no separate backend (ADR 0001)                                                                                                                 |
+| Database    | PostgreSQL through Prisma, raw SQL for locks, views and search; hand-written migrations (ADR 0014)                                                                                         |
+| Accounts    | Better Auth behind our own `getSession()` (ADR 0002, 0024). Checkout needs a verified email; a guest cart merges at sign-in                                                                |
+| Payments    | Cash on Delivery, cards through Paymob behind an interface (ADR 0036), and transfers confirmed by staff, each with a switch (ADR 0059). Live cards need a merchant account, which has fees |
+| Gift cards  | Codes encrypted under a key of their own, given to an order in the transaction that records its payment, never in an email (ADR 0059)                                                      |
+| Stock       | Cash on Delivery takes stock when the order is placed; a card order holds it for 30 minutes, then takes it (ADR 0008)                                                                      |
+| Search      | One document per product in both languages, with typo tolerance and synonyms, kept current by triggers (ADR 0019)                                                                          |
+| Email       | Brevo through an outbox with retries (ADR 0022)                                                                                                                                            |
+| Rate limits | Upstash, with PostgreSQL behind it (ADR 0021)                                                                                                                                              |
+| Languages   | English and Arabic; the browser's language first, then the visitor's choice (ADR 0006). One address per product, Western digits                                                            |
+| Look        | Black and white. Orange only for the logo, the cart count and the running slide (ADR 0052)                                                                                                 |
+| Hosting     | Vercel and Supabase, both free for a demo. Real sales need a paid plan or another host                                                                                                     |
 
 ## 4. Architecture
 
@@ -118,13 +120,21 @@ Search (ADR 0019): normalize with `domain/search-normalize` ONLY (its SQL twins 
 **Hosting** (steps in the [README](README.md#deployment))
 
 8. Back up `PASSWORD_PEPPER` in a password manager before the first registration. Losing it invalidates every password.
-9. Authenticate your own domain in Brevo (DKIM, DMARC) and send from it. The free plan sends about 300 emails a day; announcements of legal changes are spread over days for that reason.
-10. The schedule in `.github/workflows/cron-tick.yml` needs the repository secrets `APP_URL` and `CRON_SECRET`; until they are set its runs do nothing. The store also runs them itself while people use it (ADR 0007).
-11. Vercel's free plan is for non-commercial use. Selling needs a paid plan or another host. Supabase's free plan pauses when idle and has no point-in-time backups.
+9. The same for `GIFT_CODE_KEY`: losing it loses every gift card code. Without it the hosted store refuses to store codes.
+10. Authenticate your own domain in Brevo (DKIM, DMARC) and send from it. The free plan sends about 300 emails a day; announcements of legal changes are spread over days for that reason.
+11. The schedule in `.github/workflows/cron-tick.yml` needs the repository secrets `APP_URL` and `CRON_SECRET`; until they are set its runs do nothing. The store also runs them itself while people use it (ADR 0007).
+12. Vercel's free plan is for non-commercial use. Selling needs a paid plan or another host. Supabase's free plan pauses when idle and has no point-in-time backups.
 
 **Card payments**
 
-12. Open a Paymob merchant account, replace the test keys with live ones, and set the callback address on the live integration. Test mode is proven on the hosted demo ([docs/PAYMOB_SANDBOX.md](docs/PAYMOB_SANDBOX.md)).
+13. Open a Paymob merchant account, replace the test keys with live ones, and set the callback address on the live integration. Test mode is proven on the hosted demo ([docs/PAYMOB_SANDBOX.md](docs/PAYMOB_SANDBOX.md)).
+
+**Gift cards** ([ADR 0059](docs/adr/0059-gift-cards.md))
+
+14. Buy codes only from authorised distributors and keep their invoices. Riot, Valve, Roblox and Sony each have their own rules for resellers and for their marks.
+15. Ask Paymob whether your account may sell digital goods and vouchers. Set a low amount under **Settings, Gift cards**, so larger orders wait for you.
+16. The lawyer (3) also checks the rule that a claim needs a recording: it may not take away a buyer's legal rights. The accountant (4) checks VAT on vouchers; the sample cards are marked as exempt.
+17. Check every sample price, amount and region against what you can really buy.
 
 **Needs a person or a device:** [docs/MANUAL_TESTS.md](docs/MANUAL_TESTS.md) (real inbox, phone, printer, screen reader).
 
@@ -132,14 +142,16 @@ Search (ADR 0019): normalize with `domain/search-normalize` ONLY (its SQL twins 
 
 - **First administrator:** register, verify the email, then `npm run ops -- staff grant you@example.com admin`. The next sign-in asks to set up a code app. Everyone else gets a role under **Staff**.
 - **Lost phone:** a recovery code, another administrator (**Staff**, "Reset code app"), or the command above again.
-- **Roles:** staff run orders, returns, stock, products, customers, reviews and messages. Administrators also handle refunds, promo codes, shipping, settings, legal texts, staff and the activity log.
+- **Roles:** staff run orders, returns, stock, products, customers, reviews and messages. Administrators also handle refunds, gift card codes, transfers, promo codes, shipping, settings, legal texts, staff and the activity log.
 - **Every working day:** Overview shows new orders, returns to decide, refunds owed (send within 7 days), low stock and unread messages. **Visitors** shows who comes, from where, and what they searched for in vain.
+- **Gift cards:** upload codes on the product's page; a reference may follow each code after a comma. **Gift card codes** shows what is left, **Code problems** the reports to answer.
+- **Transfers:** switch them on under **Settings, Payment methods**. When the money has arrived, open the order and write down its reference: goods go on, codes are delivered.
 - **Pausing orders:** for the whole store under **Settings**, for a product in its editor or the product list (ADR 0055).
 - `npm run ops` still does the order and return work from a terminal, for an emergency.
 
 ## 8. Environments
 
 - Local: `.env` (from `.env.example`) with a local Postgres. Avoid a file called `.env.production`: `next build`/`start` load it.
-- Production: `npm run hosting` (`init`, `check`, `setup`, `admin`) works from `.env.hosting`, which is also what Vercel imports. Supabase `DATABASE_URL` = transaction pooler (6543), `DIRECT_URL` = session pooler (5432); the `db.*` address needs IPv6. `APP_URL` defaults to the Vercel domain. Only `main` deploys. `ENABLE_STYLEGUIDE` stays `0`.
+- Production: `npm run hosting` (`init`, `check`, `setup`, `admin`) works from `.env.hosting` (also `gift-cards`, which adds the sample cards), which is also what Vercel imports. Supabase `DATABASE_URL` = transaction pooler (6543), `DIRECT_URL` = session pooler (5432); the `db.*` address needs IPv6. `APP_URL` defaults to the Vercel domain. Only `main` deploys. `ENABLE_STYLEGUIDE` stays `0`.
 - Migrations: local `prisma migrate dev`; production **only** `prisma migrate deploy`. `prisma/guard.ts` refuses `migrate dev|reset`, `db push|seed|execute` and `studio` on any non-local host; the one exception is `npm run db:seed:demo`, which fills an empty database whose host you type.
 - `.github/workflows/cron-tick.yml` calls `/api/cron/tick` every 10 minutes. It needs the repo secrets `APP_URL` and `CRON_SECRET`; without them a run does nothing.

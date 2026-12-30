@@ -3,6 +3,7 @@ import { parsePounds, poundsText } from "@/domain/admin-input";
 import { normalizeSku, PRODUCT_STATUSES, slugify } from "@/domain/catalog";
 import { csvRecords, toCsv } from "@/domain/csv";
 import {
+  EDITABLE_TYPES,
   PRODUCT_CSV_COLUMNS,
   readSpecs,
   type ProductInput,
@@ -39,7 +40,7 @@ export async function listAdminProducts(query: RawQuery) {
   const filter: repo.ProductFilter = {
     q: textOf(query, "q") || undefined,
     status: pickOf(query, "status", PRODUCT_STATUSES),
-    type: pickOf(query, "type", ["PHYSICAL", "BUNDLE"] as const),
+    type: pickOf(query, "type", EDITABLE_TYPES),
     categoryPath: textOf(query, "category") || undefined,
   };
   const page = pageOf(query);

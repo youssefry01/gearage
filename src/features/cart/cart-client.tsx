@@ -10,6 +10,7 @@ import {
 import { useEffect, useState, type ReactNode } from "react";
 import { create } from "zustand";
 import { serializeLines, type MergeSummary } from "@/domain/cart";
+import type { OrderKind } from "@/domain/order";
 import { useAccountStateStore } from "@/features/account/account-state-store";
 import type { CartView } from "@/server/services/cart.service";
 import { mergeGuestCartAction } from "./cart.actions";
@@ -25,8 +26,13 @@ import { guestLines, selectCartCount, useCartStore } from "./store";
 
 export const cartKeys = {
   all: ["cart"] as const,
-  view: (mode: "user" | "guest", lines: string, gov: string | null, promo: string | null) =>
-    ["cart", "view", mode, lines, gov, promo] as const,
+  view: (
+    mode: "user" | "guest",
+    lines: string,
+    gov: string | null,
+    promo: string | null,
+    only: OrderKind | null,
+  ) => ["cart", "view", mode, lines, gov, promo, only] as const,
   count: ["cart", "count"] as const,
 };
 
@@ -141,7 +147,12 @@ async function fetchJson<T>(url: string, signal: AbortSignal): Promise<T> {
 }
 
 /** The priced cart for the cart page. Waits until the header knows whether a session exists. */
-export function useCartView(hydrated: boolean, governorateOverride?: string | null) {
+export function useCartView(
+  hydrated: boolean,
+  governorateOverride?: string | null,
+  /** Only this kind of line, for one checkout. */
+  only: OrderKind | null = null,
+) {
   const status = useAccountStateStore((s) => s.status);
   const refresh = useAccountStateStore((s) => s.refresh);
   const lines = useCartStore((s) => s.lines);
@@ -162,7 +173,7 @@ export function useCartView(hydrated: boolean, governorateOverride?: string | nu
   }, [status, refresh]);
 
   const query = useQuery({
-    queryKey: cartKeys.view(signedIn ? "user" : "guest", linesParam, gov, promo),
+    queryKey: cartKeys.view(signedIn ? "user" : "guest", linesParam, gov, promo, only),
     enabled: hydrated && status !== "unknown" && (!signedIn || mergeSettled),
     placeholderData: keepPreviousData,
     queryFn: ({ signal }) => {
@@ -170,6 +181,7 @@ export function useCartView(hydrated: boolean, governorateOverride?: string | nu
       if (linesParam) params.set("lines", linesParam);
       if (gov) params.set("gov", gov);
       if (promo) params.set("promo", promo);
+      if (only) params.set("only", only);
       return fetchJson<CartView>(`/api/cart?${params.toString()}`, signal);
     },
   });

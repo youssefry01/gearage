@@ -233,6 +233,19 @@ export const fetchSitemapProducts = (
     WHERE ${VISIBLE_PRODUCT}
     ORDER BY p."slug"`);
 
+/** Every gift card of one brand a shopper may see: the regions and amounts to choose from. */
+export const fetchGiftCardsOfBrand = (
+  brandSlug: string,
+  db: Db = getDb(),
+): Promise<{ slug: string; specs: Record<string, unknown>; available: number | null }[]> =>
+  db.$queryRaw(Prisma.sql`
+    SELECT p."slug", p."specs", a."available"::int AS "available"
+    FROM "product" p
+    JOIN "category" cat ON cat."id" = p."categoryId"
+    JOIN "brand" b ON b."id" = p."brandId"
+    JOIN "product_availability" a ON a."productId" = p."id"
+    WHERE p."type" = 'GIFT_CARD' AND b."slug" = ${brandSlug} AND ${VISIBLE_PRODUCT}`);
+
 export type CompareRow = ProductRow & {
   imageKey: string | null;
   imageAltEn: string | null;

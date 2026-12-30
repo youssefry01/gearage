@@ -21,10 +21,14 @@ const sku = requiredText(64).transform((v, ctx) => {
   }
 });
 
+/** What staff can add. Goods, sets of goods, and gift cards, whose codes are uploaded on their page (ADR 0059). */
+export const EDITABLE_TYPES = ["PHYSICAL", "BUNDLE", "GIFT_CARD"] as const;
+export type EditableType = (typeof EDITABLE_TYPES)[number];
+
 export const productSchema = z
   .object({
     id: z.uuid().nullable(),
-    type: z.enum(["PHYSICAL", "BUNDLE"]),
+    type: z.enum(EDITABLE_TYPES),
     status: z.enum(PRODUCT_STATUSES),
     ordersPaused: z.boolean(),
     titleEn: requiredText(200),

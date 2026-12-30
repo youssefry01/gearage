@@ -20,7 +20,7 @@ enum AdjustmentReason {
   OTHER
 }
 
-/// Stock on hand for a PHYSICAL product (trigger-enforced). onHand can never be negative (CHECK).
+/// Stock on hand for a PHYSICAL product, or the free codes of a gift card (trigger-enforced). onHand can never be negative (CHECK).
 model Inventory {
   productId String   @id @db.Uuid
   onHand    Int      @default(0)

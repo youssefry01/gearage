@@ -94,6 +94,5 @@ export const categories: readonly SeedCategory[] = [
   { path: "accessories/thermal-paste", name: t("Thermal Paste", "معجون حراري") },
   { path: "accessories/mouse-pads", name: t("Mouse Pads", "ماوس باد") },
 
-  // 9. Gift cards: reserved for the later digital-products phase, hidden until it ships.
-  { path: "gift-cards", name: t("Gift Cards", "بطاقات الهدايا"), active: false },
+  // 9. Gift cards have their own data and are added apart (prisma/seed/gift-cards).
 ];

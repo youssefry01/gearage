@@ -19,6 +19,7 @@ export async function loadLedger(orderId: string, db: Db = getDb()) {
       status: true,
       paymentStatus: true,
       paymentMethod: true,
+      digital: true,
       total: true,
       shippingFee: true,
       locale: true,
@@ -71,6 +72,10 @@ export async function loadLedger(orderId: string, db: Db = getDb()) {
     },
   });
   const succeededPayments = await db.payment.count({ where: { orderId, status: "SUCCEEDED" } });
+  const problems = await db.codeProblem.findMany({
+    where: { orderId, status: "REFUNDED" },
+    select: { refundAmount: true },
+  });
   return {
     order,
     items,
@@ -78,6 +83,7 @@ export async function loadLedger(orderId: string, db: Db = getDb()) {
     returns,
     refunds,
     succeededPayments,
+    codeRefunds: problems.map((p) => p.refundAmount ?? 0),
   };
 }
 
@@ -166,6 +172,7 @@ export async function listRefundCandidateIds(db: Db = getDb()): Promise<string[]
     WHERE o."paymentStatus"::text = 'REFUND_DUE'
        OR (o."status" IN ('CANCELLED', 'RETURNED') AND o."paymentStatus"::text = 'PAID')
        OR EXISTS (SELECT 1 FROM "return_request" r WHERE r."orderId" = o."id" AND r."status" = 'RECEIVED')
+       OR EXISTS (SELECT 1 FROM "code_problem" c WHERE c."orderId" = o."id" AND c."status" = 'REFUNDED')
        OR (SELECT COUNT(*) FROM "payment" p WHERE p."orderId" = o."id" AND p."status" = 'SUCCEEDED') > 1
     ORDER BY o."number" LIMIT 500`);
   return rows.map((r) => r.id);

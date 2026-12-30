@@ -7,19 +7,30 @@ import { buttonStyles } from "@/components/ui/button";
 import { accountRoutes, checkoutRoutes, routes } from "@/config/routes";
 import { formatAddressLines } from "@/domain/address";
 import { toLocalMobile } from "@/domain/auth";
+import { deliveryOf } from "@/domain/delivery-address";
 import { formatPrice } from "@/domain/money";
+import { transferNote } from "@/domain/payment-settings";
 import { returnState } from "@/domain/payment-view";
 import { requireSession } from "@/features/account/require-session";
+import { TransferBox } from "@/features/orders/transfer-box";
 import { Link, redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { isAppError } from "@/lib/errors";
+import { formatDateTime } from "@/lib/format-datetime";
 import { pageMetadata } from "@/lib/seo";
 import { getMyOrder } from "@/server/services/order.service";
+import { getContactSettings, getPaymentSettings } from "@/server/services/store-settings.service";
 
 /** Per-visitor page: it reads the session cookie, so it is never prerendered or cached (ADR 0024). */
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ locale: string; orderId: string }> };
+
+const METHOD_TEXT = {
+  COD: "paymentValue",
+  CARD: "paymentValueCard",
+  TRANSFER: "paymentValueTransfer",
+} as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -52,28 +63,29 @@ export default async function ConfirmationPage({ params }: Props) {
   if (!order) notFound();
   // A card order that is not paid is not "placed" yet: the payment page says where it stands.
   const card = order.paymentMethod === "CARD";
-  if (card && returnState(order, new Date()) !== "paid")
-    redirect({ href: checkoutRoutes.paymentReturn(order.id), locale });
+  const state = returnState(order, new Date());
+  if (card && state !== "paid") redirect({ href: checkoutRoutes.paymentReturn(order.id), locale });
+  // Gift cards: the codes are on the order's own page, so that is where the buyer lands (ADR 0059).
+  if (order.digital && state === "paid") redirect({ href: accountRoutes.order(order.id), locale });
+  const waiting = state === "waiting_transfer";
+  if (order.paymentMethod === "TRANSFER" && !waiting && state !== "paid")
+    redirect({ href: accountRoutes.order(order.id), locale });
+  const [payments, contact] = await Promise.all([getPaymentSettings(), getContactSettings()]);
 
   const t = await getTranslations({ locale, namespace: "Checkout.confirmation" });
   const ta = await getTranslations({ locale, namespace: "Account.addresses" });
   const tc = await getTranslations({ locale, namespace: "Cart" });
   const money = (n: number) => formatPrice(n, locale);
   const number = new Intl.NumberFormat(locale, { numberingSystem: "latn" });
-  const addressLines = formatAddressLines(
-    {
-      governorate: order.shipGovernorate,
-      city: order.shipCity,
-      area: order.shipArea,
-      street: order.shipStreet,
-      building: order.shipBuilding,
-      floor: order.shipFloor,
-      apartment: order.shipApartment,
-      landmark: order.shipLandmark,
-    },
-    locale,
-    { floor: ta("floorWord"), apartment: ta("apartmentWord"), landmark: ta("landmarkWord") },
-  );
+  // Null for gift cards: they go nowhere.
+  const to = deliveryOf(order);
+  const addressLines = to
+    ? formatAddressLines(to, locale, {
+        floor: ta("floorWord"),
+        apartment: ta("apartmentWord"),
+        landmark: ta("landmarkWord"),
+      })
+    : [];
 
   return (
     <main
@@ -90,8 +102,18 @@ export default async function ConfirmationPage({ params }: Props) {
           {t("number")}: <bdi data-testid="order-number">{order.number}</bdi>
         </p>
         <p className="text-muted-foreground">{t("intro", { email: order.customerEmail })}</p>
-        <p>{card ? t("paidNote") : t("payNote")}</p>
+        <p>{waiting ? t("transferNote") : card ? t("paidNote") : t("payNote")}</p>
       </header>
+
+      {waiting ? (
+        <TransferBox
+          number={order.number}
+          total={money(order.total)}
+          note={transferNote(payments, locale)}
+          until={order.payBefore ? formatDateTime(order.payBefore, locale) : null}
+          whatsapp={contact.whatsapp}
+        />
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <section
@@ -138,9 +160,11 @@ export default async function ConfirmationPage({ params }: Props) {
                   <bdi className="text-success">{`\u2212${money(order.promoDiscount)}`}</bdi>
                 </Row>
               ) : null}
-              <Row label={t("delivery")}>
-                <bdi>{order.shippingWaived ? t("deliveryFree") : money(order.shippingFee)}</bdi>
-              </Row>
+              {to ? (
+                <Row label={t("delivery")}>
+                  <bdi>{order.shippingWaived ? t("deliveryFree") : money(order.shippingFee)}</bdi>
+                </Row>
+              ) : null}
             </dl>
             <dl className="border-border border-t pt-3">
               <Row label={t("totalTitle")} strong>
@@ -149,33 +173,33 @@ export default async function ConfirmationPage({ params }: Props) {
             </dl>
           </section>
 
-          <section className="border-border bg-card rounded-panel flex flex-col gap-1 border p-4">
-            <h2 className="font-bold">{t("deliveryTitle")}</h2>
-            <p className="font-medium">{order.shipName}</p>
-            <p className="text-small text-muted-foreground" dir="ltr">
-              {toLocalMobile(order.shipPhone)}
-            </p>
-            {addressLines.map((line) => (
-              <p key={line} className="text-small text-muted-foreground">
-                {line}
+          {to ? (
+            <section className="border-border bg-card rounded-panel flex flex-col gap-1 border p-4">
+              <h2 className="font-bold">{t("deliveryTitle")}</h2>
+              <p className="font-medium">{to.name}</p>
+              <p className="text-small text-muted-foreground" dir="ltr">
+                {toLocalMobile(to.phone)}
               </p>
-            ))}
-            <p className="text-small text-muted-foreground mt-2">
-              {t("etaTitle")}:{" "}
-              {order.etaMinDays === order.etaMaxDays
-                ? tc("deliveryEtaSame", { days: order.etaMinDays })
-                : tc("deliveryEta", {
-                    min: number.format(order.etaMinDays),
-                    max: number.format(order.etaMaxDays),
-                  })}
-            </p>
-          </section>
+              {addressLines.map((line) => (
+                <p key={line} className="text-small text-muted-foreground">
+                  {line}
+                </p>
+              ))}
+              <p className="text-small text-muted-foreground mt-2">
+                {t("etaTitle")}:{" "}
+                {to.etaMinDays === to.etaMaxDays
+                  ? tc("deliveryEtaSame", { days: to.etaMinDays })
+                  : tc("deliveryEta", {
+                      min: number.format(to.etaMinDays),
+                      max: number.format(to.etaMaxDays),
+                    })}
+              </p>
+            </section>
+          ) : null}
 
           <section className="border-border bg-card rounded-panel flex flex-col gap-1 border p-4">
             <h2 className="font-bold">{t("paymentTitle")}</h2>
-            <p data-testid="order-payment-method">
-              {card ? t("paymentValueCard") : t("paymentValue")}
-            </p>
+            <p data-testid="order-payment-method">{t(METHOD_TEXT[order.paymentMethod])}</p>
             <p className="text-small text-muted-foreground">
               {t("statusTitle")}: {t("statusPending")}
             </p>

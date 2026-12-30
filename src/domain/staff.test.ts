@@ -13,6 +13,7 @@ describe("staff permissions", () => {
     const denied = CAPABILITIES.filter((c) => !can("STAFF", c));
     expect(denied).toEqual([
       "refunds",
+      "codes",
       "catalog.import",
       "promos",
       "shipping",

@@ -28,17 +28,18 @@ npm run db:seed        # safe to run as often as you like
 
 ## What is in `prisma/seed/`
 
-| Path                                 | Contents                                                                                    |
-| ------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `data/categories.ts`                 | The category tree (3 levels, 9 top-level; `gift-cards` is inactive and reserved for later). |
-| `data/brands.ts`, `data/tags.ts`     | Brands and editorial tags.                                                                  |
-| `data/catalog/*.ts`                  | One file per product family: its **spec definitions** and its **products** (en + ar).       |
-| `data/bundles.ts`                    | Six fixed-price bundles and the `pc-bundles` spec definitions.                              |
-| `data/shipping-zones.ts`             | 27 governorates in 6 zones, fees, delivery estimates, free-shipping threshold (ADR 0030).   |
-| `data/promo-codes.ts`                | Sample promo codes: valid, expired, usage-limited, category-restricted.                     |
-| `data/branches.ts`                   | Three fictional sample branches for the store locator.                                      |
-| `placeholders/`                      | The SVG generator (glyphs, layouts).                                                        |
-| `validate.ts`, `derive.ts`, `run.ts` | Validation, derived values (slugs, prices, storage keys), the sync itself.                  |
+| Path                                 | Contents                                                                                  |
+| ------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `data/categories.ts`                 | The category tree (3 levels, 8 top-level).                                                |
+| `data/brands.ts`, `data/tags.ts`     | Brands and editorial tags.                                                                |
+| `data/catalog/*.ts`                  | One file per product family: its **spec definitions** and its **products** (en + ar).     |
+| `data/bundles.ts`                    | Six fixed-price bundles and the `pc-bundles` spec definitions.                            |
+| `data/shipping-zones.ts`             | 27 governorates in 6 zones, fees, delivery estimates, free-shipping threshold (ADR 0030). |
+| `data/promo-codes.ts`                | Sample promo codes: valid, expired, usage-limited, category-restricted.                   |
+| `data/branches.ts`                   | Three fictional sample branches for the store locator.                                    |
+| `gift-cards/`                        | Sample gift cards: brands, regions, amounts, texts and pictures (see below).              |
+| `placeholders/`                      | The SVG generator (glyphs, layouts).                                                      |
+| `validate.ts`, `derive.ts`, `run.ts` | Validation, derived values (slugs, prices, storage keys), the sync itself.                |
 
 ### Shipping zones, promo codes and branches
 
@@ -48,6 +49,13 @@ so a re-run cannot undo a later admin edit. Their governorate codes are the addr
 Sample promo codes and branches are validated first (dates consistent, coordinates inside Egypt). Some codes end with 2027, and
 the browser tests use them.
 Branches are only ever added, never overwritten, because staff edit them. All fees, delivery times and the threshold are illustrative.
+
+### Gift cards
+
+`gift-cards/` adds one product per brand, region and amount (ADR 0059), only the ones that are missing, so nothing staff changed is
+undone. Locally each new card gets five made-up codes. A hosted store starts without any: `npm run hosting -- gift-cards` adds the
+cards, and they are sold out until you upload real codes. How a card is redeemed and which region it is for follow the companies'
+help pages as of December 2026; the amounts and prices are samples.
 
 ## Spec definitions and inheritance
 
@@ -113,10 +121,9 @@ The block below is generated from the data files (`npm run seed:docs`; CI fails 
 | Networking | 3 | 0 |
 | Audio & Streaming | 2 | 0 |
 | Accessories | 2 | 0 |
-| Gift Cards (inactive, reserved) | 0 | 0 |
 | **Total** | **79** | **6** |
 
-53 categories, 21 brands, 17 tags, 123 spec definitions across 22 categories.
+52 categories, 21 brands, 17 tags, 123 spec definitions across 22 categories.
 Inserted: 27 governorates in 6 shipping zones. 5 sample promo codes. 3 sample branches.
 
 ### Specs to verify (56 of 79 products flagged)

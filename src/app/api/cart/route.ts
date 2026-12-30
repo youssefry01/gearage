@@ -22,6 +22,7 @@ const GOVERNORATE = /^[a-z]+(-[a-z]+)*$/;
  * `promo` is the code the shopper typed (at most 64 characters; evaluated, never stored, and answered with ONE generic
  * failure for every reason, ADR 0032). Every request that carries one counts against a per-IP budget (`cart.promo.ip`);
  * over it the cart still loads and only the code check is refused.
+ * `only` is `goods` or `codes`: the lines one checkout is about (ADR 0059).
  * `gov` is the governorate code the shopper chose for the delivery estimate; anything that is not a code shape is
  * ignored. Per-IP rate limited, fail open (ADR 0021).
  */
@@ -31,6 +32,7 @@ export const GET = handle(async (request: Request) => {
   catchUpAfterResponse();
   const params = new URL(request.url).searchParams;
   const gov = params.get("gov");
+  const only = params.get("only");
   const session = hasSessionCookie(request.headers.get("cookie")) ? await getSession() : null;
   const rawPromo = params.get("promo");
   const promoCode = rawPromo !== null && rawPromo.length <= 64 ? rawPromo : rawPromo ? "!" : null;
@@ -43,6 +45,7 @@ export const GET = handle(async (request: Request) => {
     promoIpLimited,
     userId: session ? session.user.id : null,
     guestLines: parseLines(params.get("lines")),
+    kind: only === "codes" || only === "goods" ? only : undefined,
     governorate: gov && gov.length <= 24 && GOVERNORATE.test(gov) ? gov : null,
   });
   return ok<CartView>(view, { headers: PRIVATE });

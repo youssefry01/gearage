@@ -10,6 +10,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { checkoutRoutes, routes } from "@/config/routes";
 import { formatAddressLines, MAX_ADDRESSES } from "@/domain/address";
 import { toLocalMobile } from "@/domain/auth";
+import { ownCodeTerms } from "@/domain/gift-settings";
+import { offeredMethods } from "@/domain/payment-settings";
 import { orderingNote } from "@/domain/store-settings";
 import { requireSession } from "@/features/account/require-session";
 import { CheckoutBody, type CheckoutAddress } from "@/features/checkout/checkout-body";
@@ -18,14 +20,21 @@ import { routing } from "@/i18n/routing";
 import { pageMetadata } from "@/lib/seo";
 import { getProfile } from "@/server/services/account.service";
 import { listAddresses } from "@/server/services/address.service";
-import { getOrderingSettings } from "@/server/services/store-settings.service";
+import {
+  getGiftSettings,
+  getOrderingSettings,
+  getPaymentSettings,
+} from "@/server/services/store-settings.service";
 
 /** Per-visitor page: it reads the session cookie, so it is never prerendered or cached (ADR 0024). */
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ locale: string }> };
+type Props = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ for?: string | string[] }>;
+};
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "Checkout" });
@@ -50,11 +59,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * new address. Everything about the cart is priced by the browser's `/api/cart` request, like the cart page, and the
  * order itself is created by a Server Action that re-reads all of it.
  */
-export default async function CheckoutPage({ params }: Props) {
+export default async function CheckoutPage({ params, searchParams }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const session = await requireSession(locale, checkoutRoutes.checkout);
-  const [profile, addresses, t, crumbs, tcart, ta, ordering] = await Promise.all([
+  const { for: wanted } = await searchParams;
+  const cardReady = cardPaymentsEnabled();
+  const [profile, addresses, t, crumbs, tcart, ta, ordering, payments, gifts] = await Promise.all([
     getProfile(session.user.id),
     listAddresses(session.user.id),
     getTranslations("Checkout"),
@@ -62,6 +73,8 @@ export default async function CheckoutPage({ params }: Props) {
     getTranslations("Cart"),
     getTranslations({ locale, namespace: "Account.addresses" }),
     getOrderingSettings(),
+    getPaymentSettings(),
+    getGiftSettings(),
   ]);
   const words = {
     floor: ta("floorWord"),
@@ -106,7 +119,13 @@ export default async function CheckoutPage({ params }: Props) {
         <CheckoutBody
           addresses={cards}
           max={MAX_ADDRESSES}
-          cardEnabled={cardPaymentsEnabled()}
+          methods={{
+            goods: offeredMethods(payments, { cardReady, prepaidOnly: false }),
+            codes: offeredMethods(payments, { cardReady, prepaidOnly: true }),
+          }}
+          transferHours={payments.transferHours}
+          codeTerms={ownCodeTerms(gifts, locale)}
+          only={wanted === "goods" || wanted === "codes" ? wanted : null}
           cardTestMode={cardPaymentsInTestMode()}
           defaults={{
             recipientName: `${profile.firstName} ${profile.lastName}`,

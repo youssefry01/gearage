@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PAYMENT_METHODS } from "./payment-settings";
 
 /**
  * Checkout rules that need no I/O (ADR 0034). Two things live here:
@@ -10,7 +11,10 @@ export const IDEMPOTENCY_KEY_LENGTH = { min: 8, max: 80 } as const;
 
 export const placeOrderSchema = z
   .object({
-    addressId: z.uuid(),
+    /** What is ordered from the cart: goods, or gift cards (ADR 0059). */
+    kind: z.enum(["goods", "codes"]).default("goods"),
+    /** Null for gift cards, which go nowhere. */
+    addressId: z.uuid().nullable(),
     /** The code as stored on the device (upper case) or null. The server re-checks it from scratch. */
     promoCode: z.string().max(40).nullable(),
     /** The total (piastres) shown on the review. If the server computes another one, the order is refused. */
@@ -21,9 +25,11 @@ export const placeOrderSchema = z
       .max(IDEMPOTENCY_KEY_LENGTH.max)
       .regex(/^[A-Za-z0-9_-]+$/),
     acceptedTerms: z.literal(true),
+    /** The terms for codes; required by the server for gift cards. */
+    acceptedCodeTerms: z.boolean().default(false),
     locale: z.enum(["en", "ar"]),
-    /** How the shopper pays. Card is refused by the server when no gateway is configured. */
-    paymentMethod: z.enum(["COD", "CARD"]).default("COD"),
+    /** How the shopper pays. The server refuses what is switched off or not possible for this order. */
+    paymentMethod: z.enum(PAYMENT_METHODS).default("COD"),
   })
   .strict();
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
@@ -38,6 +44,9 @@ export type CheckoutMessageKey =
   | "cartChanged"
   | "unsupportedProduct"
   | "cardUnavailable"
+  | "methodUnavailable"
+  | "codeTermsNotAccepted"
+  | "codeLimit"
   | "ordersPaused"
   | "promoUnavailable"
   | "deliveryUnavailable"
@@ -85,6 +94,12 @@ export function checkoutOutcome(
       return stay("deliveryUnavailable");
     case "card_unavailable":
       return stay("cardUnavailable");
+    case "method_unavailable":
+      return stay("methodUnavailable");
+    case "code_terms_not_accepted":
+      return stay("codeTermsNotAccepted");
+    case "code_limit":
+      return stay("codeLimit");
     case "orders_paused":
       return stay("ordersPaused");
     case "cart_empty":

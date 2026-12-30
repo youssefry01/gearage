@@ -57,6 +57,7 @@ model User {
   /// Orders placed. SET NULL on account deletion: the order keeps its own copy of the buyer.
   orders             Order[]
   returns            ReturnRequest[]
+  codeProblems       CodeProblem[]
   /// Saved products and back-in-stock alerts.
   wishlistItems      WishlistItem[]
   stockAlerts        StockAlert[]

@@ -71,7 +71,7 @@ describe("asking for an alert", () => {
     const out = await makeProduct({ onHand: 0 });
     const inStock = await makeProduct({ onHand: 4 });
     const hidden = await makeProduct({ onHand: 0, status: "ARCHIVED" });
-    const digital = await makeProduct({ type: "GIFT_CARD" });
+    const digital = await makeProduct({ type: "DIGITAL" });
 
     expect(await svc.setStockAlert(u.id, out.id, true, "en")).toEqual({
       status: "waiting",

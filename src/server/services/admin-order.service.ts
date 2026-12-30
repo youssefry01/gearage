@@ -1,11 +1,14 @@
 import { z } from "zod";
 import { gatewayReference, unrecordedGatewayRefund } from "@/domain/gateway-refund";
-import { nextStatuses, ORDER_STATUSES, type OrderStatus } from "@/domain/order";
+import { orderAwaitsPayment } from "@/domain/payment";
+import { deliversAtOnce, nextStatuses, ORDER_STATUSES, type OrderStatus } from "@/domain/order";
+import { PAYMENT_METHODS } from "@/domain/payment-settings";
 import { parseSerials } from "@/domain/serials";
 import type { StaffActor } from "@/domain/staff";
 import { AppError } from "@/lib/errors";
 import { getDb } from "@/server/db";
 import * as repo from "@/server/repositories/admin-order.repository";
+import { codesForStaff } from "@/server/repositories/gift-code.repository";
 import { gatewayRefundReports } from "@/server/repositories/payment.repository";
 import { loadLedger } from "@/server/repositories/return.repository";
 import { recordAudit } from "@/server/services/audit.service";
@@ -37,7 +40,7 @@ export async function listAdminOrders(query: RawQuery) {
     q: textOf(query, "q") || undefined,
     status: pickOf(query, "status", ORDER_STATUSES),
     payment: pickOf(query, "payment", ["unpaid", "paid", "refund_due"] as const),
-    method: pickOf(query, "method", ["COD", "CARD"] as const),
+    method: pickOf(query, "method", PAYMENT_METHODS),
   };
   const page = pageOf(query);
   const [{ rows, total }, counts] = await Promise.all([
@@ -58,8 +61,8 @@ export async function getAdminOrder(number: number) {
     gatewayRefundReports(order.id),
     repo.namesOf([...new Set(order.events.flatMap((e) => (e.actorId ? [e.actorId] : [])))]),
   ]);
-  const waitingForCard = order.paymentMethod === "CARD" && order.paymentStatus !== "PAID";
-  const next = nextStatuses(order.status as OrderStatus);
+  const waitingForMoney = order.paymentMethod !== "COD" && order.paymentStatus !== "PAID";
+  const next = nextStatuses(order.status as OrderStatus, order.digital);
   const costs = order.items.flatMap((i) => i.components.map((c) => c.costTotal));
   const known = costs.every((c) => c !== null);
   return {
@@ -81,12 +84,18 @@ export async function getAdminOrder(number: number) {
         order.vatTotal -
         costs.reduce<number>((n, c) => n + (c ?? 0), 0)
       : null,
-    forward: waitingForCard
-      ? null
-      : (next.find((s) => s !== "CANCELLED" && s !== "RETURNED") ?? null),
+    forward:
+      waitingForMoney || order.digital
+        ? null
+        : (next.find((s) => s !== "CANCELLED" && s !== "RETURNED") ?? null),
     canCancel: next.includes("CANCELLED"),
     canRefuse: order.status === "SHIPPED",
-    waitingForCard,
+    waitingForMoney,
+    /** Money sent outside the site that staff have to confirm (ADR 0059). */
+    canConfirmTransfer: order.paymentMethod === "TRANSFER" && orderAwaitsPayment(order),
+    /** Paid gift cards that wait until someone has looked at the order. */
+    canDeliverCodes: deliversAtOnce(order) && order.paymentStatus === "PAID",
+    codes: order.digital ? await codesForStaff(order.id) : [],
   };
 }
 export type AdminOrder = NonNullable<Awaited<ReturnType<typeof getAdminOrder>>>;

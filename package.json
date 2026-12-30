@@ -40,6 +40,7 @@
     "auth:bench": "tsx scripts/argon2-bench.ts",
     "email:test": "tsx scripts/email-test.ts",
     "ops": "tsx scripts/ops.ts",
+    "giftcards:art": "tsx scripts/gift-card-art.ts",
     "hosting": "tsx scripts/hosting.ts"
   },
   "dependencies": {

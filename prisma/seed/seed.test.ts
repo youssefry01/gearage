@@ -33,7 +33,7 @@ describe("seed data", () => {
     expect(data.categories.filter((c) => !c.path.includes("/")).length).toBeGreaterThanOrEqual(8);
   });
 
-  it("covers every top-level category with at least one product, except the reserved gift-cards", () => {
+  it("covers every top-level category with at least one product", () => {
     const tops = data.categories.filter((c) => !c.path.includes("/") && c.active !== false);
     for (const top of tops) {
       const n =
@@ -42,7 +42,6 @@ describe("seed data", () => {
         ).length + data.bundles.filter((b) => b.category.startsWith(`${top.path}/`)).length;
       expect(n, top.path).toBeGreaterThan(0);
     }
-    expect(data.categories.find((c) => c.path === "gift-cards")?.active).toBe(false);
   });
 
   it("every leaf category that can hold products has some (no empty tiles in the menu)", () => {

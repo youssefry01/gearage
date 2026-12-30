@@ -9,6 +9,7 @@
  *   npm run hosting -- pictures        fetch the official pictures listed in scripts/lib/icecat.ts and fill in missing
  *                                      descriptions (`pictures remove` takes the pictures out again, `pictures drawings`
  *                                      renews the drawn ones)
+ *   npm run hosting -- gift-cards      add the sample gift cards that are missing, sold out until you upload codes
  *   npm run hosting -- admin <email>   make a registered customer the first administrator
  */
 import { spawnSync } from "node:child_process";
@@ -18,6 +19,7 @@ import { getEnv } from "@/lib/env";
 import { getDb } from "@/server/db";
 import { supabaseHeaders } from "@/server/storage/supabase";
 import { hostOf } from "../prisma/guard";
+import { addGiftCards } from "../prisma/seed/gift-cards";
 import {
   clearSamples,
   importPictures,
@@ -224,6 +226,12 @@ async function main(): Promise<void> {
       await importPictures(pictures, values.ICECAT_USERNAME, say);
     }
     say("Pages show the change after the next release, or within an hour.");
+  } else if (command === "gift-cards") {
+    const values = readSettings();
+    process.env.DATABASE_URL = values.DATABASE_URL;
+    const { added } = await addGiftCards({ storage: storageOf(values, true) });
+    say(added === 0 ? "Every sample gift card is already there." : `${added} gift cards added.`);
+    say("Upload their codes in the back office. Pages show them within minutes.");
   } else if (command === "admin" && argument) {
     run(readSettings(), [
       "--import",
@@ -237,7 +245,7 @@ async function main(): Promise<void> {
     ]);
   } else
     throw new Error(
-      "Usage: npm run hosting -- init | check | setup | cards | pictures | admin <email>",
+      "Usage: npm run hosting -- init | check | setup | cards | pictures | gift-cards | admin <email>",
     );
 }
 

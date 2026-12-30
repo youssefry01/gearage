@@ -33,6 +33,8 @@ import { BundleSection } from "./bundle-section";
 import { Description } from "./description";
 import { ProductGallery } from "./gallery";
 import { ProductTabs, type ProductTab } from "./product-tabs";
+import { GiftPicker } from "@/features/gift-cards/gift-picker";
+import { CodeTerms } from "@/features/gift-cards/code-terms";
 import { ProductTopics } from "./product-topics";
 import { Showcase } from "./showcase";
 import { GeneralFacts, SpecsTable } from "./specs-table";
@@ -54,6 +56,7 @@ export function ProductView({
   const locale = useLocale() as Locale;
   const money = (n: number) => formatPrice(n, locale);
   const isBundle = product.type === "BUNDLE";
+  const isGift = product.type === "GIFT_CARD";
   const title = product.title[locale];
   const origin = siteUrl().origin;
   const path = productHref(product.slug);
@@ -255,6 +258,7 @@ export function ProductView({
               ) : null}
             </div>
 
+            {product.gift ? <GiftPicker gift={product.gift} slug={product.slug} /> : null}
             <StockStatus
               available={product.available}
               ordersPaused={product.ordersPaused}
@@ -296,24 +300,32 @@ export function ProductView({
                 </p>
               ) : null}
               <p>
-                <span className="font-medium">{t("deliveryTitle")}:</span> {t("deliveryBody")}
+                <span className="font-medium">{t("deliveryTitle")}:</span>{" "}
+                {t(isGift ? "deliveryGift" : "deliveryBody")}
               </p>
-              <p>
-                <span className="font-medium">{t("returnsTitle")}:</span>{" "}
-                {t.rich("returnsBody", {
-                  days: RETURN_WINDOW_DAYS.CHANGE_OF_MIND,
-                  faulty: RETURN_WINDOW_DAYS.DEFECT,
-                  link: (text) => (
-                    <Link
-                      href={routes.returns}
-                      className="inline-link text-link hover:text-link-hover underline underline-offset-4"
-                    >
-                      {text}
-                    </Link>
-                  ),
-                })}
-              </p>
+              {isGift ? (
+                <p>
+                  <span className="font-medium">{t("returnsTitle")}:</span> {t("returnsGift")}
+                </p>
+              ) : (
+                <p>
+                  <span className="font-medium">{t("returnsTitle")}:</span>{" "}
+                  {t.rich("returnsBody", {
+                    days: RETURN_WINDOW_DAYS.CHANGE_OF_MIND,
+                    faulty: RETURN_WINDOW_DAYS.DEFECT,
+                    link: (text) => (
+                      <Link
+                        href={routes.returns}
+                        className="inline-link text-link hover:text-link-hover underline underline-offset-4"
+                      >
+                        {text}
+                      </Link>
+                    ),
+                  })}
+                </p>
+              )}
             </div>
+            {isGift ? <CodeTerms own={product.gift?.terms?.[locale] ?? null} /> : null}
           </section>
 
           <ProductTopics topics={product.topics} />

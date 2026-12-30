@@ -1,3 +1,4 @@
+import type { PaymentMethod } from "@/domain/payment-settings";
 import type { OrderStatus, Prisma } from "@/generated/prisma/client";
 import { getDb } from "@/server/db";
 
@@ -7,7 +8,7 @@ export type OrderFilter = {
   q?: string;
   status?: OrderStatus;
   payment?: "unpaid" | "paid" | "refund_due";
-  method?: "COD" | "CARD";
+  method?: PaymentMethod;
 };
 
 function whereOf({ q, status, payment, method }: OrderFilter): Prisma.OrderWhereInput {

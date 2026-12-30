@@ -8,6 +8,8 @@ import { Button, buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { checkoutRoutes, accountRoutes, routes } from "@/config/routes";
 import { checkoutOutcome } from "@/domain/checkout";
+import type { OrderKind } from "@/domain/order";
+import type { PaymentMethod } from "@/domain/payment-settings";
 import { PAYMOB_TEST_CARD } from "@/domain/paymob-mode";
 import { isSafeGatewayUrl, PAYMENT_WINDOW_MINUTES } from "@/domain/payment-view";
 import { formatPrice, add } from "@/domain/money";
@@ -24,6 +26,7 @@ import {
 } from "@/features/cart/cart-client";
 import { usePromoChoice } from "@/features/cart/promo-store";
 import { Checkbox, FormAlert } from "@/features/auth/form-fields";
+import { CodeTerms } from "@/features/gift-cards/code-terms";
 import type { Locale } from "@/i18n/locales";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { ActionError } from "@/server/actions/client";
@@ -46,23 +49,36 @@ type Props = {
   addresses: CheckoutAddress[];
   max: number;
   defaults: Pick<AddressFormValues, "recipientName" | "phone">;
-  /** Card payment is offered only when a gateway is configured. Cash on Delivery is always offered. */
-  cardEnabled: boolean;
+  /** The ways to pay that are switched on and possible, for goods and for gift cards (ADR 0059). */
+  methods: Record<OrderKind, PaymentMethod[]>;
+  /** How long an order waits for a transfer. */
+  transferHours: number;
+  /** The owner's own terms for codes in this language, or null for the built-in ones. */
+  codeTerms: string | null;
+  /** The part of the cart the shopper chose to pay for, when they chose. */
+  only: OrderKind | null;
   /** The gateway runs with test keys: say so, and which card works, before anyone types a real one. */
   cardTestMode: boolean;
 };
 
-type Method = "COD" | "CARD";
-
 /**
- * The checkout page body (ADR 0034): address, payment (Cash on Delivery only), the items as the server priced
+ * The checkout page body (ADR 0034): address, payment, the items as the server priced
  * them, the terms, and "Place order". Nothing here decides money: the totals are the server's priced cart for the
  * ADDRESS picked, and the order is created by `placeOrderAction`, which reads the cart and every price again, so the
  * only figure the browser sends is the total it SAW (`expectedTotal`). A key generated once per page load makes a
  * double click or a retry one order. A refusal that changes the figures sends the shopper back to the cart with one
  * calm message (decision 31f); nothing is ever charged at a price they did not see.
  */
-export function CheckoutBody({ addresses, max, defaults, cardEnabled, cardTestMode }: Props) {
+export function CheckoutBody({
+  addresses,
+  max,
+  defaults,
+  methods,
+  transferHours,
+  codeTerms,
+  only,
+  cardTestMode,
+}: Props) {
   const t = useTranslations("Checkout");
   const tc = useTranslations("Cart");
   const locale = useLocale() as Locale;
@@ -73,14 +89,23 @@ export function CheckoutBody({ addresses, max, defaults, cardEnabled, cardTestMo
     () => (addresses.find((a) => a.isDefault) ?? addresses[0])?.id ?? null,
   );
   const selected = addresses.find((a) => a.id === selectedId) ?? null;
-  const { query, signedIn } = useCartView(hydrated, selected?.governorate ?? null);
+  const [kind, setKind] = useState<OrderKind>(only ?? "goods");
+  const digital = kind === "codes";
+  const { query, signedIn } = useCartView(
+    hydrated,
+    digital ? null : (selected?.governorate ?? null),
+    kind,
+  );
   const clearPromo = usePromoChoice((s) => s.clear);
   const setCartNotice = useCheckoutNotice((s) => s.set);
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [placing, setPlacing] = useState(false);
-  const [method, setMethod] = useState<Method>("COD");
+  const [acceptedCodes, setAcceptedCodes] = useState(false);
+  const [picked, setMethod] = useState<PaymentMethod | null>(null);
+  const offered = methods[kind];
+  const method = picked && offered.includes(picked) ? picked : (offered[0] ?? null);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   // One key per page load: a retry or a double click with the same key is ONE order (ADR 0033 item 9).
   const [idempotencyKey] = useState(() => crypto.randomUUID());
@@ -101,6 +126,9 @@ export function CheckoutBody({ addresses, max, defaults, cardEnabled, cardTestMo
   }, [errorKey]);
 
   const view = query.data;
+  // `/checkout` without a choice: a cart with only gift cards is about those.
+  if (!only && kind === "goods" && view && !query.isPlaceholderData)
+    if (view.kinds.goods === 0 && view.kinds.codes > 0) setKind("codes");
   const money = (n: number) => formatPrice(n, locale);
 
   let body: React.ReactNode;
@@ -119,25 +147,32 @@ export function CheckoutBody({ addresses, max, defaults, cardEnabled, cardTestMo
       view.lines.some((l) => l.status !== "ok") || view.totals.purchasableLines === 0;
     const promoOk = view.promo.status === "none" || view.promo.status === "applied";
     const delivery = view.delivery;
-    const total = delivery.status === "ok" ? add(view.totals.goodsTotal, delivery.fee) : null;
+    const total = digital
+      ? view.totals.goodsTotal
+      : delivery.status === "ok"
+        ? add(view.totals.goodsTotal, delivery.fee)
+        : null;
     const ready =
       signedIn &&
       view.mode === "user" &&
       !problems &&
       promoOk &&
-      selected !== null &&
-      delivery.status === "ok" &&
+      (digital || (selected !== null && delivery.status === "ok")) &&
       total !== null &&
+      method !== null &&
       accepted &&
+      (!digital || acceptedCodes) &&
       !placing &&
       !query.isFetching;
 
     const place = async () => {
-      if (!ready || total === null || !selected) return;
+      if (!ready || total === null || method === null) return;
       setPlacing(true);
       setErrorKey(null);
       const res = await placeOrderAction({
-        addressId: selected.id,
+        kind,
+        addressId: digital ? null : (selected?.id ?? null),
+        acceptedCodeTerms: digital && acceptedCodes,
         promoCode: view.promo.status === "applied" ? view.promo.code : null,
         expectedTotal: total,
         idempotencyKey,
@@ -146,8 +181,8 @@ export function CheckoutBody({ addresses, max, defaults, cardEnabled, cardTestMo
         paymentMethod: method,
       });
       if (res?.data) {
-        // The code is used up with the order; the server cart is already empty. Keep `placing` on while we leave.
-        clearPromo();
+        // The code is used up with the order (gift cards never take one). Keep `placing` on while we leave.
+        if (!digital) clearPromo();
         await queryClient.invalidateQueries({ queryKey: cartKeys.all });
         const { orderId, redirectUrl } = res.data;
         if (res.data.method === "CARD") {
@@ -202,111 +237,139 @@ export function CheckoutBody({ addresses, max, defaults, cardEnabled, cardTestMo
             </div>
           ) : null}
 
-          <section
-            aria-labelledby="checkout-address-heading"
-            className="border-border bg-card rounded-panel flex flex-col gap-4 border p-4 sm:p-6"
-            data-testid="checkout-address"
-          >
-            <div className="flex flex-col gap-1">
-              <h2 id="checkout-address-heading" className="text-heading font-semibold">
-                {t("stepAddress")}
-              </h2>
-              <p className="text-small text-muted-foreground">{t("addressIntro")}</p>
-            </div>
-            {addresses.length === 0 && !adding ? (
-              <p className="text-muted-foreground" data-testid="checkout-no-address">
-                {t("addressNone")}
-              </p>
-            ) : null}
-            {addresses.length > 0 ? (
-              <fieldset className="flex flex-col gap-3">
-                <legend className="sr-only">{t("addressLegend")}</legend>
-                {addresses.map((a) => (
-                  <label
-                    key={a.id}
-                    className={`rounded-control flex min-h-11 cursor-pointer items-start gap-3 border p-3 ${
-                      a.id === selectedId
-                        ? "border-primary bg-accent"
-                        : "border-border hover:border-primary"
-                    }`}
-                  >
-                    <span className="relative -ms-2 -mt-2 size-11 shrink-0">
-                      <input
-                        type="radio"
-                        name="address"
-                        value={a.id}
-                        checked={a.id === selectedId}
-                        onChange={() => setSelectedId(a.id)}
-                        className="peer absolute inset-0 size-full cursor-pointer opacity-0"
-                        data-testid="checkout-address-option"
-                      />
-                      <span
-                        aria-hidden
-                        className="border-input bg-background peer-checked:border-primary peer-focus-visible:ring-ring pointer-events-none absolute start-3 top-3 flex size-5 items-center justify-center rounded-full border peer-focus-visible:ring-2 [&>span]:hidden peer-checked:[&>span]:block"
-                      >
-                        <span className="bg-primary size-2.5 rounded-full" />
-                      </span>
-                    </span>
-                    <span className="flex min-w-0 flex-col gap-0.5">
-                      <span className="font-semibold">
-                        {a.title}
-                        {a.isDefault ? (
-                          <span className="text-small text-muted-foreground ms-2 font-normal">
-                            {t("addressDefault")}
-                          </span>
-                        ) : null}
-                      </span>
-                      {a.recipient ? <span className="text-small">{a.recipient}</span> : null}
-                      <span className="text-small text-muted-foreground" dir="ltr">
-                        {a.phone}
-                      </span>
-                      {a.lines.map((line) => (
-                        <span key={line} className="text-small text-muted-foreground">
-                          {line}
-                        </span>
-                      ))}
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
-            ) : null}
-
-            {adding ? (
-              <AddressForm
-                locale={locale}
-                mode="add"
-                initial={emptyAddressValues(defaults)}
-                showMakeDefault={addresses.length > 0}
-                onSaved={() => {
-                  setAdding(false);
-                  setNotice(t("addressAdded"));
-                  router.refresh();
-                }}
-                onCancel={() => setAdding(false)}
-              />
-            ) : (
-              <div className="flex flex-wrap items-center gap-3">
-                {addresses.length < max ? (
-                  <Button
-                    variant="secondary"
-                    onClick={() => setAdding(true)}
-                    data-testid="checkout-add-address"
-                  >
-                    {t("addAddress")}
-                  </Button>
-                ) : null}
-                <Link
-                  href={accountRoutes.addresses}
-                  className="text-link hover:text-link-hover inline-flex min-h-11 items-center underline underline-offset-4"
-                >
-                  {t("manageAddresses")}
-                </Link>
-              </div>
-            )}
-            <p role="status" className="text-small text-muted-foreground empty:hidden">
-              {notice}
+          {view.kinds[digital ? "goods" : "codes"] > 0 ? (
+            <p
+              className="border-border bg-card rounded-control text-small flex flex-wrap items-center gap-x-3 gap-y-1 border px-4 py-2"
+              data-testid="checkout-other-kind"
+            >
+              <span>{t(digital ? "otherGoods" : "otherCodes")}</span>
+              <Link
+                href={routes.cart}
+                className="text-link hover:text-link-hover inline-flex min-h-11 items-center underline underline-offset-4"
+              >
+                {t("backToCart")}
+              </Link>
             </p>
-          </section>
+          ) : null}
+
+          {digital ? (
+            <section
+              aria-labelledby="checkout-codes-heading"
+              className="border-border bg-card rounded-panel flex flex-col gap-1 border p-4 sm:p-6"
+              data-testid="checkout-codes"
+            >
+              <h2 id="checkout-codes-heading" className="text-heading font-semibold">
+                {t("codesTitle")}
+              </h2>
+              <p className="text-muted-foreground">{t("codesBody")}</p>
+            </section>
+          ) : (
+            <section
+              aria-labelledby="checkout-address-heading"
+              className="border-border bg-card rounded-panel flex flex-col gap-4 border p-4 sm:p-6"
+              data-testid="checkout-address"
+            >
+              <div className="flex flex-col gap-1">
+                <h2 id="checkout-address-heading" className="text-heading font-semibold">
+                  {t("stepAddress")}
+                </h2>
+                <p className="text-small text-muted-foreground">{t("addressIntro")}</p>
+              </div>
+              {addresses.length === 0 && !adding ? (
+                <p className="text-muted-foreground" data-testid="checkout-no-address">
+                  {t("addressNone")}
+                </p>
+              ) : null}
+              {addresses.length > 0 ? (
+                <fieldset className="flex flex-col gap-3">
+                  <legend className="sr-only">{t("addressLegend")}</legend>
+                  {addresses.map((a) => (
+                    <label
+                      key={a.id}
+                      className={`rounded-control flex min-h-11 cursor-pointer items-start gap-3 border p-3 ${
+                        a.id === selectedId
+                          ? "border-primary bg-accent"
+                          : "border-border hover:border-primary"
+                      }`}
+                    >
+                      <span className="relative -ms-2 -mt-2 size-11 shrink-0">
+                        <input
+                          type="radio"
+                          name="address"
+                          value={a.id}
+                          checked={a.id === selectedId}
+                          onChange={() => setSelectedId(a.id)}
+                          className="peer absolute inset-0 size-full cursor-pointer opacity-0"
+                          data-testid="checkout-address-option"
+                        />
+                        <span
+                          aria-hidden
+                          className="border-input bg-background peer-checked:border-primary peer-focus-visible:ring-ring pointer-events-none absolute start-3 top-3 flex size-5 items-center justify-center rounded-full border peer-focus-visible:ring-2 [&>span]:hidden peer-checked:[&>span]:block"
+                        >
+                          <span className="bg-primary size-2.5 rounded-full" />
+                        </span>
+                      </span>
+                      <span className="flex min-w-0 flex-col gap-0.5">
+                        <span className="font-semibold">
+                          {a.title}
+                          {a.isDefault ? (
+                            <span className="text-small text-muted-foreground ms-2 font-normal">
+                              {t("addressDefault")}
+                            </span>
+                          ) : null}
+                        </span>
+                        {a.recipient ? <span className="text-small">{a.recipient}</span> : null}
+                        <span className="text-small text-muted-foreground" dir="ltr">
+                          {a.phone}
+                        </span>
+                        {a.lines.map((line) => (
+                          <span key={line} className="text-small text-muted-foreground">
+                            {line}
+                          </span>
+                        ))}
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+              ) : null}
+
+              {adding ? (
+                <AddressForm
+                  locale={locale}
+                  mode="add"
+                  initial={emptyAddressValues(defaults)}
+                  showMakeDefault={addresses.length > 0}
+                  onSaved={() => {
+                    setAdding(false);
+                    setNotice(t("addressAdded"));
+                    router.refresh();
+                  }}
+                  onCancel={() => setAdding(false)}
+                />
+              ) : (
+                <div className="flex flex-wrap items-center gap-3">
+                  {addresses.length < max ? (
+                    <Button
+                      variant="secondary"
+                      onClick={() => setAdding(true)}
+                      data-testid="checkout-add-address"
+                    >
+                      {t("addAddress")}
+                    </Button>
+                  ) : null}
+                  <Link
+                    href={accountRoutes.addresses}
+                    className="text-link hover:text-link-hover inline-flex min-h-11 items-center underline underline-offset-4"
+                  >
+                    {t("manageAddresses")}
+                  </Link>
+                </div>
+              )}
+              <p role="status" className="text-small text-muted-foreground empty:hidden">
+                {notice}
+              </p>
+            </section>
+          )}
 
           <section
             aria-labelledby="checkout-payment-heading"
@@ -316,24 +379,27 @@ export function CheckoutBody({ addresses, max, defaults, cardEnabled, cardTestMo
             <h2 id="checkout-payment-heading" className="text-heading font-semibold">
               {t("stepPayment")}
             </h2>
-            {cardEnabled ? (
+            {offered.length === 0 ? (
+              <p role="alert" className="text-warning font-medium" data-testid="checkout-no-method">
+                {t("paymentNone")}
+              </p>
+            ) : offered.length > 1 || offered[0] !== "COD" ? (
               <fieldset className="flex flex-col gap-3">
                 <legend className="sr-only">{t("paymentLegend")}</legend>
-                <PaymentChoice
-                  value="COD"
-                  checked={method === "COD"}
-                  onSelect={() => setMethod("COD")}
-                  title={t("paymentCod")}
-                  body={t("paymentCodBody")}
-                />
-                <PaymentChoice
-                  value="CARD"
-                  checked={method === "CARD"}
-                  onSelect={() => setMethod("CARD")}
-                  title={t("paymentCard")}
-                  body={t("paymentCardBody", { minutes: PAYMENT_WINDOW_MINUTES })}
-                />
-                {cardTestMode ? (
+                {offered.map((m) => (
+                  <PaymentChoice
+                    key={m}
+                    value={m}
+                    checked={method === m}
+                    onSelect={() => setMethod(m)}
+                    title={t(`payment${NAME[m]}`)}
+                    body={t(`payment${NAME[m]}Body`, {
+                      minutes: PAYMENT_WINDOW_MINUTES,
+                      hours: transferHours,
+                    })}
+                  />
+                ))}
+                {cardTestMode && offered.includes("CARD") ? (
                   <p
                     className="border-warning rounded-control text-small border p-3"
                     data-testid="checkout-card-test-mode"
@@ -407,9 +473,13 @@ export function CheckoutBody({ addresses, max, defaults, cardEnabled, cardTestMo
                 </bdi>
               </SummaryRow>
             ) : null}
-            <DeliveryRow view={view} hasAddress={selected !== null} money={money} />
+            {digital ? null : (
+              <DeliveryRow view={view} hasAddress={selected !== null} money={money} />
+            )}
           </dl>
-          <DeliveryNote view={view} hasAddress={selected !== null} locale={locale} />
+          {digital ? null : (
+            <DeliveryNote view={view} hasAddress={selected !== null} locale={locale} />
+          )}
           <dl className="border-border border-t pt-4">
             <SummaryRow
               label={view.estimateOnly && total !== null ? tc("totalEstimate") : tc("totalFinal")}
@@ -425,6 +495,19 @@ export function CheckoutBody({ addresses, max, defaults, cardEnabled, cardTestMo
             </p>
           ) : null}
 
+          {digital ? (
+            <>
+              <CodeTerms own={codeTerms} />
+              <Checkbox
+                id="checkout-code-terms"
+                checked={acceptedCodes}
+                onChange={(e) => setAcceptedCodes(e.target.checked)}
+                data-testid="checkout-code-terms"
+              >
+                {t("codeTermsLabel")}
+              </Checkbox>
+            </>
+          ) : null}
           <Checkbox
             id="checkout-terms"
             checked={accepted}
@@ -479,11 +562,13 @@ export function CheckoutBody({ addresses, max, defaults, cardEnabled, cardTestMo
                   : t("placeOrder")}
             </Button>
             <p className="text-small text-muted-foreground">
-              {!accepted
+              {!accepted || (digital && !acceptedCodes)
                 ? t("termsHint")
                 : method === "CARD"
                   ? t("placeOrderNoteCard")
-                  : t("placeOrderNote")}
+                  : method === "TRANSFER"
+                    ? t("placeOrderNoteTransfer")
+                    : t("placeOrderNote")}
             </p>
           </div>
         </aside>
@@ -494,6 +579,8 @@ export function CheckoutBody({ addresses, max, defaults, cardEnabled, cardTestMo
   return <div data-testid="checkout-body">{body}</div>;
 }
 
+const NAME = { COD: "Cod", CARD: "Card", TRANSFER: "Transfer" } as const;
+
 /** One payment method as a large radio row (44px+ target, the real input covers the row's marker). */
 function PaymentChoice({
   value,
@@ -502,7 +589,7 @@ function PaymentChoice({
   title,
   body,
 }: {
-  value: Method;
+  value: PaymentMethod;
   checked: boolean;
   onSelect: () => void;
   title: string;

@@ -11,10 +11,11 @@ import {
   type OrderPaymentStatus,
 } from "./payment";
 import type { OrderStatus } from "./order";
+import type { PaymentMethod } from "./payment-settings";
 
 export type OrderPaymentFacts = {
   status: OrderStatus | string;
-  paymentMethod: "COD" | "CARD";
+  paymentMethod: PaymentMethod;
   paymentStatus: OrderPaymentStatus;
 };
 
@@ -31,19 +32,28 @@ export function displayStatus(o: OrderPaymentFacts): DisplayStatus {
  *  - `not_card`: a Cash on Delivery order (the page sends the shopper to the confirmation).
  *  - `paid`: the verified callback arrived (the page sends the shopper to the confirmation).
  *  - `waiting`: still unpaid and the stock hold lives: the callback may be a moment away, and "Pay now" is offered.
+ *  - `waiting_transfer`: the money comes from outside the site; staff mark the order paid when it has arrived.
  *  - `window_closed`: unpaid and too late to open a new payment page, but the order is not closed yet.
  *  - `closed`: the order was cancelled or expired without a payment.
  *  - `refund_due`: the order is closed and the money it took is owed back.
  *  - `refunded`: that money has been sent back.
  */
 export type ReturnState =
-  "not_card" | "paid" | "waiting" | "window_closed" | "closed" | "refund_due" | "refunded";
+  | "not_card"
+  | "paid"
+  | "waiting"
+  | "waiting_transfer"
+  | "window_closed"
+  | "closed"
+  | "refund_due"
+  | "refunded";
 
 export function returnState(o: OrderPaymentFacts & { placedAt: Date }, now: Date): ReturnState {
-  if (o.paymentMethod !== "CARD") return "not_card";
+  if (o.paymentMethod === "COD") return "not_card";
   if (o.paymentStatus === "PAID") return "paid";
   if (o.paymentStatus === "REFUND_DUE") return "refund_due";
   if (o.paymentStatus === "REFUNDED") return "refunded";
+  if (orderAwaitsPayment(o) && o.paymentMethod === "TRANSFER") return "waiting_transfer";
   if (orderAwaitsPayment(o))
     return sessionSeconds(o.placedAt, now) >= PAYMENT_MIN_SESSION_SECONDS
       ? "waiting"

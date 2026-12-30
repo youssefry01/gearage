@@ -27,11 +27,12 @@ type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
 export default async function StoreLayout({ children, params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  const [contact, topBar, categoryTree, ordering] = await Promise.all([
+  const [contact, topBar, categoryTree, ordering, methods] = await Promise.all([
     shownSettings.contact(),
     shownSettings.topBar(),
     getCategoryTree(),
     shownSettings.ordering(),
+    shownSettings.methods(),
   ]);
   return (
     <CartProviders>
@@ -43,7 +44,7 @@ export default async function StoreLayout({ children, params }: Props) {
       {ordering.paused ? <OrdersPausedNotice note={orderingNote(ordering, locale)} /> : null}
       <TermsNotice />
       {children}
-      <SiteFooter contact={contact} categoryTree={categoryTree} />
+      <SiteFooter contact={contact} categoryTree={categoryTree} methods={methods} />
       <AddedPanel />
       <CompareTray />
       <CookieBanner />

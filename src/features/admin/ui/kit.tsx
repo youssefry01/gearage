@@ -87,7 +87,8 @@ export function DataTable({
       role="region"
       aria-label={label}
       tabIndex={0}
-      className="border-border bg-card rounded-panel focus-visible:outline-ring overflow-x-auto border focus-visible:outline-2"
+      // `relative` keeps words for screen readers inside the frame; without it they would widen the page.
+      className="border-border bg-card rounded-panel focus-visible:outline-ring relative overflow-x-auto border focus-visible:outline-2"
     >
       <table className="text-small w-full border-collapse">
         <thead className="bg-muted text-muted-foreground">

@@ -10,6 +10,8 @@ import type { OrderStatus } from "./order";
 /** The normal life of an order, in order. CANCELLED and RETURNED are exits, not steps on this path. */
 export const FULFILMENT_PATH = ["PENDING", "CONFIRMED", "PACKED", "SHIPPED", "DELIVERED"] as const;
 export type PathStatus = (typeof FULFILMENT_PATH)[number];
+/** Gift cards have no parcel: paid is delivered (ADR 0059). */
+const DIGITAL_PATH: readonly PathStatus[] = ["PENDING", "DELIVERED"];
 
 export type TimelineState = "done" | "current" | "upcoming" | "stopped";
 export type TimelineStep = {
@@ -35,22 +37,26 @@ export function buildTimeline(
   status: OrderStatus,
   events: readonly TimelineEvent[],
   placedAt: Date,
+  digital = false,
 ): TimelineStep[] {
+  const path: readonly PathStatus[] = digital ? DIGITAL_PATH : FULFILMENT_PATH;
   const at = new Map<OrderStatus, Date>();
   for (const e of events) at.set(e.toStatus, e.createdAt);
   if (!at.has("PENDING")) at.set("PENDING", placedAt);
 
   if (status === "CANCELLED" || status === "RETURNED") {
-    const reached: TimelineStep[] = FULFILMENT_PATH.filter((s) => at.has(s)).map((s) => ({
-      status: s,
-      state: "done",
-      at: at.get(s) ?? null,
-    }));
+    const reached: TimelineStep[] = path
+      .filter((s) => at.has(s))
+      .map((s) => ({
+        status: s,
+        state: "done",
+        at: at.get(s) ?? null,
+      }));
     return [...reached, { status, state: "stopped", at: at.get(status) ?? null }];
   }
 
-  const index = FULFILMENT_PATH.indexOf(status as PathStatus);
-  return FULFILMENT_PATH.map((s, i): TimelineStep => {
+  const index = path.indexOf(status as PathStatus);
+  return path.map((s, i): TimelineStep => {
     if (status === "DELIVERED" || i < index)
       return { status: s, state: "done", at: at.get(s) ?? null };
     if (i === index) return { status: s, state: "current", at: at.get(s) ?? null };

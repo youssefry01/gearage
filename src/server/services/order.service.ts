@@ -3,21 +3,26 @@ import { priceCart, type CartProduct } from "@/domain/cart";
 import {
   buildLineSnapshots,
   customerCanCancel,
-  canTransition,
+  nextStatuses,
   orderMoney,
   restockEntries,
+  orderKindOf,
   selfPart,
   type LineSource,
+  type OrderKind,
   type OrderStatus,
 } from "@/domain/order";
 import { ORDERS_PAGE_SIZE, pageCount } from "@/domain/order-view";
 import { PAYMENT_WINDOW_SECONDS, sweepCutoff, type OrderPaymentStatus } from "@/domain/payment";
+import { offeredMethods, transferNote, type PaymentMethod } from "@/domain/payment-settings";
 import { evaluatePromo, normalizePromoCode, type PromoLine } from "@/domain/promo";
 import { policies } from "@/domain/rate-limit";
 import { AppError } from "@/lib/errors";
+import { formatDateTime } from "@/lib/format-datetime";
 import { logger } from "@/lib/logger";
 import { getDb } from "@/server/db";
 import * as cartRepo from "@/server/repositories/cart.repository";
+import { releaseOfOrder, unitsOrderedSince } from "@/server/repositories/gift-code.repository";
 import * as promoRepo from "@/server/repositories/promo.repository";
 import * as repo from "@/server/repositories/order.repository";
 import { getAddress } from "@/server/repositories/address.repository";
@@ -27,7 +32,11 @@ import { cardPaymentsEnabled } from "@/server/payments";
 import { dispatchAfterResponse } from "@/server/services/after-response";
 import { enqueueEmail } from "@/server/services/email.service";
 import { currentLegalLabel, recordAcceptance } from "@/server/services/legal.service";
-import { getOrderingSettings } from "@/server/services/store-settings.service";
+import {
+  getGiftSettings,
+  getOrderingSettings,
+  getPaymentSettings,
+} from "@/server/services/store-settings.service";
 import { enforceLimit } from "@/server/services/enforce-limit";
 import {
   releaseReservations,
@@ -67,19 +76,27 @@ const conflict = (issue: string, extra: Record<string, unknown> = {}) =>
 
 export type PlaceOrderInput = {
   userId: string;
-  addressId: string;
+  /** Goods (the default) and gift cards are ordered apart (ADR 0059): an order takes only its own kind from the cart. */
+  kind?: OrderKind;
+  /** Where to; null for gift cards. */
+  addressId: string | null;
   /** The code as the shopper typed it (any case), or null. */
   promoCode: string | null;
   /** The total (piastres) the shopper saw on the review step. */
   expectedTotal: number;
   /** A fresh random value per checkout attempt (8 to 80 characters); a retry or double click with the same key is ONE order. */
   idempotencyKey: string;
-  /** COD takes the stock now; CARD holds it for the payment window and takes it when the gateway confirms (ADR 0008, 0036). */
-  paymentMethod: "COD" | "CARD";
+  /**
+   * COD takes the stock now; CARD holds it for the payment window and takes it when the gateway confirms (ADR 0008, 0036);
+   * TRANSFER holds it for the hours the owner set and takes it when staff confirm the money.
+   */
+  paymentMethod: PaymentMethod;
   /** The page language; emails about the order use it. */
   locale: "en" | "ar";
   /** The shopper ticked the terms box. Must be literally true. */
   acceptedTerms: boolean;
+  /** Gift cards: the shopper ticked the terms for codes. */
+  acceptedCodeTerms?: boolean;
 };
 
 export type PlacedOrder = { orderId: string; number: number; created: boolean };
@@ -113,6 +130,17 @@ export async function placeCardOrder(
 }
 
 /**
+ * Transfer: the order waits with its stock held until staff confirm that the money arrived (`transfer.service.ts`), or until
+ * the hours the owner allows are over. The email says where to send it.
+ */
+export async function placeTransferOrder(
+  input: Omit<PlaceOrderInput, "paymentMethod"> & { paymentMethod: "TRANSFER" },
+  deps: Deps = {},
+): Promise<PlacedOrder> {
+  return placeOrder(input, deps);
+}
+
+/**
  * Places an order from the signed-in person's cart. Returns the order; `created: false` when the same idempotency key
  * was already used by this account (the earlier order is returned, nothing is placed twice).
  */
@@ -125,7 +153,23 @@ async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<Plac
   const earlier = await repo.findOrderByKey(input.userId, input.idempotencyKey);
   if (earlier) return { orderId: earlier.id, number: earlier.number, created: false };
 
-  if ((await getOrderingSettings()).paused) throw conflict("orders_paused");
+  const kind = input.kind ?? "goods";
+  const digital = kind === "codes";
+  if (digital && input.acceptedCodeTerms !== true) throw conflict("code_terms_not_accepted");
+  if (!digital && input.addressId === null) throw conflict("address_unavailable");
+  const [ordering, payments, gifts] = await Promise.all([
+    getOrderingSettings(),
+    getPaymentSettings(),
+    getGiftSettings(),
+  ]);
+  if (ordering.paused) throw conflict("orders_paused");
+  const offered = offeredMethods(payments, {
+    cardReady: cardPaymentsEnabled(),
+    prepaidOnly: digital,
+  });
+  if (!offered.includes(input.paymentMethod)) throw conflict("method_unavailable");
+  const holdSeconds =
+    input.paymentMethod === "TRANSFER" ? payments.transferHours * 3600 : PAYMENT_WINDOW_SECONDS;
 
   const now = clock(deps);
   try {
@@ -140,16 +184,15 @@ async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<Plac
         throw new AppError("FORBIDDEN", "Verify your email to check out", {
           details: { issue: "email_unverified" },
         });
-      const address = await getAddress(input.userId, input.addressId, tx);
-      if (!address) throw conflict("address_unavailable");
+      const address = digital ? null : await getAddress(input.userId, input.addressId!, tx);
+      if (!digital && !address) throw conflict("address_unavailable");
 
       const cartId = await cartRepo.lockCart(input.userId, now, tx);
-      const cartLines = await cartRepo.listItems(cartId, tx);
-      if (cartLines.length === 0) throw conflict("cart_empty");
+      const wholeCart = await cartRepo.listItems(cartId, tx);
 
       // 2. Fresh prices and stock; every line must be exactly as asked (nothing silently reduced or dropped).
       const rows = await cartRepo.findCartProducts(
-        cartLines.map((l) => l.productId),
+        wholeCart.map((l) => l.productId),
         tx,
       );
       const products = new Map<string, CartProduct>(
@@ -177,11 +220,21 @@ async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<Plac
           },
         ]),
       );
+      // A product that no longer exists counts as goods, where it is reported as a changed cart.
+      const cartLines = wholeCart.filter(
+        (l) => orderKindOf(products.get(l.productId)?.type ?? "PHYSICAL") === kind,
+      );
+      if (cartLines.length === 0) throw conflict("cart_empty");
       const priced = priceCart(cartLines, products);
       if (priced.unknownIds.length > 0 || priced.lines.some((l) => l.status !== "ok"))
         throw conflict("cart_changed");
-      if (priced.lines.some((l) => l.type !== "PHYSICAL" && l.type !== "BUNDLE"))
-        throw conflict("unsupported_product"); // gift cards and digital goods arrive with their own checkout
+      if (priced.lines.some((l) => l.type === "DIGITAL")) throw conflict("unsupported_product");
+      if (digital) {
+        const units = priced.lines.reduce((n, l) => n + l.quantity, 0);
+        const since = new Date(now.getTime() - 24 * 3600 * 1000);
+        if (units + (await unitsOrderedSince(input.userId, since, tx)) > gifts.dailyLimit)
+          throw conflict("code_limit", { limit: gifts.dailyLimit });
+      }
 
       const sources = await repo.findProductSources(
         priced.lines.map((l) => l.productId),
@@ -250,11 +303,11 @@ async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<Plac
 
       // 4. Delivery from the ADDRESS's governorate, with the goods total AFTER the promo (ADR 0030 item 4).
       const goodsTotal = priced.totals.subtotal - discount;
-      const quote = await quoteShippingFor(address.governorate, goodsTotal);
-      if (quote.status !== "ok") throw conflict("delivery_unavailable");
+      const quote = address ? await quoteShippingFor(address.governorate, goodsTotal) : null;
+      if (quote && quote.status !== "ok") throw conflict("delivery_unavailable");
 
       const lines = buildLineSnapshots(lineSources, shares);
-      const money = orderMoney(lines, quote.fee);
+      const money = orderMoney(lines, quote?.fee ?? 0);
       if (money.total !== input.expectedTotal)
         throw conflict("total_changed", { total: money.total });
 
@@ -268,8 +321,12 @@ async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<Plac
           customerPhone: user.phone,
           locale: input.locale,
           paymentMethod: input.paymentMethod,
-          paymentStatus: input.paymentMethod === "CARD" ? "AWAITING" : "UNPAID",
-          ship: {
+          paymentStatus: input.paymentMethod === "COD" ? "UNPAID" : "AWAITING",
+          payBefore:
+            input.paymentMethod === "TRANSFER"
+              ? new Date(now.getTime() + holdSeconds * 1000)
+              : null,
+          ship: address && {
             name: address.recipientName,
             phone: address.phone,
             governorate: address.governorate,
@@ -281,12 +338,12 @@ async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<Plac
             apartment: address.apartment,
             landmark: address.landmark,
           },
-          shippingZoneCode: quote.zoneCode,
-          shippingBaseFee: quote.baseFee,
-          shippingFee: quote.fee,
-          shippingWaived: quote.waived,
-          etaMinDays: quote.etaMinDays,
-          etaMaxDays: quote.etaMaxDays,
+          shippingZoneCode: quote?.zoneCode ?? null,
+          shippingBaseFee: quote?.baseFee ?? 0,
+          shippingFee: quote?.fee ?? 0,
+          shippingWaived: quote?.waived ?? false,
+          etaMinDays: quote?.etaMinDays ?? null,
+          etaMaxDays: quote?.etaMaxDays ?? null,
           subtotal: money.subtotal,
           promoCode,
           promoDiscount: money.promoDiscount,
@@ -303,8 +360,8 @@ async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<Plac
       await recordAcceptance(input.userId, "CHECKOUT", tx, now);
 
       // Aggregated across lines, locked in ascending product id, re-measured under the lock (ADR 0008). A shortage
-      // throws and the whole transaction, order row included, rolls back. COD takes the units now; a card order only
-      // HOLDS them for the payment window (they are taken when the verified payment arrives).
+      // throws and the whole transaction, order row included, rolls back. COD takes the units now; an order that is
+      // paid first only HOLDS them (they are taken when the payment arrives).
       const stockLines = priced.lines.map((l) => ({
         productId: l.productId,
         quantity: l.quantity,
@@ -313,7 +370,7 @@ async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<Plac
         await decrementStock({ lines: stockLines, orderId: order.id }, { tx, now });
       else
         await reserveStock(
-          { lines: stockLines, orderId: order.id, ttlSeconds: PAYMENT_WINDOW_SECONDS },
+          { lines: stockLines, orderId: order.id, ttlSeconds: holdSeconds },
           { tx, now },
         );
 
@@ -337,48 +394,72 @@ async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<Plac
 
       // The confirmation email is queued in THIS transaction: it exists if and only if the order committed, and it is
       // built from the same figures the order stored, so it cannot disagree with them (ADR 0034).
-      // A card order is confirmed by email when it is PAID, not when it is placed (`applyGatewayEvent`).
+      // A card order is confirmed by email when it is PAID, not when it is placed (`applyGatewayEvent`); a transfer gets
+      // the instructions now and its confirmation when staff have seen the money.
+      const base = getEnv().APP_URL.replace(/\/+$/, "");
       const emailId =
         input.paymentMethod === "CARD"
           ? null
-          : await enqueueEmail(
-              {
-                template: "order-placed",
-                to: user.email,
-                locale: input.locale,
-                payload: {
-                  number: order.number,
-                  orderUrl: `${getEnv().APP_URL.replace(/\/+$/, "")}/${input.locale}/checkout/confirmation/${order.id}`,
-                  lines: lines.map((l) => ({
-                    title: (input.locale === "ar" ? l.titleAr : l.titleEn) || l.titleEn,
-                    quantity: l.quantity,
-                    lineTotal: l.lineSubtotal,
-                  })),
-                  subtotal: money.subtotal,
-                  discount: money.promoDiscount,
-                  shippingFee: quote.fee,
-                  shippingWaived: quote.waived,
-                  total: money.total,
-                  paymentMethod: "COD",
-                  recipient: address.recipientName,
-                  address: {
-                    governorate: address.governorate,
-                    city: address.city,
-                    area: address.area,
-                    street: address.street,
-                    building: address.building,
-                    floor: address.floor,
-                    apartment: address.apartment,
-                    landmark: address.landmark,
+          : input.paymentMethod === "TRANSFER"
+            ? await enqueueEmail(
+                {
+                  template: "transfer-waiting",
+                  to: user.email,
+                  locale: input.locale,
+                  payload: {
+                    number: order.number,
+                    orderUrl: `${base}/${input.locale}/account/orders/${order.id}`,
+                    total: money.total,
+                    note: transferNote(payments, input.locale),
+                    payBefore: formatDateTime(
+                      new Date(now.getTime() + holdSeconds * 1000),
+                      input.locale,
+                    ),
                   },
-                  etaMinDays: quote.etaMinDays,
-                  etaMaxDays: quote.etaMaxDays,
                 },
-              },
-              { db: tx, now },
-            );
+                { db: tx, now },
+              )
+            : address &&
+              quote &&
+              (await enqueueEmail(
+                {
+                  template: "order-placed",
+                  to: user.email,
+                  locale: input.locale,
+                  payload: {
+                    number: order.number,
+                    orderUrl: `${base}/${input.locale}/checkout/confirmation/${order.id}`,
+                    lines: lines.map((l) => ({
+                      title: (input.locale === "ar" ? l.titleAr : l.titleEn) || l.titleEn,
+                      quantity: l.quantity,
+                      lineTotal: l.lineSubtotal,
+                    })),
+                    subtotal: money.subtotal,
+                    discount: money.promoDiscount,
+                    shippingFee: quote.fee,
+                    shippingWaived: quote.waived,
+                    total: money.total,
+                    paymentMethod: "COD",
+                    recipient: address.recipientName,
+                    address: {
+                      governorate: address.governorate,
+                      city: address.city,
+                      area: address.area,
+                      street: address.street,
+                      building: address.building,
+                      floor: address.floor,
+                      apartment: address.apartment,
+                      landmark: address.landmark,
+                    },
+                    etaMinDays: quote.etaMinDays,
+                    etaMaxDays: quote.etaMaxDays,
+                  },
+                },
+                { db: tx, now },
+              ));
 
-      await cartRepo.clearItems(cartId, now, tx);
+      if (cartLines.length === wholeCart.length) await cartRepo.clearItems(cartId, now, tx);
+      else for (const l of cartLines) await cartRepo.deleteItem(cartId, l.productId, now, tx);
       return { orderId: order.id, number: order.number, created: true, emailId };
     }, TX_OPTIONS);
     logger.info("order_placed", { orderId: placed.orderId, number: placed.number });
@@ -432,7 +513,7 @@ export async function cancelOrderByCustomer(
       return { status: "already_cancelled", emailId: null } as const;
     if (
       !customerCanCancel(order.status, order.paymentStatus) ||
-      !canTransition(order.status, "CANCELLED")
+      !nextStatuses(order.status, order.digital).includes("CANCELLED")
     )
       throw new AppError("CONFLICT", "This order can no longer be cancelled", {
         details: { issue: "not_cancellable" },
@@ -457,16 +538,16 @@ async function closeOrder(
   now: Date,
   how: { by: "customer" | "system" | "staff"; actorId: string | null; note?: string },
 ): Promise<string | null> {
-  const unpaidCard = order.paymentMethod === "CARD" && order.paymentStatus === "AWAITING";
-  await giveBackStockAndPromo(tx, order.id, now, { stockTaken: !unpaidCard });
-  if (unpaidCard) await paymentRepo.expireOpenAttempts(tx, order.id, null, now);
+  const unpaid = order.paymentStatus === "AWAITING";
+  await giveBackStockAndPromo(tx, order.id, now, { stockTaken: !unpaid });
+  if (unpaid) await paymentRepo.expireOpenAttempts(tx, order.id, null, now);
   // Money already taken is owed back from this moment (ADR 0044).
   const refundDue = order.paymentStatus === "PAID";
   await repo.markCancelled(
     tx,
     order.id,
     now,
-    unpaidCard ? "ABANDONED" : refundDue ? "REFUND_DUE" : undefined,
+    unpaid ? "ABANDONED" : refundDue ? "REFUND_DUE" : undefined,
   );
   await repo.insertStatusEvent(
     tx,
@@ -498,7 +579,7 @@ export async function cancelLockedOrderByStaff(
   actorId: string | null,
   now: Date,
 ): Promise<string | null> {
-  if (!canTransition(order.status, "CANCELLED"))
+  if (!nextStatuses(order.status, order.digital).includes("CANCELLED"))
     throw new AppError("CONFLICT", "This order can no longer be cancelled", {
       details: { issue: "not_cancellable" },
     });
@@ -554,6 +635,8 @@ export async function giveBackStockAndPromo(
     if (unlinked > 0) logger.warn("order_restock_unlinked_parts", { orderId, unlinked });
     if (entries.length > 0)
       await restockUnits(entries, { reason: "CANCEL_RESTOCK", orderId }, { tx, now });
+    // Gift cards: the codes the order was given and nobody saw are free again, exactly as many as the units above.
+    await releaseOfOrder(tx, orderId, now);
   }
   await releaseReservations(orderId, { tx, now });
   await releasePromo(tx, orderId, { now: () => now });
@@ -561,7 +644,7 @@ export async function giveBackStockAndPromo(
 
 /**
  * The expiry sweep (job `expire-unpaid-card-orders`): closes card orders that were never paid, once the payment window
- * AND a grace period for payments in flight have passed. Idempotent; each order is its own transaction, so one
+ * AND a grace period for payments in flight have passed, and transfers that did not arrive in the hours allowed. Idempotent; each order is its own transaction, so one
  * failure never blocks the rest. Returns how many were closed.
  */
 export async function expireUnpaidCardOrders(
@@ -570,7 +653,7 @@ export async function expireUnpaidCardOrders(
   only: { userId?: string; number?: number } = {},
 ): Promise<number> {
   const now = clock(deps);
-  const ids = await repo.listStaleAwaitingOrderIds(sweepCutoff(now), limit, only);
+  const ids = await repo.listStaleAwaitingOrderIds(sweepCutoff(now), now, limit, only);
   let closed = 0;
   for (const id of ids) {
     try {
@@ -604,7 +687,7 @@ export type OrderSummary = {
   id: string;
   number: number;
   status: OrderStatus;
-  paymentMethod: "COD" | "CARD";
+  paymentMethod: PaymentMethod;
   paymentStatus: OrderPaymentStatus;
   total: number;
   placedAt: Date;

@@ -146,7 +146,8 @@
     "phone": "Phone",
     "whatsapp": "WhatsApp",
     "address": "Address",
-    "copyright": "© {year} {brand}."
+    "copyright": "© {year} {brand}.",
+    "payTransfer": "InstaPay, wallet or bank transfer"
   },
   "Status": {
     "label": "System status",
@@ -366,7 +367,9 @@
     "returnsTitle": "Returns",
     "returnsBody": "{days} days to change your mind, {faulty} if it’s faulty. <link>How returns work</link>",
     "photoCredit": "Photo:",
-    "photoResized": "resized"
+    "photoResized": "resized",
+    "deliveryGift": "The code appears in your order after payment, and we email you.",
+    "returnsGift": "Codes cannot be returned. If one does not work, report it from your order."
   },
   "Compatibility": {
     "ok": "All parts verified compatible",
@@ -578,7 +581,11 @@
     "panelCart": "View cart ({count})",
     "panelCheckout": "Checkout",
     "previewMore": "{count, plural, one {+# more item} other {+# more items}}",
-    "previewCart": "View cart"
+    "previewCart": "View cart",
+    "giftCard": "Gift card",
+    "twoOrders": "Gift cards are paid now and need no delivery, so they are a separate order.",
+    "checkoutGoods": "Check out the items",
+    "checkoutCodes": "Check out the gift cards"
   },
   "Email": {
     "common": {
@@ -719,7 +726,8 @@
       "eta": "Estimated delivery: {min} to {max} working days (an estimate, not a promise).",
       "button": "View your order",
       "fallback": "If the button doesn't work, copy this link into your browser:",
-      "help": "If something looks wrong, contact us and quote your order number."
+      "help": "If something looks wrong, contact us and quote your order number.",
+      "paymentTransfer": "Paid by transfer."
     },
     "backInStock": {
       "subject": "{title} is back in stock at {brand}",
@@ -833,6 +841,88 @@
       "subject": "{count} products are running low",
       "heading": "Running low",
       "button": "Open the stock list"
+    },
+    "transferWaiting": {
+      "subject": "Send your transfer for {brand} order {number}",
+      "heading": "One step is left",
+      "intro": "We received order {number}. Send {amount} to finish it, and write the order number with the transfer.",
+      "until": "We keep your items until {date}.",
+      "button": "View your order",
+      "fallback": "If the button doesn't work, copy this link into your browser:"
+    },
+    "codesReady": {
+      "subject": "Your codes for {brand} order {number} are here",
+      "heading": "Your codes are in your order",
+      "intro": "Order {number} is paid. For your safety the codes are not in this email: sign in and open your order.",
+      "line": "{title} × {quantity}",
+      "total": "Total paid",
+      "video": "Before you show a code, start recording your whole screen and keep going until it is redeemed. Any claim about a code needs that recording.",
+      "button": "Open my codes",
+      "fallback": "If the button doesn't work, copy this link into your browser:",
+      "warning": "We never ask for your codes. Do not send them to anyone."
+    },
+    "codesChecking": {
+      "subject": "We are checking your {brand} order {number}",
+      "heading": "We received your payment",
+      "body": "We look at larger gift card orders before we open the codes. Yours are kept for you, and we email you as soon as they are in your order.",
+      "button": "View your order",
+      "fallback": "If the button doesn't work, copy this link into your browser:"
+    },
+    "codeProblem": {
+      "intro": "Report {number}: {product}, order {order}.",
+      "received": {
+        "subject": "We received your report {number}",
+        "heading": "We are looking at your code",
+        "body": "We watch your recording and answer by email."
+      },
+      "received_no_video": {
+        "subject": "Report {number}: send us your recording",
+        "heading": "We need your recording",
+        "body": "To continue we need the recording of your screen, from before you opened the code to the result."
+      },
+      "waiting": {
+        "subject": "Report {number}: send us your recording",
+        "heading": "We need your recording",
+        "body": "To continue we need the recording of your screen, from before you opened the code to the result."
+      },
+      "replaced": {
+        "subject": "Report {number}: your new code is here",
+        "heading": "You have a new code",
+        "body": "We replaced the code. The new one is in your order. Record your screen again before you open it."
+      },
+      "refunded": {
+        "subject": "Report {number}: your refund",
+        "heading": "You get your money back",
+        "body": "We send back {amount} within {days} days and email you when it is done."
+      },
+      "rejected": {
+        "subject": "Report {number}: our answer",
+        "heading": "We could not accept this claim",
+        "body": "We looked at your report and could not confirm the problem."
+      },
+      "mail": "Send the video, or a link to it, to {mailbox} with “Report {number}” in the subject.",
+      "note": "Our answer: {note}",
+      "button": "View your order",
+      "fallback": "If the button doesn't work, copy this link into your browser:"
+    },
+    "codeProblemNotify": {
+      "subject": "Code problem {number}: {product}",
+      "heading": "A customer reports a code",
+      "order": "Order",
+      "from": "From",
+      "email": "Email",
+      "product": "Gift card",
+      "reason": "Problem",
+      "video": "Recording",
+      "noVideo": "Not sent yet",
+      "button": "Open the report",
+      "reasons": {
+        "ALREADY_USED": "It was already used",
+        "INVALID": "It is not valid",
+        "WRONG_REGION": "It is for another region",
+        "WRONG_VALUE": "The amount is wrong",
+        "OTHER": "Something else"
+      }
     }
   },
   "Auth": {
@@ -1059,7 +1149,8 @@
         "closed": "We have not received a payment for this order",
         "refund_due": "A refund is owed back to you on this order",
         "paid": "Paid by card",
-        "refunded": "Your payment has been refunded"
+        "refunded": "Your payment has been refunded",
+        "waiting_transfer": "Waiting for your transfer"
       },
       "warrantyUntil": "Under warranty until {date}",
       "warrantyOver": "Warranty ended {date}",
@@ -1314,7 +1405,8 @@
       "confirmRequired": "Tick the box to confirm",
       "deleteSubmit": "Delete my account",
       "deleteWorking": "Deleting…",
-      "open_return": "You have a return that isn’t finished. Cancel it or wait until we receive the items."
+      "open_return": "You have a return that isn’t finished. Cancel it or wait until we receive the items.",
+      "open_report": "You reported a problem with a code and it isn’t settled. Wait for our answer."
     },
     "returns": {
       "sectionTitle": "Returns and refunds",
@@ -1434,7 +1526,7 @@
       "addressUnavailable": "That address is no longer available. Choose another one.",
       "cartEmpty": "Your cart is empty, so no order was placed.",
       "cartChanged": "Something in your cart changed or is no longer available, so no order was placed. Review your cart.",
-      "unsupportedProduct": "Your cart has an item that cannot be ordered with Cash on Delivery yet. No order was placed.",
+      "unsupportedProduct": "Your cart has an item that cannot be ordered here. No order was placed.",
       "promoUnavailable": "The promo code no longer works, so no order was placed. Review your cart.",
       "deliveryUnavailable": "We cannot work out delivery for this address. Choose another address.",
       "totalChanged": "A price or the total changed since you last looked, so no order was placed. Review the new figures in your cart.",
@@ -1444,7 +1536,10 @@
       "unavailable": "The service is temporarily unavailable. Try again shortly.",
       "signedOut": "Your session ended. Sign in to continue.",
       "generic": "Something went wrong and your order was not placed. Try again.",
-      "cardUnavailable": "Card payment isn't available right now. Choose Cash on Delivery or try again later."
+      "cardUnavailable": "Card payment isn't available right now. Choose another way to pay or try again later.",
+      "methodUnavailable": "This way to pay is not available right now. Choose another one.",
+      "codeTermsNotAccepted": "Accept the terms for codes to place your order.",
+      "codeLimit": "You have reached the number of gift cards one person can order in a day. Order fewer, or come back tomorrow."
     },
     "confirmation": {
       "title": "Order placed",
@@ -1467,7 +1562,9 @@
       "continueShopping": "Continue shopping",
       "myOrders": "My orders",
       "paidNote": "We've received your payment. Thank you.",
-      "paymentValueCard": "Paid by card"
+      "paymentValueCard": "Paid by card",
+      "transferNote": "One step is left: send the money.",
+      "paymentValueTransfer": "Transfer"
     },
     "paymentLegend": "Payment method",
     "paymentCard": "Pay by card",
@@ -1475,7 +1572,16 @@
     "placeOrderCard": "Continue to payment",
     "placingCard": "Opening the payment page…",
     "placeOrderNoteCard": "Your order is placed when you press this button. You then go to the payment page.",
-    "paymentTest": "Test mode: no money is taken. Do not type a real card. Use the test card <v>{number}</v>, expiry <v>{expiry}</v>, CVV <v>{cvv}</v>, name <v>Test Account</v>."
+    "paymentTest": "Test mode: no money is taken. Do not type a real card. Use the test card <v>{number}</v>, expiry <v>{expiry}</v>, CVV <v>{cvv}</v>, name <v>Test Account</v>.",
+    "paymentTransfer": "Transfer (InstaPay, wallet or bank)",
+    "paymentTransferBody": "You get the details after you order. We keep your items for {hours, plural, one {# hour} other {# hours}} and continue when the money arrives.",
+    "paymentNone": "No way to pay is available right now. Your cart is saved, so try again later.",
+    "placeOrderNoteTransfer": "Your order is placed when you press this button. The next page says where to send the money.",
+    "codesTitle": "Your codes",
+    "codesBody": "Your codes appear in your order as soon as it is paid, and we email you. No address is needed.",
+    "codeTermsLabel": "I have read the important terms for codes and agree to them.",
+    "otherGoods": "The other items in your cart are a separate order.",
+    "otherCodes": "The gift cards in your cart are a separate order."
   },
   "Payment": {
     "opening": "Opening the payment page…",
@@ -1720,7 +1826,9 @@
       "legal": "Legal texts",
       "settings": "Settings",
       "staff": "Staff",
-      "audit": "Activity log"
+      "audit": "Activity log",
+      "codes": "Gift card codes",
+      "problems": "Code problems"
     },
     "common": {
       "keep": "Keep it",
@@ -1771,12 +1879,12 @@
       "conflict": "Something changed meanwhile. Reload the page.",
       "no_order": "That order doesn’t exist.",
       "order_state": "The order has moved on. Reload the page.",
-      "not_paid": "This card order isn’t paid yet.",
+      "not_paid": "This order isn’t paid yet.",
       "not_cancellable": "This order can no longer be cancelled.",
       "return_state": "This return has moved on. Reload the page.",
       "note_required": "Tell the customer why.",
       "more_than_owed": "That’s more than the customer is owed.",
-      "reference_used": "This reference is already used with another amount.",
+      "reference_used": "This reference is already used.",
       "reference_number": "Enter the transfer’s reference, never an account or card number.",
       "amount": "Enter an amount in EGP, for example 1250 or 1250.50.",
       "NEGATIVE_STOCK": "Stock can’t go below zero.",
@@ -1823,7 +1931,15 @@
       "serial_repeat": "The same serial is written twice.",
       "serial_too_many": "That’s more serials than units.",
       "serial_used": "One of these was already sent with another order.",
-      "https": "Use a full address that starts with https://"
+      "https": "Use a full address that starts with https://",
+      "code_key_missing": "This store has no key to encrypt codes yet. Add GIFT_CODE_KEY to the hosting settings and redeploy.",
+      "no_codes": "Paste at least one code.",
+      "too_many_codes": "Upload 500 codes at most at a time.",
+      "code_not_free": "This code is no longer free.",
+      "no_free_code": "No free code is left for this card. Upload some first.",
+      "problem_closed": "This report is already closed. Reload the page.",
+      "nothing_paid": "Nothing was paid for this code.",
+      "stock_gone": "The items were sold meanwhile. Cancel this order and send the money back."
     },
     "twoStep": {
       "verifyTitle": "Enter your code",
@@ -1863,7 +1979,8 @@
     },
     "method": {
       "COD": "Cash on Delivery",
-      "CARD": "Card"
+      "CARD": "Card",
+      "TRANSFER": "Transfer"
     },
     "overview": {
       "title": "Overview",
@@ -1893,7 +2010,9 @@
       "units": "{count, plural, one {# unit} other {# units}}",
       "noSales": "No sales in this period.",
       "latest": "Latest orders",
-      "lowest": "Lowest stock"
+      "lowest": "Lowest stock",
+      "openProblems": "{count, plural, one {# code problem to answer} other {# code problems to answer}}",
+      "lowCodes": "{count, plural, one {# gift card is running out of codes} other {# gift cards are running out of codes}}"
     },
     "visitors": {
       "title": "Visitors",
@@ -1999,7 +2118,8 @@
       "eventNote": {
         "refused": "refused at the door",
         "payment_expired": "payment time ran out",
-        "return_received": "everything came back"
+        "return_received": "everything came back",
+        "codes_delivered": "codes delivered"
       },
       "total": "Total",
       "serials": "Serial numbers: {done} of {units}",
@@ -2009,7 +2129,18 @@
       "refundAuto": "A refund you make in Paymob for this payment is recorded here by itself, usually within a minute. Record it by hand only if it does not appear.",
       "gatewayRefund": "The payment service says {amount} was sent back to the card ({reference}), but it is not recorded here.",
       "gatewayRefundOwed": "Check it, then press Record refund. The amount and reference are filled in.",
-      "gatewayRefundOpen": "Nothing is owed on this order yet. Cancel it or receive the return first, then record the refund."
+      "gatewayRefundOpen": "Nothing is owed on this order yet. Cancel it or receive the return first, then record the refund.",
+      "waitingTransfer": "Waiting for the money. An administrator confirms it.",
+      "transferCheck": "Check that {amount} is in your account first. Then write its reference here.",
+      "transferReference": "Reference of the transfer",
+      "transferReferenceHint": "From the InstaPay, wallet or bank message. One reference pays for one order only.",
+      "transferPaid": "Money received",
+      "transferPaidCodes": "Money received, deliver the codes",
+      "codesWaiting": "This order is paid, and its codes wait until you have looked at it.",
+      "deliverCodes": "Deliver the codes",
+      "codeOpened": "opened {date}, shown {count, plural, one {once} other {# times}}",
+      "codeClosed": "not opened yet",
+      "codeReport": "Report {number}"
     },
     "returns": {
       "title": "Returns",
@@ -2118,7 +2249,10 @@
       "resumeOrders": "Resume orders",
       "paused": "Orders paused",
       "applyPrice": "Change prices",
-      "bulkDone": "Products updated."
+      "bulkDone": "Products updated.",
+      "newGift": "New gift card",
+      "gift": "Gift cards",
+      "newGiftHint": "Save it first. Then upload its codes and pictures on the same page."
     },
     "product": {
       "basics": "Basics",
@@ -2261,7 +2395,9 @@
         "sourceUrl": "Link to the original",
         "license": "Licence, for example CC BY 4.0",
         "licenseUrl": "Link to the licence"
-      }
+      },
+      "codes": "Codes",
+      "codesHint": "After saving, upload the codes on this page. You get an email when this few are left."
     },
     "import": {
       "title": "Import products",
@@ -2568,7 +2704,31 @@
         "shield": "Trust"
       },
       "addLine": "Add a line",
-      "removeLine": "Remove line {number}"
+      "removeLine": "Remove line {number}",
+      "payments": "Payment methods",
+      "paymentsHint": "Switch a method off to pause it. It disappears from the checkout at once; orders already placed go on.",
+      "payCod": "Cash on Delivery",
+      "payCodHint": "Never offered for gift cards.",
+      "payCard": "Card",
+      "payCardHint": "Paid on Paymob’s page.",
+      "payCardOff": "Not connected: the store has no Paymob keys, so shoppers don’t see it.",
+      "payTransfer": "Transfer (InstaPay, wallet or bank)",
+      "payTransferHint": "The order waits until you confirm the money on the order’s page. Gift card codes are then delivered by themselves.",
+      "transferNoteEn": "Instructions (English)",
+      "transferNoteAr": "Instructions (Arabic)",
+      "transferNoteHint": "Where to send the money, for example your InstaPay address. Shoppers see this after they order and by email.",
+      "transferNoteMissing": "Say where to send the money first.",
+      "transferHours": "Hours to wait",
+      "transferHoursHint": "1 to 72. Then the order closes and its items go back on sale.",
+      "payNothing": "With everything off nobody can order.",
+      "giftcards": "Gift cards",
+      "dailyLimit": "Codes per person in 24 hours",
+      "dailyLimitHint": "Keep this low: stolen cards are spent on gift cards first.",
+      "holdAbove": "Check orders above (EGP)",
+      "holdAboveHint": "Larger orders wait until you press “Deliver the codes”. Empty: every paid order is delivered at once.",
+      "codeTermsEn": "Important terms (English)",
+      "codeTermsAr": "Important terms (Arabic)",
+      "codeTermsHint": "One point per line. Empty: the built-in terms about the recording."
     },
     "staff": {
       "title": "Staff",
@@ -2599,6 +2759,106 @@
       "what": "What",
       "on": "On",
       "details": "Details"
+    },
+    "codes": {
+      "title": "Gift card codes",
+      "body": "Codes are encrypted. Every look at a code is written in the activity log.",
+      "stock": "Codes left",
+      "card": "Gift card",
+      "find": "Find a code",
+      "search": "Reference, last characters or order number",
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "statuses": {
+        "AVAILABLE": "Free",
+        "SOLD": "Sold",
+        "WITHDRAWN": "Withdrawn"
+      },
+      "reference": "Reference",
+      "ends": "ends in",
+      "addedOn": "Added",
+      "order": "Order {number}",
+      "empty": "No codes found",
+      "noCards": "No gift cards yet",
+      "noCardsBody": "Add a product of the type “Gift card”, then upload its codes on its page.",
+      "show": "Show",
+      "hide": "Hide",
+      "showLabel": "Show code {reference}",
+      "hideLabel": "Hide code {reference}",
+      "withdraw": "Withdraw",
+      "withdrawLabel": "Withdraw code {reference}",
+      "withdrawReason": "Why is it taken out of sale?",
+      "keep": "Keep it",
+      "upload": "Add codes",
+      "list": "Codes, one per line",
+      "listHint": "Put a reference after a comma if a code has its own: XXXX-YYYY, INV-1042. Up to {max} at a time.",
+      "batch": "Reference for the rest",
+      "batchHint": "Codes without their own reference are numbered: {example} and so on.",
+      "save": "{count, plural, =0 {Add codes} one {Add # code} other {Add # codes}}",
+      "file": "Choose a file",
+      "added": "{count, plural, one {# code is} other {# codes are}} on sale now.",
+      "nothingStored": "Nothing was stored. Fix these lines first:",
+      "line": "Line {line}",
+      "problems": {
+        "code_length": "a code has 4 to 200 characters",
+        "reference_length": "the reference is longer than 80 characters",
+        "duplicate_code": "the same code is twice in your list",
+        "duplicate_reference": "the same reference is twice in your list",
+        "known_code": "this code is already in the store",
+        "known_reference": "this card already has a code with this reference"
+      },
+      "keyMissing": "Codes cannot be stored yet: GIFT_CODE_KEY is missing in the hosting settings.",
+      "all": "All codes of this card"
+    },
+    "problems": {
+      "title": "Code problems",
+      "open": "Open",
+      "all": "All",
+      "empty": "No reports",
+      "number": "Report",
+      "order": "Order",
+      "card": "Gift card",
+      "reason": "Problem",
+      "reportedOn": "Reported",
+      "status": "Status",
+      "statuses": {
+        "OPEN": "To answer",
+        "WAITING": "Waiting for the video",
+        "REPLACED": "Replaced",
+        "REFUNDED": "Refunded",
+        "REJECTED": "Rejected"
+      },
+      "report": "Report {number}",
+      "never": "never",
+      "write": "Email the customer",
+      "watch": "Watch the recording",
+      "linkNote": "The customer typed this address. Open it only if it looks right:",
+      "noVideo": "No link to a recording. Look in your mail for this report number.",
+      "facts": "The code",
+      "reference": "Reference",
+      "paid": "Paid for it",
+      "soldOn": "Sold",
+      "openedOn": "First opened",
+      "views": "Times shown",
+      "replacedBy": "Replaced by",
+      "decide": "Your decision",
+      "closedOn": "Closed {date}.",
+      "lastReply": "What you told the customer",
+      "buyer": "Customer",
+      "openOrder": "Order {number}",
+      "openCustomer": "Open the customer",
+      "reply": "Message to the customer",
+      "replyHint": "Added to the email. Needed when you reject.",
+      "askVideo": "Ask for the recording",
+      "replace": "Send another code",
+      "replaceWith": "Send another code ({count} free)",
+      "replaceQuestion": "The customer gets a new code at once, and this report is closed.",
+      "refund": "Refund",
+      "refundAmount": "Refund {amount}",
+      "refundQuestion": "You will owe the customer {amount}. Send it, then record it on the order.",
+      "reject": "Reject",
+      "rejectQuestion": "The customer is told why, and this report is closed.",
+      "saved": "Done. The customer was told by email."
     }
   },
   "Legal": {
@@ -2793,5 +3053,95 @@
     "noneFit": "Nothing here fits the parts you’ve chosen.",
     "noneFound": "Nothing matches.",
     "showAll": "Show parts that don’t fit"
+  },
+  "GiftCards": {
+    "codesOf": "Codes for {title}",
+    "yourCode": "Your code",
+    "codeNumber": "Code {number}",
+    "notOpened": "Not opened yet",
+    "openedNow": "Opened just now",
+    "openedAt": "First opened {date}",
+    "replacementFor": "replacement for report {number}",
+    "show": "Show code",
+    "hide": "Hide",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Your browser did not allow copying. Select the code and copy it yourself.",
+    "redeem": "Redeem it",
+    "report": "Report a problem",
+    "terms": {
+      "title": "Important terms",
+      "recording": "Any claim about a code needs one continuous, unedited recording of your full screen.",
+      "start": "Start recording before you first show the code, and keep going until the result of redeeming it is on screen.",
+      "noVideo": "Without this recording we cannot offer a refund, a replacement or a dispute."
+    },
+    "before": {
+      "title": "Before you open the code",
+      "body": "Start recording your whole screen now. If the code does not work, this recording is how we help you.",
+      "recording": "My whole screen is being recorded.",
+      "close": "Close"
+    },
+    "checking": {
+      "title": "We are checking your payment",
+      "body": "Your codes are kept for you. We email you as soon as they are here, usually the same day."
+    },
+    "reasons": {
+      "ALREADY_USED": "It was already used",
+      "INVALID": "It is not valid",
+      "WRONG_REGION": "It is for another region",
+      "WRONG_VALUE": "The amount is wrong",
+      "OTHER": "Something else"
+    },
+    "form": {
+      "title": "What went wrong?",
+      "reason": "Problem",
+      "details": "What happened, and the exact message you saw",
+      "video": "Link to your recording (optional)",
+      "videoHint": "Google Drive, YouTube (unlisted) or similar. You can also email the video after you send this.",
+      "send": "Send report",
+      "cancel": "Cancel"
+    },
+    "problem": {
+      "number": "Report {number}",
+      "status": {
+        "OPEN": "We are looking at it",
+        "WAITING": "We need your recording",
+        "REPLACED": "Replaced",
+        "REFUNDED": "Refund on its way",
+        "REJECTED": "Closed"
+      },
+      "body": {
+        "OPEN": "We answer by email and here.",
+        "WAITING": "Send us the recording and we continue right away.",
+        "REPLACED": "A new code is in this order.",
+        "REFUNDED": "We are sending back {amount}.",
+        "REJECTED": "We could not accept this claim."
+      },
+      "reply": "Our answer:",
+      "sendVideo": "Email the recording, or a link to it, with “Report {number}” in the subject:",
+      "mailSubject": "Report {number}"
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "rate_limited": "Too many attempts. Wait a little and try again.",
+      "signed_out": "Your session ended. Sign in again.",
+      "not_opened": "Open the code first.",
+      "already_open": "You already reported this code. We are on it.",
+      "details": "Tell us a little more, at least 10 characters.",
+      "link": "Use a link that starts with https://"
+    },
+    "picker": {
+      "region": "Region",
+      "amount": "Amount",
+      "soldOut": "sold out",
+      "check": "<b>{amount}</b> for accounts in: <b>{region}</b>. Check the region of your account before you buy."
+    }
+  },
+  "Transfer": {
+    "title": "Send {amount} to finish your order",
+    "reference": "Write your order number, {number}, with the transfer.",
+    "until": "We keep your items until {date}.",
+    "chat": "Send the proof on WhatsApp",
+    "message": "Hello, I sent {amount} for order {number}."
   }
 }

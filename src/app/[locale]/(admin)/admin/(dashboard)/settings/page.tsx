@@ -8,7 +8,9 @@ import {
   SellerForm,
   TopBarForm,
 } from "@/features/admin/store/forms";
+import { GiftCardsForm, PaymentsForm } from "@/features/admin/store/sale-forms";
 import { Card, PageHeader } from "@/features/admin/ui/kit";
+import { cardPaymentsEnabled } from "@/server/payments";
 import { getSettingsAdmin } from "@/server/services/admin-store.service";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +33,12 @@ export default async function SettingsPage({ params }: Props) {
       )}
       <Card title={t("ordering")}>
         <OrderingForm value={s.ordering} />
+      </Card>
+      <Card title={t("payments")}>
+        <PaymentsForm value={s.payments} cardReady={cardPaymentsEnabled()} />
+      </Card>
+      <Card title={t("giftcards")}>
+        <GiftCardsForm value={s.giftcards} />
       </Card>
       <Card title={t("contact")}>
         <ContactSettingsForm value={s.contact} />

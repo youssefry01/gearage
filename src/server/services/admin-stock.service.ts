@@ -94,9 +94,14 @@ const DIGEST_KEY = "low-stock-digest";
 export async function sendLowStockDigest(now = new Date()): Promise<number> {
   const to = await storeMailbox();
   if (!to) return 0;
-  const { rows: low } = await repo.listStock({ view: "low" }, { skip: 0, take: 500 });
-  const { rows: out } = await repo.listStock({ view: "out" }, { skip: 0, take: 500 });
-  const all = [...out, ...low].filter((p) => p.status === "ACTIVE");
+  const asked = await Promise.all(
+    (["PHYSICAL", "GIFT_CARD"] as const).flatMap((type) =>
+      (["out", "low"] as const).map((view) =>
+        repo.listStock({ view, type }, { skip: 0, take: 500 }),
+      ),
+    ),
+  );
+  const all = asked.flatMap((a) => a.rows).filter((p) => p.status === "ACTIVE");
   return getDb().$transaction(async (tx) => {
     const seen = new Set(
       (

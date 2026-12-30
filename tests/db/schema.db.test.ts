@@ -241,7 +241,7 @@ describe("bundle composition", () => {
 });
 
 describe("inventory rules", () => {
-  it("only physical products have stock", async () => {
+  it("only physical products have stock of their own; a gift card has as much as it has codes", async () => {
     const bundle = await makeBundle({ components: [{ product: await makeProduct() }] });
     const gift = await makeProduct({ type: "GIFT_CARD" });
     await expectDbError(
@@ -250,7 +250,7 @@ describe("inventory rules", () => {
     );
     await expectDbError(
       db().inventory.create({ data: { productId: gift.id, onHand: 1 } }),
-      /only allowed for PHYSICAL/,
+      /1 in stock but 0 free codes/,
     );
   });
   it("stock can never be negative", async () => {

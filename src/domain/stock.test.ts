@@ -65,7 +65,7 @@ describe("expandDemand", () => {
     expect(a).toEqual(b);
     expect(a.map((d) => d.productId)).toEqual(["a", "z"]);
   });
-  it("ignores products that need no stock", () => {
+  it("counts gift cards by their codes, and ignores products that need no stock", () => {
     expect(
       expandDemand(
         [
@@ -74,7 +74,7 @@ describe("expandDemand", () => {
         ],
         compositions,
       ),
-    ).toEqual([]);
+    ).toEqual([{ productId: "gift", quantity: 2 }]);
   });
   it("rejects bad quantities and unknown or empty bundles", () => {
     for (const quantity of [0, -1, 1.5]) {

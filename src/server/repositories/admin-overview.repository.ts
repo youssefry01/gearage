@@ -35,15 +35,31 @@ export function topProducts(from: Date, take: number): Promise<TopRow[]> {
 
 export async function waitingCounts() {
   const db = getDb();
-  const [orders, returns, messages, stock] = await Promise.all([
-    db.order.count({ where: { status: "PENDING", paymentStatus: { in: ["UNPAID", "PAID"] } } }),
+  const [orders, problems, returns, messages, stock] = await Promise.all([
+    db.order.count({
+      where: {
+        status: "PENDING",
+        // A transfer waits for somebody to look at the account; a card payment does not.
+        OR: [{ paymentStatus: { in: ["UNPAID", "PAID"] } }, { paymentMethod: "TRANSFER" }],
+      },
+    }),
+    db.codeProblem.count({ where: { status: "OPEN" } }),
     db.returnRequest.count({ where: { status: { in: ["REQUESTED", "APPROVED"] } } }),
     db.contactMessage.count({ where: { status: "NEW" } }),
-    db.$queryRaw<{ n: number }[]>`
-      SELECT COUNT(*)::int AS n FROM "product" p JOIN "product_availability" a ON a."productId" = p."id"
-      WHERE p."type" = 'PHYSICAL' AND p."status" = 'ACTIVE' AND p."deletedAt" IS NULL AND NOT p."ordersPaused" AND a."available" <= p."lowStockThreshold"`,
+    db.$queryRaw<{ goods: number; cards: number }[]>`
+      SELECT COUNT(*) FILTER (WHERE p."type" = 'PHYSICAL')::int AS goods,
+             COUNT(*) FILTER (WHERE p."type" = 'GIFT_CARD')::int AS cards
+      FROM "product" p JOIN "product_availability" a ON a."productId" = p."id"
+      WHERE p."status" = 'ACTIVE' AND p."deletedAt" IS NULL AND NOT p."ordersPaused" AND a."available" <= p."lowStockThreshold"`,
   ]);
-  return { orders, returns, messages, inventory: stock[0]?.n ?? 0 };
+  return {
+    orders,
+    problems,
+    returns,
+    messages,
+    inventory: stock[0]?.goods ?? 0,
+    codes: stock[0]?.cards ?? 0,
+  };
 }
 export const countRefundsDue = () =>
   getDb().order.count({ where: { paymentStatus: "REFUND_DUE" } });

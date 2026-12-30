@@ -1,5 +1,5 @@
 import { poundsText } from "@/domain/admin-input";
-import { specText } from "@/domain/product-admin";
+import { EDITABLE_TYPES, specText, type EditableType } from "@/domain/product-admin";
 import type { Locale } from "@/i18n/locales";
 import type { Editor } from "@/server/services/admin-product.service";
 import type { EditorPart, EditorValues } from "./product-editor";
@@ -8,16 +8,17 @@ const s = (v: string | number | null | undefined) =>
   v === null || v === undefined ? "" : String(v);
 
 /** Turns database rows into what the editor's fields show. */
-export function editorProps(e: Editor, locale: Locale, type: "PHYSICAL" | "BUNDLE") {
+export function editorProps(e: Editor, locale: Locale, type: EditableType) {
   const p = e.product;
   const ar = locale === "ar";
   const values: EditorValues = {
     id: p?.id ?? null,
-    type: p ? (p.type === "BUNDLE" ? "BUNDLE" : "PHYSICAL") : type,
+    type: p ? (EDITABLE_TYPES.find((x) => x === p.type) ?? "PHYSICAL") : type,
     status: p?.status ?? "DRAFT",
     ordersPaused: p?.ordersPaused ?? false,
     condition: p?.condition ?? "NEW",
-    taxClass: p?.taxClass ?? "STANDARD",
+    // VAT on gift cards is due when they are spent, not when they are sold; an accountant must confirm it (HANDOFF).
+    taxClass: p?.taxClass ?? (type === "GIFT_CARD" ? "EXEMPT" : "STANDARD"),
     tagIds: p?.tags.map((t) => t.tagId) ?? [],
     specs: Object.fromEntries(
       Object.entries((p?.specs ?? {}) as Record<string, unknown>).map(([k, v]) => [k, specText(v)]),

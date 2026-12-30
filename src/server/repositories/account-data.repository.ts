@@ -1,3 +1,4 @@
+import { isOpenProblem } from "@/domain/gift-codes";
 import { isOpenReturn } from "@/domain/returns";
 import { getDb } from "@/server/db";
 import type { Tx } from "@/server/repositories/inventory.repository";
@@ -33,6 +34,10 @@ export async function deletionFacts(userId: string, now: Date, db: Db = getDb())
     where: { orderId: { in: ids } },
     select: { orderId: true, amount: true },
   });
+  const problems = await db.codeProblem.findMany({
+    where: { orderId: { in: ids } },
+    select: { orderId: true, status: true, refundAmount: true },
+  });
   const reverts = await db.emailChangeRevert.count({ where: { userId, expiresAt: { gt: now } } });
   const wasDelivered = new Set(delivered.map((e) => e.orderId));
   return {
@@ -46,6 +51,8 @@ export async function deletionFacts(userId: string, now: Date, db: Db = getDb())
         receivedReturns: mine
           .filter((r) => r.status === "RECEIVED")
           .map((r) => r.itemsRefund + r.shippingRefund),
+        openReports: problems.filter((p) => p.orderId === id && isOpenProblem(p.status)).length,
+        codeRefunds: problems.filter((p) => p.orderId === id).map((p) => p.refundAmount ?? 0),
         refunds: refunds.filter((r) => r.orderId === id).map((r) => r.amount),
       };
     }),
@@ -79,6 +86,7 @@ export async function deleteAccountRows(userId: string, emails: string[], db: Tx
   await db.newsletterSubscriber.deleteMany({ where: { email: { in: emails } } });
   // Free text the person wrote; the return itself stays with its order for the accounts.
   await db.returnRequest.updateMany({ where: { userId }, data: { note: null } });
+  await db.codeProblem.updateMany({ where: { userId }, data: { details: "", videoUrl: null } });
   await db.user.delete({ where: { id: userId } });
 }
 
@@ -151,6 +159,21 @@ export async function readExport(userId: string, db: Db) {
     orders: await readOrders(userId, db),
     returns: await readReturns(userId, db),
     invoices: await readInvoices(userId, db),
+    codeProblems: await db.codeProblem.findMany({
+      where: { userId },
+      orderBy: { number: "asc" },
+      select: {
+        number: true,
+        reason: true,
+        details: true,
+        videoUrl: true,
+        status: true,
+        reply: true,
+        refundAmount: true,
+        createdAt: true,
+        closedAt: true,
+      },
+    }),
     promoCodesUsed: await db.promoRedemption.findMany({
       where: { userId },
       select: {

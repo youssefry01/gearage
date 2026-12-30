@@ -6,6 +6,7 @@ import { storeName } from "@/config/brand";
 import { adminRoutes } from "@/config/admin-routes";
 import { formatAddressLines } from "@/domain/address";
 import { toLocalMobile } from "@/domain/auth";
+import { deliveryOf } from "@/domain/delivery-address";
 import { formatPrice } from "@/domain/money";
 import { requireStaff } from "@/features/admin/require-staff";
 import { InvoiceDocument } from "@/features/orders/invoice-document";
@@ -34,20 +35,15 @@ export default async function PrintOrderPage({ params }: Props) {
   ]);
   const title = (p: { titleEn: string; titleAr: string }) =>
     locale === "ar" ? p.titleAr : p.titleEn;
-  const address = formatAddressLines(
-    {
-      governorate: o.shipGovernorate,
-      city: o.shipCity,
-      area: o.shipArea,
-      street: o.shipStreet,
-      building: o.shipBuilding,
-      floor: o.shipFloor,
-      apartment: o.shipApartment,
-      landmark: o.shipLandmark,
-    },
-    locale,
-    { floor: a("floorWord"), apartment: a("apartmentWord"), landmark: a("landmarkWord") },
-  );
+  // Null for gift cards: they go nowhere.
+  const to = deliveryOf(o);
+  const address = to
+    ? formatAddressLines(to, locale, {
+        floor: a("floorWord"),
+        apartment: a("apartmentWord"),
+        landmark: a("landmarkWord"),
+      })
+    : [];
   const cash = o.paymentMethod === "COD" && o.paymentStatus === "UNPAID";
   return (
     <>
@@ -78,20 +74,22 @@ export default async function PrintOrderPage({ params }: Props) {
               <p>{formatDate(o.placedAt, locale)}</p>
             </div>
           </header>
-          <section>
-            <h2 className="font-semibold">{t("deliverTo")}</h2>
-            <p className="text-lg font-bold">
-              <bdi>{o.shipName}</bdi>
-            </p>
-            <p>
-              <bdi dir="ltr">{toLocalMobile(o.shipPhone)}</bdi>
-            </p>
-            {address.map((l) => (
-              <p key={l}>
-                <bdi>{l}</bdi>
+          {to ? (
+            <section>
+              <h2 className="font-semibold">{t("deliverTo")}</h2>
+              <p className="text-lg font-bold">
+                <bdi>{to.name}</bdi>
               </p>
-            ))}
-          </section>
+              <p>
+                <bdi dir="ltr">{toLocalMobile(to.phone)}</bdi>
+              </p>
+              {address.map((l) => (
+                <p key={l}>
+                  <bdi>{l}</bdi>
+                </p>
+              ))}
+            </section>
+          ) : null}
           <table className="w-full">
             <thead className="border-border border-b">
               <tr>

@@ -423,8 +423,7 @@ test.describe("sitemap and robots", () => {
     expect(xml).toContain("/en/p/nvidia-geforce-rtx-5080-founders-edition-16gb</loc>");
     expect(xml).toContain("/ar/p/budget-gaming-pc-ryzen-5-5600-rtx-4060</loc>");
     expect(locs.filter((l) => /\/p\//.test(l)).length).toBeGreaterThanOrEqual(2 * 80);
-    // Gift Cards is inactive, so it never appears.
-    expect(xml).not.toContain("/c/gift-cards");
+    expect(xml).toContain("/c/gift-cards");
   });
   test("robots.txt blocks the API and points at the sitemap", async ({ request }) => {
     const text = await (await request.get("/robots.txt")).text();

@@ -4,6 +4,7 @@ import { storeName } from "@/config/brand";
 import { formatAddressLines } from "@/domain/address";
 import { toLocalMobile } from "@/domain/auth";
 import { documentNumber } from "@/domain/invoice";
+import { deliveryOf } from "@/domain/delivery-address";
 import { formatPrice } from "@/domain/money";
 import type { SellerSettings } from "@/domain/store-settings";
 import type { Locale } from "@/i18n/locales";
@@ -89,20 +90,15 @@ export async function InvoiceDocument({
       }),
     }))
     .filter((group) => group.rows.length > 0);
-  const address = formatAddressLines(
-    {
-      governorate: order.shipGovernorate,
-      city: order.shipCity,
-      area: order.shipArea,
-      street: order.shipStreet,
-      building: order.shipBuilding,
-      floor: order.shipFloor,
-      apartment: order.shipApartment,
-      landmark: order.shipLandmark,
-    },
-    locale,
-    { floor: ta("floorWord"), apartment: ta("apartmentWord"), landmark: ta("landmarkWord") },
-  );
+  // Null for gift cards: they go nowhere.
+  const to = deliveryOf(order);
+  const address = to
+    ? formatAddressLines(to, locale, {
+        floor: ta("floorWord"),
+        apartment: ta("apartmentWord"),
+        landmark: ta("landmarkWord"),
+      })
+    : [];
   const number = note ? documentNumber("CN", note.number) : documentNumber("INV", invoice.number);
 
   return (
@@ -172,7 +168,7 @@ export async function InvoiceDocument({
             <bdi>{order.customerName}</bdi>
           </p>
           <p className="text-small">
-            <bdi dir="ltr">{toLocalMobile(order.shipPhone)}</bdi>
+            <bdi dir="ltr">{toLocalMobile(to?.phone ?? order.customerPhone)}</bdi>
           </p>
           {address.map((line) => (
             <p key={line} className="text-small">

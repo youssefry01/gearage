@@ -14,13 +14,14 @@ export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
 export const DELETION_BLOCKERS = [
   "open_order",
   "open_return",
+  "open_report",
   "refund_owed",
   "recent_email_change",
 ] as const;
 export type DeletionBlocker = (typeof DELETION_BLOCKERS)[number];
 
 export type DeletionFacts = {
-  orders: readonly (RefundFacts & { openReturns: number })[];
+  orders: readonly (RefundFacts & { openReturns: number; openReports?: number })[];
   /** An email change can still be undone from the old mailbox. */
   liveEmailRevert: boolean;
 };
@@ -37,6 +38,7 @@ export function deletionBlockers(facts: DeletionFacts): DeletionBlocker[] {
   for (const o of facts.orders) {
     if (OPEN.has(o.status)) found.add("open_order");
     if (o.openReturns > 0) found.add("open_return");
+    if ((o.openReports ?? 0) > 0) found.add("open_report");
     if (refundBalance(o).owed > 0) found.add("refund_owed");
   }
   if (facts.liveEmailRevert) found.add("recent_email_change");
@@ -66,5 +68,6 @@ export const USER_LINKED_TABLES = {
   staff_recovery_code: { onDelete: "delete", export: "staffSignIn" },
   customer_order: { onDelete: "detach", export: "orders" },
   return_request: { onDelete: "detach", export: "returns" },
+  code_problem: { onDelete: "detach", export: "codeProblems" },
   promo_redemption: { onDelete: "detach", export: "promoCodesUsed" },
 } as const satisfies Record<string, { onDelete: "delete" | "detach"; export: string }>;

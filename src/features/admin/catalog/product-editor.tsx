@@ -10,6 +10,7 @@ import { slugify } from "@/domain/catalog";
 import { analyzeBuild, roleOfCategoryPath } from "@/domain/compatibility";
 import { formatPrice } from "@/domain/money";
 import { bundleMargin, quoteBundle, type BundlePricing } from "@/domain/pricing";
+import type { EditableType } from "@/domain/product-admin";
 import type { SpecDef } from "@/domain/specs";
 import { Description } from "@/features/product/description";
 import { useRouter } from "@/i18n/navigation";
@@ -30,7 +31,7 @@ export type EditorPart = {
 };
 export type EditorValues = {
   id: string | null;
-  type: "PHYSICAL" | "BUNDLE";
+  type: EditableType;
   status: "DRAFT" | "ACTIVE" | "ARCHIVED";
   ordersPaused: boolean;
   text: Record<string, string>;
@@ -119,6 +120,7 @@ export function ProductEditor({
   });
   const money = (n: number) => formatPrice(n, locale);
   const bundle = v.type === "BUNDLE";
+  const gift = v.type === "GIFT_CARD";
   const defs = bundle ? [] : (specs[v.text.categoryId ?? ""] ?? []);
   const byId = useMemo(() => new Map(parts.map((p) => [p.id, p])), [parts]);
   const chosen = v.items.flatMap((i) => {
@@ -259,11 +261,13 @@ export function ProductEditor({
               ))}
             </Select>
             <Input label={t("sku")} dir="ltr" maxLength={64} {...bind("sku")} />
-            {bundle ? null : (
+            {bundle || gift ? null : (
               <Input label={t("model")} dir="ltr" maxLength={120} {...bind("modelName")} />
             )}
-            {bundle ? null : <Input label={t("mpn")} dir="ltr" maxLength={80} {...bind("mpn")} />}
-            {bundle ? null : (
+            {bundle || gift ? null : (
+              <Input label={t("mpn")} dir="ltr" maxLength={80} {...bind("mpn")} />
+            )}
+            {bundle || gift ? null : (
               <Input
                 label={t("ean")}
                 dir="ltr"
@@ -491,7 +495,19 @@ export function ProductEditor({
             </div>
           </div>
         </Section>
-        {bundle ? null : (
+        {gift ? (
+          <Section title={t("codes")} hint={t("codesHint")}>
+            <Input
+              label={t("lowStock")}
+              type="number"
+              min={0}
+              dir="ltr"
+              className="max-w-xs"
+              {...bind("lowStockThreshold")}
+            />
+          </Section>
+        ) : null}
+        {bundle || gift ? null : (
           <Section title={t("shippingFacts")}>
             <div className="grid gap-4 sm:grid-cols-3">
               <Input
@@ -664,7 +680,7 @@ export function ProductEditor({
             </dl>
           ) : null}
         </Section>
-        {bundle ? null : (
+        {bundle || gift ? null : (
           <Section title={t("condition")}>
             <Select
               label={t("condition")}

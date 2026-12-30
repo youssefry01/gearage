@@ -48,6 +48,28 @@ export async function insertPayment(
   });
 }
 
+/** A transfer staff have seen arrive: paid at once. Its reference is unique, so it cannot pay for a second order. */
+export const insertConfirmedTransfer = (
+  tx: Tx,
+  p: { orderId: string; amount: number; reference: string },
+  now: Date,
+) =>
+  tx.payment.create({
+    data: {
+      orderId: p.orderId,
+      provider: "manual",
+      status: "SUCCEEDED",
+      amount: p.amount,
+      currency: "EGP",
+      providerRef: p.reference,
+      transactionId: p.reference,
+      expiresAt: now,
+      paidAt: now,
+      createdAt: now,
+      updatedAt: now,
+    },
+  });
+
 export async function setProviderRef(
   db: Db,
   paymentId: string,

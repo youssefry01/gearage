@@ -40,6 +40,12 @@ const serverSchema = z.object({
    */
   PASSWORD_PEPPER: z.string().min(32, "PASSWORD_PEPPER must be at least 32 characters"),
   PASSWORD_PEPPER_CURRENT_VERSION: withDefault(z.coerce.number().int().min(1).max(9999), 1),
+  /**
+   * Encrypts gift card codes (ADR 0059). LOSING IT LOSES EVERY CODE. Without it the hosted store refuses to store codes. To
+   * change it, add GIFT_CODE_KEY_V2 and set GIFT_CODE_KEY_CURRENT_VERSION=2; keep the old one.
+   */
+  GIFT_CODE_KEY: optional(z.string().min(32, "GIFT_CODE_KEY must be at least 32 characters")),
+  GIFT_CODE_KEY_CURRENT_VERSION: withDefault(z.coerce.number().int().min(1).max(9999), 1),
   /** "1" when the app runs behind exactly one proxy that sets the client IP (Vercel is detected by itself). */
   TRUST_PROXY_HEADERS: withDefault(z.enum(["0", "1"]), "0"),
 
@@ -124,18 +130,23 @@ export function upstashConfig(
 }
 
 const PEPPER_NAME = /^PASSWORD_PEPPER_V(\d{1,4})$/;
+const CODE_KEY_NAME = /^GIFT_CODE_KEY_V(\d{1,4})$/;
 const PEPPER_MIN_LENGTH = 32;
 
-/** Pepper versions from the environment: version 1 is PASSWORD_PEPPER, later ones PASSWORD_PEPPER_V2, _V3... */
-export function loadPeppers(source: NodeJS.ProcessEnv): Map<number, string> {
-  const peppers = new Map<number, string>();
-  if (source.PASSWORD_PEPPER) peppers.set(1, source.PASSWORD_PEPPER);
-  for (const [name, value] of Object.entries(source)) {
-    const m = PEPPER_NAME.exec(name);
-    if (m && value) peppers.set(Number(m[1]), value);
+/** Versions of one secret: version 1 is NAME, later ones NAME_V2, NAME_V3... */
+function versionsOf(name: string, later: RegExp, source: NodeJS.ProcessEnv): Map<number, string> {
+  const found = new Map<number, string>();
+  if (source[name]) found.set(1, source[name]);
+  for (const [key, value] of Object.entries(source)) {
+    const m = later.exec(key);
+    if (m && value) found.set(Number(m[1]), value);
   }
-  return peppers;
+  return found;
 }
+export const loadPeppers = (source: NodeJS.ProcessEnv): Map<number, string> =>
+  versionsOf("PASSWORD_PEPPER", PEPPER_NAME, source);
+export const loadCodeKeys = (source: NodeJS.ProcessEnv): Map<number, string> =>
+  versionsOf("GIFT_CODE_KEY", CODE_KEY_NAME, source);
 
 /**
  * What is wrong with the hosted store's database address, or null. The driver reads anything it does not understand as
@@ -225,6 +236,16 @@ function crossChecks(source: NodeJS.ProcessEnv, env: Env): string[] {
       `PASSWORD_PEPPER_CURRENT_VERSION=${env.PASSWORD_PEPPER_CURRENT_VERSION} has no matching pepper (set PASSWORD_PEPPER${env.PASSWORD_PEPPER_CURRENT_VERSION === 1 ? "" : `_V${env.PASSWORD_PEPPER_CURRENT_VERSION}`})`,
     );
   }
+  const codeKeys = loadCodeKeys(source);
+  for (const [version, value] of codeKeys)
+    if (value.length < PEPPER_MIN_LENGTH)
+      problems.push(
+        `GIFT_CODE_KEY version ${version} must be at least ${PEPPER_MIN_LENGTH} characters`,
+      );
+  if (codeKeys.size > 0 && !codeKeys.has(env.GIFT_CODE_KEY_CURRENT_VERSION))
+    problems.push(
+      `GIFT_CODE_KEY_CURRENT_VERSION=${env.GIFT_CODE_KEY_CURRENT_VERSION} has no matching key`,
+    );
   if (env.VERCEL_ENV === "production") {
     const database = hostedDatabaseProblem(env.DATABASE_URL);
     if (database) problems.push(database);

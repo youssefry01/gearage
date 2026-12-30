@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { SupabaseStorageProvider } from "@/server/storage/supabase";
+import { addGiftCards } from "./gift-cards";
 import { runSeed } from "./run";
 
 /**
@@ -26,6 +27,7 @@ async function main(): Promise<void> {
     allowSvg: true,
   });
   const report = await runSeed({ storage, emptyRemoteHost: host });
+  await addGiftCards({ storage });
   const created = Object.values(report.entities).reduce((n, c) => n + c.created, 0);
   console.log(`demo catalog loaded: ${created} rows, ${report.assetsWritten} images`);
 }

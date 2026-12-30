@@ -8,6 +8,7 @@ Everything else (every page in both languages, both themes and ten screen sizes,
 
 - [ ] Sign-up code, password reset, password changed, email change with its cancel and undo links
 - [ ] Order placed, card order paid, shipped, cancelled, return update, refund sent
+- [ ] Transfer details, codes ready, codes being checked, and the answers to a code problem
 - [ ] Back in stock, newsletter confirmation, account deleted
 - [ ] The same emails in Arabic: right to left, and nothing in the spam folder
 
@@ -16,6 +17,7 @@ Everything else (every page in both languages, both themes and ten screen sizes,
 - [ ] Shop from the home page to a placed order, once in English and once in Arabic
 - [ ] Swipe the product pictures and the home slider; open the large view
 - [ ] Filter drawer, wishlist heart, compare bar, return form and invoice
+- [ ] Buy a gift card, record the screen while opening the code, copy it and report a problem
 - [ ] Type a code from an email: the phone offers it above the keyboard
 
 ## Screen reader (NVDA or VoiceOver)

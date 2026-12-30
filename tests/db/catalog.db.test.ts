@@ -194,10 +194,10 @@ describe("getBundleDetail", () => {
 describe("getAvailability", () => {
   it("answers for many products in one call, with null for untracked ones", async () => {
     const a = await makeProduct({ onHand: 4 });
-    const gift = await makeProduct({ type: "GIFT_CARD" });
-    const map = await getAvailability([a.id, gift.id, randomUUID()]);
+    const digital = await makeProduct({ type: "DIGITAL" });
+    const map = await getAvailability([a.id, digital.id, randomUUID()]);
     expect(map.get(a.id)).toBe(4);
-    expect(map.get(gift.id)).toBeNull();
+    expect(map.get(digital.id)).toBeNull();
     expect(map.size).toBe(2); // an unknown id is simply absent
   });
 });
@@ -250,12 +250,13 @@ describe("listStorefrontProducts", () => {
     expect(ids).toEqual([root.id, nested.id].sort());
     expect(await listStorefrontProducts({ categoryPath: "components/nothing" })).toEqual([]);
   });
-  it("can hide out-of-stock products (gift cards stay: they are not stock-tracked)", async () => {
+  it("can hide out-of-stock products (a gift card without codes too; digital ones are not stock-tracked)", async () => {
     await makeProduct({ onHand: 0 });
     const inStock = await makeProduct({ onHand: 3 });
-    const gift = await makeProduct({ type: "GIFT_CARD" });
+    await makeProduct({ type: "GIFT_CARD" });
+    const digital = await makeProduct({ type: "DIGITAL" });
     const ids = (await listStorefrontProducts({ inStockOnly: true })).map((r) => r.id).sort();
-    expect(ids).toEqual([inStock.id, gift.id].sort());
+    expect(ids).toEqual([inStock.id, digital.id].sort());
   });
   it("paginates newest first with a stable order, and caps the page size", async () => {
     for (let i = 0; i < 5; i++) await makeProduct({ onHand: 1 });

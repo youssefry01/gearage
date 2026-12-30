@@ -17,7 +17,7 @@ model Payment {
   id            String               @id @default(uuid(7)) @db.Uuid
   orderId       String               @db.Uuid
   order         Order                @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  /// `paymob` or `mock` (a CHECK lists them). The mock exists for development and tests only and is refused in production.
+  /// `paymob`, `mock`, or `manual` for a transfer staff confirmed (a CHECK lists them). The mock exists for development and tests only and is refused in production.
   provider      String
   status        PaymentAttemptStatus @default(CREATED)
   /// What was asked of the gateway: the order's total. The database refuses a later change.

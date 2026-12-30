@@ -27,6 +27,8 @@ enum OrderStatus {
 enum PaymentMethod {
   COD
   CARD
+  /// Money sent outside the site; staff confirm it (ADR 0059).
+  TRANSFER
 }
 
 /// COD orders are UNPAID until the cash is collected. A card order is AWAITING until the gateway confirms (PAID), is
@@ -59,27 +61,34 @@ model Order {
   paymentMethod PaymentMethod
   paymentStatus PaymentStatus @default(UNPAID)
 
-  // Delivery address, copied from the address book (a saved address can be edited or deleted later).
-  shipName        String
-  shipPhone       String
-  shipGovernorate String
-  shipCity        String
-  shipArea        String
-  shipStreet      String
-  shipBuilding    String
+  /// Gift cards only: no address, no delivery, always prepaid. Such an order goes from PENDING straight to DELIVERED.
+  digital             Boolean   @default(false)
+  /// TRANSFER only: the order closes by itself after this.
+  payBefore           DateTime?
+  /// When the buyer agreed to the terms for codes (gift cards only).
+  codeTermsAcceptedAt DateTime?
+
+  // Delivery address, copied from the address book (a saved address can be edited or deleted later). NULL for gift cards.
+  shipName        String?
+  shipPhone       String?
+  shipGovernorate String?
+  shipCity        String?
+  shipArea        String?
+  shipStreet      String?
+  shipBuilding    String?
   shipFloor       String?
   shipApartment   String?
   shipLandmark    String?
 
   // Delivery, copied from the zone at purchase.
-  shippingZoneCode String
+  shippingZoneCode String?
   /// The zone's fee before any waiver.
   shippingBaseFee  Int
   /// What the shopper pays for delivery (0 when waived).
   shippingFee      Int
   shippingWaived   Boolean
-  etaMinDays       Int
-  etaMaxDays       Int
+  etaMinDays       Int?
+  etaMaxDays       Int?
 
   // Money. subtotal - promoDiscount + shippingFee = total (CHECK).
   subtotal      Int
@@ -116,10 +125,12 @@ model Order {
   refunds         Refund[]
   invoice         Invoice?
   staffNotes      OrderNote[]
+  codeProblems    CodeProblem[]
 
   @@unique([userId, idempotencyKey])
   @@index([userId, placedAt])
   @@index([status, placedAt])
+  @@index([paymentStatus, payBefore])
   @@map("customer_order")
 }
 
@@ -150,6 +161,7 @@ model OrderItem {
   sortOrder      Int
 
   components OrderItemComponent[]
+  codes      GiftCode[]
 
   @@index([orderId])
   @@index([productId])

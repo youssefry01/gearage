@@ -43,6 +43,7 @@ describe("deletionBlockers", () => {
 
   it("blocks on an open return, and on a received one until its refund is recorded", () => {
     expect(blockers([order({ openReturns: 1 })])).toEqual(["open_return"]);
+    expect(blockers([order({ openReports: 1 })])).toEqual(["open_report"]);
     expect(blockers([order({ receivedReturns: [400] })])).toEqual(["refund_owed"]);
     expect(blockers([order({ receivedReturns: [400], refunds: [400] })])).toEqual([]);
   });

@@ -4,6 +4,12 @@ import {
   shippingSettingsSchema,
   uncoveredGovernorates,
 } from "@/domain/shipping";
+import { defaultGiftSettings, GIFT_SETTINGS_KEY, giftSettingsSchema } from "@/domain/gift-settings";
+import {
+  defaultPaymentSettings,
+  PAYMENT_SETTINGS_KEY,
+  paymentSettingsSchema,
+} from "@/domain/payment-settings";
 import type { StaffActor } from "@/domain/staff";
 import type { promoSchema, zoneSchema } from "@/domain/store-content";
 import {
@@ -194,6 +200,8 @@ const SCHEMAS = {
   ordering: [ORDERING_SETTINGS_KEY, orderingSettingsSchema],
   search: [SEARCH_SETTINGS_KEY, searchSettingsSchema],
   shipping: [SHIPPING_SETTINGS_KEY, shippingSettingsSchema],
+  payments: [PAYMENT_SETTINGS_KEY, paymentSettingsSchema],
+  giftcards: [GIFT_SETTINGS_KEY, giftSettingsSchema],
 } as const;
 export type SettingName = keyof typeof SCHEMAS;
 
@@ -210,6 +218,10 @@ export async function getSettingsAdmin() {
     ordering: orderingSettingsSchema
       .catch(defaultOrderingSettings)
       .parse(read(ORDERING_SETTINGS_KEY) ?? {}),
+    payments: paymentSettingsSchema
+      .catch(defaultPaymentSettings)
+      .parse(read(PAYMENT_SETTINGS_KEY) ?? {}),
+    giftcards: giftSettingsSchema.catch(defaultGiftSettings).parse(read(GIFT_SETTINGS_KEY) ?? {}),
     topbar: topBarSettingsSchema.catch({ lines: [] }).parse(read(TOP_BAR_SETTINGS_KEY) ?? {}),
     seller: sellerSettingsSchema
       .nullable()

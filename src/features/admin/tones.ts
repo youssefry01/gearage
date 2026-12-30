@@ -24,3 +24,15 @@ export const RETURN_TONE: Record<string, Tone> = {
   CANCELLED: "neutral",
   RECEIVED: "good",
 };
+export const CODE_TONE: Record<string, Tone> = {
+  AVAILABLE: "good",
+  SOLD: "neutral",
+  WITHDRAWN: "warn",
+};
+export const PROBLEM_TONE: Record<string, Tone> = {
+  OPEN: "brand",
+  WAITING: "warn",
+  REPLACED: "good",
+  REFUNDED: "good",
+  REJECTED: "neutral",
+};

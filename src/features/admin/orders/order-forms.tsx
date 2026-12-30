@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
+import type { PaymentMethod } from "@/domain/payment-settings";
 import { ConfirmButton, StatusLine } from "../ui/controls";
 import { Check, Input, Select, Textarea } from "../ui/fields";
 import { useAdminAction } from "../ui/use-admin-action";
@@ -10,7 +11,9 @@ import {
   addNoteAction,
   advanceOrderAction,
   cancelOrderAction,
+  confirmTransferAction,
   decideReturnAction,
+  deliverCodesAction,
   receiveReturnAction,
   recordRefundAction,
   refuseParcelAction,
@@ -277,7 +280,7 @@ export function RefundForm({
   /** Known already when the gateway reported the refund. */
   reference: string;
   returns: readonly number[];
-  method: "COD" | "CARD";
+  method: PaymentMethod;
 }) {
   const t = useTranslations("Admin.order");
   const { run, pending, message, fields } = useAdminAction(recordRefundAction, {
@@ -392,5 +395,59 @@ export function SerialsForm({
         <StatusLine message={message} />
       </form>
     </details>
+  );
+}
+
+/** The money of a transfer is in the account: write down its reference and the order goes on by itself. */
+export function TransferForm({
+  orderNumber,
+  amount,
+  digital,
+}: {
+  orderNumber: number;
+  /** Ready to show. */
+  amount: string;
+  digital: boolean;
+}) {
+  const t = useTranslations("Admin.order");
+  const { run, pending, message, fields } = useAdminAction(confirmTransferAction, {
+    success: t("updated"),
+  });
+  return (
+    <form
+      noValidate
+      className="flex flex-col gap-3"
+      data-testid="transfer-form"
+      onSubmit={(e) => run({ orderNumber, reference: read(e)("reference") })}
+    >
+      <p className="text-small">{t("transferCheck", { amount })}</p>
+      <Input
+        label={t("transferReference")}
+        hint={t("transferReferenceHint")}
+        name="reference"
+        dir="ltr"
+        maxLength={100}
+        error={fields.reference}
+      />
+      <Button type="submit" disabled={pending} data-testid="transfer-confirm">
+        {t(digital ? "transferPaidCodes" : "transferPaid")}
+      </Button>
+      <StatusLine message={message} />
+    </form>
+  );
+}
+
+/** A paid order of gift cards that waited for a look. */
+export function DeliverCodes({ orderNumber }: { orderNumber: number }) {
+  const t = useTranslations("Admin.order");
+  const { run, pending, message } = useAdminAction(deliverCodesAction, { success: t("updated") });
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-small">{t("codesWaiting")}</p>
+      <Button disabled={pending} onClick={() => run({ orderNumber })} data-testid="deliver-codes">
+        {t("deliverCodes")}
+      </Button>
+      <StatusLine message={message} />
+    </div>
   );
 }

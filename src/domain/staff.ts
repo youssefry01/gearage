@@ -12,6 +12,10 @@ export const CAPABILITIES = [
   "returns",
   "refunds",
   "inventory",
+  // Uploading, seeing and withdrawing gift card codes: as good as cash, so ADMIN only.
+  "codes",
+  // Answering reports about codes.
+  "problems",
   "catalog",
   "catalog.import",
   "customers",
@@ -31,6 +35,7 @@ const STAFF_CAN: ReadonlySet<Capability> = new Set<Capability>([
   "orders",
   "returns",
   "inventory",
+  "problems",
   "catalog",
   "customers",
   "reviews",

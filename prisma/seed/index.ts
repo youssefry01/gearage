@@ -2,6 +2,8 @@ import "dotenv/config";
 import { resolve } from "node:path";
 import { LocalStorageProvider } from "@/server/storage/local";
 import { assertLocalDatabaseForSeed } from "../guard";
+import { codeKeyReady } from "@/server/security/code-box";
+import { addGiftCards } from "./gift-cards";
 import { changesIn, runSeed } from "./run";
 
 // `tsx prisma/seed/index.ts` bypasses the Prisma CLI guard, so check here before anything else. Refuses non-local hosts.
@@ -23,6 +25,8 @@ const storage = new LocalStorageProvider(
 async function main(): Promise<void> {
   try {
     const report = await runSeed({ storage });
+    const { added } = await addGiftCards({ storage, sampleCodes: codeKeyReady() ? 5 : 0 });
+    if (added > 0) console.log(`seed: ${added} sample gift cards added`);
     console.log(
       `seed: ${changesIn(report) === 0 ? "already up to date, nothing changed" : "done"} (${report.assetsWritten} images written)`,
     );

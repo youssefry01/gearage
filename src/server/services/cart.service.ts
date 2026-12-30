@@ -11,6 +11,7 @@ import {
   type MergeSummary,
 } from "@/domain/cart";
 import { isGovernorateCode } from "@/domain/egypt-governorates";
+import { orderKindOf, type OrderKind } from "@/domain/order";
 import { policies } from "@/domain/rate-limit";
 import { MAX_LINE_QUANTITY, purchasableLimit } from "@/domain/stock";
 import { AppError } from "@/lib/errors";
@@ -62,6 +63,8 @@ export type CartView = {
   mode: "user" | "guest";
   lines: CartLineView[];
   totals: CartTotals;
+  /** Units of each kind in the whole cart. Goods and gift cards are checked out apart (ADR 0059). */
+  kinds: Record<OrderKind, number>;
   /** Guest product ids that do not exist (the browser removes them from its list). Always empty for a signed-in cart. */
   unknownIds: string[];
   delivery: DeliveryView;
@@ -97,15 +100,19 @@ async function loadProducts(ids: readonly string[]): Promise<Map<string, CartPro
   return new Map(rows.map((r) => [r.productId, toCartProduct(r)]));
 }
 
-async function deliveryFor(governorate: string | null, totals: CartTotals): Promise<DeliveryView> {
-  if (!governorate || totals.purchasableLines === 0) return { status: "none" };
+async function deliveryFor(
+  governorate: string | null,
+  goodsLines: number,
+  goodsTotal: number,
+): Promise<DeliveryView> {
+  if (!governorate || goodsLines === 0) return { status: "none" };
   if (!isGovernorateCode(governorate))
     return { status: "unavailable", governorate, reason: "unknown_governorate" };
   try {
     // The free-shipping threshold is compared with the goods total AFTER item discounts AND the promo code, BEFORE
-    // delivery (ADR 0030 item 4, ADR 0032 item 7). `totals` here is already the discounted one: this is the single place
-    // the figure reaches the quote.
-    const quote = await quoteShippingFor(governorate, totals.goodsTotal);
+    // delivery (ADR 0030 item 4, ADR 0032 item 7). `goodsTotal` is already the discounted one, without gift cards, which
+    // are not delivered: this is the single place the figure reaches the quote.
+    const quote = await quoteShippingFor(governorate, goodsTotal);
     if (quote.status === "unavailable")
       return { status: "unavailable", governorate, reason: quote.reason };
     return {
@@ -137,12 +144,20 @@ export async function getCartView(input: {
   promoCode?: string | null;
   /** The per-IP verdict for code checks (the route computes it). */
   promoIpLimited?: boolean;
+  /** Only this kind of line: what one checkout is about. */
+  kind?: OrderKind;
 }): Promise<CartView> {
   const lines = input.userId
     ? await repo.listItemsForUser(input.userId)
     : sanitizeLines(input.guestLines);
   const products = await loadProducts(lines.map((l) => l.productId));
-  const priced = priceCart(lines, products);
+  const kindOf = (productId: string) => orderKindOf(products.get(productId)?.type ?? "PHYSICAL");
+  const priced = priceCart(
+    input.kind ? lines.filter((l) => kindOf(l.productId) === input.kind) : lines,
+    products,
+  );
+  const kinds = { goods: 0, codes: 0 };
+  for (const l of lines) if (products.has(l.productId)) kinds[kindOf(l.productId)] += l.quantity;
   const promoLines = priced.lines.flatMap((l) => {
     const p = products.get(l.productId);
     return l.quantity > 0 && p
@@ -166,15 +181,24 @@ export async function getCartView(input: {
   const totals = promo.evaluation
     ? withPromoDiscount(priced.totals, promo.evaluation.discount)
     : priced.totals;
-  const delivery = await deliveryFor(input.governorate, totals);
+  const codes = priced.lines.filter((l) => l.type === "GIFT_CARD" && l.quantity > 0);
+  const delivery = await deliveryFor(
+    input.governorate,
+    totals.purchasableLines - codes.length,
+    totals.goodsTotal - codes.reduce((n, l) => n + l.lineTotal, 0),
+  );
   return {
     mode: input.userId ? "user" : "guest",
     lines: priced.lines,
     totals,
+    kinds,
     unknownIds: input.userId ? [] : priced.unknownIds,
     delivery,
     promo: promo.view,
-    estimateOnly: isDemoCatalog(),
+    // About the delivery fee, which gift cards do not have.
+    estimateOnly:
+      isDemoCatalog() &&
+      (priced.lines.length === 0 || priced.lines.some((l) => l.type !== "GIFT_CARD")),
   };
 }
 

@@ -5,7 +5,10 @@ import { optionalText, pounds, requiredText } from "@/domain/admin-input";
 import { staffAction } from "@/server/actions/client";
 import { addOrderNote, saveSerials } from "@/server/services/admin-order.service";
 import { dispatchAfterResponse } from "@/server/services/after-response";
+import { deliverHeldOrder } from "@/server/services/gift-code-staff.service";
 import * as staff from "@/server/services/return-staff.service";
+import { refreshOrderedProducts } from "@/server/services/revalidate";
+import { confirmTransfer, transferReference } from "@/server/services/transfer.service";
 
 const orderNumber = z.number().int().positive();
 const returnNumber = z.number().int().positive();
@@ -108,6 +111,24 @@ export const recordRefundAction = staffAction("refunds")
   )
   .action(async ({ parsedInput, ctx }) => {
     const done = await staff.recordRefund(parsedInput, { actor: ctx.staff.actor });
+    dispatchAfterResponse(done.emailIds);
+    return { ok: true };
+  });
+
+/** The money of a transfer has arrived. As good as writing a payment, so it needs the same right as a refund. */
+export const confirmTransferAction = staffAction("refunds")
+  .inputSchema(z.object({ orderNumber, reference: transferReference }))
+  .action(async ({ parsedInput: i, ctx }) => {
+    const done = await confirmTransfer(i.orderNumber, i.reference, ctx.staff.actor);
+    dispatchAfterResponse(done.emailIds);
+    await refreshOrderedProducts(done.orderId);
+    return { ok: true };
+  });
+
+export const deliverCodesAction = staffAction("codes")
+  .inputSchema(z.object({ orderNumber }))
+  .action(async ({ parsedInput: i, ctx }) => {
+    const done = await deliverHeldOrder(i.orderNumber, ctx.staff.actor);
     dispatchAfterResponse(done.emailIds);
     return { ok: true };
   });

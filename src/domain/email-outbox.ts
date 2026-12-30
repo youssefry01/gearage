@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { PROBLEM_REASONS } from "./gift-codes";
+import { PAYMENT_METHODS } from "./payment-settings";
 
 /** Email outbox rules (ADR 0022): templates, payload shapes, expiry and the retry schedule. Pure. */
 export const EMAIL_TEMPLATES = [
@@ -17,6 +19,11 @@ export const EMAIL_TEMPLATES = [
   "order-shipped",
   "return-update",
   "refund-sent",
+  "transfer-waiting",
+  "codes-ready",
+  "codes-checking",
+  "code-problem",
+  "code-problem-notify",
   "back-in-stock",
   "contact-received",
   "contact-notify",
@@ -50,6 +57,11 @@ export const EMAIL_CATEGORIES = {
   "order-shipped": "transactional",
   "return-update": "transactional",
   "refund-sent": "transactional",
+  "transfer-waiting": "transactional",
+  "codes-ready": "transactional",
+  "codes-checking": "transactional",
+  "code-problem": "transactional",
+  "code-problem-notify": "transactional",
   // Asked for by the person, sent once, never marketing (ADR 0042).
   "back-in-stock": "transactional",
   "account-deleted": "transactional",
@@ -151,7 +163,7 @@ export const emailPayloads = {
     shippingFee: z.number().int().min(0),
     shippingWaived: z.boolean(),
     total: z.number().int().min(0),
-    paymentMethod: z.enum(["COD", "CARD"]),
+    paymentMethod: z.enum(PAYMENT_METHODS),
     recipient: z.string().min(1).max(200),
     address: z.object({
       governorate: z.string().min(1).max(40),
@@ -173,7 +185,7 @@ export const emailPayloads = {
     number: z.number().int().min(1),
     orderUrl: httpUrl,
     reason: z.enum(["customer", "unpaid", "unavailable", "late_payment", "store"]),
-    paymentMethod: z.enum(["COD", "CARD"]),
+    paymentMethod: z.enum(PAYMENT_METHODS),
     // Money is held and will be sent back. No figure here: the refund email carries it.
     refundDue: z.boolean().optional(),
   }),
@@ -198,6 +210,56 @@ export const emailPayloads = {
     amount: z.number().int().min(1),
     method: z.enum(["CARD_REVERSAL", "BANK_TRANSFER", "MOBILE_WALLET", "CASH"]),
     reference: z.string().min(1).max(100),
+  }),
+  // Gift cards (ADR 0059). A code is NEVER in an email: these say where it is, and the page asks for a sign-in.
+  "transfer-waiting": z.object({
+    number: z.number().int().min(1),
+    orderUrl: httpUrl,
+    total: z.number().int().min(0),
+    /** The owner's instructions, as plain text. */
+    note: z.string().min(1).max(800),
+    payBefore: z.string().min(1).max(80),
+  }),
+  "codes-ready": z.object({
+    number: z.number().int().min(1),
+    orderUrl: httpUrl,
+    lines: z
+      .array(
+        z.object({ title: z.string().min(1).max(300), quantity: z.number().int().min(1).max(99) }),
+      )
+      .min(1)
+      .max(100),
+    total: z.number().int().min(0),
+  }),
+  "codes-checking": z.object({ number: z.number().int().min(1), orderUrl: httpUrl }),
+  "code-problem": z.object({
+    status: z.enum([
+      "received",
+      "received_no_video",
+      "waiting",
+      "replaced",
+      "refunded",
+      "rejected",
+    ]),
+    problemNumber: z.number().int().min(1),
+    orderNumber: z.number().int().min(1),
+    orderUrl: httpUrl,
+    product: z.string().min(1).max(300),
+    note: z.string().min(1).max(1000).optional(),
+    /** Where to send the recording. */
+    mailbox: z.email().optional(),
+    amount: z.number().int().min(1).optional(),
+  }),
+  "code-problem-notify": z.object({
+    problemNumber: z.number().int().min(1),
+    orderNumber: z.number().int().min(1),
+    name: z.string().min(1).max(200),
+    email: z.email(),
+    product: z.string().min(1).max(300),
+    reason: z.enum(PROBLEM_REASONS),
+    details: z.string().min(1).max(2000),
+    videoUrl: httpUrl.nullable(),
+    adminUrl: httpUrl,
   }),
   // The product's name in the language the alert was asked in, a link to its page, and a link to where alerts are managed.
   "back-in-stock": z.object({
@@ -254,6 +316,11 @@ export function outboxExpiry(template: EmailTemplate, payload: unknown, now: Dat
           template === "order-shipped" ||
           template === "return-update" ||
           template === "refund-sent" ||
+          template === "transfer-waiting" ||
+          template === "codes-ready" ||
+          template === "codes-checking" ||
+          template === "code-problem" ||
+          template === "code-problem-notify" ||
           template === "contact-received" ||
           template === "contact-notify"
         ? 48 * 60

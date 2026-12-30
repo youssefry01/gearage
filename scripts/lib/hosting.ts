@@ -33,9 +33,14 @@ EMAIL_PROVIDER=brevo
 CATALOG_DEMO_NOTICE=true
 AUTH_SECRET=${secret()}
 PASSWORD_PEPPER=${secret()}
-CRON_SECRET=${secret()}
-`;
+CRON_SECRET=${secret()}${giftCodeKey()}`;
 }
+
+/** Stores that were set up before gift cards existed get their key the next time the file is read. */
+const giftCodeKey = () => `
+# Encrypts gift card codes. Losing it loses every code: keep it in the password manager too.
+GIFT_CODE_KEY=${secret()}
+`;
 
 /** Card payments are optional. Added to an existing file on request; the values already in it stay as they are. */
 export const CARD_SETTINGS = `
@@ -58,8 +63,8 @@ export function completeSettings(text: string): {
   problems: string[];
 } {
   const problems: string[] = [];
-  let out = text;
   const given = parse(text);
+  let out = given.GIFT_CODE_KEY ? text : `${text.trimEnd()}\n${giftCodeKey()}`;
   for (const name of [
     "DATABASE_URL",
     "SUPABASE_URL",

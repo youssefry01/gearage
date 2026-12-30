@@ -23,8 +23,13 @@ const filled = (extra: Record<string, string> = {}) => {
 describe("hosting settings", () => {
   it("starts with different secrets every time and nothing from an account", () => {
     const [a, b] = [parse(newSettings()), parse(newSettings())];
-    const secrets = [a, b].flatMap((v) => [v.AUTH_SECRET, v.PASSWORD_PEPPER, v.CRON_SECRET]);
-    expect(new Set(secrets).size).toBe(6);
+    const secrets = [a, b].flatMap((v) => [
+      v.AUTH_SECRET,
+      v.PASSWORD_PEPPER,
+      v.CRON_SECRET,
+      v.GIFT_CODE_KEY,
+    ]);
+    expect(new Set(secrets).size).toBe(8);
     for (const s of secrets) expect(s).toMatch(/^[0-9a-f]{64}$/);
     expect(completeSettings(newSettings()).problems).toHaveLength(5);
   });
@@ -45,6 +50,15 @@ describe("hosting settings", () => {
       VERCEL_PROJECT_PRODUCTION_URL: "store.vercel.app",
     } as unknown as NodeJS.ProcessEnv;
     expect(getEnv(onVercel).APP_URL).toBe("https://store.vercel.app");
+  });
+
+  it("gives a store from before gift cards its key once, and never another", () => {
+    const old = filled().replace(/\n# Encrypts gift card codes[\s\S]*$/, "\n");
+    expect(parse(old).GIFT_CODE_KEY).toBeUndefined();
+    const { text, values } = completeSettings(old);
+    expect(values.GIFT_CODE_KEY).toMatch(/^[0-9a-f]{64}$/);
+    expect(values.AUTH_SECRET).toBe(parse(old).AUTH_SECRET);
+    expect(completeSettings(text).values.GIFT_CODE_KEY).toBe(values.GIFT_CODE_KEY);
   });
 
   it("explains missing or swapped Paymob values, and accepts a test account", () => {

@@ -5,6 +5,11 @@ What each milestone added, newest first. The milestones are listed in [HANDOFF.m
 ## M15 — Speed and gift cards (in progress)
 
 - **Faster pages:** what categories and products read from the database is kept in a shared cache, and a change shows at once (ADR 0058).
+- **Gift cards** (ADR 0059) for Valorant, League of Legends, Riot Games, Steam, Roblox and PlayStation, with a choice of region and amount. Paid orders get their codes at once, in the order's page and never by email.
+- **Codes in the back office:** upload a list with a reference for each, see what is left, withdraw one, and get a warning when a card runs out. Codes are encrypted and every look is written down.
+- **When a code does not work:** the buyer reports it from the order with a recording, and staff send another code, the money or an answer.
+- **Payment methods** can be switched off and on. Transfers (InstaPay, wallet, bank) are new: staff confirm the money and the order goes on by itself.
+- **Daily limit** for codes per person, and larger orders can wait for a look.
 
 ## M14 — New look (2026-12-29)
 

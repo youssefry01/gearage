@@ -172,9 +172,9 @@ describe("reserveStock", () => {
       details: { code: "PRODUCT_UNAVAILABLE" },
     });
   });
-  it("rejects empty carts, bad quantities and bad TTLs; gift cards need no stock", async () => {
+  it("rejects empty carts, bad quantities and bad TTLs; digital products need no stock", async () => {
     const p = await makeProduct({ onHand: 5 });
-    const gift = await makeProduct({ type: "GIFT_CARD" });
+    const digital = await makeProduct({ type: "DIGITAL" });
     const orderId = poolOrderId();
     await expect(reserveStock({ lines: [], orderId, ttlSeconds: 60 })).rejects.toMatchObject({
       code: "BAD_REQUEST",
@@ -186,7 +186,7 @@ describe("reserveStock", () => {
       code: "BAD_REQUEST",
     });
     expect(
-      (await reserveStock({ lines: [line(gift, 2)], orderId, ttlSeconds: 60 })).reservationIds,
+      (await reserveStock({ lines: [line(digital, 2)], orderId, ttlSeconds: 60 })).reservationIds,
     ).toEqual([]);
   });
   it("a reservation stops holding stock once it expires, with or without the sweeper", async () => {

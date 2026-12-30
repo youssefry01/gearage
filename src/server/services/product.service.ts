@@ -6,6 +6,7 @@ import {
 } from "@/domain/compatibility";
 import { isValidSlug } from "@/domain/catalog";
 import { compareGroup } from "@/domain/compare";
+import type { GiftVariant } from "@/domain/gift-variants";
 import { cardSavings, parseListingParams } from "@/domain/listing";
 import {
   buildSpecRows,
@@ -18,11 +19,13 @@ import {
 } from "@/domain/product-page";
 import { productTopics, type ProductTopic } from "@/domain/product-topics";
 import { parseVideoEmbed, type VideoEmbed } from "@/domain/embed";
+import type { SpecDef } from "@/domain/specs";
 import { quoteBundle, type BundlePricing, type BundleQuote } from "@/domain/pricing";
 import { sharedByProduct } from "@/server/cache/shared";
 import { queryListing } from "@/server/repositories/listing.repository";
 import {
   fetchBundleParts,
+  fetchGiftCardsOfBrand,
   fetchBundlePricing,
   fetchProductBySlug,
   fetchProductMedia,
@@ -38,6 +41,7 @@ import {
   getSpecOwnerResolver,
   type SpecOwnerResolver,
 } from "./category.service";
+import { getGiftSettings } from "./store-settings.service";
 import { toCardData, type ProductCardData } from "./listing.service";
 import { getTopicCounts } from "./topic-counts.service";
 
@@ -159,6 +163,8 @@ export type ProductPage = {
     compatibility: CompatibilityReport;
     summary: BuildSummary;
   } | null;
+  /** Gift cards: every region and amount of the same brand, and the owner's terms for codes per language (ADR 0059). */
+  gift: { variants: GiftVariant[]; terms: Record<string, string> } | null;
   /** Bundles that include this part (physical products only). */
   includedIn: ProductCardData[];
   related: ProductCardData[];
@@ -204,6 +210,30 @@ function toPricing(b: NonNullable<Awaited<ReturnType<typeof fetchBundlePricing>>
   if (b.bundlePricingMode === "DISCOUNT_FIXED")
     return { mode: "DISCOUNT_FIXED", amount: b.bundleDiscountAmount ?? 0 };
   return { mode: "FIXED", price: b.price ?? 0 };
+}
+
+/** A card whose region or amount is missing or unknown is left out of the choices; its own page still works. */
+function toGiftVariants(
+  rows: readonly { slug: string; specs: Record<string, unknown>; available: number | null }[],
+  defs: readonly SpecDef[],
+): GiftVariant[] {
+  const regions = defs.find((d) => d.key === "region")?.options ?? [];
+  return rows.flatMap((r) => {
+    const region = regions.find((o) => o.value === r.specs.region);
+    const { amount, currency } = r.specs;
+    return region && typeof amount === "number" && typeof currency === "string"
+      ? [
+          {
+            slug: r.slug,
+            region: region.value,
+            regionLabel: { en: region.labelEn, ar: region.labelAr },
+            amount,
+            currency,
+            inStock: (r.available ?? 0) > 0,
+          },
+        ]
+      : [];
+  });
 }
 
 const RELATED_LIMIT = 4;
@@ -289,6 +319,15 @@ async function readProductPage(slug: string): Promise<ProductPage> {
     ]);
 
   const parts = partRows.map(toPartView);
+  const gift =
+    row.type === "GIFT_CARD"
+      ? {
+          variants: row.brandSlug
+            ? toGiftVariants(await fetchGiftCardsOfBrand(row.brandSlug), specDefs)
+            : [],
+          terms: (await getGiftSettings()).terms,
+        }
+      : null;
   let bundle: ProductPage["bundle"] = null;
   if (isBundle && pricing) {
     const quote = quoteBundle(
@@ -406,6 +445,7 @@ async function readProductPage(slug: string): Promise<ProductPage> {
       widthMm: row.widthMm,
       heightMm: row.heightMm,
     },
+    gift,
     bundle,
     includedIn,
     related,

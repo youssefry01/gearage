@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { adminRoutes } from "@/config/admin-routes";
 import { formatPrice } from "@/domain/money";
+import { can } from "@/domain/staff";
 import { axis } from "@/features/admin/overview/axis";
 import { SalesChart } from "@/features/admin/overview/sales-chart";
 import { StatTile } from "@/features/admin/overview/stat-tile";
@@ -21,7 +22,7 @@ type Props = {
 };
 
 export default async function OverviewPage({ params, searchParams }: Props) {
-  const { locale } = await requireStaff((await params).locale, "orders", adminRoutes.home);
+  const { locale, role } = await requireStaff((await params).locale, "orders", adminRoutes.home);
   const { days: raw } = await searchParams;
   const days: Range = RANGES.find((r) => String(r) === raw) ?? 30;
   const [o, ordering] = await Promise.all([getOverview(days), getOrderingSettings()]);
@@ -75,6 +76,16 @@ export default async function OverviewPage({ params, searchParams }: Props) {
       show: o.waiting.messages,
       text: t("newMessages", { count: o.waiting.messages }),
       href: adminRoutes.messages,
+    },
+    {
+      show: o.waiting.problems,
+      text: t("openProblems", { count: o.waiting.problems }),
+      href: adminRoutes.problems,
+    },
+    {
+      show: can(role, "codes") ? o.waiting.codes : 0,
+      text: t("lowCodes", { count: o.waiting.codes }),
+      href: adminRoutes.codes,
     },
     {
       show: o.waiting.inventory,

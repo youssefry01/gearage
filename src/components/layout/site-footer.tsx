@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Logo } from "@/components/brand/logo";
 import { brand, localized, storeName } from "@/config/brand";
 import { routes, type TitledRouteKey } from "@/config/routes";
+import type { PaymentMethod } from "@/domain/payment-settings";
 import type { ContactSettings } from "@/domain/store-settings";
 import { type CategoryNode, categoryName } from "@/domain/category-tree";
 import { NewsletterForm } from "@/features/content/forms";
@@ -26,12 +27,16 @@ const SOCIAL = [
   ["linkedin", "LinkedIn"],
 ] as const;
 
+const PAY = { COD: "payCod", CARD: "payCard", TRANSFER: "payTransfer" } as const;
+
 export function SiteFooter({
   contact,
   categoryTree,
+  methods,
 }: {
   contact: ContactSettings;
   categoryTree: readonly CategoryNode[];
+  methods: readonly PaymentMethod[];
 }) {
   const t = useTranslations("Footer");
   const nav = useTranslations("Nav");
@@ -168,8 +173,11 @@ export function SiteFooter({
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
             <p className="text-foreground font-medium">{t("payments")}</p>
             <ul className="flex flex-wrap gap-2">
-              <li className="rounded-control border-border border px-3 py-1">{t("payCod")}</li>
-              <li className="rounded-control border-border border px-3 py-1">{t("payCard")}</li>
+              {methods.map((m) => (
+                <li key={m} className="rounded-control border-border border px-3 py-1">
+                  {t(PAY[m])}
+                </li>
+              ))}
             </ul>
           </div>
           <div className="flex flex-col gap-1 sm:items-end">

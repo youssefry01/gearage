@@ -268,8 +268,10 @@ function CartLine({
               title
             )}
           </h3>
-          {line.type === "BUNDLE" ? (
-            <p className="text-small text-muted-foreground">{t("bundle")}</p>
+          {line.type === "BUNDLE" || line.type === "GIFT_CARD" ? (
+            <p className="text-small text-muted-foreground">
+              {t(line.type === "BUNDLE" ? "bundle" : "giftCard")}
+            </p>
           ) : null}
           {!gone ? (
             <p className="text-small">
@@ -386,6 +388,11 @@ function Summary({
   const number = new Intl.NumberFormat(locale, { numberingSystem: "latn" });
   const { totals, delivery } = view;
   const total = delivery.status === "ok" ? add(totals.goodsTotal, delivery.fee) : totals.goodsTotal;
+  // Gift cards are not delivered and are paid first, so they are an order of their own (ADR 0059).
+  const both = view.kinds.goods > 0 && view.kinds.codes > 0;
+  const onlyCodes = view.kinds.goods === 0 && view.kinds.codes > 0;
+  const to = (path: string) =>
+    signedIn ? path : `${routes.login}?next=${encodeURIComponent(path)}`;
 
   return (
     <aside
@@ -415,40 +422,44 @@ function Summary({
         ) : null}
       </dl>
 
-      <PromoBox promo={view.promo} busy={busy} onAnnounce={onAnnounce} />
+      {onlyCodes ? null : (
+        <>
+          <PromoBox promo={view.promo} busy={busy} onAnnounce={onAnnounce} />
 
-      <div className="border-border flex flex-col gap-2 border-t pt-4">
-        <label htmlFor={selectId} className="text-small font-medium">
-          {t("governorate")}
-        </label>
-        <select
-          id={selectId}
-          value={governorate ?? ""}
-          onChange={(e) => setGovernorate(e.target.value || null)}
-          className="rounded-control border-input bg-background text-foreground min-h-11 w-full border px-3"
-          data-testid="cart-governorate"
-        >
-          <option value="">{t("governoratePlaceholder")}</option>
-          {sortedGovernorates(locale).map((g) => (
-            <option key={g.code} value={g.code}>
-              {g.name}
-            </option>
-          ))}
-        </select>
-        <DeliveryBlock
-          delivery={delivery}
-          estimateOnly={view.estimateOnly}
-          number={number}
-          money={money}
-          locale={locale}
-          picked={governorate !== null}
-        />
-      </div>
+          <div className="border-border flex flex-col gap-2 border-t pt-4">
+            <label htmlFor={selectId} className="text-small font-medium">
+              {t("governorate")}
+            </label>
+            <select
+              id={selectId}
+              value={governorate ?? ""}
+              onChange={(e) => setGovernorate(e.target.value || null)}
+              className="rounded-control border-input bg-background text-foreground min-h-11 w-full border px-3"
+              data-testid="cart-governorate"
+            >
+              <option value="">{t("governoratePlaceholder")}</option>
+              {sortedGovernorates(locale).map((g) => (
+                <option key={g.code} value={g.code}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+            <DeliveryBlock
+              delivery={delivery}
+              estimateOnly={view.estimateOnly}
+              number={number}
+              money={money}
+              locale={locale}
+              picked={governorate !== null}
+            />
+          </div>
+        </>
+      )}
 
       <dl className="border-border border-t pt-4">
         <Row
           label={
-            delivery.status === "ok"
+            delivery.status === "ok" || onlyCodes
               ? view.estimateOnly
                 ? t("totalEstimate")
                 : t("totalFinal")
@@ -468,18 +479,26 @@ function Summary({
       ) : null}
 
       <div className="flex flex-col gap-2">
+        {both ? <p className="text-small">{t("twoOrders")}</p> : null}
         {totals.purchasableLines > 0 ? (
-          <Link
-            href={
-              signedIn
-                ? checkoutRoutes.checkout
-                : `${routes.login}?next=${encodeURIComponent(checkoutRoutes.checkout)}`
-            }
-            className={`${buttonStyles()} w-full`}
-            data-testid="cart-checkout"
-          >
-            {t("checkout")}
-          </Link>
+          <>
+            <Link
+              href={to(both ? checkoutRoutes.checkoutFor("goods") : checkoutRoutes.checkout)}
+              className={`${buttonStyles()} w-full`}
+              data-testid="cart-checkout"
+            >
+              {t(both ? "checkoutGoods" : "checkout")}
+            </Link>
+            {both ? (
+              <Link
+                href={to(checkoutRoutes.checkoutFor("codes"))}
+                className={`${buttonStyles({ variant: "secondary" })} w-full`}
+                data-testid="cart-checkout-codes"
+              >
+                {t("checkoutCodes")}
+              </Link>
+            ) : null}
+          </>
         ) : (
           <button
             type="button"

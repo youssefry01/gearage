@@ -68,6 +68,8 @@ export const accountRoutes = {
  */
 export const checkoutRoutes = {
   checkout: "/checkout",
+  /** Only the gift cards of the cart, or only the rest (ADR 0059). `/checkout` finds out by itself when there is one kind. */
+  checkoutFor: (kind: "goods" | "codes") => `/checkout?for=${kind}`,
   confirmation: (orderId: string) => `/checkout/confirmation/${orderId}`,
   /** Where the browser comes back from the card gateway. Re-reads the order; the query string is never trusted. */
   paymentReturn: (orderId: string) => `/checkout/payment-return/${orderId}`,

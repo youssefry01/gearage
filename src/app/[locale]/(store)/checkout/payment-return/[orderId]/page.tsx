@@ -52,7 +52,7 @@ export default async function PaymentReturnPage({ params }: Props) {
   if (!order) notFound();
 
   const state = returnState(order, new Date());
-  if (state === "paid" || state === "not_card")
+  if (state === "paid" || state === "not_card" || state === "waiting_transfer")
     redirect({ href: checkoutRoutes.confirmation(order.id), locale });
 
   const t = await getTranslations({ locale, namespace: "Payment.return" });

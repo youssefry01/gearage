@@ -308,7 +308,13 @@ export async function renderEmail<T extends EmailTemplate>(
           },
           { label: m.orderPlaced.total, value: money(p.total), strong: true },
         ]),
-        paragraph(p.paymentMethod === "CARD" ? m.orderPlaced.paymentCard : m.orderPlaced.payment),
+        paragraph(
+          {
+            CARD: m.orderPlaced.paymentCard,
+            TRANSFER: m.orderPlaced.paymentTransfer,
+            COD: m.orderPlaced.payment,
+          }[p.paymentMethod],
+        ),
         paragraph(
           `${m.orderPlaced.deliverTo} ${[
             p.recipient,
@@ -350,7 +356,7 @@ export async function renderEmail<T extends EmailTemplate>(
             ? fill(m.orderCancelled.refundNote, { days: REFUND_DAYS })
             : p.reason === "unpaid"
               ? m.orderCancelled.unpaidNote
-              : p.paymentMethod === "CARD"
+              : p.paymentMethod !== "COD"
                 ? m.orderCancelled.cardNote
                 : m.orderCancelled.codNote,
         ),
@@ -489,6 +495,105 @@ export async function renderEmail<T extends EmailTemplate>(
         button(m.refundSent.button, p.orderUrl),
         muted(m.refundSent.fallback),
         linkLine(p.orderUrl),
+      ];
+      break;
+    }
+    case "transfer-waiting": {
+      const p = payload as EmailPayload<"transfer-waiting">;
+      const t = m.transferWaiting;
+      subject = fill(t.subject, { number: p.number });
+      title = t.heading;
+      blocks = [
+        heading(t.heading),
+        paragraph(fill(t.intro, { number: p.number, amount: formatPrice(p.total, locale) })),
+        ...p.note
+          .split("\n")
+          .filter((line) => line.trim())
+          .map((line) => paragraph(line)),
+        muted(fill(t.until, { date: p.payBefore })),
+        button(t.button, p.orderUrl),
+        muted(t.fallback),
+        linkLine(p.orderUrl),
+      ];
+      break;
+    }
+    case "codes-ready": {
+      const p = payload as EmailPayload<"codes-ready">;
+      const t = m.codesReady;
+      subject = fill(t.subject, { number: p.number });
+      title = t.heading;
+      blocks = [
+        heading(t.heading),
+        paragraph(fill(t.intro, { number: p.number })),
+        rowsTable([
+          ...p.lines.map((l) => ({ label: l.title, value: `× ${l.quantity}` })),
+          { label: t.total, value: formatPrice(p.total, locale), strong: true },
+        ]),
+        paragraph(t.video),
+        button(t.button, p.orderUrl),
+        muted(t.fallback),
+        linkLine(p.orderUrl),
+        muted(t.warning),
+      ];
+      break;
+    }
+    case "codes-checking": {
+      const p = payload as EmailPayload<"codes-checking">;
+      const t = m.codesChecking;
+      subject = fill(t.subject, { number: p.number });
+      title = t.heading;
+      blocks = [
+        heading(t.heading),
+        paragraph(t.body),
+        button(t.button, p.orderUrl),
+        muted(t.fallback),
+        linkLine(p.orderUrl),
+      ];
+      break;
+    }
+    case "code-problem": {
+      const p = payload as EmailPayload<"code-problem">;
+      const t = m.codeProblem;
+      const text = t[p.status];
+      const wantsVideo = p.status === "waiting" || p.status === "received_no_video";
+      subject = fill(text.subject, { number: p.problemNumber });
+      title = text.heading;
+      blocks = [
+        heading(text.heading),
+        paragraph(
+          fill(text.body, {
+            amount: p.amount ? formatPrice(p.amount, locale) : "",
+            days: REFUND_DAYS,
+          }),
+        ),
+        ...(p.note ? [paragraph(fill(t.note, { note: p.note }))] : []),
+        ...(wantsVideo && p.mailbox
+          ? [paragraph(fill(t.mail, { mailbox: p.mailbox, number: p.problemNumber }))]
+          : []),
+        muted(fill(t.intro, { number: p.problemNumber, product: p.product, order: p.orderNumber })),
+        button(t.button, p.orderUrl),
+        muted(t.fallback),
+        linkLine(p.orderUrl),
+      ];
+      break;
+    }
+    case "code-problem-notify": {
+      const p = payload as EmailPayload<"code-problem-notify">;
+      const t = m.codeProblemNotify;
+      subject = fill(t.subject, { number: p.problemNumber, product: p.product });
+      title = t.heading;
+      blocks = [
+        heading(t.heading),
+        rowsTable([
+          { label: t.product, value: p.product },
+          { label: t.reason, value: t.reasons[p.reason] },
+          { label: t.order, value: String(p.orderNumber) },
+          { label: t.from, value: p.name },
+          { label: t.email, value: p.email },
+          { label: t.video, value: p.videoUrl ?? t.noVideo },
+        ]),
+        paragraph(p.details),
+        button(t.button, p.adminUrl),
       ];
       break;
     }

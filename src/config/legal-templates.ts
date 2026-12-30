@@ -32,7 +32,14 @@ export const legalTemplates: Record<LegalType, { bodyEn: string; bodyAr: string 
 You can cancel an order yourself, free of charge, until we confirm it. After that, [contact us](/contact).
 
 ## Payment
-You can pay cash on delivery or, where offered, by card. Card details are entered on the payment company's page; we never see or store them. A card order that is not paid in time is closed and its items go back on sale.
+The checkout shows the ways to pay that are available: cash on delivery, card or transfer. Card details are entered on the payment company's page; we never see or store them. An order that is not paid in time is closed and its items go back on sale.
+
+## Gift cards
+- A gift card is a code for a game or a store. Its page says which region and account it is for. Check yours before you buy.
+- Codes are paid in advance. They appear in your order after payment; larger orders may be checked first.
+- Record your whole screen, without a break or an edit, from before you first show a code until the result of redeeming it. We need this recording to look at a claim about a code.
+- A code that was delivered cannot be returned or exchanged because you changed your mind.
+- The company that issued a card sets how it is used and may ask for more.
 
 ## Delivery, returns and warranty
 See [Shipping and delivery](/shipping-delivery), [Returns and refunds](/returns-refunds) and [Warranty](/warranty). They are part of these terms.
@@ -72,7 +79,14 @@ Egyptian law applies. Please contact us first; most problems are solved quickly.
 يمكنك إلغاء الطلب بنفسك مجانًا حتى نؤكده. بعد ذلك [تواصل معنا](/contact).
 
 ## الدفع
-يمكنك الدفع نقدًا عند الاستلام أو بالبطاقة حيث يتاح ذلك. تُدخل بيانات البطاقة في صفحة شركة الدفع، ولا نراها ولا نحفظها. يُغلق طلب البطاقة الذي لا يُدفع في الوقت المحدد وتعود منتجاته للبيع.
+تعرض صفحة إتمام الطلب طرق الدفع المتاحة: نقدًا عند الاستلام أو بالبطاقة أو بالتحويل. تُدخل بيانات البطاقة في صفحة شركة الدفع، ولا نراها ولا نحفظها. يُغلق الطلب الذي لا يُدفع في الوقت المحدد وتعود منتجاته للبيع.
+
+## بطاقات الهدايا
+- بطاقة الهدايا كود للعبة أو متجر. تذكر صفحتها المنطقة والحساب المناسبين. تأكد من منطقة حسابك قبل الشراء.
+- تُدفع الأكواد مقدمًا، وتظهر في طلبك بعد الدفع. قد نراجع الطلبات الكبيرة أولًا.
+- سجّل شاشتك كاملة دون انقطاع أو تعديل، من قبل عرض الكود لأول مرة حتى ظهور نتيجة استخدامه. نحتاج إلى هذا التسجيل للنظر في أي مطالبة تخص كودًا.
+- لا يمكن إرجاع كود تم تسليمه أو استبداله لأنك غيّرت رأيك.
+- تحدد الشركة المصدرة للبطاقة طريقة استخدامها وقد تطلب شروطًا إضافية.
 
 ## التوصيل والإرجاع والضمان
 راجع [الشحن والتوصيل](/shipping-delivery) و[الإرجاع والاسترداد](/returns-refunds) و[الضمان](/warranty)، وهي جزء من هذه الشروط.
@@ -235,6 +249,9 @@ Use "Cookie settings" at the foot of every page. You can also clear everything i
 ## What condition it should be in
 For a change of mind, the item must be unused and complete, with its box and accessories. Some goods cannot come back for that reason, for example opened software or thermal paste. This never applies to faulty goods.
 
+## Gift cards
+A code that was delivered cannot be returned. If a code does not work, press "Report a problem" next to it in your order and send us the recording of your screen. We answer by email with another code, your money, or the reason why not.
+
 ## Bundles
 If you change your mind, a bundle comes back whole, because its price was for the set. If one part is faulty, you can return just that part.
 
@@ -259,6 +276,9 @@ You can cancel an order from its page until we confirm it. If you paid by card, 
 
 ## حالة المنتج
 عند تغيير الرأي يجب أن يكون المنتج غير مستخدم وكاملًا بعبوته وملحقاته. بعض المنتجات لا تُعاد لهذا السبب، مثل البرامج المفتوحة أو المعجون الحراري. لا ينطبق ذلك أبدًا على المنتجات المعيبة.
+
+## بطاقات الهدايا
+لا يمكن إرجاع كود تم تسليمه. إذا لم يعمل الكود فاضغط «أبلغ عن مشكلة» بجانبه في طلبك وأرسل إلينا تسجيل شاشتك. نرد بالبريد بكود آخر أو برد المبلغ أو بسبب الرفض.
 
 ## التجميعات
 إذا غيّرت رأيك تُعاد التجميعة كاملة لأن سعرها للمجموعة. وإذا كانت قطعة واحدة معيبة فيمكنك إعادتها وحدها.

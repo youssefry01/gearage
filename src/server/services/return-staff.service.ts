@@ -354,8 +354,13 @@ export async function advanceOrder(
   const emailIds = await getDb().$transaction(async (tx) => {
     const order = await orderRepo.lockOrderById(tx, orderId);
     if (!order) throw new StaffError("No such order.", "no_order");
-    if (order.paymentMethod === "CARD" && order.paymentStatus !== "PAID")
-      throw new StaffError("A card order moves only after it is paid.", "not_paid");
+    if (order.digital)
+      throw new StaffError(
+        "Gift cards are delivered by their codes, not by a parcel.",
+        "order_state",
+      );
+    if (order.paymentMethod !== "COD" && order.paymentStatus !== "PAID")
+      throw new StaffError("An order paid in advance moves only after it is paid.", "not_paid");
     if (!canTransition(order.status, step))
       throw new StaffError(
         `Order ${orderNumber} is ${order.status}; it cannot become ${step}.`,
@@ -398,8 +403,8 @@ export async function advanceOrder(
             orderUrl: orderUrl(locale, orderId),
             carrier: track.carrier,
             trackingNumber: track.number,
-            etaMinDays: row.etaMinDays,
-            etaMaxDays: row.etaMaxDays,
+            etaMinDays: row.etaMinDays ?? 0,
+            etaMaxDays: row.etaMaxDays ?? 0,
           },
         },
         { db: tx, now },

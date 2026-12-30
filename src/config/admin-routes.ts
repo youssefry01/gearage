@@ -11,6 +11,9 @@ export const adminRoutes = {
   returns: "/admin/returns",
   inventory: "/admin/inventory",
   inventoryItem: (id: string) => `/admin/inventory/${id}`,
+  codes: "/admin/codes",
+  problems: "/admin/code-problems",
+  problem: (number: number) => `/admin/code-problems/${number}`,
   products: "/admin/products",
   productNew: "/admin/products/new",
   product: (id: string) => `/admin/products/${id}`,
@@ -41,6 +44,8 @@ export type AdminNavKey =
   | "orders"
   | "returns"
   | "inventory"
+  | "codes"
+  | "problems"
   | "products"
   | "categories"
   | "brands"
@@ -70,6 +75,8 @@ export const ADMIN_NAV: readonly {
       { key: "orders", capability: "orders" },
       { key: "returns", capability: "returns" },
       { key: "inventory", capability: "inventory" },
+      { key: "codes", capability: "codes" },
+      { key: "problems", capability: "problems" },
     ],
   },
   {

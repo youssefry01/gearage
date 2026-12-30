@@ -73,6 +73,13 @@ export default async function ProductsPage({ params, searchParams }: Props) {
               <Plus aria-hidden className="size-4" />
               {t("newBundle")}
             </Link>
+            <Link
+              href={`${adminRoutes.productNew}?type=gift`}
+              className={buttonStyles({ variant: "secondary" })}
+            >
+              <Plus aria-hidden className="size-4" />
+              {t("newGift")}
+            </Link>
             <Link href={adminRoutes.productNew} className={buttonStyles()}>
               <Plus aria-hidden className="size-4" />
               {t("newProduct")}
@@ -105,6 +112,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
             { value: "", label: t("anyType") },
             { value: "PHYSICAL", label: t("part") },
             { value: "BUNDLE", label: t("bundle") },
+            { value: "GIFT_CARD", label: t("gift") },
           ]}
         />
         <FilterSelect

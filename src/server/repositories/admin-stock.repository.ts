@@ -16,15 +16,15 @@ export type StockRow = {
   cost: number | null;
 };
 
-/** Stock of every physical product, the lowest first. Availability comes from the same view the shop sells from. */
+/** Stock of every physical product (or gift card, whose stock is its free codes), the lowest first. Availability comes from the same view the shop sells from. */
 export async function listStock(
-  filter: { q?: string; view?: "low" | "out" },
+  filter: { q?: string; view?: "low" | "out"; type?: "PHYSICAL" | "GIFT_CARD" },
   page: { skip: number; take: number },
   db: Db = getDb(),
 ): Promise<{ rows: StockRow[]; total: number }> {
   const like = filter.q ? `%${filter.q.replace(/[\\%_]/g, "\\$&")}%` : null;
   const where = Prisma.sql`
-    p."type" = 'PHYSICAL' AND p."deletedAt" IS NULL AND p."status" <> 'ARCHIVED'
+    p."type"::text = ${filter.type ?? "PHYSICAL"} AND p."deletedAt" IS NULL AND p."status" <> 'ARCHIVED'
     ${like ? Prisma.sql`AND (p."titleEn" ILIKE ${like} OR p."titleAr" ILIKE ${like} OR p."sku" ILIKE ${like} OR p."mpn" ILIKE ${like} OR p."ean" ILIKE ${like})` : Prisma.empty}
     ${filter.view === "out" ? Prisma.sql`AND COALESCE(a."available", 0) <= 0` : Prisma.empty}
     ${filter.view === "low" ? Prisma.sql`AND COALESCE(a."available", 0) > 0 AND COALESCE(a."available", 0) <= p."lowStockThreshold"` : Prisma.empty}`;

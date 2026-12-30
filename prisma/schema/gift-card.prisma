@@ -1,0 +1,93 @@
+// Gift cards (ADR 0059). A `GiftCode` is one code staff uploaded: encrypted, never shown in lists, tied to the order line it
+// was sold with. The number of AVAILABLE codes IS the product's `Inventory.onHand` (checked by the database at commit), so
+// reservations, sales and cancellations work like those of goods. Hand-written migration `20261230110000_gift_codes`.
+
+enum GiftCodeStatus {
+  AVAILABLE
+  SOLD
+  WITHDRAWN
+}
+
+enum CodeProblemReason {
+  ALREADY_USED
+  INVALID
+  WRONG_REGION
+  WRONG_VALUE
+  OTHER
+}
+
+/// OPEN: staff must act. WAITING: the buyer must send the recording. The other three are final.
+enum CodeProblemStatus {
+  OPEN
+  WAITING
+  REPLACED
+  REFUNDED
+  REJECTED
+}
+
+model GiftCode {
+  id              String         @id @default(uuid(7)) @db.Uuid
+  productId       String         @db.Uuid
+  product         Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  /// The owner's own mark for this code (an invoice number, a batch).
+  reference       String
+  /// AES-256-GCM, bound to this row's id. The prefix names the key version.
+  sealed          String
+  /// Keyed hash of the code, so the same code cannot be uploaded twice.
+  fingerprint     String         @unique
+  /// The last characters, to recognize it.
+  hint            String
+  status          GiftCodeStatus @default(AVAILABLE)
+  orderItemId     String?        @db.Uuid
+  orderItem       OrderItem?     @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  soldAt          DateTime?
+  /// When its buyer first saw it. Before that it can still go back on sale.
+  firstViewedAt   DateTime?
+  viewCount       Int            @default(0)
+  withdrawnReason String?
+  /// Staff member; no foreign key (accounts can be deleted).
+  addedById       String?        @db.Uuid
+  createdAt       DateTime
+  updatedAt       DateTime
+
+  problems CodeProblem[] @relation("ProblemCode")
+  replaces CodeProblem?  @relation("ReplacementCode")
+
+  @@unique([productId, reference])
+  @@index([productId, status, createdAt])
+  @@index([orderItemId])
+  @@map("gift_code")
+}
+
+/// A buyer says a code does not work.
+model CodeProblem {
+  id            String            @id @default(uuid(7)) @db.Uuid
+  number        Int               @unique @default(autoincrement())
+  codeId        String            @db.Uuid
+  code          GiftCode          @relation("ProblemCode", fields: [codeId], references: [id], onDelete: Restrict)
+  orderId       String            @db.Uuid
+  order         Order             @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  /// SET NULL when the account is deleted; the report stays with its order for the accounts.
+  userId        String?           @db.Uuid
+  user          User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  reason        CodeProblemReason
+  details       String
+  /// A link to the recording, when it was not sent by email.
+  videoUrl      String?
+  status        CodeProblemStatus @default(OPEN)
+  /// What staff told the buyer last.
+  reply         String?
+  replacementId String?           @unique @db.Uuid
+  replacement   GiftCode?         @relation("ReplacementCode", fields: [replacementId], references: [id], onDelete: Restrict)
+  /// What the store promised to send back for this code.
+  refundAmount  Int?
+  createdAt     DateTime
+  updatedAt     DateTime
+  closedAt      DateTime?
+
+  @@index([codeId])
+  @@index([orderId])
+  @@index([userId])
+  @@index([status, createdAt])
+  @@map("code_problem")
+}

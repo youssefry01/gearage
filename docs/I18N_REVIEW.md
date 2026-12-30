@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-2901 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+3192 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -144,6 +144,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Footer.whatsapp | WhatsApp | واتساب |
 | messages: Footer.address | Address | العنوان |
 | messages: Footer.copyright | © {year} {brand}. | © {year} {brand}. |
+| messages: Footer.payTransfer | InstaPay, wallet or bank transfer | تحويل إنستاباي أو محفظة أو بنك |
 | messages: Status.label | System status | حالة النظام |
 | messages: Status.checking | Checking status… | جارٍ فحص الحالة… |
 | messages: Status.operational | All systems operational | جميع الأنظمة تعمل |
@@ -332,6 +333,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Product.returnsBody | {days} days to change your mind, {faulty} if it’s faulty. <link>How returns work</link> | {days} يومًا إذا غيّرت رأيك، و{faulty} يومًا إذا كان به عيب. <link>كيف يعمل الإرجاع</link> |
 | messages: Product.photoCredit | Photo: | الصورة: |
 | messages: Product.photoResized | resized | تم تصغيرها |
+| messages: Product.deliveryGift | The code appears in your order after payment, and we email you. | يظهر الكود في طلبك بعد الدفع، ونرسل إليك بريدًا. |
+| messages: Product.returnsGift | Codes cannot be returned. If one does not work, report it from your order. | لا يمكن إرجاع الأكواد. إذا لم يعمل أحدها، أبلغ عنه من صفحة طلبك. |
 | messages: Compatibility.ok | All parts verified compatible | تم التحقق من توافق جميع القطع |
 | messages: Compatibility.notes | Compatible, with notes | متوافقة مع ملاحظات |
 | messages: Compatibility.problem | Compatibility problem | مشكلة في التوافق |
@@ -532,6 +535,10 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Cart.panelCheckout | Checkout | إتمام الطلب |
 | messages: Cart.previewMore | {count, plural, one {+# more item} other {+# more items}} | {count, plural, one {+ منتج آخر} two {+ منتجان آخران} few {+ # منتجات أخرى} many {+ # منتجًا آخر} other {+ # منتج آخر}} |
 | messages: Cart.previewCart | View cart | عرض السلة |
+| messages: Cart.giftCard | Gift card | بطاقة هدايا |
+| messages: Cart.twoOrders | Gift cards are paid now and need no delivery, so they are a separate order. | بطاقات الهدايا تُدفع الآن ولا تحتاج إلى توصيل، لذلك هي طلب منفصل. |
+| messages: Cart.checkoutGoods | Check out the items | إتمام طلب المنتجات |
+| messages: Cart.checkoutCodes | Check out the gift cards | إتمام طلب بطاقات الهدايا |
 | messages: Email.common.footer | You received this email because this address was used at {brand}. If that wasn't you, you can ignore it. | وصلتك هذه الرسالة لأن هذا البريد استُخدم في {brand}. إن لم تكن أنت، يمكنك تجاهلها. |
 | messages: Email.common.automatic | This is an automatic message. Please don't reply to it with sensitive information. | هذه رسالة تلقائية. من فضلك لا ترد عليها بمعلومات حساسة. |
 | messages: Email.verifyCode.subject | Your {brand} verification code | رمز التحقق الخاص بك في {brand} |
@@ -642,6 +649,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Email.orderPlaced.button | View your order | عرض طلبك |
 | messages: Email.orderPlaced.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك: |
 | messages: Email.orderPlaced.help | If something looks wrong, contact us and quote your order number. | إن بدا أي شيء غير صحيح، تواصل معنا واذكر رقم طلبك. |
+| messages: Email.orderPlaced.paymentTransfer | Paid by transfer. | تم الدفع بالتحويل. |
 | messages: Email.backInStock.subject | {title} is back in stock at {brand} | {title} عاد إلى المخزون في {brand} |
 | messages: Email.backInStock.heading | Back in stock | عاد إلى المخزون |
 | messages: Email.backInStock.intro | You asked us to tell you when this was available again, and it is: | طلبت أن نخبرك عندما يتوفر هذا المنتج مرة أخرى، وقد توفر الآن: |
@@ -723,6 +731,64 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Email.lowStock.subject | {count} products are running low | {count} منتجات أوشكت على النفاد |
 | messages: Email.lowStock.heading | Running low | أوشكت على النفاد |
 | messages: Email.lowStock.button | Open the stock list | افتح قائمة المخزون |
+| messages: Email.transferWaiting.subject | Send your transfer for {brand} order {number} | أرسل تحويلك لطلب {brand} رقم {number} |
+| messages: Email.transferWaiting.heading | One step is left | تبقّت خطوة واحدة |
+| messages: Email.transferWaiting.intro | We received order {number}. Send {amount} to finish it, and write the order number with the transfer. | استلمنا الطلب رقم {number}. حوّل {amount} لإتمامه، واكتب رقم الطلب مع التحويل. |
+| messages: Email.transferWaiting.until | We keep your items until {date}. | نحتفظ بمنتجاتك حتى {date}. |
+| messages: Email.transferWaiting.button | View your order | عرض طلبك |
+| messages: Email.transferWaiting.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك: |
+| messages: Email.codesReady.subject | Your codes for {brand} order {number} are here | أكواد طلبك رقم {number} من {brand} وصلت |
+| messages: Email.codesReady.heading | Your codes are in your order | أكوادك في صفحة طلبك |
+| messages: Email.codesReady.intro | Order {number} is paid. For your safety the codes are not in this email: sign in and open your order. | تم دفع الطلب رقم {number}. حفاظًا على أمانك، الأكواد ليست في هذا البريد: سجّل الدخول وافتح طلبك. |
+| messages: Email.codesReady.line | {title} × {quantity} | {title} × {quantity} |
+| messages: Email.codesReady.total | Total paid | إجمالي المدفوع |
+| messages: Email.codesReady.video | Before you show a code, start recording your whole screen and keep going until it is redeemed. Any claim about a code needs that recording. | قبل عرض أي كود، ابدأ تسجيل شاشتك كاملة واستمر حتى ينتهي استخدامه. أي مطالبة تخص كودًا تحتاج إلى هذا التسجيل. |
+| messages: Email.codesReady.button | Open my codes | افتح أكوادي |
+| messages: Email.codesReady.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك: |
+| messages: Email.codesReady.warning | We never ask for your codes. Do not send them to anyone. | لن نطلب منك أكوادك أبدًا. لا ترسلها إلى أي شخص. |
+| messages: Email.codesChecking.subject | We are checking your {brand} order {number} | نراجع طلبك رقم {number} من {brand} |
+| messages: Email.codesChecking.heading | We received your payment | استلمنا دفعتك |
+| messages: Email.codesChecking.body | We look at larger gift card orders before we open the codes. Yours are kept for you, and we email you as soon as they are in your order. | نراجع طلبات بطاقات الهدايا الكبيرة قبل فتح الأكواد. أكوادك محجوزة لك، وسنرسل إليك بريدًا فور ظهورها في طلبك. |
+| messages: Email.codesChecking.button | View your order | عرض طلبك |
+| messages: Email.codesChecking.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك: |
+| messages: Email.codeProblem.intro | Report {number}: {product}, order {order}. | البلاغ {number}: {product}، الطلب {order}. |
+| messages: Email.codeProblem.received.subject | We received your report {number} | استلمنا بلاغك رقم {number} |
+| messages: Email.codeProblem.received.heading | We are looking at your code | نراجع الكود الخاص بك |
+| messages: Email.codeProblem.received.body | We watch your recording and answer by email. | سنشاهد التسجيل ونرد عليك بالبريد. |
+| messages: Email.codeProblem.received_no_video.subject | Report {number}: send us your recording | البلاغ {number}: أرسل إلينا التسجيل |
+| messages: Email.codeProblem.received_no_video.heading | We need your recording | نحتاج إلى التسجيل |
+| messages: Email.codeProblem.received_no_video.body | To continue we need the recording of your screen, from before you opened the code to the result. | لنكمل نحتاج إلى تسجيل شاشتك، من قبل فتح الكود حتى ظهور النتيجة. |
+| messages: Email.codeProblem.waiting.subject | Report {number}: send us your recording | البلاغ {number}: أرسل إلينا التسجيل |
+| messages: Email.codeProblem.waiting.heading | We need your recording | نحتاج إلى التسجيل |
+| messages: Email.codeProblem.waiting.body | To continue we need the recording of your screen, from before you opened the code to the result. | لنكمل نحتاج إلى تسجيل شاشتك، من قبل فتح الكود حتى ظهور النتيجة. |
+| messages: Email.codeProblem.replaced.subject | Report {number}: your new code is here | البلاغ {number}: كودك الجديد وصل |
+| messages: Email.codeProblem.replaced.heading | You have a new code | لديك كود جديد |
+| messages: Email.codeProblem.replaced.body | We replaced the code. The new one is in your order. Record your screen again before you open it. | استبدلنا الكود، وستجد الجديد في طلبك. سجّل شاشتك من جديد قبل فتحه. |
+| messages: Email.codeProblem.refunded.subject | Report {number}: your refund | البلاغ {number}: استرداد المبلغ |
+| messages: Email.codeProblem.refunded.heading | You get your money back | سنعيد إليك المبلغ |
+| messages: Email.codeProblem.refunded.body | We send back {amount} within {days} days and email you when it is done. | سنعيد {amount} خلال {days} أيام، ونرسل إليك بريدًا عند إتمام ذلك. |
+| messages: Email.codeProblem.rejected.subject | Report {number}: our answer | البلاغ {number}: ردّنا |
+| messages: Email.codeProblem.rejected.heading | We could not accept this claim | لم نتمكن من قبول هذه المطالبة |
+| messages: Email.codeProblem.rejected.body | We looked at your report and could not confirm the problem. | راجعنا بلاغك ولم نتمكن من تأكيد المشكلة. |
+| messages: Email.codeProblem.mail | Send the video, or a link to it, to {mailbox} with “Report {number}” in the subject. | أرسل الفيديو أو رابطه إلى {mailbox} واكتب «البلاغ {number}» في العنوان. |
+| messages: Email.codeProblem.note | Our answer: {note} | ردّنا: {note} |
+| messages: Email.codeProblem.button | View your order | عرض طلبك |
+| messages: Email.codeProblem.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك: |
+| messages: Email.codeProblemNotify.subject | Code problem {number}: {product} | مشكلة في كود {number}: {product} |
+| messages: Email.codeProblemNotify.heading | A customer reports a code | عميل يبلغ عن كود |
+| messages: Email.codeProblemNotify.order | Order | الطلب |
+| messages: Email.codeProblemNotify.from | From | من |
+| messages: Email.codeProblemNotify.email | Email | البريد الإلكتروني |
+| messages: Email.codeProblemNotify.product | Gift card | البطاقة |
+| messages: Email.codeProblemNotify.reason | Problem | المشكلة |
+| messages: Email.codeProblemNotify.video | Recording | التسجيل |
+| messages: Email.codeProblemNotify.noVideo | Not sent yet | لم يُرسل بعد |
+| messages: Email.codeProblemNotify.button | Open the report | افتح البلاغ |
+| messages: Email.codeProblemNotify.reasons.ALREADY_USED | It was already used | مستخدم من قبل |
+| messages: Email.codeProblemNotify.reasons.INVALID | It is not valid | غير صالح |
+| messages: Email.codeProblemNotify.reasons.WRONG_REGION | It is for another region | يخص منطقة أخرى |
+| messages: Email.codeProblemNotify.reasons.WRONG_VALUE | The amount is wrong | القيمة غير صحيحة |
+| messages: Email.codeProblemNotify.reasons.OTHER | Something else | سبب آخر |
 | messages: Auth.login.title | Sign in | تسجيل الدخول |
 | messages: Auth.login.metaDescription | Sign in to your {brand} account. | سجّل الدخول إلى حسابك في {brand}. |
 | messages: Auth.login.intro | Welcome back. Sign in to see your orders and saved items. | مرحبًا بعودتك. سجّل الدخول لمتابعة طلباتك وعناصرك المحفوظة. |
@@ -917,6 +983,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.orderDetail.cardState.refund_due | A refund is owed back to you on this order | لك مبلغ مسترد على هذا الطلب |
 | messages: Account.orderDetail.cardState.paid | Paid by card | تم الدفع بالبطاقة |
 | messages: Account.orderDetail.cardState.refunded | Your payment has been refunded | تم رد المبلغ الذي دفعته |
+| messages: Account.orderDetail.cardState.waiting_transfer | Waiting for your transfer | في انتظار تحويلك |
 | messages: Account.orderDetail.warrantyUntil | Under warranty until {date} | تحت الضمان حتى {date} |
 | messages: Account.orderDetail.warrantyOver | Warranty ended {date} | انتهى الضمان في {date} |
 | messages: Account.orderDetail.serialNumbers | Serial number: | الرقم التسلسلي: |
@@ -1139,6 +1206,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.data.deleteSubmit | Delete my account | حذف حسابي |
 | messages: Account.data.deleteWorking | Deleting… | جارٍ الحذف… |
 | messages: Account.data.open_return | You have a return that isn’t finished. Cancel it or wait until we receive the items. | لديك طلب إرجاع لم يكتمل. ألغه أو انتظر حتى نستلم المنتجات. |
+| messages: Account.data.open_report | You reported a problem with a code and it isn’t settled. Wait for our answer. | لديك بلاغ عن كود لم يُحسم بعد. انتظر ردّنا. |
 | messages: Account.returns.sectionTitle | Returns and refunds | الإرجاع ورد الأموال |
 | messages: Account.returns.request | Return items | إرجاع منتجات |
 | messages: Account.returns.deadline | You can return items until {date}. | يمكنك الإرجاع حتى {date}. |
@@ -1242,7 +1310,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Checkout.errors.addressUnavailable | That address is no longer available. Choose another one. | هذا العنوان لم يعد متاحًا. اختر عنوانًا آخر. |
 | messages: Checkout.errors.cartEmpty | Your cart is empty, so no order was placed. | سلتك فارغة، لذلك لم يُنشأ أي طلب. |
 | messages: Checkout.errors.cartChanged | Something in your cart changed or is no longer available, so no order was placed. Review your cart. | تغيّر شيء في سلتك أو لم يعد متاحًا، لذلك لم يُنشأ أي طلب. راجع سلتك. |
-| messages: Checkout.errors.unsupportedProduct | Your cart has an item that cannot be ordered with Cash on Delivery yet. No order was placed. | في سلتك منتج لا يمكن طلبه بالدفع عند الاستلام بعد. لم يُنشأ أي طلب. |
+| messages: Checkout.errors.unsupportedProduct | Your cart has an item that cannot be ordered here. No order was placed. | في سلتك منتج لا يمكن طلبه هنا. لم يُنشأ أي طلب. |
 | messages: Checkout.errors.promoUnavailable | The promo code no longer works, so no order was placed. Review your cart. | لم يعد الرمز الترويجي يعمل، لذلك لم يُنشأ أي طلب. راجع سلتك. |
 | messages: Checkout.errors.deliveryUnavailable | We cannot work out delivery for this address. Choose another address. | لا يمكننا حساب التوصيل لهذا العنوان. اختر عنوانًا آخر. |
 | messages: Checkout.errors.totalChanged | A price or the total changed since you last looked, so no order was placed. Review the new figures in your cart. | تغيّر سعر أو الإجمالي منذ آخر مراجعة، لذلك لم يُنشأ أي طلب. راجع الأرقام الجديدة في سلتك. |
@@ -1252,7 +1320,10 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Checkout.errors.unavailable | The service is temporarily unavailable. Try again shortly. | الخدمة غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل. |
 | messages: Checkout.errors.signedOut | Your session ended. Sign in to continue. | انتهت جلستك. سجّل الدخول للمتابعة. |
 | messages: Checkout.errors.generic | Something went wrong and your order was not placed. Try again. | حدث خطأ ولم يُنشأ طلبك. حاول مرة أخرى. |
-| messages: Checkout.errors.cardUnavailable | Card payment isn't available right now. Choose Cash on Delivery or try again later. | الدفع بالبطاقة غير متاح الآن. اختر الدفع عند الاستلام أو حاول لاحقاً. |
+| messages: Checkout.errors.cardUnavailable | Card payment isn't available right now. Choose another way to pay or try again later. | الدفع بالبطاقة غير متاح الآن. اختر طريقة أخرى أو حاول لاحقًا. |
+| messages: Checkout.errors.methodUnavailable | This way to pay is not available right now. Choose another one. | طريقة الدفع هذه غير متاحة الآن. اختر طريقة أخرى. |
+| messages: Checkout.errors.codeTermsNotAccepted | Accept the terms for codes to place your order. | وافق على شروط الأكواد لتتمكن من تأكيد طلبك. |
+| messages: Checkout.errors.codeLimit | You have reached the number of gift cards one person can order in a day. Order fewer, or come back tomorrow. | وصلت إلى الحد اليومي لعدد بطاقات الهدايا للشخص الواحد. قلّل العدد أو عد غدًا. |
 | messages: Checkout.confirmation.title | Order placed | تم استلام طلبك |
 | messages: Checkout.confirmation.heading | Thank you, your order is placed | شكرًا لك، تم استلام طلبك |
 | messages: Checkout.confirmation.number | Order number | رقم الطلب |
@@ -1274,6 +1345,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Checkout.confirmation.myOrders | My orders | طلباتي |
 | messages: Checkout.confirmation.paidNote | We've received your payment. Thank you. | استلمنا دفعتك. شكراً لك. |
 | messages: Checkout.confirmation.paymentValueCard | Paid by card | تم الدفع بالبطاقة |
+| messages: Checkout.confirmation.transferNote | One step is left: send the money. | تبقّت خطوة واحدة: تحويل المبلغ. |
+| messages: Checkout.confirmation.paymentValueTransfer | Transfer | تحويل |
 | messages: Checkout.paymentLegend | Payment method | طريقة الدفع |
 | messages: Checkout.paymentCard | Pay by card | الدفع بالبطاقة |
 | messages: Checkout.paymentCardBody | You pay on our payment partner's page. We never see or store your card number. Your items are held for {minutes} minutes while you pay. | تدفع على صفحة شريك الدفع الخاص بنا. لا نرى رقم بطاقتك ولا نحفظه. نحجز لك المنتجات لمدة {minutes} دقيقة أثناء الدفع. |
@@ -1281,6 +1354,15 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Checkout.placingCard | Opening the payment page… | جارٍ فتح صفحة الدفع… |
 | messages: Checkout.placeOrderNoteCard | Your order is placed when you press this button. You then go to the payment page. | يُسجَّل طلبك عند الضغط على هذا الزر، ثم تنتقل إلى صفحة الدفع. |
 | messages: Checkout.paymentTest | Test mode: no money is taken. Do not type a real card. Use the test card <v>{number}</v>, expiry <v>{expiry}</v>, CVV <v>{cvv}</v>, name <v>Test Account</v>. | وضع التجربة: لا يتم خصم أي مبلغ. لا تكتب بيانات بطاقة حقيقية. استخدم البطاقة التجريبية <v>{number}</v>، تاريخ الانتهاء <v>{expiry}</v>، رمز CVV <v>{cvv}</v>، الاسم <v>Test Account</v>. |
+| messages: Checkout.paymentTransfer | Transfer (InstaPay, wallet or bank) | تحويل (إنستاباي أو محفظة أو بنك) |
+| messages: Checkout.paymentTransferBody | You get the details after you order. We keep your items for {hours, plural, one {# hour} other {# hours}} and continue when the money arrives. | تظهر لك بيانات التحويل بعد تأكيد الطلب. نحتفظ بمنتجاتك {hours, plural, one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}} ونكمل الطلب عند وصول المبلغ. |
+| messages: Checkout.paymentNone | No way to pay is available right now. Your cart is saved, so try again later. | لا تتوفر أي طريقة دفع الآن. سلتك محفوظة، فحاول لاحقًا. |
+| messages: Checkout.placeOrderNoteTransfer | Your order is placed when you press this button. The next page says where to send the money. | يتم تأكيد طلبك عند الضغط على هذا الزر. تعرض الصفحة التالية بيانات التحويل. |
+| messages: Checkout.codesTitle | Your codes | أكوادك |
+| messages: Checkout.codesBody | Your codes appear in your order as soon as it is paid, and we email you. No address is needed. | تظهر الأكواد في طلبك فور الدفع، ونرسل إليك بريدًا. لا حاجة إلى عنوان. |
+| messages: Checkout.codeTermsLabel | I have read the important terms for codes and agree to them. | قرأتُ الشروط المهمة للأكواد وأوافق عليها. |
+| messages: Checkout.otherGoods | The other items in your cart are a separate order. | باقي منتجات سلتك في طلب منفصل. |
+| messages: Checkout.otherCodes | The gift cards in your cart are a separate order. | بطاقات الهدايا في سلتك في طلب منفصل. |
 | messages: Payment.opening | Opening the payment page… | جارٍ فتح صفحة الدفع… |
 | messages: Payment.payNow | Pay now | ادفع الآن |
 | messages: Payment.errors.closed | The payment time has run out for this order. | انتهت مهلة الدفع لهذا الطلب. |
@@ -1493,6 +1575,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.nav.settings | Settings | الإعدادات |
 | messages: Admin.nav.staff | Staff | فريق العمل |
 | messages: Admin.nav.audit | Activity log | سجل النشاط |
+| messages: Admin.nav.codes | Gift card codes | أكواد البطاقات |
+| messages: Admin.nav.problems | Code problems | مشكلات الأكواد |
 | messages: Admin.common.keep | Keep it | تراجع |
 | messages: Admin.common.save | Save | حفظ |
 | messages: Admin.common.saving | Saving… | جارٍ الحفظ… |
@@ -1539,12 +1623,12 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.errors.conflict | Something changed meanwhile. Reload the page. | تغيّر شيء في هذه الأثناء. أعد تحميل الصفحة. |
 | messages: Admin.errors.no_order | That order doesn’t exist. | هذا الطلب غير موجود. |
 | messages: Admin.errors.order_state | The order has moved on. Reload the page. | تغيّرت حالة الطلب. أعد تحميل الصفحة. |
-| messages: Admin.errors.not_paid | This card order isn’t paid yet. | لم يُدفع هذا الطلب بالبطاقة بعد. |
+| messages: Admin.errors.not_paid | This order isn’t paid yet. | لم يُدفع هذا الطلب بعد. |
 | messages: Admin.errors.not_cancellable | This order can no longer be cancelled. | لم يعد إلغاء هذا الطلب ممكنًا. |
 | messages: Admin.errors.return_state | This return has moved on. Reload the page. | تغيّرت حالة المرتجع. أعد تحميل الصفحة. |
 | messages: Admin.errors.note_required | Tell the customer why. | وضّح السبب للعميل. |
 | messages: Admin.errors.more_than_owed | That’s more than the customer is owed. | المبلغ أكبر من المستحق للعميل. |
-| messages: Admin.errors.reference_used | This reference is already used with another amount. | هذا المرجع مستخدم بمبلغ آخر. |
+| messages: Admin.errors.reference_used | This reference is already used. | هذا المرجع مستخدم من قبل. |
 | messages: Admin.errors.reference_number | Enter the transfer’s reference, never an account or card number. | أدخل مرجع التحويل، وليس رقم حساب أو بطاقة. |
 | messages: Admin.errors.amount | Enter an amount in EGP, for example 1250 or 1250.50. | أدخل مبلغًا بالجنيه، مثل 1250 أو 1250.50. |
 | messages: Admin.errors.NEGATIVE_STOCK | Stock can’t go below zero. | لا يمكن أن يقل المخزون عن صفر. |
@@ -1592,6 +1676,14 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.errors.serial_too_many | That’s more serials than units. | عدد الأرقام أكبر من عدد القطع. |
 | messages: Admin.errors.serial_used | One of these was already sent with another order. | أحد هذه الأرقام أُرسل من قبل مع طلب آخر. |
 | messages: Admin.errors.https | Use a full address that starts with https:// | استخدم عنوانًا كاملًا يبدأ بـ https:// |
+| messages: Admin.errors.code_key_missing | This store has no key to encrypt codes yet. Add GIFT_CODE_KEY to the hosting settings and redeploy. | لا يوجد مفتاح لتشفير الأكواد بعد. أضف GIFT_CODE_KEY إلى إعدادات الاستضافة ثم أعد النشر. |
+| messages: Admin.errors.no_codes | Paste at least one code. | ألصق كودًا واحدًا على الأقل. |
+| messages: Admin.errors.too_many_codes | Upload 500 codes at most at a time. | ارفع 500 كود كحد أقصى في المرة. |
+| messages: Admin.errors.code_not_free | This code is no longer free. | لم يعد هذا الكود متاحًا. |
+| messages: Admin.errors.no_free_code | No free code is left for this card. Upload some first. | لا يوجد كود متاح لهذه البطاقة. ارفع أكوادًا أولًا. |
+| messages: Admin.errors.problem_closed | This report is already closed. Reload the page. | هذا البلاغ مغلق بالفعل. أعد تحميل الصفحة. |
+| messages: Admin.errors.nothing_paid | Nothing was paid for this code. | لم يُدفع شيء مقابل هذا الكود. |
+| messages: Admin.errors.stock_gone | The items were sold meanwhile. Cancel this order and send the money back. | بيعت المنتجات في هذه الأثناء. ألغِ الطلب وأعد المبلغ. |
 | messages: Admin.twoStep.verifyTitle | Enter your code | أدخل الرمز |
 | messages: Admin.twoStep.verifyBody | Open your authenticator app and type the 6-digit code. | افتح تطبيق المصادقة واكتب الرمز المكوّن من 6 أرقام. |
 | messages: Admin.twoStep.enrollTitle | Protect your staff access | أمّن دخولك كموظف |
@@ -1624,6 +1716,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.paymentStatus.REFUNDED | Refunded | تم الاسترداد |
 | messages: Admin.method.COD | Cash on Delivery | الدفع عند الاستلام |
 | messages: Admin.method.CARD | Card | بطاقة |
+| messages: Admin.method.TRANSFER | Transfer | تحويل |
 | messages: Admin.overview.title | Overview | نظرة عامة |
 | messages: Admin.overview.ordersPaused | Orders are paused for the whole store. Turn them back on under Store settings. | الطلبات متوقفة مؤقتًا في المتجر كله. يمكنك استئنافها من إعدادات المتجر. |
 | messages: Admin.overview.range | Period | الفترة |
@@ -1652,6 +1745,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.overview.noSales | No sales in this period. | لا مبيعات في هذه الفترة. |
 | messages: Admin.overview.latest | Latest orders | أحدث الطلبات |
 | messages: Admin.overview.lowest | Lowest stock | أقل المخزون |
+| messages: Admin.overview.openProblems | {count, plural, one {# code problem to answer} other {# code problems to answer}} | {count, plural, one {مشكلة كود واحدة تحتاج ردًا} two {مشكلتا أكواد تحتاجان ردًا} few {# مشكلات أكواد تحتاج ردًا} many {# مشكلة أكواد تحتاج ردًا} other {# مشكلة أكواد تحتاج ردًا}} |
+| messages: Admin.overview.lowCodes | {count, plural, one {# gift card is running out of codes} other {# gift cards are running out of codes}} | {count, plural, one {بطاقة هدايا واحدة أوشكت أكوادها على النفاد} two {بطاقتا هدايا أوشكت أكوادهما على النفاد} few {# بطاقات هدايا أوشكت أكوادها على النفاد} many {# بطاقة هدايا أوشكت أكوادها على النفاد} other {# بطاقة هدايا أوشكت أكوادها على النفاد}} |
 | messages: Admin.visitors.title | Visitors | الزوار |
 | messages: Admin.visitors.body | Counted without cookies or names. A person counts once a day. Search robots and administrators are left out. | العدّ بلا ملفات ارتباط ولا أسماء. يُحسب الشخص مرة واحدة في اليوم، ولا تُحسب روبوتات البحث ولا المديرون. |
 | messages: Admin.visitors.visitors | Visitors | الزوار |
@@ -1747,6 +1842,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.order.eventNote.refused | refused at the door | رُفض عند الباب |
 | messages: Admin.order.eventNote.payment_expired | payment time ran out | انتهى وقت الدفع |
 | messages: Admin.order.eventNote.return_received | everything came back | عاد كل شيء |
+| messages: Admin.order.eventNote.codes_delivered | codes delivered | تم تسليم الأكواد |
 | messages: Admin.order.total | Total | الإجمالي |
 | messages: Admin.order.serials | Serial numbers: {done} of {units} | الأرقام التسلسلية: {done} من {units} |
 | messages: Admin.order.serialsLabel | Serial numbers | الأرقام التسلسلية |
@@ -1756,6 +1852,17 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.order.gatewayRefund | The payment service says {amount} was sent back to the card ({reference}), but it is not recorded here. | تفيد خدمة الدفع بأنه تم رد {amount} إلى البطاقة ({reference})، لكنه غير مسجل هنا. |
 | messages: Admin.order.gatewayRefundOwed | Check it, then press Record refund. The amount and reference are filled in. | راجع البيانات ثم اضغط على «تسجيل الاسترداد». المبلغ والمرجع مكتوبان بالفعل. |
 | messages: Admin.order.gatewayRefundOpen | Nothing is owed on this order yet. Cancel it or receive the return first, then record the refund. | لا يوجد مبلغ مستحق على هذا الطلب بعد. ألغِ الطلب أو استلم المرتجع أولًا، ثم سجّل الاسترداد. |
+| messages: Admin.order.waitingTransfer | Waiting for the money. An administrator confirms it. | في انتظار المبلغ. يؤكده مدير. |
+| messages: Admin.order.transferCheck | Check that {amount} is in your account first. Then write its reference here. | تأكد أولًا من وصول {amount} إلى حسابك، ثم اكتب مرجع التحويل هنا. |
+| messages: Admin.order.transferReference | Reference of the transfer | مرجع التحويل |
+| messages: Admin.order.transferReferenceHint | From the InstaPay, wallet or bank message. One reference pays for one order only. | من رسالة إنستاباي أو المحفظة أو البنك. كل مرجع يدفع طلبًا واحدًا فقط. |
+| messages: Admin.order.transferPaid | Money received | وصل المبلغ |
+| messages: Admin.order.transferPaidCodes | Money received, deliver the codes | وصل المبلغ، سلّم الأكواد |
+| messages: Admin.order.codesWaiting | This order is paid, and its codes wait until you have looked at it. | هذا الطلب مدفوع، وأكواده تنتظر حتى تراجعه. |
+| messages: Admin.order.deliverCodes | Deliver the codes | سلّم الأكواد |
+| messages: Admin.order.codeOpened | opened {date}, shown {count, plural, one {once} other {# times}} | فُتح {date}، وعُرض {count, plural, one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}} |
+| messages: Admin.order.codeClosed | not opened yet | لم يُفتح بعد |
+| messages: Admin.order.codeReport | Report {number} | البلاغ {number} |
 | messages: Admin.returns.title | Returns | المرتجعات |
 | messages: Admin.returns.open | Open | المفتوحة |
 | messages: Admin.returns.all | All | الكل |
@@ -1849,6 +1956,9 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.products.paused | Orders paused | الطلب متوقف مؤقتًا |
 | messages: Admin.products.applyPrice | Change prices | تغيير الأسعار |
 | messages: Admin.products.bulkDone | Products updated. | تم تحديث المنتجات. |
+| messages: Admin.products.newGift | New gift card | بطاقة هدايا جديدة |
+| messages: Admin.products.gift | Gift cards | بطاقات هدايا |
+| messages: Admin.products.newGiftHint | Save it first. Then upload its codes and pictures on the same page. | احفظها أولًا، ثم ارفع أكوادها وصورها من الصفحة نفسها. |
 | messages: Admin.product.basics | Basics | الأساسيات |
 | messages: Admin.product.titleEn | Name in English | الاسم بالإنجليزية |
 | messages: Admin.product.titleAr | Name in Arabic | الاسم بالعربية |
@@ -1982,6 +2092,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.product.photo.sourceUrl | Link to the original | رابط الأصل |
 | messages: Admin.product.photo.license | Licence, for example CC BY 4.0 | الترخيص، مثل CC BY 4.0 |
 | messages: Admin.product.photo.licenseUrl | Link to the licence | رابط الترخيص |
+| messages: Admin.product.codes | Codes | الأكواد |
+| messages: Admin.product.codesHint | After saving, upload the codes on this page. You get an email when this few are left. | بعد الحفظ ارفع الأكواد من هذه الصفحة. يصلك بريد عندما يتبقى هذا العدد. |
 | messages: Admin.import.title | Import products | استيراد المنتجات |
 | messages: Admin.import.body | Export the list, edit it in a spreadsheet, and bring it back. Nothing changes until you have seen what would. | صدّر القائمة وعدّلها في جدول بيانات ثم أعدها. لا يتغير شيء قبل أن ترى ما سيتغير. |
 | messages: Admin.import.download | Download current products | تنزيل المنتجات الحالية |
@@ -2245,6 +2357,30 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.settings.icons.shield | Trust | ثقة |
 | messages: Admin.settings.addLine | Add a line | أضف سطرًا |
 | messages: Admin.settings.removeLine | Remove line {number} | إزالة السطر {number} |
+| messages: Admin.settings.payments | Payment methods | طرق الدفع |
+| messages: Admin.settings.paymentsHint | Switch a method off to pause it. It disappears from the checkout at once; orders already placed go on. | أوقف أي طريقة لتعليقها. تختفي من إتمام الطلب فورًا، وتستمر الطلبات السابقة. |
+| messages: Admin.settings.payCod | Cash on Delivery | الدفع عند الاستلام |
+| messages: Admin.settings.payCodHint | Never offered for gift cards. | لا يظهر أبدًا لبطاقات الهدايا. |
+| messages: Admin.settings.payCard | Card | بطاقة |
+| messages: Admin.settings.payCardHint | Paid on Paymob’s page. | الدفع على صفحة Paymob. |
+| messages: Admin.settings.payCardOff | Not connected: the store has no Paymob keys, so shoppers don’t see it. | غير متصل: لا توجد مفاتيح Paymob، لذلك لا يراها المتسوقون. |
+| messages: Admin.settings.payTransfer | Transfer (InstaPay, wallet or bank) | تحويل (إنستاباي أو محفظة أو بنك) |
+| messages: Admin.settings.payTransferHint | The order waits until you confirm the money on the order’s page. Gift card codes are then delivered by themselves. | ينتظر الطلب حتى تؤكد وصول المبلغ من صفحة الطلب، ثم تُسلَّم أكواد البطاقات تلقائيًا. |
+| messages: Admin.settings.transferNoteEn | Instructions (English) | التعليمات (بالإنجليزية) |
+| messages: Admin.settings.transferNoteAr | Instructions (Arabic) | التعليمات (بالعربية) |
+| messages: Admin.settings.transferNoteHint | Where to send the money, for example your InstaPay address. Shoppers see this after they order and by email. | أين يُرسل المبلغ، مثل عنوان إنستاباي الخاص بك. يراه المتسوق بعد الطلب وفي البريد. |
+| messages: Admin.settings.transferNoteMissing | Say where to send the money first. | اكتب أولًا أين يُرسل المبلغ. |
+| messages: Admin.settings.transferHours | Hours to wait | ساعات الانتظار |
+| messages: Admin.settings.transferHoursHint | 1 to 72. Then the order closes and its items go back on sale. | من 1 إلى 72. بعدها يُغلق الطلب وتعود منتجاته للبيع. |
+| messages: Admin.settings.payNothing | With everything off nobody can order. | عند إيقاف كل الطرق لن يتمكن أحد من الطلب. |
+| messages: Admin.settings.giftcards | Gift cards | بطاقات الهدايا |
+| messages: Admin.settings.dailyLimit | Codes per person in 24 hours | الأكواد لكل شخص خلال 24 ساعة |
+| messages: Admin.settings.dailyLimitHint | Keep this low: stolen cards are spent on gift cards first. | اجعله منخفضًا: البطاقات المسروقة تُستخدم أولًا في شراء بطاقات الهدايا. |
+| messages: Admin.settings.holdAbove | Check orders above (EGP) | راجع الطلبات الأعلى من (ج.م) |
+| messages: Admin.settings.holdAboveHint | Larger orders wait until you press “Deliver the codes”. Empty: every paid order is delivered at once. | الطلبات الأكبر تنتظر حتى تضغط «سلّم الأكواد». فارغ: يُسلَّم كل طلب مدفوع فورًا. |
+| messages: Admin.settings.codeTermsEn | Important terms (English) | الشروط المهمة (بالإنجليزية) |
+| messages: Admin.settings.codeTermsAr | Important terms (Arabic) | الشروط المهمة (بالعربية) |
+| messages: Admin.settings.codeTermsHint | One point per line. Empty: the built-in terms about the recording. | نقطة في كل سطر. فارغ: الشروط المدمجة الخاصة بالتسجيل. |
 | messages: Admin.staff.title | Staff | فريق العمل |
 | messages: Admin.staff.body | Staff run orders, stock, products and messages. Administrators also handle money, rules and people. | يدير الموظفون الطلبات والمخزون والمنتجات والرسائل. ويتولى المديرون أيضًا الأموال والقواعد والأشخاص. |
 | messages: Admin.staff.quantityFor | Quantity for {title} | الكمية لـ {title} |
@@ -2271,6 +2407,96 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.audit.what | What | ماذا |
 | messages: Admin.audit.on | On | على |
 | messages: Admin.audit.details | Details | التفاصيل |
+| messages: Admin.codes.title | Gift card codes | أكواد بطاقات الهدايا |
+| messages: Admin.codes.body | Codes are encrypted. Every look at a code is written in the activity log. | الأكواد مشفّرة. كل عرض لكود يُكتب في سجل النشاط. |
+| messages: Admin.codes.stock | Codes left | الأكواد المتبقية |
+| messages: Admin.codes.card | Gift card | البطاقة |
+| messages: Admin.codes.find | Find a code | ابحث عن كود |
+| messages: Admin.codes.search | Reference, last characters or order number | المرجع أو آخر الأحرف أو رقم الطلب |
+| messages: Admin.codes.status | Status | الحالة |
+| messages: Admin.codes.allStatuses | All statuses | كل الحالات |
+| messages: Admin.codes.statuses.AVAILABLE | Free | متاح |
+| messages: Admin.codes.statuses.SOLD | Sold | مباع |
+| messages: Admin.codes.statuses.WITHDRAWN | Withdrawn | مسحوب |
+| messages: Admin.codes.reference | Reference | المرجع |
+| messages: Admin.codes.ends | ends in | ينتهي بـ |
+| messages: Admin.codes.addedOn | Added | أُضيف |
+| messages: Admin.codes.order | Order {number} | الطلب {number} |
+| messages: Admin.codes.empty | No codes found | لا توجد أكواد |
+| messages: Admin.codes.noCards | No gift cards yet | لا توجد بطاقات هدايا بعد |
+| messages: Admin.codes.noCardsBody | Add a product of the type “Gift card”, then upload its codes on its page. | أضف منتجًا من نوع «بطاقة هدايا»، ثم ارفع أكواده من صفحته. |
+| messages: Admin.codes.show | Show | عرض |
+| messages: Admin.codes.hide | Hide | إخفاء |
+| messages: Admin.codes.showLabel | Show code {reference} | عرض الكود {reference} |
+| messages: Admin.codes.hideLabel | Hide code {reference} | إخفاء الكود {reference} |
+| messages: Admin.codes.withdraw | Withdraw | سحب |
+| messages: Admin.codes.withdrawLabel | Withdraw code {reference} | سحب الكود {reference} |
+| messages: Admin.codes.withdrawReason | Why is it taken out of sale? | لماذا يُسحب من البيع؟ |
+| messages: Admin.codes.keep | Keep it | أبقه |
+| messages: Admin.codes.upload | Add codes | أضف أكوادًا |
+| messages: Admin.codes.list | Codes, one per line | الأكواد، كود في كل سطر |
+| messages: Admin.codes.listHint | Put a reference after a comma if a code has its own: XXXX-YYYY, INV-1042. Up to {max} at a time. | اكتب مرجعًا بعد فاصلة إذا كان للكود مرجع خاص: XXXX-YYYY, INV-1042. حتى {max} في المرة. |
+| messages: Admin.codes.batch | Reference for the rest | مرجع باقي الأكواد |
+| messages: Admin.codes.batchHint | Codes without their own reference are numbered: {example} and so on. | تُرقّم الأكواد التي بلا مرجع: {example} وهكذا. |
+| messages: Admin.codes.save | {count, plural, =0 {Add codes} one {Add # code} other {Add # codes}} | {count, plural, =0 {أضف الأكواد} one {أضف كودًا واحدًا} two {أضف كودين} few {أضف # أكواد} many {أضف # كودًا} other {أضف # كود}} |
+| messages: Admin.codes.file | Choose a file | اختر ملفًا |
+| messages: Admin.codes.added | {count, plural, one {# code is} other {# codes are}} on sale now. | {count, plural, one {كود واحد معروض للبيع الآن.} two {كودان معروضان للبيع الآن.} few {# أكواد معروضة للبيع الآن.} many {# كودًا معروضًا للبيع الآن.} other {# كود معروض للبيع الآن.}} |
+| messages: Admin.codes.nothingStored | Nothing was stored. Fix these lines first: | لم يُحفظ شيء. صحّح هذه الأسطر أولًا: |
+| messages: Admin.codes.line | Line {line} | السطر {line} |
+| messages: Admin.codes.problems.code_length | a code has 4 to 200 characters | يتكون الكود من 4 إلى 200 حرف |
+| messages: Admin.codes.problems.reference_length | the reference is longer than 80 characters | المرجع أطول من 80 حرفًا |
+| messages: Admin.codes.problems.duplicate_code | the same code is twice in your list | الكود مكرر في قائمتك |
+| messages: Admin.codes.problems.duplicate_reference | the same reference is twice in your list | المرجع مكرر في قائمتك |
+| messages: Admin.codes.problems.known_code | this code is already in the store | هذا الكود موجود في المتجر |
+| messages: Admin.codes.problems.known_reference | this card already has a code with this reference | لهذه البطاقة كود بهذا المرجع |
+| messages: Admin.codes.keyMissing | Codes cannot be stored yet: GIFT_CODE_KEY is missing in the hosting settings. | لا يمكن حفظ الأكواد بعد: GIFT_CODE_KEY غير موجود في إعدادات الاستضافة. |
+| messages: Admin.codes.all | All codes of this card | كل أكواد هذه البطاقة |
+| messages: Admin.problems.title | Code problems | مشكلات الأكواد |
+| messages: Admin.problems.open | Open | مفتوحة |
+| messages: Admin.problems.all | All | الكل |
+| messages: Admin.problems.empty | No reports | لا توجد بلاغات |
+| messages: Admin.problems.number | Report | البلاغ |
+| messages: Admin.problems.order | Order | الطلب |
+| messages: Admin.problems.card | Gift card | البطاقة |
+| messages: Admin.problems.reason | Problem | المشكلة |
+| messages: Admin.problems.reportedOn | Reported | تاريخ البلاغ |
+| messages: Admin.problems.status | Status | الحالة |
+| messages: Admin.problems.statuses.OPEN | To answer | يحتاج ردًا |
+| messages: Admin.problems.statuses.WAITING | Waiting for the video | في انتظار الفيديو |
+| messages: Admin.problems.statuses.REPLACED | Replaced | تم الاستبدال |
+| messages: Admin.problems.statuses.REFUNDED | Refunded | تم رد المبلغ |
+| messages: Admin.problems.statuses.REJECTED | Rejected | مرفوض |
+| messages: Admin.problems.report | Report {number} | البلاغ {number} |
+| messages: Admin.problems.never | never | لم يحدث |
+| messages: Admin.problems.write | Email the customer | راسل العميل |
+| messages: Admin.problems.watch | Watch the recording | شاهد التسجيل |
+| messages: Admin.problems.linkNote | The customer typed this address. Open it only if it looks right: | كتب العميل هذا العنوان. افتحه فقط إذا بدا سليمًا: |
+| messages: Admin.problems.noVideo | No link to a recording. Look in your mail for this report number. | لا يوجد رابط للتسجيل. ابحث في بريدك عن رقم هذا البلاغ. |
+| messages: Admin.problems.facts | The code | الكود |
+| messages: Admin.problems.reference | Reference | المرجع |
+| messages: Admin.problems.paid | Paid for it | المدفوع مقابله |
+| messages: Admin.problems.soldOn | Sold | بيع في |
+| messages: Admin.problems.openedOn | First opened | فُتح أول مرة |
+| messages: Admin.problems.views | Times shown | مرات العرض |
+| messages: Admin.problems.replacedBy | Replaced by | البديل |
+| messages: Admin.problems.decide | Your decision | قرارك |
+| messages: Admin.problems.closedOn | Closed {date}. | أُغلق {date}. |
+| messages: Admin.problems.lastReply | What you told the customer | ما أخبرت به العميل |
+| messages: Admin.problems.buyer | Customer | العميل |
+| messages: Admin.problems.openOrder | Order {number} | الطلب {number} |
+| messages: Admin.problems.openCustomer | Open the customer | افتح صفحة العميل |
+| messages: Admin.problems.reply | Message to the customer | رسالة إلى العميل |
+| messages: Admin.problems.replyHint | Added to the email. Needed when you reject. | تُضاف إلى البريد. مطلوبة عند الرفض. |
+| messages: Admin.problems.askVideo | Ask for the recording | اطلب التسجيل |
+| messages: Admin.problems.replace | Send another code | أرسل كودًا آخر |
+| messages: Admin.problems.replaceWith | Send another code ({count} free) | أرسل كودًا آخر (المتاح {count}) |
+| messages: Admin.problems.replaceQuestion | The customer gets a new code at once, and this report is closed. | يحصل العميل على كود جديد فورًا، ويُغلق هذا البلاغ. |
+| messages: Admin.problems.refund | Refund | رد المبلغ |
+| messages: Admin.problems.refundAmount | Refund {amount} | رد {amount} |
+| messages: Admin.problems.refundQuestion | You will owe the customer {amount}. Send it, then record it on the order. | سيصبح {amount} مستحقًا للعميل. حوّله ثم سجّله في صفحة الطلب. |
+| messages: Admin.problems.reject | Reject | رفض |
+| messages: Admin.problems.rejectQuestion | The customer is told why, and this report is closed. | يُخبر العميل بالسبب، ويُغلق هذا البلاغ. |
+| messages: Admin.problems.saved | Done. The customer was told by email. | تم، وأُبلغ العميل بالبريد. |
 | messages: Legal.version | Version {version}, in force since {date} | النسخة {version}، سارية منذ {date} |
 | messages: Legal.draft | This is a draft. It still needs a legal review and doesn’t bind anyone yet. | هذه مسودة. ما زالت تحتاج إلى مراجعة قانونية ولا تُلزم أحدًا بعد. |
 | messages: Legal.coming | A new version applies from {date} | تسري نسخة جديدة من {date} |
@@ -2426,6 +2652,72 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Builder.noneFit | Nothing here fits the parts you’ve chosen. | لا شيء هنا يناسب القطع التي اخترتها. |
 | messages: Builder.noneFound | Nothing matches. | لا توجد نتائج مطابقة. |
 | messages: Builder.showAll | Show parts that don’t fit | عرض القطع غير المتوافقة |
+| messages: GiftCards.codesOf | Codes for {title} | أكواد {title} |
+| messages: GiftCards.yourCode | Your code | الكود الخاص بك |
+| messages: GiftCards.codeNumber | Code {number} | الكود {number} |
+| messages: GiftCards.notOpened | Not opened yet | لم يُفتح بعد |
+| messages: GiftCards.openedNow | Opened just now | فُتح الآن |
+| messages: GiftCards.openedAt | First opened {date} | فُتح أول مرة {date} |
+| messages: GiftCards.replacementFor | replacement for report {number} | بديل عن البلاغ {number} |
+| messages: GiftCards.show | Show code | عرض الكود |
+| messages: GiftCards.hide | Hide | إخفاء |
+| messages: GiftCards.copy | Copy | نسخ |
+| messages: GiftCards.copied | Copied | تم النسخ |
+| messages: GiftCards.copyFailed | Your browser did not allow copying. Select the code and copy it yourself. | لم يسمح المتصفح بالنسخ. حدّد الكود وانسخه بنفسك. |
+| messages: GiftCards.redeem | Redeem it | استخدم الكود |
+| messages: GiftCards.report | Report a problem | أبلغ عن مشكلة |
+| messages: GiftCards.terms.title | Important terms | شروط مهمة |
+| messages: GiftCards.terms.recording | Any claim about a code needs one continuous, unedited recording of your full screen. | أي مطالبة تخص كودًا تحتاج إلى تسجيل واحد متصل وغير معدّل لشاشتك كاملة. |
+| messages: GiftCards.terms.start | Start recording before you first show the code, and keep going until the result of redeeming it is on screen. | ابدأ التسجيل قبل عرض الكود لأول مرة، واستمر حتى تظهر نتيجة استخدامه على الشاشة. |
+| messages: GiftCards.terms.noVideo | Without this recording we cannot offer a refund, a replacement or a dispute. | بدون هذا التسجيل لا يمكننا قبول استرداد أو استبدال أو اعتراض. |
+| messages: GiftCards.before.title | Before you open the code | قبل أن تفتح الكود |
+| messages: GiftCards.before.body | Start recording your whole screen now. If the code does not work, this recording is how we help you. | ابدأ الآن تسجيل شاشتك كاملة. إذا لم يعمل الكود، فهذا التسجيل هو ما يمكّننا من مساعدتك. |
+| messages: GiftCards.before.recording | My whole screen is being recorded. | يجري الآن تسجيل شاشتي كاملة. |
+| messages: GiftCards.before.close | Close | إغلاق |
+| messages: GiftCards.checking.title | We are checking your payment | نراجع دفعتك |
+| messages: GiftCards.checking.body | Your codes are kept for you. We email you as soon as they are here, usually the same day. | الأكواد محجوزة لك. سنرسل إليك بريدًا فور ظهورها هنا، وعادةً في اليوم نفسه. |
+| messages: GiftCards.reasons.ALREADY_USED | It was already used | مستخدم من قبل |
+| messages: GiftCards.reasons.INVALID | It is not valid | غير صالح |
+| messages: GiftCards.reasons.WRONG_REGION | It is for another region | يخص منطقة أخرى |
+| messages: GiftCards.reasons.WRONG_VALUE | The amount is wrong | القيمة غير صحيحة |
+| messages: GiftCards.reasons.OTHER | Something else | سبب آخر |
+| messages: GiftCards.form.title | What went wrong? | ما المشكلة؟ |
+| messages: GiftCards.form.reason | Problem | المشكلة |
+| messages: GiftCards.form.details | What happened, and the exact message you saw | ماذا حدث، ونص الرسالة التي ظهرت لك |
+| messages: GiftCards.form.video | Link to your recording (optional) | رابط التسجيل (اختياري) |
+| messages: GiftCards.form.videoHint | Google Drive, YouTube (unlisted) or similar. You can also email the video after you send this. | جوجل درايف أو يوتيوب (غير مدرج) أو ما يشبههما. يمكنك أيضًا إرسال الفيديو بالبريد بعد الإرسال. |
+| messages: GiftCards.form.send | Send report | أرسل البلاغ |
+| messages: GiftCards.form.cancel | Cancel | إلغاء |
+| messages: GiftCards.problem.number | Report {number} | البلاغ {number} |
+| messages: GiftCards.problem.status.OPEN | We are looking at it | قيد المراجعة |
+| messages: GiftCards.problem.status.WAITING | We need your recording | نحتاج إلى التسجيل |
+| messages: GiftCards.problem.status.REPLACED | Replaced | تم الاستبدال |
+| messages: GiftCards.problem.status.REFUNDED | Refund on its way | المبلغ في طريقه إليك |
+| messages: GiftCards.problem.status.REJECTED | Closed | مغلق |
+| messages: GiftCards.problem.body.OPEN | We answer by email and here. | سنرد عليك بالبريد وهنا. |
+| messages: GiftCards.problem.body.WAITING | Send us the recording and we continue right away. | أرسل إلينا التسجيل لنكمل المراجعة فورًا. |
+| messages: GiftCards.problem.body.REPLACED | A new code is in this order. | ستجد كودًا جديدًا في هذا الطلب. |
+| messages: GiftCards.problem.body.REFUNDED | We are sending back {amount}. | سنعيد إليك {amount}. |
+| messages: GiftCards.problem.body.REJECTED | We could not accept this claim. | لم نتمكن من قبول هذه المطالبة. |
+| messages: GiftCards.problem.reply | Our answer: | ردّنا: |
+| messages: GiftCards.problem.sendVideo | Email the recording, or a link to it, with “Report {number}” in the subject: | أرسل التسجيل أو رابطه بالبريد واكتب «البلاغ {number}» في العنوان: |
+| messages: GiftCards.problem.mailSubject | Report {number} | البلاغ {number} |
+| messages: GiftCards.errors.generic | Something went wrong. Try again. | حدث خطأ. حاول مرة أخرى. |
+| messages: GiftCards.errors.rate_limited | Too many attempts. Wait a little and try again. | محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى. |
+| messages: GiftCards.errors.signed_out | Your session ended. Sign in again. | انتهت جلستك. سجّل الدخول من جديد. |
+| messages: GiftCards.errors.not_opened | Open the code first. | افتح الكود أولًا. |
+| messages: GiftCards.errors.already_open | You already reported this code. We are on it. | سبق أن أبلغت عن هذا الكود، ونحن نراجعه. |
+| messages: GiftCards.errors.details | Tell us a little more, at least 10 characters. | اكتب تفاصيل أكثر قليلًا، 10 أحرف على الأقل. |
+| messages: GiftCards.errors.link | Use a link that starts with https:// | استخدم رابطًا يبدأ بـ https:// |
+| messages: GiftCards.picker.region | Region | المنطقة |
+| messages: GiftCards.picker.amount | Amount | القيمة |
+| messages: GiftCards.picker.soldOut | sold out | نفد |
+| messages: GiftCards.picker.check | <b>{amount}</b> for accounts in: <b>{region}</b>. Check the region of your account before you buy. | <b>{amount}</b> لحسابات: <b>{region}</b>. تأكد من منطقة حسابك قبل الشراء. |
+| messages: Transfer.title | Send {amount} to finish your order | حوّل {amount} لإتمام طلبك |
+| messages: Transfer.reference | Write your order number, {number}, with the transfer. | اكتب رقم طلبك {number} مع التحويل. |
+| messages: Transfer.until | We keep your items until {date}. | نحتفظ بمنتجاتك حتى {date}. |
+| messages: Transfer.chat | Send the proof on WhatsApp | أرسل إثبات التحويل على واتساب |
+| messages: Transfer.message | Hello, I sent {amount} for order {number}. | مرحبًا، حوّلت {amount} للطلب رقم {number}. |
 
 ## Brand copy
 
@@ -2555,7 +2847,6 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | seed category: accessories | Accessories | الإكسسوارات |
 | seed category: accessories/thermal-paste | Thermal Paste | معجون حراري |
 | seed category: accessories/mouse-pads | Mouse Pads | ماوس باد |
-| seed category: gift-cards | Gift Cards | بطاقات الهدايا |
 | seed category description: components | Everything inside the PC: processors, graphics cards, motherboards, memory, storage, power, cases and cooling. | كل ما بداخل الكمبيوتر: المعالجات وكروت الشاشة واللوحات الأم والذاكرة والتخزين والطاقة والصناديق والتبريد. |
 | seed category description: pc-bundles | Curated sets of compatible parts sold together at one price. | مجموعات مختارة من القطع المتوافقة تُباع معاً بسعر واحد. |
 | tag: featured | Featured | مميز |

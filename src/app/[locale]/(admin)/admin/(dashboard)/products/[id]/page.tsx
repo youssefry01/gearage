@@ -5,9 +5,11 @@ import { buttonStyles } from "@/components/ui/button";
 import { adminRoutes } from "@/config/admin-routes";
 import { productHref } from "@/domain/catalog";
 import { formatPrice } from "@/domain/money";
+import { can } from "@/domain/staff";
 import { editorProps } from "@/features/admin/catalog/editor-data";
 import { ImageManager, ShowcaseManager } from "@/features/admin/catalog/media";
 import { ProductEditor } from "@/features/admin/catalog/product-editor";
+import { CodesCard } from "@/features/admin/codes/codes-card";
 import { requireStaff } from "@/features/admin/require-staff";
 import { Card, PageHeader, rowLink } from "@/features/admin/ui/kit";
 import { Link } from "@/i18n/navigation";
@@ -20,7 +22,7 @@ type Props = { params: Promise<{ locale: string; id: string }> };
 
 export default async function ProductPage({ params }: Props) {
   const { locale: raw, id } = await params;
-  const { locale } = await requireStaff(raw, "catalog", adminRoutes.product(id));
+  const { locale, role } = await requireStaff(raw, "catalog", adminRoutes.product(id));
   const editor = await getEditor(id);
   if (!editor?.product) notFound();
   const p = editor.product;
@@ -58,6 +60,9 @@ export default async function ProductPage({ params }: Props) {
         }
       />
       <ProductEditor key={p.updatedAt.toISOString()} {...editorProps(editor, locale, "PHYSICAL")} />
+      {p.type === "GIFT_CARD" && can(role, "codes") ? (
+        <CodesCard productId={p.id} locale={locale} />
+      ) : null}
       <Card title={t("images")}>
         <ImageManager
           productId={p.id}

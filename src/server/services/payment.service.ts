@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { deliveryOf } from "@/domain/delivery-address";
 import {
   decideCallback,
   orderAwaitsPayment,
@@ -19,6 +20,7 @@ import * as paymentRepo from "@/server/repositories/payment.repository";
 import { dispatchAfterResponse } from "@/server/services/after-response";
 import { enqueueEmail } from "@/server/services/email.service";
 import { enforceLimit } from "@/server/services/enforce-limit";
+import { fulfilGiftCards } from "@/server/services/gift-code.service";
 import {
   convertReservations,
   decrementStock,
@@ -66,7 +68,7 @@ export async function startCardPayment(
 
   const order = await repo.findOrderForPayment(userId, orderId);
   if (!order) throw new AppError("NOT_FOUND", "Order not found");
-  if (!orderAwaitsPayment(order)) throw conflict("not_payable");
+  if (!orderAwaitsPayment(order) || order.paymentMethod !== "CARD") throw conflict("not_payable");
   const seconds = sessionSeconds(order.placedAt, now);
   // The stock hold is what makes paying safe: without it the units may already belong to someone else.
   if (
@@ -280,16 +282,29 @@ async function execute(tx: TxClient, decision: Decision, ctx: Ctx): Promise<stri
       await paymentRepo.markAttemptSucceeded(tx, paymentId, event.transactionId, now);
       // Any other open attempt on this order can no longer be paid (the order is paid).
       await paymentRepo.expireOpenAttempts(tx, orderId, paymentId, now);
-      await repo.setOrderPaymentStatus(tx, orderId, "PAID", now);
-      const emailId = await queueConfirmation(tx, orderId, now);
-      if (emailId) ctx.emailIds.push(emailId);
+      ctx.emailIds.push(...(await completePaidOrder(tx, orderId, now)));
       return decision.outcome;
     }
   }
 }
 
+/**
+ * The money is here and the units are taken: the order is paid. Goods get their confirmation email; gift cards get their
+ * codes and are delivered (ADR 0059). Returns the emails it queued. Also used when staff confirm a transfer.
+ */
+export async function completePaidOrder(
+  tx: TxClient,
+  orderId: string,
+  now: Date,
+): Promise<string[]> {
+  await repo.setOrderPaymentStatus(tx, orderId, "PAID", now);
+  if ((await repo.lockOrderById(tx, orderId))?.digital) return fulfilGiftCards(tx, orderId, now);
+  const emailId = await queueConfirmation(tx, orderId, now);
+  return emailId ? [emailId] : [];
+}
+
 /** Takes the units for a paid order. `false` when they cannot be had (sold to someone else after the hold lapsed). */
-async function secureStock(
+export async function secureStock(
   tx: TxClient,
   orderId: string,
   mode: "convert_reservation" | "reacquire",
@@ -347,7 +362,8 @@ const orderLocale = z.enum(["en", "ar"]);
 /** The "order placed" email for a card order, built from what the order stored (never from the live catalog). */
 async function queueConfirmation(tx: TxClient, orderId: string, now: Date): Promise<string | null> {
   const o = await repo.findOrderById(orderId, tx);
-  if (!o) return null;
+  const to = o && deliveryOf(o);
+  if (!o || !to) return null;
   const locale = orderLocale.catch("en").parse(o.locale);
   return enqueueEmail(
     {
@@ -367,20 +383,20 @@ async function queueConfirmation(tx: TxClient, orderId: string, now: Date): Prom
         shippingFee: o.shippingFee,
         shippingWaived: o.shippingWaived,
         total: o.total,
-        paymentMethod: "CARD",
-        recipient: o.shipName,
+        paymentMethod: o.paymentMethod,
+        recipient: to.name,
         address: {
-          governorate: o.shipGovernorate,
-          city: o.shipCity,
-          area: o.shipArea,
-          street: o.shipStreet,
-          building: o.shipBuilding,
-          floor: o.shipFloor,
-          apartment: o.shipApartment,
-          landmark: o.shipLandmark,
+          governorate: to.governorate,
+          city: to.city,
+          area: to.area,
+          street: to.street,
+          building: to.building,
+          floor: to.floor,
+          apartment: to.apartment,
+          landmark: to.landmark,
         },
-        etaMinDays: o.etaMinDays,
-        etaMaxDays: o.etaMaxDays,
+        etaMinDays: to.etaMinDays,
+        etaMaxDays: to.etaMaxDays,
       },
     },
     { db: tx, now },

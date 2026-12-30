@@ -11,7 +11,7 @@ export type SeedCategory = {
   path: string;
   name: Localized;
   description?: Localized;
-  /** false = hidden until its feature ships (gift cards). Default true. */
+  /** false = hidden until its feature ships. Default true. */
   active?: boolean;
 };
 

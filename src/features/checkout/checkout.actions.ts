@@ -4,7 +4,7 @@ import { placeOrderSchema } from "@/domain/checkout";
 import { policies } from "@/domain/rate-limit";
 import { logger } from "@/lib/logger";
 import { authedAction } from "@/server/actions/client";
-import { placeCardOrder, placeCodOrder } from "@/server/services/order.service";
+import { placeCardOrder, placeCodOrder, placeTransferOrder } from "@/server/services/order.service";
 import { startCardPayment } from "@/server/services/payment.service";
 import { refreshOrderedProducts } from "@/server/services/revalidate";
 
@@ -16,6 +16,7 @@ import { refreshOrderedProducts } from "@/server/services/revalidate";
  * generated once per page load, the terms tick and the payment method. Lines, prices, stock, discount, delivery and the
  * total are all decided on the server.
  *
+ * Transfer: the order waits with its stock held; the confirmation page says where to send the money (ADR 0059).
  * Card: the order is placed first (AWAITING, stock held), then the gateway page is opened. If opening it fails the
  * order still exists and the answer carries `redirectUrl: null`: the browser goes to the payment-return page, which
  * offers "Pay now". The order is never lost because a gateway was slow.
@@ -26,7 +27,9 @@ export const placeOrderAction = authedAction
   .action(async ({ parsedInput, ctx }) => {
     const common = {
       userId: ctx.session.user.id,
+      kind: parsedInput.kind,
       addressId: parsedInput.addressId,
+      acceptedCodeTerms: parsedInput.acceptedCodeTerms,
       promoCode: parsedInput.promoCode,
       expectedTotal: parsedInput.expectedTotal,
       idempotencyKey: parsedInput.idempotencyKey,
@@ -37,6 +40,11 @@ export const placeOrderAction = authedAction
       const placed = await placeCodOrder({ ...common, paymentMethod: "COD" });
       await refreshOrderedProducts(placed.orderId);
       return { ...placed, method: "COD" as const, redirectUrl: null };
+    }
+    if (parsedInput.paymentMethod === "TRANSFER") {
+      const placed = await placeTransferOrder({ ...common, paymentMethod: "TRANSFER" });
+      await refreshOrderedProducts(placed.orderId);
+      return { ...placed, method: "TRANSFER" as const, redirectUrl: null };
     }
     const placed = await placeCardOrder({ ...common, paymentMethod: "CARD" });
     await refreshOrderedProducts(placed.orderId);

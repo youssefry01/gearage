@@ -6,22 +6,25 @@ import { adminRoutes } from "@/config/admin-routes";
 import { formatAddressLines } from "@/domain/address";
 import { poundsText } from "@/domain/admin-input";
 import { toLocalMobile } from "@/domain/auth";
+import { deliveryOf } from "@/domain/delivery-address";
 import { formatPrice } from "@/domain/money";
 import { restocksByDefault } from "@/domain/returns";
 import { can } from "@/domain/staff";
 import {
+  DeliverCodes,
   NoteForm,
   OrderSteps,
   RefundForm,
   ReturnActions,
   SerialsForm,
+  TransferForm,
 } from "@/features/admin/orders/order-forms";
 import { requireStaff } from "@/features/admin/require-staff";
 import { ORDER_TONE, PAYMENT_TONE, RETURN_TONE } from "@/features/admin/tones";
 import { Badge, Card, Facts, PageHeader, rowLink } from "@/features/admin/ui/kit";
 import { Link } from "@/i18n/navigation";
 import { formatDateTime } from "@/lib/format-datetime";
-import { getAdminOrder } from "@/server/services/admin-order.service";
+import { getAdminOrder, type AdminOrder } from "@/server/services/admin-order.service";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ locale: string; number: string }> };
@@ -44,22 +47,18 @@ export default async function OrderPage({ params }: Props) {
     getTranslations({ locale, namespace: "Account.addresses" }),
   ]);
   const price = (v: number) => formatPrice(v, locale);
+  const date = (d: Date) => formatDateTime(d, locale);
   const title = (p: { titleEn: string; titleAr: string }) =>
     locale === "ar" ? p.titleAr : p.titleEn;
-  const address = formatAddressLines(
-    {
-      governorate: o.shipGovernorate,
-      city: o.shipCity,
-      area: o.shipArea,
-      street: o.shipStreet,
-      building: o.shipBuilding,
-      floor: o.shipFloor,
-      apartment: o.shipApartment,
-      landmark: o.shipLandmark,
-    },
-    locale,
-    { floor: a("floorWord"), apartment: a("apartmentWord"), landmark: a("landmarkWord") },
-  );
+  // Null for gift cards: they go nowhere.
+  const to = deliveryOf(o);
+  const address = to
+    ? formatAddressLines(to, locale, {
+        floor: a("floorWord"),
+        apartment: a("apartmentWord"),
+        landmark: a("landmarkWord"),
+      })
+    : [];
   const who = (e: { actorId: string | null }) =>
     e.actorId === null
       ? t("system")
@@ -67,7 +66,10 @@ export default async function OrderPage({ params }: Props) {
           name: e.actorId === o.userId ? t("theCustomer") : (o.names.get(e.actorId) ?? "?"),
         });
   const eventNote = (note: string | null) =>
-    note === "refused" || note === "payment_expired" || note === "return_received"
+    note === "refused" ||
+    note === "payment_expired" ||
+    note === "return_received" ||
+    note === "codes_delivered"
       ? t(`eventNote.${note}`)
       : null;
   const received = o.returns.filter((r) => r.status === "RECEIVED").map((r) => r.number);
@@ -83,13 +85,16 @@ export default async function OrderPage({ params }: Props) {
         }
         description={t("placedOn", { date: formatDateTime(o.placedAt, locale) })}
         actions={
-          <Link
-            href={adminRoutes.orderPrint(o.number)}
-            className={buttonStyles({ variant: "secondary" })}
-          >
-            <Printer aria-hidden className="size-4" />
-            {t(o.invoice ? "print" : "packingSlip")}
-          </Link>
+          // Gift cards have nothing to pack; their invoice exists once they are delivered.
+          o.digital && !o.invoice ? null : (
+            <Link
+              href={adminRoutes.orderPrint(o.number)}
+              className={buttonStyles({ variant: "secondary" })}
+            >
+              <Printer aria-hidden className="size-4" />
+              {t(o.invoice ? "print" : "packingSlip")}
+            </Link>
+          )
         }
       />
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
@@ -126,16 +131,23 @@ export default async function OrderPage({ params }: Props) {
                         ) : null}
                         <bdi translate="no">{t("sku", { sku: c.sku })}</bdi>
                       </p>
-                      <SerialsForm
-                        key={c.serials.map((s) => s.serial).join()}
-                        orderNumber={o.number}
-                        componentId={c.id}
-                        units={c.quantity}
-                        serials={c.serials.map((s) => s.serial)}
-                        title={title(c)}
-                      />
+                      {i.type === "GIFT_CARD" ? null : (
+                        <SerialsForm
+                          key={c.serials.map((s) => s.serial).join()}
+                          orderNumber={o.number}
+                          componentId={c.id}
+                          units={c.quantity}
+                          serials={c.serials.map((s) => s.serial)}
+                          title={title(c)}
+                        />
+                      )}
                     </div>
                   ))}
+                  <CodesOfLine
+                    codes={o.codes.filter((c) => c.orderItemId === i.id)}
+                    t={t}
+                    date={date}
+                  />
                 </li>
               ))}
             </ul>
@@ -152,7 +164,7 @@ export default async function OrderPage({ params }: Props) {
                         },
                       ]
                     : []),
-                  { key: "d", label: t("delivery"), value: price(o.shippingFee) },
+                  ...(to ? [{ key: "d", label: t("delivery"), value: price(o.shippingFee) }] : []),
                   { key: "t", label: t("total"), value: price(o.total), strong: true },
                   { key: "v", label: t("vat"), value: price(o.vatTotal) },
                   ...(can(role, "refunds") && o.margin !== null
@@ -231,10 +243,23 @@ export default async function OrderPage({ params }: Props) {
         </div>
         <div className="flex min-w-0 flex-col gap-6">
           <Card title={t("next")} data-testid="admin-next">
-            {o.waitingForCard && o.status === "PENDING" ? (
+            {o.canConfirmTransfer ? (
+              can(role, "refunds") ? (
+                <TransferForm orderNumber={o.number} amount={price(o.total)} digital={o.digital} />
+              ) : (
+                <p className="text-small text-muted-foreground">{t("waitingTransfer")}</p>
+              )
+            ) : o.waitingForMoney && o.status === "PENDING" ? (
               <p className="text-small text-muted-foreground">{t("waitingCard")}</p>
             ) : null}
-            {!o.forward && !o.canCancel && !o.canRefuse ? (
+            {o.canDeliverCodes ? (
+              can(role, "codes") ? (
+                <DeliverCodes orderNumber={o.number} />
+              ) : (
+                <p className="text-small text-muted-foreground">{t("codesWaiting")}</p>
+              )
+            ) : null}
+            {!o.forward && !o.canCancel && !o.canRefuse && !o.canDeliverCodes ? (
               <p className="text-small text-muted-foreground">{t("done")}</p>
             ) : null}
             <OrderSteps
@@ -297,17 +322,19 @@ export default async function OrderPage({ params }: Props) {
                 <p className="text-muted-foreground">{t("guestGone")}</p>
               )}
             </div>
-            <div className="border-border text-small border-t pt-3">
-              <h3 className="text-muted-foreground pb-1">{t("deliverTo")}</h3>
-              <p className="font-semibold">
-                <bdi>{o.shipName}</bdi> · <bdi dir="ltr">{toLocalMobile(o.shipPhone)}</bdi>
-              </p>
-              {address.map((l) => (
-                <p key={l}>
-                  <bdi>{l}</bdi>
+            {to ? (
+              <div className="border-border text-small border-t pt-3">
+                <h3 className="text-muted-foreground pb-1">{t("deliverTo")}</h3>
+                <p className="font-semibold">
+                  <bdi>{to.name}</bdi> · <bdi dir="ltr">{toLocalMobile(to.phone)}</bdi>
                 </p>
-              ))}
-            </div>
+                {address.map((l) => (
+                  <p key={l}>
+                    <bdi>{l}</bdi>
+                  </p>
+                ))}
+              </div>
+            ) : null}
           </Card>
           <Card title={t("payment")}>
             <Facts
@@ -353,5 +380,42 @@ export default async function OrderPage({ params }: Props) {
         </div>
       </div>
     </>
+  );
+}
+
+/** The codes a line was given: by reference, when the buyer opened them, and the reports about them. */
+function CodesOfLine({
+  codes,
+  t,
+  date,
+}: {
+  codes: AdminOrder["codes"];
+  t: Awaited<ReturnType<typeof getTranslations<"Admin.order">>>;
+  date: (d: Date) => string;
+}) {
+  if (codes.length === 0) return null;
+  return (
+    <ul className="text-small flex flex-col gap-1" data-testid="admin-order-codes">
+      {codes.map((c) => (
+        <li key={c.id} className="flex flex-wrap items-baseline gap-x-2">
+          <Link
+            href={`${adminRoutes.codes}?q=${encodeURIComponent(c.reference)}`}
+            className={rowLink}
+          >
+            <bdi>{c.reference}</bdi>
+          </Link>
+          <span className="text-muted-foreground">
+            {c.firstViewedAt
+              ? t("codeOpened", { date: date(c.firstViewedAt), count: c.viewCount })
+              : t("codeClosed")}
+          </span>
+          {c.problems.map((p) => (
+            <Link key={p.number} href={adminRoutes.problem(p.number)} className={rowLink}>
+              {t("codeReport", { number: p.number })}
+            </Link>
+          ))}
+        </li>
+      ))}
+    </ul>
   );
 }

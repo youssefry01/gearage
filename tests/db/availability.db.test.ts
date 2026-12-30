@@ -53,10 +53,10 @@ describe("product_availability: physical products", () => {
     await makeReservation({ productId: over.id, quantity: 5, expiresInMs: 600_000 });
     expect(await availability(over.id)).toBe(0);
   });
-  it("is NULL (not stock-tracked) for gift cards and digital products", async () => {
+  it("is the free codes of a gift card, and NULL (not stock-tracked) for digital products", async () => {
     const gift = await makeProduct({ type: "GIFT_CARD" });
     const digital = await makeProduct({ type: "DIGITAL" });
-    expect(await availability(gift.id)).toBeNull();
+    expect(await availability(gift.id)).toBe(0);
     expect(await availability(digital.id)).toBeNull();
   });
 });
