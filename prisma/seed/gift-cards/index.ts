@@ -18,7 +18,7 @@ import {
 } from "./data";
 
 const PICTURES = resolve(process.cwd(), "prisma/seed/gift-cards/pictures");
-const pictureKey = (card: GiftCard) => `seed/v1/gift-cards/${giftPicture(card)}`;
+const pictureKey = (card: GiftCard) => `seed/v2/gift-cards/${giftPicture(card)}`;
 
 /**
  * Adds the sample gift cards to a catalog (ADR 0059). Only what is missing is added, so it can be repeated and never undoes what
@@ -117,6 +117,7 @@ export async function addGiftCards({
             categoryId: root,
             key: d.key,
             type: d.type,
+            unit: d.unit ?? null,
             labelEn: d.labelEn,
             labelAr: d.labelAr,
             filterable: d.filterable,
@@ -169,6 +170,7 @@ export async function addGiftCards({
               region: card.region,
               amount: card.amount,
               currency: card.currency,
+              ...card.gives,
               works_for: [...card.family.worksFor],
             },
             // Older than the parts, so the home page's "new" row stays about hardware.

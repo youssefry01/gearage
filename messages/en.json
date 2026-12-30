@@ -2412,7 +2412,8 @@
         "licenseUrl": "Link to the licence"
       },
       "codes": "Codes",
-      "codesHint": "After saving, upload the codes on this page. You get an email when this few are left."
+      "codesHint": "After saving, upload the codes on this page. You get an email when this few are left.",
+      "byRegionHint": "Region and number, separated by commas: us: 1000, europe: 500."
     },
     "import": {
       "title": "Import products",
@@ -3161,7 +3162,16 @@
       "region": "Region",
       "amount": "Amount",
       "soldOut": "sold out",
-      "check": "<b>{amount}</b> for accounts in: <b>{region}</b>. Check the region of your account before you buy."
+      "check": "<b>{amount}</b> for accounts in: <b>{region}</b>. Check the region of your account before you buy.",
+      "checkGlobal": "<b>{amount}</b> for accounts in every country."
+    },
+    "gives": {
+      "one": "You get <b><points></points></b>.",
+      "either": "You get <b><points></points></b> or <b><other></other></b>, in the game you choose.",
+      "about": "You get about <b><points></points></b>.",
+      "roblox": "For an account in the currency of the card. Roblox sets the number and shows it before you buy.",
+      "byRegion": "Robux you get, by the region of your account",
+      "robloxGlobal": "Roblox turns the card into the money of your account and sells Robux at the prices of your country. It shows the number before you buy."
     }
   },
   "Transfer": {

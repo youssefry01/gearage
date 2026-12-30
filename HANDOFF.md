@@ -134,7 +134,7 @@ Search (ADR 0019): normalize with `domain/search-normalize` ONLY (its SQL twins 
 14. Buy codes only from authorised distributors and keep their invoices. Riot, Valve, Roblox and Sony each have their own rules for resellers and for their marks.
 15. Ask Paymob whether your account may sell digital goods and vouchers. Set a low amount under **Settings, Gift cards**, so larger orders wait for you.
 16. The lawyer (3) also checks the rule that a claim needs a recording: it may not take away a buyer's legal rights. The accountant (4) checks VAT on vouchers; the sample cards are marked as exempt.
-17. Check every sample price, amount and region against what you can really buy.
+17. Check every sample price, amount, region and number of points against what you can really buy. Roblox has been blocked in Egypt since February 2026: decide with the lawyer whether to sell it.
 
 **Needs a person or a device:** [docs/MANUAL_TESTS.md](docs/MANUAL_TESTS.md) (real inbox, phone, printer, screen reader).
 

@@ -57,6 +57,9 @@ undone. Locally each new card gets five made-up codes. A hosted store starts wit
 cards, and they are sold out until you upload real codes. How a card is redeemed and which region it is for follow the companies'
 help pages as of December 2026; the amounts and prices are samples.
 
+How many points a card gives is sample data too, collected in December 2026 ([ADR 0062](adr/0062-what-a-gift-card-gives.md)): check it
+against the cards you buy, and change it in the product editor.
+
 ## Spec definitions and inheritance
 
 Definitions belong to the category that owns a product family (`components/cpus`); products live in its sub-categories

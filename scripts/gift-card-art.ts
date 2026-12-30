@@ -37,7 +37,7 @@ function cardHtml(card: GiftCard): string {
       <span class="name">${card.brandName}</span>
     </div>
     <div class="bottom">
-      <div><p class="kind" style="color:${look.accent}">Gift Card</p><p class="amount" style="font-size:${card.label.length > 5 ? 100 : 124}px">${card.label}</p></div>
+      <div><p class="kind" style="color:${look.accent}">Gift Card</p><p class="amount" style="font-size:${card.label.length > 5 ? 100 : 124}px">${card.label}</p>${card.printed ? `<p class="points">${card.printed}</p>` : ""}</div>
       <p class="region">${card.regionName.en}</p>
     </div>
   </div>`;
@@ -62,6 +62,7 @@ async function main(): Promise<void> {
     .top{display:flex;align-items:center;gap:22px} .name{font-size:46px;font-weight:700;letter-spacing:-.01em}
     .bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
     .kind{font-size:32px;font-weight:500} .amount{font-size:124px;font-weight:700;line-height:1.02;letter-spacing:-.03em;white-space:nowrap}
+    .points{font-size:38px;font-weight:500;padding-top:10px}
     .region{font-size:32px;font-weight:500;padding-bottom:16px;text-align:right;max-width:330px}`;
   await mkdir(OUT, { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM_PATH });

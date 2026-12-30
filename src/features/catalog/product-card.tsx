@@ -114,7 +114,10 @@ export function ProductCard({
             className="rounded-control focus-visible:after:rounded-panel flex min-h-11 items-start after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4"
           >
             {/* The link box is at least 44px tall even for a one-line title (wide cards); the clamp is inside it. */}
-            <span className="line-clamp-2 break-words underline-offset-4 group-hover:underline">
+            <span
+              // The name of a gift card ends with its region, which must never be cut off.
+              className={`${product.type === "GIFT_CARD" ? "line-clamp-4" : "line-clamp-2"} break-words underline-offset-4 group-hover:underline`}
+            >
               {title}
             </span>
           </Link>

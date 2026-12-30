@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-3230 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+3238 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -2105,6 +2105,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.product.photo.licenseUrl | Link to the licence | رابط الترخيص |
 | messages: Admin.product.codes | Codes | الأكواد |
 | messages: Admin.product.codesHint | After saving, upload the codes on this page. You get an email when this few are left. | بعد الحفظ ارفع الأكواد من هذه الصفحة. يصلك بريد عندما يتبقى هذا العدد. |
+| messages: Admin.product.byRegionHint | Region and number, separated by commas: us: 1000, europe: 500. | المنطقة والعدد، وبينها فواصل: us: 1000, europe: 500. |
 | messages: Admin.import.title | Import products | استيراد المنتجات |
 | messages: Admin.import.body | Export the list, edit it in a spreadsheet, and bring it back. Nothing changes until you have seen what would. | صدّر القائمة وعدّلها في جدول بيانات ثم أعدها. لا يتغير شيء قبل أن ترى ما سيتغير. |
 | messages: Admin.import.download | Download current products | تنزيل المنتجات الحالية |
@@ -2734,6 +2735,13 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: GiftCards.picker.amount | Amount | القيمة |
 | messages: GiftCards.picker.soldOut | sold out | نفد |
 | messages: GiftCards.picker.check | <b>{amount}</b> for accounts in: <b>{region}</b>. Check the region of your account before you buy. | <b>{amount}</b> لحسابات: <b>{region}</b>. تأكد من منطقة حسابك قبل الشراء. |
+| messages: GiftCards.picker.checkGlobal | <b>{amount}</b> for accounts in every country. | <b>{amount}</b> لحسابات كل البلاد. |
+| messages: GiftCards.gives.one | You get <b><points></points></b>. | تحصل على <b><points></points></b>. |
+| messages: GiftCards.gives.either | You get <b><points></points></b> or <b><other></other></b>, in the game you choose. | تحصل على <b><points></points></b> أو <b><other></other></b> حسب اللعبة التي تختارها. |
+| messages: GiftCards.gives.about | You get about <b><points></points></b>. | تحصل على حوالي <b><points></points></b>. |
+| messages: GiftCards.gives.roblox | For an account in the currency of the card. Roblox sets the number and shows it before you buy. | لحساب بعملة البطاقة. يحدد Roblox العدد ويعرضه قبل الشراء. |
+| messages: GiftCards.gives.byRegion | Robux you get, by the region of your account | عدد Robux حسب منطقة حسابك |
+| messages: GiftCards.gives.robloxGlobal | Roblox turns the card into the money of your account and sells Robux at the prices of your country. It shows the number before you buy. | يحوّل Roblox البطاقة إلى عملة حسابك ويبيع Robux بأسعار بلدك، ويعرض العدد قبل الشراء. |
 | messages: Transfer.title | Send {amount} to finish your order | حوّل {amount} لإتمام طلبك |
 | messages: Transfer.reference | Write your order number, {number}, with the transfer. | اكتب رقم طلبك {number} مع التحويل. |
 | messages: Transfer.until | We keep your items until {date}. | نحتفظ بمنتجاتك حتى {date}. |

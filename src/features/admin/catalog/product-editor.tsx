@@ -1,5 +1,6 @@
 "use client";
 
+import { BY_REGION_KEY } from "@/domain/gift-yield";
 import type { Locale } from "@/i18n/locales";
 import { columnIn } from "@/i18n/text";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
@@ -435,7 +436,13 @@ export function ProductEditor({
                     error={error}
                     dir="ltr"
                     inputMode={d.type === "NUMBER" ? "decimal" : undefined}
-                    hint={d.type === "STRING_LIST" ? t("listHint") : undefined}
+                    hint={
+                      d.key === BY_REGION_KEY
+                        ? t("byRegionHint")
+                        : d.type === "STRING_LIST"
+                          ? t("listHint")
+                          : undefined
+                    }
                     value={String(value ?? "")}
                     onChange={(e) => change(e.target.value)}
                   />

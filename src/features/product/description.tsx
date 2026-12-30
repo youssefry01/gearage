@@ -4,7 +4,8 @@ import { textBlocks } from "@/domain/text-blocks";
 /** The long description: paragraphs, small headings and lists of features. */
 export function Description({ text }: { text: string }) {
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
+    // A long address may break anywhere, or it would widen a phone's page.
+    <div className="flex max-w-3xl flex-col gap-4 wrap-anywhere">
       {textBlocks(text).map((block, i) =>
         block.kind === "heading" ? (
           <h3 key={i} className="text-heading mt-2 font-semibold">

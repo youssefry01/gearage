@@ -7,6 +7,7 @@ import {
 import { isValidSlug } from "@/domain/catalog";
 import { compareGroup } from "@/domain/compare";
 import type { GiftVariant } from "@/domain/gift-variants";
+import { BY_REGION_KEY, giftYield, type GiftYield } from "@/domain/gift-yield";
 import { cardSavings, parseListingParams } from "@/domain/listing";
 import {
   buildSpecRows,
@@ -164,7 +165,7 @@ export type ProductPage = {
     summary: BuildSummary;
   } | null;
   /** Gift cards: every region and amount of the same brand, and the owner's terms for codes per language (ADR 0059). */
-  gift: { variants: GiftVariant[]; terms: Record<string, string> } | null;
+  gift: { variants: GiftVariant[]; gives: GiftYield; terms: Record<string, string> } | null;
   /** Bundles that include this part (physical products only). */
   includedIn: ProductCardData[];
   related: ProductCardData[];
@@ -229,6 +230,7 @@ function toGiftVariants(
             regionLabel: { en: region.labelEn, ar: region.labelAr },
             amount,
             currency,
+            points: giftYield(r.specs, defs).points,
             inStock: (r.available ?? 0) > 0,
           },
         ]
@@ -325,6 +327,7 @@ async function readProductPage(slug: string): Promise<ProductPage> {
           variants: row.brandSlug
             ? toGiftVariants(await fetchGiftCardsOfBrand(row.brandSlug), specDefs)
             : [],
+          gives: giftYield(row.specs, specDefs),
           terms: (await getGiftSettings()).terms,
         }
       : null;
@@ -438,7 +441,13 @@ async function readProductPage(slug: string): Promise<ProductPage> {
       tags: media.tags.map((t) => ({ slug: t.slug, name: { en: t.nameEn, ar: t.nameAr } })),
       counts,
     }),
-    specRows: isBundle ? [] : buildSpecRows(specDefs, row.specs),
+    specRows: isBundle
+      ? []
+      : buildSpecRows(
+          // Shown as a table of its own next to the price.
+          specDefs.filter((d) => d.key !== BY_REGION_KEY),
+          row.specs,
+        ),
     facts: {
       weightGrams: row.weightGrams,
       lengthMm: row.lengthMm,

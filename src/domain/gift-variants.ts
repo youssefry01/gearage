@@ -1,3 +1,4 @@
+import type { Points } from "./gift-yield";
 import type { Bilingual } from "./product-page";
 
 /**
@@ -11,14 +12,28 @@ export type GiftVariant = {
   amount: number;
   /** An ISO currency code, or a game's own unit (VP, RP, Robux). */
   currency: string;
+  /** What it gives in the game, when that is one number per game (src/domain/gift-yield.ts). */
+  points: Points[];
   /** Something to buy right now. */
   inStock: boolean;
 };
 
 export type GiftChoices = {
   regions: { region: string; label: Bilingual; slug: string; current: boolean; inStock: boolean }[];
-  amounts: { amount: number; currency: string; slug: string; current: boolean; inStock: boolean }[];
+  amounts: {
+    amount: number;
+    currency: string;
+    points: Points[];
+    slug: string;
+    current: boolean;
+    inStock: boolean;
+  }[];
 };
+
+/** The region of a card that works in every country. */
+export const GLOBAL = "global";
+/** Money, unlike a game's own unit. */
+const ISO = /^[A-Z]{3}$/;
 
 /** The variant of another region a shopper most likely wants: the same amount, else the nearest one; what is in stock first. */
 function closest(to: GiftVariant, options: readonly GiftVariant[]): GiftVariant {
@@ -46,13 +61,23 @@ export function giftChoices(slug: string, variants: readonly GiftVariant[]): Gif
         current: region === current.region,
         inStock: options.some((v) => v.inStock),
       }))
-      .sort((a, b) => a.label.en.localeCompare(b.label.en, "en")),
+      .sort(
+        (a, b) =>
+          Number(b.region === GLOBAL) - Number(a.region === GLOBAL) ||
+          a.label.en.localeCompare(b.label.en, "en"),
+      ),
     amounts: byRegion
       .get(current.region)!
-      .toSorted((a, b) => a.currency.localeCompare(b.currency) || a.amount - b.amount)
+      .toSorted(
+        (a, b) =>
+          Number(ISO.test(b.currency)) - Number(ISO.test(a.currency)) ||
+          a.currency.localeCompare(b.currency) ||
+          a.amount - b.amount,
+      )
       .map((v) => ({
         amount: v.amount,
         currency: v.currency,
+        points: v.points,
         slug: v.slug,
         current: v.slug === slug,
         inStock: v.inStock,
@@ -60,7 +85,6 @@ export function giftChoices(slug: string, variants: readonly GiftVariant[]): Gif
   };
 }
 
-const ISO = /^[A-Z]{3}$/;
 /** "$10", "€20", "475 VP". Digits stay Latin in every language, like all prices. */
 export function giftAmount(amount: number, currency: string, locale: string): string {
   const number = { numberingSystem: "latn", maximumFractionDigits: 2 } as const;

@@ -91,6 +91,19 @@ const POINTS = [
   ["Robux", "Robux"],
 ] as const;
 
+const points = (key: string, unit: string | null, labelEn: string, labelAr: string): SpecDef => ({
+  key,
+  type: "NUMBER",
+  unit,
+  labelEn,
+  labelAr,
+  required: false,
+  filterable: false,
+  facet: "NONE",
+  minValue: 1,
+  maxValue: 1_000_000,
+});
+
 /** `region`, `amount` and `currency` make the choices on the product page (src/domain/gift-variants.ts). */
 export const giftSpecs: readonly SpecDef[] = [
   {
@@ -127,6 +140,19 @@ export const giftSpecs: readonly SpecDef[] = [
       ...POINTS.map(([value, label]) => ({ value, labelEn: label, labelAr: label })),
     ],
   },
+  // What the card gives inside the game (src/domain/gift-yield.ts).
+  points("vp", "VP", "Valorant Points", "نقاط Valorant"),
+  points("rp", "RP", "Riot Points", "نقاط Riot"),
+  points("robux", null, "Robux, about", "Robux تقريبًا"),
+  {
+    key: "robux_by_region",
+    type: "STRING_LIST",
+    labelEn: "Robux by region of the account",
+    labelAr: "Robux حسب منطقة الحساب",
+    required: false,
+    filterable: false,
+    facet: "NONE",
+  },
   {
     key: "works_for",
     type: "STRING_LIST",
@@ -139,7 +165,7 @@ export const giftSpecs: readonly SpecDef[] = [
 ];
 
 type Region = (typeof REGIONS)[number][0];
-type Currency = (typeof CURRENCIES)[number];
+type Currency = (typeof CURRENCIES)[number] | "Robux";
 export type GiftFamily = {
   /** Brand slug and the last part of the category. */
   brand: string;
@@ -149,8 +175,67 @@ export type GiftFamily = {
   short: Localized;
   /** What to know, and how to redeem. */
   about: Localized;
+  /** What a card gives in the game. */
+  gives?: (region: Region, currency: Currency, amount: number) => CardYield;
   cards: readonly (readonly [Region, Currency, readonly number[]])[];
 };
+
+export type CardYield = { vp?: number; rp?: number; robux?: number; robux_by_region?: string[] };
+
+/**
+ * Riot publishes no list per card. These are the numbers shops print on the cards (December 2026), the same for euros and
+ * dollars. League of Legends cards give less than the nearest bundle in the game, whose price is not a round one.
+ */
+const VP: Readonly<Record<number, number>> = { 10: 1000, 20: 2050, 25: 2565, 50: 5350 };
+const RP: Readonly<Record<number, number>> = { 10: 1240, 20: 2540, 25: 3190, 50: 6500 };
+
+/** Robux bundles on Roblox's website with tax, December 2026, the largest first. Credit buys them one after another. */
+const ROBUX_BUNDLES = {
+  USD: [
+    [5250, 49.99],
+    [3625, 34.99],
+    [2000, 19.99],
+    [1500, 14.99],
+    [1000, 9.99],
+    [500, 4.99],
+    [270, 2.99],
+  ],
+  EUR: [
+    [5250, 59.99],
+    [2000, 23.99],
+    [1500, 17.99],
+    [1000, 11.99],
+    [500, 5.99],
+    [270, 3.49],
+  ],
+  GBP: [
+    [5250, 49.99],
+    [2000, 19.99],
+    [1500, 14.99],
+    [1000, 9.99],
+    [500, 4.99],
+  ],
+} as const;
+type RobuxMoney = keyof typeof ROBUX_BUNDLES;
+/** One dollar in the account's money. Roblox renews its rate once a month. */
+const PER_DOLLAR: Readonly<Record<RobuxMoney, number>> = { USD: 1, EUR: 0.9365, GBP: 0.784 };
+
+export function robuxFor(credit: number, money: RobuxMoney): number {
+  let [left, robux] = [credit, 0];
+  for (const [size, price] of ROBUX_BUNDLES[money]) {
+    const times = Math.floor(left / price);
+    robux += times * size;
+    left -= times * price;
+  }
+  return robux;
+}
+
+function robloxGives(region: Region, currency: Currency, amount: number): CardYield {
+  if (currency === "Robux") return {};
+  if (region !== "global") return { robux: robuxFor(amount, currency as RobuxMoney) };
+  const of = (money: RobuxMoney) => robuxFor(amount * PER_DOLLAR[money], money);
+  return { robux_by_region: [`us: ${of("USD")}`, `uk: ${of("GBP")}`, `europe: ${of("EUR")}`] };
+}
 
 const riotRedeem = {
   en: `# How to redeem
@@ -176,16 +261,19 @@ export const giftFamilies: readonly GiftFamily[] = [
       `# Good to know
 - For Valorant on PC only. It cannot be used in League of Legends or another game.
 - The region of the card must be the region of your Riot account. A code of another region does not work.
+- €10 or $10 gives 1,000 VP, 20 gives 2,050, 25 gives 2,565 and 50 gives 5,350. Riot shows the number before you confirm.
 - Each code works once.
 
 ${riotRedeem.en}`,
       `# معلومات مهمة
 - للعبة Valorant على الكمبيوتر فقط، ولا يعمل في League of Legends أو أي لعبة أخرى.
 - يجب أن تطابق منطقة البطاقة منطقة حساب Riot الخاص بك. لا يعمل كود منطقة أخرى.
+- بطاقة 10 يورو أو 10 دولار تعطي 1,000 نقطة VP، وبطاقة 20 تعطي 2,050، وبطاقة 25 تعطي 2,565، وبطاقة 50 تعطي 5,350. يعرض Riot العدد قبل التأكيد.
 - يعمل كل كود مرة واحدة.
 
 ${riotRedeem.ar}`,
     ),
+    gives: (_region, _currency, amount) => ({ vp: VP[amount] }),
     cards: [
       ["europe", "EUR", [10, 20, 50]],
       ["us", "USD", [10, 25, 50]],
@@ -203,16 +291,19 @@ ${riotRedeem.ar}`,
       `# Good to know
 - For League of Legends and Teamfight Tactics on PC. It cannot be used in Valorant.
 - The region of the card must be the region of your Riot account. A code of another region does not work.
+- €10 or $10 gives 1,240 RP, 20 gives 2,540, 25 gives 3,190 and 50 gives 6,500. Riot shows the number before you confirm.
 - Each code works once.
 
 ${riotRedeem.en}`,
       `# معلومات مهمة
 - للعبتي League of Legends وTeamfight Tactics على الكمبيوتر، ولا يعمل في Valorant.
 - يجب أن تطابق منطقة البطاقة منطقة حساب Riot الخاص بك. لا يعمل كود منطقة أخرى.
+- بطاقة 10 يورو أو 10 دولار تعطي 1,240 نقطة RP، وبطاقة 20 تعطي 2,540، وبطاقة 25 تعطي 3,190، وبطاقة 50 تعطي 6,500. يعرض Riot العدد قبل التأكيد.
 - يعمل كل كود مرة واحدة.
 
 ${riotRedeem.ar}`,
     ),
+    gives: (_region, _currency, amount) => ({ rp: RP[amount] }),
     cards: [
       ["europe", "EUR", [10, 20, 50]],
       ["us", "USD", [10, 25, 50]],
@@ -229,17 +320,20 @@ ${riotRedeem.ar}`,
     about: t(
       `# Good to know
 - You choose the game when you redeem: Valorant, League of Legends or Teamfight Tactics on PC.
+- €10 gives 1,000 VP or 1,240 RP, €25 gives 2,565 VP or 3,190 RP, €50 gives 5,350 VP or 6,500 RP.
 - The whole amount goes to that one game. It cannot be split or moved later.
 - The region of the card must be the region of your Riot account.
 
 ${riotRedeem.en}`,
       `# معلومات مهمة
 - تختار اللعبة عند استخدام الكود: Valorant أو League of Legends أو Teamfight Tactics على الكمبيوتر.
+- بطاقة 10 يورو تعطي 1,000 نقطة VP أو 1,240 نقطة RP، وبطاقة 25 تعطي 2,565 أو 3,190، وبطاقة 50 تعطي 5,350 أو 6,500.
 - يذهب المبلغ كاملًا إلى هذه اللعبة، ولا يمكن تقسيمه أو نقله لاحقًا.
 - يجب أن تطابق منطقة البطاقة منطقة حساب Riot الخاص بك.
 
 ${riotRedeem.ar}`,
     ),
+    gives: (_region, _currency, amount) => ({ vp: VP[amount], rp: RP[amount] }),
     cards: [["europe", "EUR", [10, 25, 50]]],
   },
   {
@@ -255,6 +349,7 @@ ${riotRedeem.ar}`,
 - The amount is added to your Steam Wallet and stays there until you spend it.
 - Steam converts the card to the currency of your wallet when you redeem it. The rate is Steam’s.
 - Choose the currency of your own wallet when you can, so nothing has to be converted.
+- The Global card is in dollars, for wallets in another currency.
 
 # How to redeem
 - Sign in at store.steampowered.com/account/redeemwalletcode.
@@ -263,12 +358,14 @@ ${riotRedeem.ar}`,
 - يُضاف المبلغ إلى محفظة Steam ويبقى فيها حتى تنفقه.
 - يحوّل Steam قيمة البطاقة إلى عملة محفظتك عند استخدامها، بسعر الصرف الخاص به.
 - اختر عملة محفظتك إن أمكن، حتى لا يلزم أي تحويل.
+- البطاقة العالمية بالدولار، وهي للمحافظ بعملات أخرى.
 
 # طريقة الاستخدام
 - سجّل الدخول على store.steampowered.com/account/redeemwalletcode.
 - أدخل الكود واضغط Continue.`,
     ),
     cards: [
+      ["global", "USD", [10, 20, 50, 100]],
       ["us", "USD", [10, 20, 50, 100]],
       ["europe", "EUR", [20, 50, 100]],
       ["uae", "AED", [50, 100]],
@@ -284,25 +381,32 @@ ${riotRedeem.ar}`,
     ),
     about: t(
       `# Good to know
-- The number of Robux you get depends on the country of the card and on Roblox’s prices of the day. Roblox shows it before you confirm.
-- Redeem on the website, not in the app: that is where Roblox adds the gift card bonus.
-- Some cards only work in their own country. Choose the region of your account.
+- A card in money is added as Roblox credit, in the currency of your account. Roblox converts it without a fee.
+- How many Robux that buys depends on Roblox’s prices in your country. Our numbers are from December 2026; Roblox shows the current one before you buy.
+- Buy the Robux on the website, not in the app: the website gives more for the same credit.
+- A card in the currency of your account loses nothing to conversion. The Global card in dollars works in every country.
+- A Global card in Robux adds exactly that number, wherever your account is.
 
 # How to redeem
 - Sign in at roblox.com/redeem.
 - Enter the code and press Redeem.
 - Spend the credit on Robux or a subscription.`,
       `# معلومات مهمة
-- يختلف عدد Robux حسب بلد البطاقة وأسعار Roblox في ذلك اليوم. يعرضه Roblox قبل التأكيد.
-- استخدم الكود من الموقع وليس التطبيق، فهناك يضيف Roblox مكافأة بطاقات الهدايا.
-- تعمل بعض البطاقات في بلدها فقط. اختر منطقة حسابك.
+- تُضاف البطاقة النقدية كرصيد Roblox بعملة حسابك، ويحوّلها Roblox دون رسوم.
+- يعتمد عدد Robux على أسعار Roblox في بلدك. أرقامنا من ديسمبر 2026، ويعرض Roblox العدد الحالي قبل الشراء.
+- اشترِ Robux من الموقع وليس من التطبيق، فالموقع يعطي عددًا أكبر مقابل الرصيد نفسه.
+- بطاقة بعملة حسابك لا تخسر شيئًا في التحويل. أما البطاقة العالمية بالدولار فتعمل في كل البلاد.
+- البطاقة العالمية بعدد Robux تضيف هذا العدد تمامًا أينما كان حسابك.
 
 # طريقة الاستخدام
 - سجّل الدخول على roblox.com/redeem.
 - أدخل الكود واضغط Redeem.
 - أنفق الرصيد على Robux أو اشتراك.`,
     ),
+    gives: robloxGives,
     cards: [
+      ["global", "USD", [10, 25, 50]],
+      ["global", "Robux", [800, 2000, 4500, 10_000]],
       ["us", "USD", [10, 25, 50]],
       ["europe", "EUR", [10, 25, 50]],
       ["uk", "GBP", [10, 25]],
@@ -346,8 +450,15 @@ ${riotRedeem.ar}`,
 ];
 
 /** Sample pounds for one unit of the card's money, with a small margin. */
-const EGP_PER: Partial<Record<Currency, number>> = { USD: 53, EUR: 58, GBP: 68, AED: 14.5 };
+const EGP_PER: Partial<Record<Currency, number>> = {
+  USD: 53,
+  EUR: 58,
+  GBP: 68,
+  AED: 14.5,
+  Robux: 0.62,
+};
 const REGION_CODE: Partial<Record<Region, string>> = {
+  global: "GL",
   us: "US",
   europe: "EU",
   uk: "UK",
@@ -360,6 +471,7 @@ const ARABIC_MONEY: Partial<Record<Currency, string>> = {
   EUR: "يورو",
   GBP: "جنيه إسترليني",
   AED: "درهم",
+  Robux: "روبوكس",
 };
 const SIGN: Partial<Record<Currency, string>> = { USD: "$", EUR: "€", GBP: "£" };
 
@@ -373,13 +485,28 @@ export type GiftCard = {
   regionName: Localized;
   amount: number;
   currency: Currency;
-  /** "$10" or "AED 50", as printed on the card. */
+  /** "$10", "AED 50" or "800 Robux", as printed on the card. */
   label: string;
   title: Localized;
+  gives: CardYield;
+  /** "1,000 VP or 1,240 RP", for the picture; empty when the card gives money, a number of its own, or one that depends on the account. */
+  printed: string;
   family: GiftFamily;
   priceEgp: number;
   costEgp: number;
 };
+
+const digits = (n: number) => n.toLocaleString("en-US");
+
+/** What a card gives, for its title. In Arabic a word stands between the number and VP, or the two would change places. */
+function pointsOf({ vp, rp, robux }: CardYield): Localized {
+  const list = [
+    vp && t(`${digits(vp)} VP`, `${digits(vp)} نقطة VP`),
+    rp && t(`${digits(rp)} RP`, `${digits(rp)} نقطة RP`),
+    robux && t(`about ${digits(robux)} Robux`, `حوالي ${digits(robux)} روبوكس`),
+  ].filter((x): x is Localized => typeof x === "object");
+  return t(list.map((x) => x.en).join(" or "), list.map((x) => x.ar).join(" أو "));
+}
 
 export const giftCards: readonly GiftCard[] = giftFamilies.flatMap((family) =>
   family.cards.flatMap(([region, currency, amounts]) =>
@@ -387,10 +514,16 @@ export const giftCards: readonly GiftCard[] = giftFamilies.flatMap((family) =>
       const brandName = giftBrands.find((b) => b.slug === family.brand)!.name;
       const [, en, ar] = REGIONS.find(([value]) => value === region)!;
       const sign = SIGN[currency];
-      const label = sign ? `${sign}${amount}` : `${currency} ${amount}`;
+      const label = sign
+        ? `${sign}${amount}`
+        : currency === "Robux"
+          ? `${digits(amount)} Robux`
+          : `${currency} ${amount}`;
+      const gives = family.gives?.(region, currency, amount) ?? {};
+      const gets = pointsOf(gives);
       const rate = EGP_PER[currency]!;
       return {
-        sku: `GC-${family.code}-${REGION_CODE[region]}-${amount}`,
+        sku: `GC-${family.code}-${REGION_CODE[region]}-${currency === "Robux" ? "R" : ""}${amount}`,
         slug: `${family.brand}-gift-card-${currency.toLowerCase()}-${amount}-${region}`,
         brand: family.brand,
         brandName,
@@ -401,9 +534,11 @@ export const giftCards: readonly GiftCard[] = giftFamilies.flatMap((family) =>
         currency,
         label,
         title: t(
-          `${brandName} Gift Card ${label} (${en})`,
-          `بطاقة هدايا ${brandName} بقيمة ${amount} ${ARABIC_MONEY[currency]} (${ar})`,
+          `${brandName} Gift Card ${label}${gets.en ? ` - ${gets.en}` : ""} (${en})`,
+          `بطاقة هدايا ${brandName} بقيمة ${digits(amount)} ${ARABIC_MONEY[currency]}${gets.ar ? ` - ${gets.ar}` : ""} (${ar})`,
         ),
+        gives,
+        printed: gives.robux ? "" : gets.en,
         family,
         priceEgp: Math.round((amount * rate) / 5) * 5,
         costEgp: Math.round(amount * rate * 0.94),

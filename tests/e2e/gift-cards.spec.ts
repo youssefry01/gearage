@@ -38,7 +38,7 @@ test("a gift card is added, sold, opened, reported and replaced", async ({ page,
   await editor.getByLabel("Name in Arabic").fill(`محفظة تجربة ${run}`);
   await editor.getByLabel("Category").selectOption({ label: "\u2003Steam" });
   await editor.getByLabel("SKU", { exact: true }).fill(`GC-TEST-${run}`);
-  await editor.getByLabel("Region").selectOption({ label: "United States" });
+  await editor.getByLabel("Region *").selectOption({ label: "United States" });
   await editor.getByLabel("Amount").fill("15");
   await editor.getByLabel("Currency of the card").selectOption("USD");
   await editor
@@ -156,13 +156,40 @@ test("region and amount lead to the other cards of a brand, in both languages", 
     const regions = page.getByTestId("gift-regions");
     await expect(regions.locator('[aria-current="true"]')).toHaveText(region);
     await expect(page.getByTestId("gift-amounts").getByRole("link")).toHaveText([
-      "€10",
-      "€20",
-      "€50",
+      "€10 1,000 VP",
+      "€20 2,050 VP",
+      "€50 5,350 VP",
     ]);
     await accessible(page);
     await regions.getByRole("link", { name: other }).click();
     await expect(page).toHaveURL(new RegExp(`/${locale}/p/valorant-gift-card-usd-25-us$`));
     await expect(regions.locator('[aria-current="true"]')).toHaveText(other);
   }
+});
+
+test("a card says what it gives in the game, and a global one by the region of the account", async ({
+  page,
+}) => {
+  const gives = page.getByTestId("gift-gives");
+  await page.goto("/en/p/riot-games-gift-card-eur-10-europe");
+  await expect(page.getByTestId("product-title")).toContainText("1,000 VP or 1,240 RP");
+  await expect(gives).toHaveText("You get 1,000 VP or 1,240 RP, in the game you choose.");
+
+  for (const locale of ["en", "ar"] as const) {
+    await page.goto(`/${locale}/p/roblox-gift-card-usd-10-global`);
+    await expect(gives.getByRole("row")).toHaveCount(3);
+    await expect(gives.getByRole("row").first()).toContainText("≈ 1,000 Robux");
+    await accessible(page);
+  }
+  // The long redeem address in the description must not widen a phone's page.
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/en/p/steam-gift-card-usd-20-global");
+  const wider = () => document.documentElement.scrollWidth - window.innerWidth;
+  expect(await page.evaluate(wider)).toBeLessThanOrEqual(0);
+  await page.goto("/en/p/roblox-gift-card-usd-10-global");
+
+  // A card in Robux adds its own number everywhere, so there is nothing to explain.
+  await page.getByTestId("gift-amounts").getByRole("link", { name: "800 Robux" }).click();
+  await expect(page).toHaveURL(/roblox-gift-card-robux-800-global$/);
+  await expect(gives).toHaveCount(0);
 });

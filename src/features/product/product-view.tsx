@@ -37,6 +37,7 @@ import { Description } from "./description";
 import { ProductGallery } from "./gallery";
 import { ProductTabs, type ProductTab } from "./product-tabs";
 import { GiftPicker } from "@/features/gift-cards/gift-picker";
+import { GiftYieldBox } from "@/features/gift-cards/gift-yield";
 import { CodeTerms } from "@/features/gift-cards/code-terms";
 import { ProductTopics } from "./product-topics";
 import { Showcase } from "./showcase";
@@ -274,7 +275,12 @@ export function ProductView({
               ) : null}
             </div>
 
-            {product.gift ? <GiftPicker gift={product.gift} slug={product.slug} /> : null}
+            {product.gift ? (
+              <>
+                <GiftYieldBox gives={product.gift.gives} />
+                <GiftPicker gift={product.gift} slug={product.slug} />
+              </>
+            ) : null}
             <StockStatus
               available={product.available}
               ordersPaused={product.ordersPaused}

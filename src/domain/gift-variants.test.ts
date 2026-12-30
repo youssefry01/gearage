@@ -7,6 +7,7 @@ const v = (region: string, amount: number, over: Partial<GiftVariant> = {}): Gif
   regionLabel: { en: region.toUpperCase(), ar: region },
   amount,
   currency: region === "eu" ? "EUR" : "USD",
+  points: [],
   inStock: true,
   ...over,
 });
@@ -29,6 +30,12 @@ describe("choices of a gift card", () => {
   it("leads to the nearest amount of another region that can be bought", () => {
     expect(giftChoices("us-25", all)!.regions[0]!.slug).toBe("eu-10");
     expect(giftChoices("eu-20", all)!.regions[1]!.slug).toBe("us-25");
+  });
+  it("puts cards for every country first, and money before a game's own unit", () => {
+    const more = [...all, v("global", 800, { currency: "Robux" }), v("global", 10)];
+    const c = giftChoices("global-10", more)!;
+    expect(c.regions.map((r) => r.region)).toEqual(["global", "eu", "us"]);
+    expect(c.amounts.map((a) => a.currency)).toEqual(["USD", "Robux"]);
   });
   it("has nothing to choose for a single card", () => {
     expect(giftChoices("us-10", [v("us", 10)])).toBeNull();
