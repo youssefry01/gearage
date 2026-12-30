@@ -19,6 +19,7 @@ import {
 import { productTopics, type ProductTopic } from "@/domain/product-topics";
 import { parseVideoEmbed, type VideoEmbed } from "@/domain/embed";
 import { quoteBundle, type BundlePricing, type BundleQuote } from "@/domain/pricing";
+import { sharedByProduct } from "@/server/cache/shared";
 import { queryListing } from "@/server/repositories/listing.repository";
 import {
   fetchBundleParts,
@@ -241,11 +242,23 @@ async function fetchRelated(
  *
  * Statements: product row (1), media (3, parallel), spec definitions (cached), then for a bundle its parts (1) and
  * pricing (1), for a part its bundles (2), plus related products (2 to 4) and the counts of its category (cached). All bounded; none per component.
+ * The answer is kept in the shared cache (ADR 0058); "no such product" is not, so made-up addresses cannot fill it.
  */
 export async function getProductPage(slug: string): Promise<ProductPage | null> {
   if (!process.env.DATABASE_URL || !isValidSlug(slug)) return null;
+  try {
+    return await sharedPage(slug);
+  } catch (error) {
+    if (error instanceof Error && error.message === NO_PRODUCT) return null;
+    throw error;
+  }
+}
+const NO_PRODUCT = "no such product";
+const sharedPage = sharedByProduct("product-page", readProductPage);
+
+async function readProductPage(slug: string): Promise<ProductPage> {
   const row = await fetchProductBySlug(slug);
-  if (!row) return null;
+  if (!row) throw new Error(NO_PRODUCT);
 
   const title = { en: row.titleEn, ar: row.titleAr };
   const isBundle = row.type === "BUNDLE";

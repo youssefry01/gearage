@@ -20,7 +20,6 @@ import { type ListingView, getListing } from "@/server/services/listing.service"
 type SearchParams = Record<string, string | string[] | undefined>;
 type Params = { locale: string; slug: string[] };
 
-/** `query` is empty on the cached page of a category; the live page passes the filters (ADR 0058). */
 export async function categoryMetadata(
   { locale, slug }: Params,
   query: SearchParams = {},

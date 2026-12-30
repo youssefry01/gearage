@@ -1,4 +1,5 @@
 import {
+  hasActiveFilters,
   type ListingFilters,
   PAGE_SIZE,
   listingFacets,
@@ -15,6 +16,7 @@ import {
   fetchTagNames,
   queryListing,
 } from "@/server/repositories/listing.repository";
+import { shared } from "@/server/cache/shared";
 import { isDrawn } from "@/domain/home";
 import { publicImageUrl } from "@/server/storage/public-url";
 import { compareGroup } from "@/domain/compare";
@@ -220,14 +222,34 @@ export async function assembleListingView(
   };
 }
 
+/** What most visitors open: a category as it is, in one of the few orders, on one of its first pages. */
+const sharedListing = shared("listing", (categoryPath: string, sort: string, page: number) =>
+  readListing(categoryPath, { sort, page: String(page) }, PAGE_SIZE),
+);
+const SHARED_PAGES = 20;
+
 /**
- * The category listing page's data: parse the URL, run the three listing statements, shape the view.
- * `categoryPath` undefined = the whole catalog.
+ * The category listing page's data. Without filters it comes from the shared cache (ADR 0058); there are far too many
+ * combinations of filters to keep, so those are read from the database. `categoryPath` undefined = the whole catalog.
  */
 export async function getListing(
   categoryPath: string | undefined,
   raw: RawParams,
   pageSize: number = PAGE_SIZE,
+): Promise<ListingView> {
+  if (categoryPath && pageSize === PAGE_SIZE) {
+    const filters = parseListingParams(raw, await getSpecDefinitions(categoryPath));
+    if (!hasActiveFilters(filters) && filters.page <= SHARED_PAGES)
+      return sharedListing(categoryPath, filters.sort, filters.page);
+  }
+  return readListing(categoryPath, raw, pageSize);
+}
+
+/** Parses the URL, runs the three listing statements, shapes the view. */
+async function readListing(
+  categoryPath: string | undefined,
+  raw: RawParams,
+  pageSize: number,
 ): Promise<ListingView> {
   const specDefs = categoryPath ? await getSpecDefinitions(categoryPath) : [];
   const filters = parseListingParams(raw, specDefs);

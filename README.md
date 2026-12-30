@@ -17,7 +17,7 @@ A PC hardware store for the Egyptian market: storefront, checkout and back offic
 - **Payments that never trust the browser.** Only a signed webhook can mark an order as paid. Events are idempotent, amounts are matched, and late, duplicate or after-cancel payments each have a defined outcome.
 - **Arabic as a first-class language.** Right-to-left layout, normalized Arabic search with typo tolerance, bilingual emails and invoices.
 - **Accounts that leak nothing.** Argon2id with a versioned pepper, breached-password check, progressive lockout, and the same answer whether or not an address has an account.
-- **Checked on every push.** 1,333 unit tests, 777 database tests and 1,726 end-to-end tests, including accessibility and responsive matrices in both languages.
+- **Checked on every push.** 1,333 unit tests, 780 database tests and 1,726 end-to-end tests, including accessibility and responsive matrices in both languages.
 
 ## Features
 
@@ -255,7 +255,6 @@ Vercel's free plan is for non-commercial use. Before selling for real, clear the
 
 The planned scope is built; [HANDOFF.md](HANDOFF.md#2-milestones) lists the milestones and [CHANGELOG.md](CHANGELOG.md) what each added. Open:
 
-- [ ] Pages of categories and products kept in a cache, for a faster first view
 - [ ] Licensed manufacturer pictures for the products that still have drawings
 
 Ideas for later: installments, abandoned cart reminders, questions on product pages, gift cards.

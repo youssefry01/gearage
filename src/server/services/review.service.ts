@@ -11,6 +11,7 @@ import {
 } from "@/domain/review";
 import { policies } from "@/domain/rate-limit";
 import { AppError } from "@/lib/errors";
+import { sharedByProduct } from "@/server/cache/shared";
 import * as repo from "@/server/repositories/review.repository";
 import { enforceLimit } from "@/server/services/enforce-limit";
 
@@ -50,6 +51,28 @@ export type ReviewsPage = {
   pageCount: number;
   distribution: RatingDistribution;
 };
+
+/** The first pages of a product's reviews, as everyone sees them, from the shared cache (ADR 0058). */
+export async function getPublicReviews(input: {
+  slug: string;
+  productId: string;
+  sort: ReviewSort;
+  page: number;
+}): Promise<ReviewsPage> {
+  if (input.page > SHARED_PAGES) return getReviewsPage(input);
+  const kept = await sharedReviews(input.slug, input.productId, input.sort, input.page);
+  // Kept as JSON, which has no dates.
+  return {
+    ...kept,
+    reviews: kept.reviews.map((r) => ({ ...r, createdAt: new Date(r.createdAt) })),
+  };
+}
+const SHARED_PAGES = 5;
+const sharedReviews = sharedByProduct(
+  "reviews",
+  (_slug, productId: string, sort: string, page: number) =>
+    getReviewsPage({ productId, sort: sort as ReviewSort, page }),
+);
 
 export async function getReviewsPage(input: {
   productId: string;

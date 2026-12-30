@@ -2,6 +2,10 @@
 
 What each milestone added, newest first. The milestones are listed in [HANDOFF.md](HANDOFF.md#2-milestones), the reasons behind a decision in the [ADRs](docs/adr).
 
+## M15 — Speed and gift cards (in progress)
+
+- **Faster pages:** what categories and products read from the database is kept in a shared cache, and a change shows at once (ADR 0058).
+
 ## M14 — New look (2026-12-29)
 
 - **Calmer and smaller** (ADR 0052): black, white and grey, with orange kept for the logo, the cart count and the running slide. Discounts are black tags. Text, pictures and page width are sized for a normal desktop screen instead of filling it.

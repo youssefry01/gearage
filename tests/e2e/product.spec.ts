@@ -118,22 +118,30 @@ test.describe("product page", () => {
         ["en", en],
         ["ar", ar],
       ] as const) {
-        // Changed behind the store's back, so ask for the live pages, not the cached ones.
-        await page.goto(`/${locale}/p/${slug}?rpage=1`);
-        await expect(page.getByTestId("stock-status")).toContainText(
-          words.ProductCard.ordersPaused,
-        );
+        // Changed behind the store's back, so it shows when the kept values are renewed (ADR 0058).
+        await expect(async () => {
+          await page.goto(`/${locale}/p/${slug}`);
+          await expect(page.getByTestId("stock-status")).toContainText(
+            words.ProductCard.ordersPaused,
+            { timeout: 1000 },
+          );
+        }).toPass();
         await expect(page.getByTestId("add-to-cart")).toHaveCount(0);
-        await page.goto(`/${locale}/c/accessories/mouse-pads?page=1`);
+        await page.goto(`/${locale}/c/accessories/mouse-pads`);
         const card = page.getByTestId("product-card").filter({ hasText: "G640" });
-        await expect(card).toContainText(words.ProductCard.ordersPaused);
+        await expect(async () => {
+          await page.reload();
+          await expect(card).toContainText(words.ProductCard.ordersPaused, { timeout: 1000 });
+        }).toPass();
         await expect(card.getByTestId("quick-add")).toHaveCount(0);
       }
     } finally {
       await pauseOrdersForE2E(slug, false);
     }
-    await page.reload();
-    await expect(page.getByTestId("quick-add").first()).toBeVisible();
+    await expect(async () => {
+      await page.reload();
+      await expect(page.getByTestId("quick-add").first()).toBeVisible({ timeout: 1000 });
+    }).toPass();
   });
 
   test("key specifications and tags open the products that share them", async ({ page }) => {

@@ -6,7 +6,7 @@ import { REVIEW_SORTS, averageRating, type ReviewSort, type ReviewView } from "@
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales";
 import { formatDate } from "@/lib/format-datetime";
-import { getReviewsPage } from "@/server/services/review.service";
+import { getPublicReviews } from "@/server/services/review.service";
 import { HelpfulButton } from "./helpful-button";
 import { OwnReviewPanel } from "./own-review-panel";
 import { RatingSummary } from "./rating-summary";
@@ -22,7 +22,7 @@ const reviewsHref = (slug: string, sort: ReviewSort, page: number) => {
 
 /**
  * The reviews block of a product page (ADR 0039): summary, the reviewer's own panel, the sort links and ten
- * reviews. It is the same for everyone and cached with the page; what belongs to the visitor (their own
+ * reviews. It is the same for everyone and kept in the shared cache; what belongs to the visitor (their own
  * review, their votes) loads after it (ADR 0058). The list is plain links (`?rsort=` and `?rpage=`), so it works without script, and the page's canonical URL ignores them.
  */
 export async function ReviewsSection({
@@ -42,7 +42,7 @@ export async function ReviewsSection({
 }) {
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations({ locale, namespace: "Reviews" });
-  const data = await getReviewsPage({ productId, sort, page });
+  const data = await getPublicReviews({ slug, productId, sort, page });
   const loginHref = `${routes.login}?next=${encodeURIComponent(`${productHref(slug)}#reviews`)}`;
   const empty = averageRating(count, sum) === null;
 

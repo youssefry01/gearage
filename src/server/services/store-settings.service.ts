@@ -18,6 +18,7 @@ import {
   type TopBarSettings,
 } from "@/domain/store-settings";
 import { logger } from "@/lib/logger";
+import { shared } from "@/server/cache/shared";
 import { readSetting } from "@/server/repositories/store-settings.repository";
 
 const WARN_EVERY_MS = 60_000;
@@ -80,3 +81,14 @@ export const getOrderingSettings = (): Promise<OrderingSettings> =>
 /** What search engines need to recognize the owner. */
 export const getSearchSettings = (): Promise<SearchSettings> =>
   readValidatedSetting(SEARCH_SETTINGS_KEY, searchSettingsSchema, defaultSearchSettings);
+
+/**
+ * The settings around every store page, from the shared cache (ADR 0058). Saving one in the back office drops it at once.
+ * The checkout asks the functions above instead.
+ */
+export const shownSettings = {
+  contact: shared("settings-contact", getContactSettings),
+  topBar: shared("settings-topbar", getTopBarSettings),
+  ordering: shared("settings-ordering", getOrderingSettings),
+  search: shared("settings-search", getSearchSettings),
+};

@@ -1,5 +1,6 @@
 import { parseListingParams } from "@/domain/listing";
 import type { TopicCounts } from "@/domain/product-topics";
+import { shared } from "@/server/cache/shared";
 import { ttlCache, type TtlCache } from "@/server/cache/ttl";
 import { queryListing } from "@/server/repositories/listing.repository";
 import { getSpecDefinitions } from "./category.service";
@@ -7,7 +8,7 @@ import { getSpecDefinitions } from "./category.service";
 const TTL_MS = 5 * 60_000;
 const byPath = new Map<string, TtlCache<TopicCounts>>();
 
-async function count(path: string): Promise<TopicCounts> {
+const count = shared("topic-counts", async (path: string): Promise<TopicCounts> => {
   const { facets } = await queryListing({
     categoryPath: path,
     filters: parseListingParams({}),
@@ -15,7 +16,7 @@ async function count(path: string): Promise<TopicCounts> {
     pageSize: 1,
   });
   return { path, tags: facets.tags, specs: facets.specs };
-}
+});
 
 /**
  * How many products of a category have each tag and filter value, so a product page only links to lists with something

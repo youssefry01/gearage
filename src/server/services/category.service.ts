@@ -1,6 +1,7 @@
 import { type CategoryNode, buildCategoryTree, findCategory } from "@/domain/category-tree";
 import type { SpecDef } from "@/domain/specs";
 import { resolveSpecDefinitions, specOwnerPath } from "@/domain/specs";
+import { shared } from "@/server/cache/shared";
 import { ttlCache } from "@/server/cache/ttl";
 import {
   fetchActiveCategories,
@@ -9,8 +10,14 @@ import {
 
 const TTL_MS = 60_000;
 
-const treeCache = ttlCache(async () => buildCategoryTree(await fetchActiveCategories()), TTL_MS);
-const specCache = ttlCache(fetchSpecDefinitionsByPath, TTL_MS);
+const categories = shared("categories", fetchActiveCategories);
+const specDefinitions = shared("spec-definitions", async () => [
+  ...(await fetchSpecDefinitionsByPath()),
+]);
+
+// In front of the shared cache, so one page does not read the same thing from it several times.
+const treeCache = ttlCache(async () => buildCategoryTree(await categories()), TTL_MS);
+const specCache = ttlCache(async () => new Map(await specDefinitions()), TTL_MS);
 
 /**
  * The storefront category tree (active categories that contain visible products). With no DATABASE_URL (the CI

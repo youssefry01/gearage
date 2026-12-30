@@ -14,7 +14,7 @@ const PRIVATE = { "Cache-Control": "private, no-store", Vary: "Cookie" } as cons
 
 /**
  * What the reviews of one product need to know about the visitor: may they write one, what they wrote, and which reviews
- * they found helpful. The product page is cached for everyone (ADR 0058), so it asks after it has loaded.
+ * they found helpful. What the product page shows is the same for everyone (ADR 0058), so it asks after it has loaded.
  */
 export const GET = handle(async (request: Request) => {
   const product = z.uuid().safeParse(new URL(request.url).searchParams.get("product"));

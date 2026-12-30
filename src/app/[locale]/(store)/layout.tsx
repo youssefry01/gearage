@@ -13,11 +13,7 @@ import { CompareTray } from "@/features/compare/compare-tray";
 import { VisitBeacon } from "@/features/traffic/visit-beacon";
 import { routing } from "@/i18n/routing";
 import { getCategoryTree } from "@/server/services/category.service";
-import {
-  getContactSettings,
-  getOrderingSettings,
-  getTopBarSettings,
-} from "@/server/services/store-settings.service";
+import { shownSettings } from "@/server/services/store-settings.service";
 
 /**
  * Pages under this layout are statically generated and refreshed hourly (ISR), which also refreshes the contact and
@@ -32,10 +28,10 @@ export default async function StoreLayout({ children, params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const [contact, topBar, categoryTree, ordering] = await Promise.all([
-    getContactSettings(),
-    getTopBarSettings(),
+    shownSettings.contact(),
+    shownSettings.topBar(),
     getCategoryTree(),
-    getOrderingSettings(),
+    shownSettings.ordering(),
   ]);
   return (
     <CartProviders>

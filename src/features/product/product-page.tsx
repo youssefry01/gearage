@@ -45,7 +45,7 @@ export async function productMetadata({ locale, slug }: Params): Promise<Metadat
   };
 }
 
-/** `query` is empty on the cached page; the live page passes the order and page of the reviews (ADR 0058). */
+/** `query` holds the order and page of the reviews. */
 export async function ProductPage({
   params: { locale, slug },
   query = {},
