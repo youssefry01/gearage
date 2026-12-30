@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { Printer } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -48,8 +49,7 @@ export default async function OrderPage({ params }: Props) {
   ]);
   const price = (v: number) => formatPrice(v, locale);
   const date = (d: Date) => formatDateTime(d, locale);
-  const title = (p: { titleEn: string; titleAr: string }) =>
-    locale === "ar" ? p.titleAr : p.titleEn;
+  const title = (p: { titleEn: string; titleAr: string }) => columnIn(p, "title", locale);
   // Null for gift cards: they go nowhere.
   const to = deliveryOf(o);
   const address = to

@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { getTranslations } from "next-intl/server";
 import { adminRoutes } from "@/config/admin-routes";
 import { requireStaff } from "@/features/admin/require-staff";
@@ -71,7 +72,7 @@ export default async function ReviewsPage({ params, searchParams }: Props) {
                   </Link>{" "}
                   · {formatDate(r.createdAt, locale)} ·{" "}
                   <Link href={productHref(r.product.slug)} className={rowLink}>
-                    <bdi>{locale === "ar" ? r.product.titleAr : r.product.titleEn}</bdi>
+                    <bdi>{columnIn(r.product, "title", locale)}</bdi>
                   </Link>
                 </p>
               </div>

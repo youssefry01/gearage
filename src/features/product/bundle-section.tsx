@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import { CircleAlert, CircleCheck, CircleX, ImageOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { openSection } from "@/components/ui/section-panel";
@@ -54,7 +55,7 @@ function PartThumb({ part }: { part: BundlePartView }) {
           className="text-muted-foreground absolute inset-0 m-auto size-5"
         />
       )}
-      <span className="sr-only">{part.image?.alt[locale]}</span>
+      <span className="sr-only">{textIn(part.image?.alt, locale)}</span>
     </div>
   );
 }
@@ -157,17 +158,19 @@ export function BundleSection({
                     <PartThumb part={part} />
                     <div className="min-w-0">
                       {part.brand ? (
-                        <p className="text-small text-muted-foreground">{part.brand[locale]}</p>
+                        <p className="text-small text-muted-foreground">
+                          {textIn(part.brand, locale)}
+                        </p>
                       ) : null}
                       {part.linkable ? (
                         <Link
                           href={productHref(part.slug)}
                           className="text-link hover:text-link-hover rounded-control inline-block min-h-6 font-medium underline underline-offset-4"
                         >
-                          {part.title[locale]}
+                          {textIn(part.title, locale)}
                         </Link>
                       ) : (
-                        <span className="font-medium">{part.title[locale]}</span>
+                        <span className="font-medium">{textIn(part.title, locale)}</span>
                       )}
                     </div>
                   </div>

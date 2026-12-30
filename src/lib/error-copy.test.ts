@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
-import ar from "../../messages/ar.json";
-import en from "../../messages/en.json";
+import { readFileSync } from "node:fs";
 import { locales } from "@/i18n/locales";
 import { errorCopy, localeFromPath } from "./error-copy";
 
 describe("the copy of the global error page", () => {
   it("is identical to the message files in every language", () => {
-    const messages = { en, ar };
     for (const locale of locales) {
-      const m = messages[locale];
+      const m = JSON.parse(readFileSync(`messages/${locale}.json`, "utf8")) as {
+        Error: { title: string; body: string };
+        Common: { tryAgain: string };
+      };
       expect(errorCopy[locale]).toEqual({
         title: m.Error.title,
         body: m.Error.body,

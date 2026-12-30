@@ -195,7 +195,7 @@ test.describe("product page", () => {
   }) => {
     await page.goto(`/en/p/${PART}`);
     const tabs = page.getByRole("tab");
-    await expect(tabs).toHaveText([/^Description$/, /^Specifications$/, /^Reviews/]);
+    await expect(tabs).toHaveText([/^Description$/, /^Specifications$/, /^Questions/, /^Reviews/]);
     await whenHydrated(tabs.first());
     await tabs.first().focus();
     await page.keyboard.press("ArrowRight");
@@ -212,7 +212,7 @@ test.describe("product page", () => {
         link.remove();
       });
       await expect(page.getByTestId("reviews")).toBeVisible();
-      await expect(tabs.nth(2)).toBeInViewport();
+      await expect(tabs.nth(3)).toBeInViewport();
       await openTab(page, "Specifications");
     }
     await page.goto(`/en/p/${PART}?rsort=newest#reviews`);

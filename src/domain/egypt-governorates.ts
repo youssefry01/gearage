@@ -48,15 +48,17 @@ export function isGovernorateCode(value: string): value is GovernorateCode {
 }
 
 /** Display name in a language; falls back to the code for an unknown one (never throws on stored data). */
-export function governorateName(code: string, locale: "en" | "ar"): string {
+export function governorateName(code: string, locale: Locale): string {
   const found = GOVERNORATES.find((g) => g.code === code);
-  return found ? found[locale] : code;
+  return found ? textIn(found, locale) : code;
 }
 
 /** The list sorted in the page language (Arabic collation for Arabic), for the form's select. */
-export function sortedGovernorates(locale: "en" | "ar"): { code: GovernorateCode; name: string }[] {
-  const collator = new Intl.Collator(locale === "ar" ? "ar-EG" : "en");
-  return GOVERNORATES.map((g) => ({ code: g.code, name: g[locale] })).sort((a, b) =>
+export function sortedGovernorates(locale: Locale): { code: GovernorateCode; name: string }[] {
+  const collator = new Intl.Collator(intlTag(locale));
+  return GOVERNORATES.map((g) => ({ code: g.code, name: textIn(g, locale) })).sort((a, b) =>
     collator.compare(a.name, b.name),
   );
 }
+import type { Locale } from "@/i18n/locales";
+import { intlTag, textIn } from "@/i18n/text";

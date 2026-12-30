@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locales";
 import { z } from "zod";
 
 /**
@@ -83,7 +84,7 @@ export const productIdSchema = z.object({ productId: uuid });
  * The language a text is written in: Arabic when most of its letters are Arabic-script, else English. Used for the
  * `lang` attribute of the shown text (screen readers pick the right voice) and nothing else.
  */
-export function detectReviewLanguage(text: string): "en" | "ar" {
+export function detectReviewLanguage(text: string): Locale {
   let arabic = 0;
   let latin = 0;
   for (const ch of text) {
@@ -168,7 +169,7 @@ export type ReviewView = {
   rating: number;
   title: string | null;
   body: string;
-  language: "en" | "ar";
+  language: Locale;
   reviewer: string;
   verifiedPurchase: boolean;
   helpfulCount: number;

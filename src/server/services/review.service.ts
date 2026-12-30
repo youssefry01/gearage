@@ -1,3 +1,5 @@
+import type { LocalText } from "@/i18n/text";
+import { localeOr } from "@/i18n/locales";
 import {
   REVIEWS_PAGE_SIZE,
   REVIEW_GUEST,
@@ -97,7 +99,7 @@ export async function getReviewsPage(input: {
       rating: r.rating,
       title: r.title,
       body: r.body,
-      language: r.language === "ar" ? "ar" : "en",
+      language: localeOr(r.language),
       reviewer: reviewerName(r.firstName, r.lastName),
       verifiedPurchase: r.verifiedPurchase,
       helpfulCount: r.helpfulCount,
@@ -214,7 +216,7 @@ export type MyReview = {
   status: "PUBLISHED" | "HIDDEN";
   createdAt: Date;
   edited: boolean;
-  product: { slug: string; title: { en: string; ar: string }; available: boolean };
+  product: { slug: string; title: LocalText; available: boolean };
 };
 
 export async function listMyReviews(

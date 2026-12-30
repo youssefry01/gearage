@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locales";
 import type { GatewayEvent, PaymentProviderName } from "@/domain/payment";
 
 /**
@@ -14,7 +15,7 @@ export type SessionRequest = {
   orderNumber: number;
   /** Piastres. */
   amount: number;
-  locale: "en" | "ar";
+  locale: Locale;
   /** The gateway stops accepting payment after this many seconds (never past our stock hold). */
   expiresInSeconds: number;
   customer: { name: string; email: string; phone: string };

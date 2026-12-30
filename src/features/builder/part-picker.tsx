@@ -1,5 +1,6 @@
 "use client";
 
+import { textIn } from "@/i18n/text";
 import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -151,7 +152,7 @@ export function PartPicker({
                   ) : null}
                   <div className="min-w-0 flex-1 basis-52">
                     <p className="font-medium">
-                      <bdi>{part.title[locale]}</bdi>
+                      <bdi>{textIn(part.title, locale)}</bdi>
                     </p>
                     <p className="text-small text-muted-foreground">
                       <bdi dir="ltr">{partFacts(role, part.specs).join(" · ")}</bdi>
@@ -175,7 +176,7 @@ export function PartPicker({
                       onClick={() => onPick(part)}
                     >
                       {t("add")}
-                      <span className="sr-only"> {part.title[locale]}</span>
+                      <span className="sr-only"> {textIn(part.title, locale)}</span>
                     </Button>
                   )}
                 </li>

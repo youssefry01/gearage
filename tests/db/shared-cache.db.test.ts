@@ -4,6 +4,8 @@ import { makeBundle, makeProduct, resetData } from "./helpers";
 const { getProductPage } = await import("@/server/services/product.service");
 const { getListing } = await import("@/server/services/listing.service");
 const { getTopicCounts } = await import("@/server/services/topic-counts.service");
+const { clearCategoryCaches, getCategory, getCategoryTree } =
+  await import("@/server/services/category.service");
 const settings = await import("@/server/services/store-settings.service");
 
 /** The shared cache keeps values as JSON (ADR 0058): one that does not survive it would reach shoppers broken. */
@@ -30,6 +32,17 @@ describe("values kept in the shared cache survive JSON", () => {
     survives(listing);
     survives(await getTopicCounts("components/cpus"));
     for (const read of Object.values(settings.shownSettings)) survives(await read());
+  });
+
+  it("a category the cache does not know yet is asked for in the database before it is a 404", async () => {
+    clearCategoryCaches();
+    await makeProduct({ categoryPath: "components/cpus" });
+    expect(await getCategory(["components", "cpus"])).toBeTruthy();
+    await makeProduct({ categoryPath: "monitors" });
+    expect((await getCategoryTree()).map((c) => c.path)).toEqual(["components"]);
+    expect((await getCategory(["monitors"]))?.node.path).toBe("monitors");
+    expect(await getCategory(["nope"])).toBeFalsy();
+    clearCategoryCaches();
   });
 
   it("a product that does not exist is no page, not an error", async () => {

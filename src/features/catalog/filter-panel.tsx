@@ -1,5 +1,6 @@
 "use client";
 
+import { textIn } from "@/i18n/text";
 import { Check, ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, type ReactNode, useRef } from "react";
@@ -227,11 +228,11 @@ export function FilterPanel({
                 <li key={c.href} className={INDENT[Math.min(i + 1, INDENT.length - 1)]}>
                   {i === all.length - 1 ? (
                     <span aria-current="true" className={`${categoryLink} font-semibold`}>
-                      {c.name[locale]}
+                      {textIn(c.name, locale)}
                     </span>
                   ) : (
                     <Link href={c.href} className={categoryLink}>
-                      {c.name[locale]}
+                      {textIn(c.name, locale)}
                     </Link>
                   )}
                 </li>
@@ -239,7 +240,7 @@ export function FilterPanel({
               {data.categoryFacet.options.map((o) => (
                 <li key={o.href} className={INDENT[Math.min(optionDepth, INDENT.length - 1)]}>
                   <Link href={o.href} className={`${categoryLink} justify-between`}>
-                    <span className="min-w-0 break-words">{o.name[locale]}</span>
+                    <span className="min-w-0 break-words">{textIn(o.name, locale)}</span>
                     <span className="text-small text-muted-foreground tabular-nums">{o.count}</span>
                   </Link>
                 </li>
@@ -359,7 +360,7 @@ export function FilterPanel({
                   id={id("brand", i)}
                   name="brand"
                   value={o.value}
-                  label={o.label[locale]}
+                  label={textIn(o.label, locale)}
                   count={o.count}
                   checked={o.selected}
                 />
@@ -371,7 +372,7 @@ export function FilterPanel({
 
       {data.specFacets.map((facet, g) => {
         const title =
-          facet.label[locale] + ("unit" in facet && facet.unit ? ` (${facet.unit})` : "");
+          textIn(facet.label, locale) + ("unit" in facet && facet.unit ? ` (${facet.unit})` : "");
         if (facet.kind === "checkbox")
           return (
             <Group key={facet.key} title={title} defaultOpen={hasSpec(facet.key) || g < 2}>
@@ -382,7 +383,7 @@ export function FilterPanel({
                       id={id("spec", facet.key, i)}
                       name={`spec.${facet.key}`}
                       value={o.value}
-                      label={o.label[locale]}
+                      label={textIn(o.label, locale)}
                       count={o.count}
                       checked={o.selected}
                     />
@@ -398,7 +399,7 @@ export function FilterPanel({
                 id={id("spec", facet.key)}
                 name={`spec.${facet.key}`}
                 value="1"
-                label={facet.label[locale]}
+                label={textIn(facet.label, locale)}
                 count={facet.count}
                 checked={hasSpec(facet.key)}
               />
@@ -446,7 +447,7 @@ export function FilterPanel({
                   id={id("tag", i)}
                   name="tag"
                   value={o.value}
-                  label={o.label[locale]}
+                  label={textIn(o.label, locale)}
                   count={o.count}
                   checked={o.selected}
                 />

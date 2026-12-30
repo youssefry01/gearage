@@ -7,6 +7,7 @@
  * Nothing is reserved: a cart is a wish list with arithmetic; checkout re-validates and decrements stock
  * atomically (ADR 0008). Money is integer piastres, only through `domain/money`.
  */
+import type { LocalText } from "@/i18n/text";
 import { cardSavings } from "./listing";
 import { mulQty, sum, type Piastres } from "./money";
 import { MAX_LINE_QUANTITY, purchasableLimit, stockLevel, type StockLevel } from "./stock";
@@ -184,9 +185,9 @@ export type CartLineView = {
   type: CartProduct["type"];
   /** Null when the product page no longer exists for shoppers. */
   slug: string | null;
-  title: { en: string; ar: string };
-  brand: { en: string; ar: string } | null;
-  image: { url: string; alt: { en: string; ar: string } } | null;
+  title: LocalText;
+  brand: LocalText | null;
+  image: { url: string; alt: LocalText } | null;
   status: CartLineStatus;
   /** What the shopper asked for (the stored quantity). */
   requestedQuantity: number;

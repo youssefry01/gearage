@@ -41,7 +41,7 @@ describe("order-placed email", () => {
       for (const part of [r.subject, r.html, r.text]) expect(part).not.toMatch(/\{\w+\}/);
       expect(r.subject).toContain("100042");
       expect(r.text).toContain("100042");
-      expect(r.text).toMatch(/41[,.]?010/);
+      expect(r.text).toMatch(/41\D?010/);
       expect(r.html).toContain(storeName(locale));
       expect(r.html).toContain(`href="${payload.orderUrl}"`);
       expect(r.text).toContain(payload.orderUrl);

@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import { localized, brand, storeName } from "@/config/brand";
 import { productHref } from "@/domain/catalog";
 import { plainText } from "@/domain/text-blocks";
@@ -20,9 +21,9 @@ export async function buildProductFeed(locale: Locale): Promise<string> {
   const names = new Map<string, string>();
   for (const path of new Set(rows.map((r) => r.categoryPath))) {
     const chain = (await getCategory(path.split("/")))?.chain ?? [];
-    names.set(path, chain.map((c) => c.name[locale]).join(" > "));
+    names.set(path, chain.map((c) => textIn(c.name, locale)).join(" > "));
   }
-  const pick = (en: string | null, ar: string | null) => (locale === "ar" ? (ar ?? en) : en) ?? "";
+  const pick = (en: string | null, ar: string | null) => textIn({ en, ar }, locale);
   return productFeed(
     {
       name: storeName(locale),

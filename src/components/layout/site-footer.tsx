@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import { useLocale, useTranslations } from "next-intl";
 import { Logo } from "@/components/brand/logo";
 import { brand, localized, storeName } from "@/config/brand";
@@ -42,7 +43,7 @@ export function SiteFooter({
   const nav = useTranslations("Nav");
   const routeTitle = useTranslations("Routes");
   const locale = useLocale() as Locale;
-  const address = contact.address[locale] ?? contact.address["en"];
+  const address = textIn(contact.address, locale);
   const whatsappDigits = contact.whatsapp?.replace(/\D/g, "");
   const socials = SOCIAL.filter(([key]) => contact.social[key]);
 

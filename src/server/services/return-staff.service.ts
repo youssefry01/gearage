@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/locales";
+import { localeOr } from "@/i18n/locales";
 import { z } from "zod";
 import { gatewayReference } from "@/domain/gateway-refund";
 import { formatPrice } from "@/domain/money";
@@ -37,7 +39,7 @@ export class StaffError extends AppError {
   }
 }
 
-const localeOf = (value: string): "en" | "ar" => (value === "ar" ? "ar" : "en");
+const localeOf = (value: string): Locale => localeOr(value);
 
 /** Locks the order and reads it, in that order, so nothing moves while staff act. */
 async function lockedLedger(tx: Parameters<typeof orderRepo.lockOrderById>[0], orderId: string) {

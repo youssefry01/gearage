@@ -1,6 +1,6 @@
+import type { LocalText } from "@/i18n/text";
 import { MAX_WISHLIST, WISHLIST_PAGE_SIZE, wishlistPageCount } from "@/domain/wishlist";
 import { policies } from "@/domain/rate-limit";
-import type { Locale } from "@/i18n/locales";
 import { AppError } from "@/lib/errors";
 import { getDb } from "@/server/db";
 import * as repo from "@/server/repositories/wishlist.repository";
@@ -60,7 +60,7 @@ export async function setWishlist(
 
 export type WishlistEntry =
   | { kind: "product"; productId: string; card: ProductCardData }
-  | { kind: "gone"; productId: string; title: Record<Locale, string> };
+  | { kind: "gone"; productId: string; title: LocalText };
 
 export type WishlistPage = {
   total: number;

@@ -1,3 +1,5 @@
+import type { Locale } from "@/i18n/locales";
+import { localeOr } from "@/i18n/locales";
 import { randomUUID } from "node:crypto";
 import { getEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors";
@@ -30,7 +32,7 @@ export type MockGatewayView = {
   orderNumber: number;
   /** Piastres. */
   amount: number;
-  locale: "en" | "ar";
+  locale: Locale;
   /** Whether this attempt can still be answered: it is open and the order still waits. */
   open: boolean;
 };
@@ -50,7 +52,7 @@ export async function getMockGatewayView(
     orderId: row.orderId,
     orderNumber: row.order.number,
     amount: row.amount,
-    locale: row.order.locale === "ar" ? "ar" : "en",
+    locale: localeOr(row.order.locale),
     open:
       row.status === "CREATED" &&
       row.order.paymentStatus === "AWAITING" &&

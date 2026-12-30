@@ -1,5 +1,6 @@
 "use client";
 
+import { textIn, joinIn } from "@/i18n/text";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Box,
@@ -111,14 +112,14 @@ export function Builder({ initial, missing }: { initial: readonly ChosenPart[]; 
         price: p.price,
         limit: purchasableLimit(p.available),
       });
-      if (res.kind !== "added") failed.push(p.title[locale]);
+      if (res.kind !== "added") failed.push(textIn(p.title, locale));
     }
     await queryClient.invalidateQueries({ queryKey: cartKeys.all });
     setMessage(
       failed.length > 0
         ? {
             tone: "bad",
-            text: t("someFailed", { list: failed.join(locale === "ar" ? "، " : ", ") }),
+            text: t("someFailed", { list: joinIn(failed, locale) }),
             cart: true,
           }
         : { tone: "good", text: t("allAdded"), cart: true },
@@ -207,7 +208,7 @@ export function Builder({ initial, missing }: { initial: readonly ChosenPart[]; 
                         href={productHref(p.slug)}
                         className="hover:text-link inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline"
                       >
-                        <bdi>{p.title[locale]}</bdi>
+                        <bdi>{textIn(p.title, locale)}</bdi>
                       </Link>
                       <p className="text-small text-muted-foreground">
                         <bdi dir="ltr">{partFacts(role, p.specs).join(" · ")}</bdi>
@@ -231,7 +232,7 @@ export function Builder({ initial, missing }: { initial: readonly ChosenPart[]; 
                     <div className="flex items-center gap-1">
                       {maxUnits(role) > 1 ? (
                         <select
-                          aria-label={t("quantity", { title: p.title[locale] })}
+                          aria-label={t("quantity", { title: textIn(p.title, locale) })}
                           value={p.quantity}
                           onChange={(e) =>
                             change(
@@ -252,7 +253,7 @@ export function Builder({ initial, missing }: { initial: readonly ChosenPart[]; 
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={t("remove", { title: p.title[locale] })}
+                        aria-label={t("remove", { title: textIn(p.title, locale) })}
                         onClick={() => change(parts.filter((x) => x.slug !== p.slug))}
                       >
                         <Trash2 aria-hidden className="size-4" />
@@ -316,7 +317,10 @@ export function Builder({ initial, missing }: { initial: readonly ChosenPart[]; 
         {parts.length > 0 && lacking.length > 0 ? (
           <p className="text-small text-muted-foreground border-border border-t pt-3">
             {t("lacking", {
-              list: lacking.map((r) => t(`roles.${r}`)).join(locale === "ar" ? "، " : ", "),
+              list: joinIn(
+                lacking.map((r) => t(`roles.${r}`)),
+                locale,
+              ),
             })}
           </p>
         ) : null}

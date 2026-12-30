@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import { useLocale, useTranslations } from "next-intl";
 import { openSection } from "@/components/ui/section-panel";
 import Image from "next/image";
@@ -11,7 +12,7 @@ function BlockImage({ image, priority = false }: { image: PageImage; priority?: 
     <div className="bg-muted rounded-panel picture-frame relative aspect-video w-full overflow-hidden">
       <Image
         src={image.url}
-        alt={image.alt[locale]}
+        alt={textIn(image.alt, locale)}
         fill
         sizes="(min-width: 1024px) 45vw, 100vw"
         priority={priority}
@@ -62,7 +63,7 @@ export function Showcase({ blocks, title }: { blocks: readonly ShowcaseView[]; t
                   {b.image ? <BlockImage image={b.image} /> : null}
                   {b.caption || b.credit ? (
                     <figcaption className="text-muted-foreground">
-                      {b.caption ? b.caption[locale] : null}
+                      {b.caption ? textIn(b.caption, locale) : null}
                       <Credit credit={b.credit} />
                     </figcaption>
                   ) : null}
@@ -83,7 +84,7 @@ export function Showcase({ blocks, title }: { blocks: readonly ShowcaseView[]; t
                     {b.image ? (
                       <Image
                         src={b.image.url}
-                        alt={b.image.alt[locale]}
+                        alt={textIn(b.image.alt, locale)}
                         fill
                         sizes="(min-width: 1024px) 40rem, 100vw"
                         loading="lazy"
@@ -94,12 +95,16 @@ export function Showcase({ blocks, title }: { blocks: readonly ShowcaseView[]; t
                   </div>
                   <div className="flex flex-col gap-3 px-6 py-8 sm:p-10 lg:p-14">
                     {b.title ? (
-                      <h3 className="text-section font-semibold text-balance">{b.title[locale]}</h3>
+                      <h3 className="text-section font-semibold text-balance">
+                        {textIn(b.title, locale)}
+                      </h3>
                     ) : null}
-                    {b.body ? <p className="max-w-prose opacity-80">{b.body[locale]}</p> : null}
+                    {b.body ? (
+                      <p className="max-w-prose opacity-80">{textIn(b.body, locale)}</p>
+                    ) : null}
                     {b.caption || b.credit ? (
                       <p className="text-xs opacity-70">
-                        {b.caption ? b.caption[locale] : null}
+                        {b.caption ? textIn(b.caption, locale) : null}
                         {b.credit ? (
                           <span className="block">{t("showcaseSource", { credit: b.credit })}</span>
                         ) : null}
@@ -116,10 +121,10 @@ export function Showcase({ blocks, title }: { blocks: readonly ShowcaseView[]; t
                   className={`bg-card rounded-panel flex flex-col gap-2 p-6 ${features > 1 ? "md:col-span-1!" : ""}`}
                 >
                   {b.title ? (
-                    <h3 className="text-heading font-semibold">{b.title[locale]}</h3>
+                    <h3 className="text-heading font-semibold">{textIn(b.title, locale)}</h3>
                   ) : null}
                   {b.body ? (
-                    <p className="text-muted-foreground max-w-prose">{b.body[locale]}</p>
+                    <p className="text-muted-foreground max-w-prose">{textIn(b.body, locale)}</p>
                   ) : null}
                 </div>
               );
@@ -129,12 +134,12 @@ export function Showcase({ blocks, title }: { blocks: readonly ShowcaseView[]; t
                   {b.embed ? (
                     <VideoEmbedPlayer
                       embed={b.embed}
-                      title={b.caption ? b.caption[locale] : `${t("videoTitle")}: ${title}`}
+                      title={b.caption ? textIn(b.caption, locale) : `${t("videoTitle")}: ${title}`}
                     />
                   ) : null}
                   {b.caption || b.credit ? (
                     <figcaption className="text-muted-foreground">
-                      {b.caption ? b.caption[locale] : null}
+                      {b.caption ? textIn(b.caption, locale) : null}
                       <Credit credit={b.credit} />
                     </figcaption>
                   ) : null}

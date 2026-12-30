@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { useAccountStateStore } from "@/features/account/account-state-store";
-import type { AlertLocale } from "@/domain/wishlist";
+import type { Locale } from "@/i18n/locales";
 import { ensureSaved, patchSaved, useSaved } from "./saved-client";
 import { setStockAlertAction } from "./wishlist.actions";
 import { useSignInRedirect } from "./use-sign-in-redirect";
@@ -21,7 +21,7 @@ type Message =
  */
 export function StockAlertButton({ productId }: { productId: string }) {
   const t = useTranslations("Wishlist");
-  const locale = useLocale() as AlertLocale;
+  const locale = useLocale() as Locale;
   const queryClient = useQueryClient();
   const { alerts } = useSaved();
   const goToSignIn = useSignInRedirect();

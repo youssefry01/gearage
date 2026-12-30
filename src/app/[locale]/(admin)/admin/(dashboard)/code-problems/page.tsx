@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { getTranslations } from "next-intl/server";
 import { PageLinks } from "@/components/layout/page-links";
 import { adminRoutes } from "@/config/admin-routes";
@@ -61,7 +62,7 @@ export default async function CodeProblemsPage({ params, searchParams }: Props) 
                 {r.order.number} <bdi className="text-muted-foreground">{r.order.customerName}</bdi>
               </Cell>
               <Cell>
-                <bdi>{locale === "ar" ? r.code.product.titleAr : r.code.product.titleEn}</bdi>
+                <bdi>{columnIn(r.code.product, "title", locale)}</bdi>
               </Cell>
               <Cell>{g(`reasons.${r.reason}`)}</Cell>
               <Cell className="whitespace-nowrap">{formatDate(r.createdAt, locale)}</Cell>

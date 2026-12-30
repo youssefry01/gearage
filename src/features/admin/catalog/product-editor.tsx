@@ -1,5 +1,7 @@
 "use client";
 
+import type { Locale } from "@/i18n/locales";
+import { columnIn } from "@/i18n/text";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState, type HTMLAttributes, type ReactNode } from "react";
@@ -92,7 +94,7 @@ export function ProductEditor({
   tags: Option[];
   specs: Record<string, readonly SpecDef[]>;
   parts: EditorPart[];
-  locale: "en" | "ar";
+  locale: Locale;
 }) {
   const t = useTranslations("Admin.product");
   const c = useTranslations("Admin.common");
@@ -390,7 +392,7 @@ export function ProductEditor({
           <Section title={t("specs")} hint={t("specsHint")}>
             <div className={two}>
               {defs.map((d) => {
-                const label = `${locale === "ar" ? d.labelAr : d.labelEn}${d.unit ? ` (${d.unit})` : ""}${d.required ? " *" : ""}`;
+                const label = `${columnIn(d, "label", locale)}${d.unit ? ` (${d.unit})` : ""}${d.required ? " *" : ""}`;
                 const value = v.specs[d.key];
                 const change = (x: string | boolean) =>
                   setV((s) => ({ ...s, specs: { ...s.specs, [d.key]: x } }));
@@ -421,7 +423,7 @@ export function ProductEditor({
                       <option value="">{t("choose")}</option>
                       {(d.options ?? []).map((o) => (
                         <option key={o.value} value={o.value}>
-                          {locale === "ar" ? o.labelAr : o.labelEn}
+                          {columnIn(o, "label", locale)}
                         </option>
                       ))}
                     </Select>

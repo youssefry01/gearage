@@ -1,5 +1,6 @@
 "use client";
 
+import { textIn } from "@/i18n/text";
 import { ImageOff, ShoppingBag, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -67,7 +68,7 @@ export function CartPreview() {
       <ul className="flex max-h-[25rem] flex-col overflow-y-auto p-2">
         {shown.map((line) => {
           const gone = line.status === "unavailable" || line.status === "out_of_stock";
-          const title = line.title[locale];
+          const title = textIn(line.title, locale);
           return (
             <li key={line.productId} className="flex gap-3 p-2">
               <span className="bg-secondary rounded-control relative grid size-16 shrink-0 place-items-center overflow-hidden">

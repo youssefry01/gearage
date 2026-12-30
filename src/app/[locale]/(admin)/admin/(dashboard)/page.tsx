@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { ArrowRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { adminRoutes } from "@/config/admin-routes";
@@ -47,8 +48,7 @@ export default async function OverviewPage({ params, searchParams }: Props) {
     month: "short",
     timeZone: "UTC",
   });
-  const title = (p: { titleEn: string; titleAr: string }) =>
-    locale === "ar" ? p.titleAr : p.titleEn;
+  const title = (p: { titleEn: string; titleAr: string }) => columnIn(p, "title", locale);
 
   const tiles = [
     { key: "revenue", ...o.totals.revenue, text: formatPrice(o.totals.revenue.value, locale) },
@@ -76,6 +76,11 @@ export default async function OverviewPage({ params, searchParams }: Props) {
       show: o.waiting.messages,
       text: t("newMessages", { count: o.waiting.messages }),
       href: adminRoutes.messages,
+    },
+    {
+      show: o.waiting.questions,
+      text: t("newQuestions", { count: o.waiting.questions }),
+      href: adminRoutes.questions,
     },
     {
       show: o.waiting.problems,

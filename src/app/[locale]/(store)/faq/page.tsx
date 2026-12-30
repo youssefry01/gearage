@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -41,8 +42,8 @@ export default async function FaqPage({ params }: Props) {
   const list = await listPublicFaq();
   const t = await getTranslations({ locale, namespace: "Faq" });
   const crumbs = await getTranslations({ locale, namespace: "Breadcrumb" });
-  const q = (f: (typeof list)[number]) => (locale === "ar" ? f.questionAr : f.questionEn);
-  const a = (f: (typeof list)[number]) => (locale === "ar" ? f.answerAr : f.answerEn);
+  const q = (f: (typeof list)[number]) => columnIn(f, "question", locale);
+  const a = (f: (typeof list)[number]) => columnIn(f, "answer", locale);
   return (
     <main
       id="main"

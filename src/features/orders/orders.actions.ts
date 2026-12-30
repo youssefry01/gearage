@@ -1,5 +1,6 @@
 "use server";
 
+import { locales } from "@/i18n/locales";
 import { z } from "zod";
 import { policies } from "@/domain/rate-limit";
 import { RETURN_NOTE_MAX, RETURN_REASONS } from "@/domain/returns";
@@ -23,7 +24,7 @@ export const cancelOrderAction = authedAction
     return done;
   });
 
-const locale = z.enum(["en", "ar"]);
+const locale = z.enum(locales);
 
 /** A return request for the signed-in person's own delivered order (ADR 0044). The server decides the money. */
 export const requestReturnAction = authedAction

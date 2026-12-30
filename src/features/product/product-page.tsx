@@ -1,3 +1,4 @@
+import { firstIn, textIn } from "@/i18n/text";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -11,6 +12,7 @@ import type { Locale } from "@/i18n/locales";
 import { routing } from "@/i18n/routing";
 import { clip, pageMetadata } from "@/lib/seo";
 import { getProductPage, getRenamedSlug } from "@/server/services/product.service";
+import { getQuestions } from "@/server/services/question.service";
 import { ProductView } from "./product-view";
 
 type Params = { locale: string; slug: string };
@@ -24,11 +26,10 @@ export async function productMetadata({ locale, slug }: Params): Promise<Metadat
   const product = await loadProduct(slug);
   if (!product) return {};
   const l = locale as Locale;
-  const title = product.seoTitle?.[l] ?? product.title[l];
+  const title = firstIn([product.seoTitle, product.title], l);
   const rawDescription =
-    product.seoDescription?.[l] ??
-    product.shortDescription?.[l] ??
-    (product.description ? plainText(product.description[l]) : undefined);
+    firstIn([product.seoDescription, product.shortDescription], l) ||
+    (product.description ? plainText(textIn(product.description, l)) : undefined);
   const description = rawDescription ? clip(rawDescription) : undefined;
   const meta = pageMetadata(l, { title, description, path: productHref(slug) });
   // Social platforms do not render SVG: use the product image only when it is a raster one, else the brand image.
@@ -38,7 +39,10 @@ export async function productMetadata({ locale, slug }: Params): Promise<Metadat
     ...meta,
     ...(raster && meta.openGraph
       ? {
-          openGraph: { ...meta.openGraph, images: [{ url: raster.url, alt: raster.alt[l] }] },
+          openGraph: {
+            ...meta.openGraph,
+            images: [{ url: raster.url, alt: textIn(raster.alt, l) }],
+          },
           twitter: { card: "summary_large_image", images: [raster.url] },
         }
       : {}),
@@ -64,6 +68,7 @@ export async function ProductPage({
   return (
     <ProductView
       product={product}
+      questions={await getQuestions(product.slug, product.id)}
       reviewsQuery={{
         sort: parseReviewSort(first(query.rsort)),
         page: parsePageParam(first(query.rpage)),

@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import { useLocale, useTranslations } from "next-intl";
 import { openSection } from "@/components/ui/section-panel";
 import { BRAND_LOGOS } from "@/config/brand-logos";
@@ -44,7 +45,7 @@ export function BrandStrip({ brands }: { brands: readonly HomeBrand[] }) {
       </h2>
       <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-7">
         {brands.map((b) => {
-          const name = b.name[locale];
+          const name = textIn(b.name, locale);
           const body = (
             <>
               <BrandMark slug={b.slug} name={b.name.en} />

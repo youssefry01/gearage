@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import { Heart } from "lucide-react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
@@ -95,17 +96,20 @@ export default async function WishlistPage({ params, searchParams }: Props) {
                     </div>
                     <RemoveFromWishlist
                       productId={entry.productId}
-                      title={entry.card.title[lang]}
+                      title={textIn(entry.card.title, lang)}
                     />
                   </>
                 ) : (
                   <>
                     <div className="border-border bg-card rounded-panel flex flex-1 flex-col gap-1 border p-4">
-                      <p className="font-medium break-words">{entry.title[lang]}</p>
+                      <p className="font-medium break-words">{textIn(entry.title, lang)}</p>
                       <p className="text-small text-danger font-medium">{t("gone")}</p>
                       <p className="text-small text-muted-foreground">{t("goneBody")}</p>
                     </div>
-                    <RemoveFromWishlist productId={entry.productId} title={entry.title[lang]} />
+                    <RemoveFromWishlist
+                      productId={entry.productId}
+                      title={textIn(entry.title, lang)}
+                    />
                   </>
                 )}
               </li>

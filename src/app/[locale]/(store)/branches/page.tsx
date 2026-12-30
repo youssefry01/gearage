@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -52,8 +53,8 @@ export default async function BranchesPage({ params }: Props) {
     timeZone: "UTC",
   });
   const clock = (x: string) => time.format(new Date(`2000-01-01T${x}:00Z`));
-  const name = (b: (typeof list)[number]) => (locale === "ar" ? b.nameAr : b.nameEn);
-  const address = (b: (typeof list)[number]) => (locale === "ar" ? b.addressAr : b.addressEn);
+  const name = (b: (typeof list)[number]) => columnIn(b, "name", locale);
+  const address = (b: (typeof list)[number]) => columnIn(b, "address", locale);
   return (
     <main
       id="main"

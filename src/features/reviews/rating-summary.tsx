@@ -1,3 +1,4 @@
+import { intlTag } from "@/i18n/text";
 import { Star } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { averageRating, distributionPercents, type RatingDistribution } from "@/domain/review";
@@ -5,7 +6,7 @@ import type { Locale } from "@/i18n/locales";
 import { Stars } from "./stars";
 
 const number = (n: number, locale: Locale) =>
-  new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", {
+  new Intl.NumberFormat(intlTag(locale), {
     minimumFractionDigits: 0,
     maximumFractionDigits: 1,
   }).format(n);

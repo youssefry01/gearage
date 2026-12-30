@@ -1,3 +1,5 @@
+import { directionOf } from "@/i18n/locales";
+import { columnIn } from "@/i18n/text";
 import { getTranslations } from "next-intl/server";
 import { adminRoutes } from "@/config/admin-routes";
 import { requireStaff } from "@/features/admin/require-staff";
@@ -66,7 +68,7 @@ export default async function LegalDocumentPage({ params }: Props) {
           {(["en", "ar"] as const).map((l) => (
             <div
               key={l}
-              dir={l === "ar" ? "rtl" : "ltr"}
+              dir={directionOf(l)}
               lang={l}
               className="bg-muted rounded-control text-small max-h-96 overflow-auto p-3"
               tabIndex={0}
@@ -96,7 +98,7 @@ export default async function LegalDocumentPage({ params }: Props) {
       ) : null}
       {draft ? (
         <Card title={t("preview")}>
-          <Markdown source={fillLegal(locale === "ar" ? draft.bodyAr : draft.bodyEn, locale)} />
+          <Markdown source={fillLegal(columnIn(draft, "body", locale), locale)} />
         </Card>
       ) : null}
       {published.length > 0 ? (

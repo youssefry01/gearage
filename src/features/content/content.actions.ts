@@ -1,5 +1,6 @@
 "use server";
 
+import { locales } from "@/i18n/locales";
 import { z } from "zod";
 import { policies } from "@/domain/rate-limit";
 import { contactSchema } from "@/domain/store-content";
@@ -17,7 +18,7 @@ export const subscribeAction = publicAction
   .inputSchema(
     z.object({
       email: z.string().trim().max(254, "email").pipe(z.email("email")),
-      locale: z.enum(["en", "ar"]),
+      locale: z.enum(locales),
     }),
   )
   .action(async ({ parsedInput: i }) => {

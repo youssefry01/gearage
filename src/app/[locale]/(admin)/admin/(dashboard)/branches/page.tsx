@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { getTranslations } from "next-intl/server";
 import { adminRoutes } from "@/config/admin-routes";
 import { requireStaff } from "@/features/admin/require-staff";
@@ -21,8 +22,8 @@ export default async function BranchesPage({ params }: Props) {
         governorates={sortedGovernorates(locale)}
         rows={list.map((b) => ({
           id: b.id,
-          title: locale === "ar" ? b.nameAr : b.nameEn,
-          detail: `${governorateName(b.governorate, locale)} · ${locale === "ar" ? b.addressAr : b.addressEn}`,
+          title: columnIn(b, "name", locale),
+          detail: `${governorateName(b.governorate, locale)} · ${columnIn(b, "address", locale)}`,
           badge: b.isActive
             ? { tone: "good", text: c("active") }
             : { tone: "neutral", text: c("hidden") },

@@ -1,3 +1,4 @@
+import { locales, ogLocaleOf } from "@/i18n/locales";
 import { describe, expect, it } from "vitest";
 import { brand, storeName } from "@/config/brand";
 import { localeAlternates, openGraphFor, pageMetadata } from "./seo";
@@ -6,7 +7,10 @@ describe("localeAlternates", () => {
   it("builds canonical and hreflang for every locale plus x-default", () => {
     expect(localeAlternates("ar", "/cpus")).toEqual({
       canonical: "/ar/cpus",
-      languages: { en: "/en/cpus", ar: "/ar/cpus", "x-default": "/en/cpus" },
+      languages: {
+        ...Object.fromEntries(locales.map((l) => [l, `/${l}/cpus`])),
+        "x-default": "/en/cpus",
+      },
     });
   });
 });
@@ -20,7 +24,7 @@ describe("pageMetadata", () => {
       locale: "en_US",
       url: "/en",
     });
-    expect(og["alternateLocale"]).toEqual(["ar_EG"]);
+    expect(og["alternateLocale"]).toEqual(locales.filter((l) => l !== "en").map(ogLocaleOf));
     expect(String(og["title"])).toContain(storeName("en"));
     expect(og["description"]).toBeTruthy();
     expect(og["images"]).toEqual([

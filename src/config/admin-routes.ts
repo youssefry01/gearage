@@ -26,6 +26,7 @@ export const adminRoutes = {
   customers: "/admin/customers",
   customer: (id: string) => `/admin/customers/${id}`,
   reviews: "/admin/reviews",
+  questions: "/admin/questions",
   messages: "/admin/messages",
   message: (number: number) => `/admin/messages/${number}`,
   branches: "/admin/branches",
@@ -54,6 +55,7 @@ export type AdminNavKey =
   | "shipping"
   | "customers"
   | "reviews"
+  | "questions"
   | "messages"
   | "branches"
   | "faq"
@@ -93,6 +95,7 @@ export const ADMIN_NAV: readonly {
     items: [
       { key: "customers", capability: "customers" },
       { key: "reviews", capability: "reviews" },
+      { key: "questions", capability: "messages" },
       { key: "messages", capability: "messages" },
       { key: "subscribers", capability: "settings" },
     ],

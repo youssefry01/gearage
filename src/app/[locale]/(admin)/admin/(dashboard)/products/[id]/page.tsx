@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { ExternalLink } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -28,7 +29,7 @@ export default async function ProductPage({ params }: Props) {
   const p = editor.product;
   const t = await getTranslations({ locale, namespace: "Admin.product" });
   const nav = await getTranslations({ locale, namespace: "Admin.nav" });
-  const title = locale === "ar" ? p.titleAr : p.titleEn;
+  const title = columnIn(p, "title", locale);
   const bundles = p.usedInBundles.filter((b) => !b.bundle.deletedAt);
   const v = (x: string | null) => x ?? "";
   return (
@@ -128,7 +129,7 @@ export default async function ProductPage({ params }: Props) {
               {bundles.map(({ bundle: b }) => (
                 <li key={b.id}>
                   <Link href={adminRoutes.product(b.id)} className={rowLink}>
-                    <bdi>{locale === "ar" ? b.titleAr : b.titleEn}</bdi>
+                    <bdi>{columnIn(b, "title", locale)}</bdi>
                   </Link>
                 </li>
               ))}

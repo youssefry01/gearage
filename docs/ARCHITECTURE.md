@@ -30,10 +30,11 @@ flowchart LR
 ## Request to page
 
 - Every page lives under `src/app/[locale]/`: `(store)` for shoppers, `(admin)` for staff. `src/proxy.ts` picks the language and sets the Content Security Policy.
+- **Languages** are listed in `src/i18n/locales.ts`. Interface texts live in `messages/`, texts of the owner are read through `src/i18n/text.ts` and fall back to English. The steps for a new language are in [ADR 0060](adr/0060-adding-a-language.md).
 - **Cached pages** (home, guides) never contain anything personal. The header asks `/api/account/state` after the page loads, hearts ask `/api/account/saved`, and the cart asks `/api/cart` ([ADR 0028](adr/0028-header-account-menu-and-state.md)).
 - **Pages per request:** listings, products, search, account, checkout and the back office.
 - **Categories and products** are made per visit, but what they read comes from a shared cache that is renewed every five minutes ([ADR 0058](adr/0058-shared-cache-for-the-catalog.md)). The cart and the checkout never use it.
-- A staff change calls `refreshCatalog()`, so cached pages and values are renewed on the next visit. An order or a review renews only its products.
+- A staff change calls `refreshCatalog()`, so cached pages and values are renewed on the next visit. An order, a review or an answered question renews only its products.
 
 ## Data
 

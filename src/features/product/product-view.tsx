@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import { Wrench } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
@@ -26,6 +27,8 @@ import { aggregateRatingForJsonLd, type ReviewSort } from "@/domain/review";
 import { productJsonLd, serializeJsonLd } from "@/lib/json-ld";
 import { siteUrl } from "@/lib/site-url";
 import type { ProductPage } from "@/server/services/product.service";
+import type { PublicQuestion } from "@/domain/questions";
+import { QuestionsSection } from "@/features/questions/questions-section";
 import { RatingLine } from "@/features/reviews/rating-summary";
 import { ReviewsSection } from "@/features/reviews/reviews-section";
 import { AddToCart } from "./add-to-cart";
@@ -45,9 +48,11 @@ const absolute = (origin: string, url: string) =>
 
 export function ProductView({
   product,
+  questions,
   reviewsQuery,
 }: {
   product: ProductPage;
+  questions: readonly PublicQuestion[];
   reviewsQuery: { sort: ReviewSort; page: number };
 }) {
   const t = useTranslations("Product");
@@ -57,7 +62,7 @@ export function ProductView({
   const money = (n: number) => formatPrice(n, locale);
   const isBundle = product.type === "BUNDLE";
   const isGift = product.type === "GIFT_CARD";
-  const title = product.title[locale];
+  const title = textIn(product.title, locale);
   const origin = siteUrl().origin;
   const path = productHref(product.slug);
   // The same part, or every part of the bundle, already chosen in the PC Builder.
@@ -80,7 +85,7 @@ export function ProductView({
 
   const crumbs = [
     { label: crumbsT("home"), href: "/" },
-    ...product.trail.map((c) => ({ label: c.name[locale], href: categoryHref(c.path) })),
+    ...product.trail.map((c) => ({ label: textIn(c.name, locale), href: categoryHref(c.path) })),
     { label: title },
   ];
 
@@ -89,13 +94,13 @@ export function ProductView({
   const ld = productJsonLd({
     name: title,
     description: product.description
-      ? plainText(product.description[locale])
-      : (product.shortDescription?.[locale] ?? null),
+      ? plainText(textIn(product.description, locale))
+      : textIn(product.shortDescription, locale) || null,
     url: `${origin}/${locale}${path}`,
     images: product.images.filter((i) => !i.isSvg).map((i) => absolute(origin, i.url)),
     sku: product.sku,
     mpn: product.mpn,
-    brandName: product.brand?.name[locale] ?? null,
+    brandName: textIn(product.brand?.name, locale) || null,
     condition: product.condition,
     offer: isDemoCatalog() ? null : { price: product.price, available: product.available },
     aggregateRating: aggregateRatingForJsonLd(product.reviewCount, product.ratingSum),
@@ -109,8 +114,8 @@ export function ProductView({
     recent: included + (product.related.length > 0 ? 1 : 0),
   };
   const savings = product.savings;
-  const description = product.description?.[locale];
-  const short = product.shortDescription?.[locale];
+  const description = product.description ? textIn(product.description, locale) : undefined;
+  const short = product.shortDescription ? textIn(product.shortDescription, locale) : undefined;
 
   const tabs: ProductTab[] = [];
   if (product.bundle)
@@ -153,6 +158,17 @@ export function ProductView({
             {product.specRows.length > 0 ? <SpecsTable rows={product.specRows} /> : null}
           </div>
         </section>
+      ),
+    },
+    {
+      value: "questions",
+      label: t("tabQuestions"),
+      count:
+        questions.length > 0
+          ? new Intl.NumberFormat(locale, { numberingSystem: "latn" }).format(questions.length)
+          : undefined,
+      content: (
+        <QuestionsSection productId={product.id} slug={product.slug} questions={questions} />
       ),
     },
     {
@@ -209,7 +225,7 @@ export function ProductView({
           <header className="flex flex-col gap-2">
             {product.brand ? (
               <p className="text-small text-muted-foreground font-medium">
-                {product.brand.name[locale]}
+                {textIn(product.brand.name, locale)}
               </p>
             ) : null}
             <h1
@@ -325,7 +341,7 @@ export function ProductView({
                 </p>
               )}
             </div>
-            {isGift ? <CodeTerms own={product.gift?.terms?.[locale] ?? null} /> : null}
+            {isGift ? <CodeTerms own={textIn(product.gift?.terms, locale) || null} /> : null}
           </section>
 
           <ProductTopics topics={product.topics} />

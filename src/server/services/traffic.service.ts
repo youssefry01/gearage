@@ -1,3 +1,4 @@
+import type { LocalText } from "@/i18n/text";
 import { routes } from "@/config/routes";
 import { policies } from "@/domain/rate-limit";
 import { pageKey, visitSource } from "@/domain/traffic";
@@ -54,7 +55,7 @@ const KEPT_DAYS = 400;
 export const pruneOldTraffic = (now = new Date()) =>
   repo.pruneTraffic(utcDay(new Date(now.getTime() - KEPT_DAYS * DAY)));
 
-type Bilingual = { en: string; ar: string };
+type Bilingual = LocalText;
 export type TrafficPage = { path: string; count: number; title: Bilingual | null };
 
 /** Products and categories by name; the page itself names the fixed ones. */

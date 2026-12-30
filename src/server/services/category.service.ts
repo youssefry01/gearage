@@ -17,6 +17,8 @@ const specDefinitions = shared("spec-definitions", async () => [
 
 // In front of the shared cache, so one page does not read the same thing from it several times.
 const treeCache = ttlCache(async () => buildCategoryTree(await categories()), TTL_MS);
+// Straight from the database, asked at most once a minute however many made-up addresses are visited.
+const missedCache = ttlCache(async () => buildCategoryTree(await fetchActiveCategories()), TTL_MS);
 const specCache = ttlCache(async () => new Map(await specDefinitions()), TTL_MS);
 
 /**
@@ -29,8 +31,14 @@ export async function getCategoryTree(): Promise<CategoryNode[]> {
   return treeCache.get();
 }
 
+/**
+ * A category unknown to the cache is looked up in the database before the page says 404: Next.js renews an old value only after
+ * a page that worked, so a category added outside the back office could stay "not found" for good.
+ */
 export async function getCategory(trail: readonly string[]) {
-  return findCategory(await getCategoryTree(), trail);
+  const known = findCategory(await getCategoryTree(), trail);
+  if (known || !process.env.DATABASE_URL) return known;
+  return findCategory(await missedCache.get(), trail);
 }
 
 /** Spec definitions that apply to a category path: its own, else the nearest ancestor's (ADR 0009). */
@@ -51,5 +59,6 @@ export async function getSpecOwnerResolver(): Promise<SpecOwnerResolver> {
 /** Test hook. */
 export function clearCategoryCaches(): void {
   treeCache.clear();
+  missedCache.clear();
   specCache.clear();
 }

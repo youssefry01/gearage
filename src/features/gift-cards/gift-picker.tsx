@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
 import { productHref } from "@/domain/catalog";
@@ -23,7 +24,7 @@ export function GiftPicker({ gift, slug }: { gift: { variants: GiftVariant[] }; 
             inStock={r.inStock}
             soldOut={t("soldOut")}
           >
-            {r.label[locale]}
+            {textIn(r.label, locale)}
           </Choice>
         ))}
       </Group>
@@ -42,7 +43,7 @@ export function GiftPicker({ gift, slug }: { gift: { variants: GiftVariant[] }; 
       </Group>
       <p className="text-small text-muted-foreground">
         {t.rich("check", {
-          region: choices.regions.find((r) => r.current)!.label[locale],
+          region: textIn(choices.regions.find((r) => r.current)!.label, locale),
           amount: giftAmount(current.amount, current.currency, locale),
           b: (chunks) => <strong className="text-foreground font-semibold">{chunks}</strong>,
         })}

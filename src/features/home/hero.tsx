@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import type { ReactNode } from "react";
@@ -43,7 +44,7 @@ function ProductArt({ product, priority }: { product: ProductCardData; priority?
     return (
       <PartPictures
         urls={product.partImages}
-        label={card("partPictures", { title: product.title[locale] })}
+        label={card("partPictures", { title: textIn(product.title, locale) })}
         sizes="(min-width: 1024px) 20vw, 50vw"
         priority={priority}
         className="p-4 sm:p-8"
@@ -52,7 +53,7 @@ function ProductArt({ product, priority }: { product: ProductCardData; priority?
   return product.image ? (
     <Image
       src={product.image.url}
-      alt={product.image.alt[locale]}
+      alt={textIn(product.image.alt, locale)}
       fill
       sizes={SIZES}
       priority={priority}
@@ -87,11 +88,11 @@ function ProductSlide({ product, label }: { product: ProductCardData; label: str
   return (
     <Slide art={<ProductArt product={product} />}>
       <Label>{label}</Label>
-      <h2 className="text-title font-semibold text-balance">{product.title[locale]}</h2>
+      <h2 className="text-title font-semibold text-balance">{textIn(product.title, locale)}</h2>
       <Price product={product} />
       <Link href={productHref(product.slug)} className={buttonStyles({ size: "lg" })}>
         {t("slideView")}
-        <span className="sr-only">: {product.title[locale]}</span>
+        <span className="sr-only">: {textIn(product.title, locale)}</span>
       </Link>
     </Slide>
   );
@@ -153,13 +154,15 @@ export function Hero({ data }: { data: HomeData }) {
             <Label>
               {t("bundleLabel")} · {t("bundleParts", { count: hero.parts.length })}
             </Label>
-            <h2 className="text-title font-semibold text-balance">{hero.product.title[locale]}</h2>
+            <h2 className="text-title font-semibold text-balance">
+              {textIn(hero.product.title, locale)}
+            </h2>
             {/* Left out on phones: it would make every slide as tall as this one. */}
             <ul className="text-small text-muted-foreground flex flex-col gap-1 max-sm:hidden">
               {hero.parts.slice(0, MAX_PARTS_SHOWN).map((part, i) => (
                 <li key={i}>
                   {part.quantity > 1 ? `${part.quantity} × ` : ""}
-                  <bdi>{part.title[locale]}</bdi>
+                  <bdi>{textIn(part.title, locale)}</bdi>
                 </li>
               ))}
               {hero.parts.length > MAX_PARTS_SHOWN ? (
@@ -169,7 +172,7 @@ export function Hero({ data }: { data: HomeData }) {
             <Price product={hero.product} />
             <Link href={productHref(hero.product.slug)} className={buttonStyles({ size: "lg" })}>
               {t("bundleView")}
-              <span className="sr-only"> {hero.product.title[locale]}</span>
+              <span className="sr-only"> {textIn(hero.product.title, locale)}</span>
             </Link>
           </Slide>
         </div>

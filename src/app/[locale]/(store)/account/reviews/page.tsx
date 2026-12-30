@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -62,7 +63,7 @@ export default async function MyReviewsPage({ params, searchParams }: Props) {
         <>
           <ul className="flex flex-col gap-3" data-testid="my-reviews-list">
             {result.items.map((item) => {
-              const title = item.product.title[locale] || item.product.title.en;
+              const title = textIn(item.product.title, locale);
               return (
                 <li
                   key={item.id}

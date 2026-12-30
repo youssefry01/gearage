@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { getTranslations } from "next-intl/server";
 import { adminRoutes } from "@/config/admin-routes";
 import { TaxonomyManager } from "@/features/admin/catalog/taxonomy-manager";
@@ -13,7 +14,6 @@ export default async function Page({ params }: Props) {
   const list = await listTags();
   const t = await getTranslations({ locale, namespace: "Admin.nav" });
   const h = await getTranslations({ locale, namespace: "Admin.taxonomy" });
-  const ar = locale === "ar";
   return (
     <>
       <PageHeader title={t("tags")} description={h("hint.tag")} />
@@ -21,7 +21,7 @@ export default async function Page({ params }: Props) {
         kind="tag"
         rows={list.map((x) => ({
           id: x.id,
-          title: ar ? x.nameAr : x.nameEn,
+          title: columnIn(x, "name", locale),
           detail: x.slug,
           depth: 1,
           count: x._count.products,

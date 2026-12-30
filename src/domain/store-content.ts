@@ -1,3 +1,4 @@
+import { locales } from "@/i18n/locales";
 import { z } from "zod";
 import { optionalPounds, optionalText, pounds, requiredText } from "./admin-input";
 import { SLUG_PATTERN } from "./catalog";
@@ -201,7 +202,7 @@ export const contactSchema = z.object({
     ])
     .transform((v) => (typeof v === "number" ? v : null)),
   body: requiredText(4000).pipe(z.string().min(10, "too_short")),
-  locale: z.enum(["en", "ar"]),
+  locale: z.enum(locales),
   /** A field people never see. Filled in means a robot. */
   website: z.string().max(200).optional(),
 });

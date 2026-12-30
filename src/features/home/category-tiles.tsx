@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import {
   Box,
   Cable,
@@ -78,7 +79,7 @@ export function CategoryTiles({ categories }: { categories: readonly HomeCategor
                   />
                 )}
                 <span className="flex max-w-full flex-col">
-                  <span className="text-small font-medium">{c.name[locale]}</span>
+                  <span className="text-small font-medium">{textIn(c.name, locale)}</span>
                   <span className="text-muted-foreground text-xs">
                     {t("productCount", { count: c.productCount })}
                   </span>

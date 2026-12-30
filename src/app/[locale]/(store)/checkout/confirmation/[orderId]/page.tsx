@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { CheckCircle2 } from "lucide-react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
@@ -130,9 +131,7 @@ export default async function ConfirmationPage({ params }: Props) {
                 className="flex items-baseline justify-between gap-3 py-3 first:pt-0 last:pb-0"
               >
                 <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="font-medium">
-                    {(locale === "ar" ? i.titleAr : i.titleEn) || i.titleEn}
-                  </span>
+                  <span className="font-medium">{columnIn(i, "title", locale)}</span>
                   <span className="text-small text-muted-foreground">
                     {`× ${number.format(i.quantity)}`}
                   </span>

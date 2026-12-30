@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import type { Locale } from "@/i18n/locales";
 
 /** One category as stored (flat). `productCount` = visible products in it AND everything below it. */
@@ -77,7 +78,7 @@ export function buildCategoryTree(rows: readonly CategoryRow[]): CategoryNode[] 
 }
 
 export const categoryName = (c: Pick<CategoryNode, "name">, locale: Locale): string =>
-  c.name[locale] ?? c.name.en;
+  textIn(c.name, locale);
 
 /** Locale-less URL path of a category: "components/cpus" -> "/c/components/cpus". */
 export const categoryHref = (path: string): string => `/c/${path}`;

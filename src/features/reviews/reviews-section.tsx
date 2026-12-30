@@ -155,8 +155,8 @@ function ReviewItem({
         <Stars value={r.rating} />
         <span className="sr-only">{t("ratedLabel", { rating: r.rating })}</span>
         {r.title ? (
-          <h3 className="font-semibold break-words" lang={r.language} dir="auto">
-            {r.title}
+          <h3 className="font-semibold break-words">
+            <bdi lang={r.language}>{r.title}</bdi>
           </h3>
         ) : null}
       </div>
@@ -170,8 +170,8 @@ function ReviewItem({
           </span>
         ) : null}
       </p>
-      <p className="max-w-prose break-words whitespace-pre-line" lang={r.language} dir="auto">
-        {r.body}
+      <p className="max-w-prose break-words whitespace-pre-line">
+        <bdi lang={r.language}>{r.body}</bdi>
       </p>
       <HelpfulButton
         productId={productId}

@@ -1,3 +1,4 @@
+import { firstIn, textIn } from "@/i18n/text";
 import type { Metadata } from "next";
 import { hasLocale, useLocale, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -33,12 +34,11 @@ export async function categoryMetadata(
   const t = await getTranslations({ locale, namespace: "Listing" });
 
   const name = categoryName(node, locale);
-  const baseTitle = node.seoTitle[locale] ?? name;
+  const baseTitle = firstIn([node.seoTitle, node.name], locale);
   const title =
     filters.page > 1 ? `${baseTitle} - ${t("pageSuffix", { page: filters.page })}` : baseTitle;
   const description =
-    node.seoDescription[locale] ??
-    node.description[locale] ??
+    firstIn([node.seoDescription, node.description], locale) ||
     t("metaDescription", { category: name, store: storeName(locale) });
   const path = `${categoryPath(slug)}${seo.canonicalQuery}`;
   const meta = pageMetadata(locale, { title, description, path });
@@ -73,7 +73,7 @@ function CategoryListing({
       href: categoryPath(chain.slice(0, i + 1).map((n) => n.slug)),
     })),
   ];
-  const description = node.description[locale];
+  const description = textIn(node.description, locale);
 
   return (
     <main

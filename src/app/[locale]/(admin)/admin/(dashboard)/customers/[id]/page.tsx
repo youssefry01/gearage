@@ -1,3 +1,4 @@
+import { nativeNameOf, localeOr } from "@/i18n/locales";
 import { getTranslations } from "next-intl/server";
 import { adminRoutes } from "@/config/admin-routes";
 import { requireStaff } from "@/features/admin/require-staff";
@@ -61,7 +62,7 @@ export default async function CustomerPage({ params }: Props) {
                 {
                   key: "l",
                   label: t("language"),
-                  value: c(u.locale === "ar" ? "arabic" : "english"),
+                  value: nativeNameOf(localeOr(u.locale)),
                 },
                 { key: "m", label: t("marketing"), value: c(u.marketingConsent ? "yes" : "no") },
                 { key: "o", label: t("orders"), value: u.bought },

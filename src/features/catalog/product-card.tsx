@@ -1,3 +1,4 @@
+import { textIn, intlTag } from "@/i18n/text";
 import { ImageOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -20,7 +21,7 @@ export { productHref };
 
 /** Western digits in English, Arabic-Indic in Arabic: the same formatting the product page's rating line uses. */
 const ratingNumber = (n: number, locale: Locale) =>
-  new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-US", {
+  new Intl.NumberFormat(intlTag(locale), {
     minimumFractionDigits: 0,
     maximumFractionDigits: 1,
   }).format(n);
@@ -48,7 +49,7 @@ export function ProductCard({
 }) {
   const t = useTranslations("ProductCard");
   const locale = useLocale() as Locale;
-  const title = product.title[locale];
+  const title = textIn(product.title, locale);
   const savings = cardSavings(product);
   const level = stockLevel(product.available, product.lowStockThreshold, product.ordersPaused);
   const buyable = level === "low" || level === "in";
@@ -69,7 +70,7 @@ export function ProductCard({
         ) : product.image ? (
           <Image
             src={product.image.url}
-            alt={product.image.alt[locale]}
+            alt={textIn(product.image.alt, locale)}
             fill
             sizes={IMAGE_SIZES}
             priority={priority}
@@ -103,7 +104,9 @@ export function ProductCard({
 
       <div className="flex flex-1 flex-col gap-1">
         {product.brand ? (
-          <p className="text-muted-foreground truncate text-xs">{product.brand.name[locale]}</p>
+          <p className="text-muted-foreground truncate text-xs">
+            {textIn(product.brand.name, locale)}
+          </p>
         ) : null}
         <h3 className="text-small font-medium">
           <Link

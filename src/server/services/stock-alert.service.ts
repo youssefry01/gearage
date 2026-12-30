@@ -1,12 +1,12 @@
+import { columnIn, type LocalText } from "@/i18n/text";
 import {
   ALERT_BATCH_INTERVAL_MS,
   ALERT_BATCH_LIMIT,
   ALERT_RETENTION_DAYS,
   MAX_STOCK_ALERTS,
-  type AlertLocale,
 } from "@/domain/wishlist";
 import { policies } from "@/domain/rate-limit";
-import type { Locale } from "@/i18n/locales";
+import { localeOr, type Locale } from "@/i18n/locales";
 import { getEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
@@ -36,7 +36,7 @@ export async function setStockAlert(
   userId: string,
   productId: string,
   on: boolean,
-  locale: AlertLocale,
+  locale: Locale,
   deps: Deps = {},
 ): Promise<AlertToggleResult> {
   const now = clock(deps);
@@ -72,7 +72,7 @@ export async function setStockAlert(
 export type AlertView = {
   productId: string;
   slug: string;
-  title: Record<Locale, string>;
+  title: LocalText;
   createdAt: Date;
   notifiedAt: Date | null;
 };
@@ -113,7 +113,7 @@ export async function sendStockAlerts(deps: Deps = {}): Promise<AlertRunSummary>
       if (!(await repo.claimDispatchSlot(productId, now, ALERT_BATCH_INTERVAL_MS, tx))) return [];
       const ids: string[] = [];
       for (const alert of due) {
-        const locale: Locale = alert.locale === "ar" ? "ar" : "en";
+        const locale: Locale = localeOr(alert.locale);
         ids.push(
           await enqueueEmail(
             {
@@ -121,7 +121,7 @@ export async function sendStockAlerts(deps: Deps = {}): Promise<AlertRunSummary>
               to: alert.email,
               locale,
               payload: {
-                productTitle: locale === "ar" ? alert.titleAr : alert.titleEn,
+                productTitle: columnIn(alert, "title", locale),
                 productUrl: `${base}/${locale}/p/${alert.slug}`,
                 alertsUrl: `${base}/${locale}/account/notifications`,
               },

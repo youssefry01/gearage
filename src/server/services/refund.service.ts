@@ -1,3 +1,4 @@
+import { localeOr } from "@/i18n/locales";
 import { gatewayLabel, gatewayReference, planGatewayRefund } from "@/domain/gateway-refund";
 import type { GatewayEvent } from "@/domain/payment";
 import { isFullyRefunded } from "@/domain/refund";
@@ -32,7 +33,7 @@ export async function writeRefund(
   if (isFullyRefunded(refundFacts(after)))
     await orderRepo.setOrderPaymentStatus(tx, orderId, "REFUNDED", now);
   const { amount, method, reference } = refund;
-  const locale = ledger.order.locale === "ar" ? "ar" : "en";
+  const locale = localeOr(ledger.order.locale);
   const emailId = await enqueueEmail(
     {
       template: "refund-sent",

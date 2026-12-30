@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { Download, Plus, Upload } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
@@ -32,8 +33,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
   const t = await getTranslations({ locale, namespace: "Admin.products" });
   const p = await getTranslations({ locale, namespace: "Admin.product" });
   const c = await getTranslations({ locale, namespace: "Admin.common" });
-  const name = (x: { titleEn: string; titleAr: string }) =>
-    locale === "ar" ? x.titleAr : x.titleEn;
+  const name = (x: { titleEn: string; titleAr: string }) => columnIn(x, "title", locale);
   const query = {
     q: filter.q,
     status: filter.status,
@@ -123,7 +123,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
             { value: "", label: t("anyCategory") },
             ...categories.map((x) => ({
               value: x.path,
-              label: `${"\u2003".repeat(x.depth - 1)}${locale === "ar" ? x.nameAr : x.nameEn}`,
+              label: `${"\u2003".repeat(x.depth - 1)}${columnIn(x, "name", locale)}`,
             })),
           ]}
         />
@@ -168,7 +168,7 @@ export default async function ProductsPage({ params, searchParams }: Props) {
                         <bdi dir="ltr" translate="no">
                           {r.sku}
                         </bdi>{" "}
-                        · {locale === "ar" ? r.category.nameAr : r.category.nameEn}
+                        · {columnIn(r.category, "name", locale)}
                       </span>
                     </span>
                   </Link>

@@ -97,11 +97,18 @@ const problemSelect = {
   closedAt: true,
 } as const;
 
+/** As they were handed over: the codes of one order are sold in the same moment, so their own age decides. */
+const OLDEST_FIRST = [
+  { soldAt: "asc" },
+  { createdAt: "asc" },
+  { id: "asc" },
+] satisfies Prisma.GiftCodeOrderByWithRelationInput[];
+
 /** What the buyer's order page needs. No code and no hint of one that was not opened yet. */
 export const codesOfOrder = (userId: string, orderId: string) =>
   getDb().giftCode.findMany({
     where: { status: "SOLD", orderItem: { orderId, order: { userId, status: "DELIVERED" } } },
-    orderBy: [{ soldAt: "asc" }, { id: "asc" }],
+    orderBy: OLDEST_FIRST,
     select: {
       id: true,
       orderItemId: true,
@@ -182,7 +189,7 @@ const whereCodes = (f: CodeFilter): Prisma.GiftCodeWhereInput => ({
 export const codesForStaff = (orderId: string) =>
   getDb().giftCode.findMany({
     where: { orderItem: { orderId } },
-    orderBy: [{ soldAt: "asc" }, { id: "asc" }],
+    orderBy: OLDEST_FIRST,
     select: {
       id: true,
       orderItemId: true,
@@ -318,7 +325,7 @@ export const findProblem = (number: number, db: Db = getDb()) =>
               id: true,
               quantity: true,
               lineTotal: true,
-              codes: { orderBy: [{ soldAt: "asc" }, { id: "asc" }], select: { id: true } },
+              codes: { orderBy: OLDEST_FIRST, select: { id: true } },
             },
           },
         },

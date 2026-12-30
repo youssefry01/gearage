@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locales";
 import { Prisma } from "@/generated/prisma/client";
 import type { RatingDistribution, ReviewSort } from "@/domain/review";
 import { getDb } from "@/server/db";
@@ -129,7 +130,7 @@ export async function create(input: {
   rating: number;
   title: string | null;
   body: string;
-  language: "en" | "ar";
+  language: Locale;
   now: Date;
 }): Promise<OwnReviewRow> {
   const { now, ...data } = input;
@@ -142,7 +143,7 @@ export async function create(input: {
 export const update = (
   id: string,
   userId: string,
-  data: { rating: number; title: string | null; body: string; language: "en" | "ar"; now: Date },
+  data: { rating: number; title: string | null; body: string; language: Locale; now: Date },
 ) =>
   getDb().review.updateMany({
     where: { id, userId },

@@ -1,3 +1,5 @@
+import { localeOr } from "@/i18n/locales";
+import { columnIn } from "@/i18n/text";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
@@ -321,7 +323,7 @@ export async function decideProblem(
       },
       now,
     );
-    const locale = p.order.locale === "ar" ? "ar" : "en";
+    const locale = localeOr(p.order.locale);
     const emailId = await enqueueEmail(
       {
         template: "code-problem",
@@ -339,7 +341,7 @@ export async function decideProblem(
           problemNumber: number,
           orderNumber: p.order.number,
           orderUrl: giftOrderUrl(locale, p.order.id),
-          product: locale === "ar" ? p.code.product.titleAr : p.code.product.titleEn,
+          product: columnIn(p.code.product, "title", locale),
           ...(reply ? { note: reply } : {}),
           ...(mailbox ? { mailbox } : {}),
           ...(refundAmount ? { amount: refundAmount } : {}),

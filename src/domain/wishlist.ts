@@ -1,3 +1,4 @@
+import { locales } from "@/i18n/locales";
 import { z } from "zod";
 
 /**
@@ -25,15 +26,12 @@ export const ALERT_RETENTION_DAYS = 30;
 /** Most alert emails one batch queues for one product; anyone beyond that waits for the next batch (Brevo free quota stays calm). */
 export const ALERT_BATCH_LIMIT = 200;
 
-export const ALERT_LOCALES = ["en", "ar"] as const;
-export type AlertLocale = (typeof ALERT_LOCALES)[number];
-
 export const productIdSchema = z.object({ productId: z.uuid() });
 /** `on: true` saves, `on: false` removes. Saying the same thing twice is harmless (idempotent). */
 export const wishlistToggleSchema = productIdSchema.extend({ on: z.boolean() });
 export const stockAlertToggleSchema = productIdSchema.extend({
   on: z.boolean(),
-  locale: z.enum(ALERT_LOCALES),
+  locale: z.enum(locales),
 });
 export type WishlistToggleInput = z.infer<typeof wishlistToggleSchema>;
 export type StockAlertToggleInput = z.infer<typeof stockAlertToggleSchema>;

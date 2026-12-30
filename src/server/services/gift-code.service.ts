@@ -1,3 +1,6 @@
+import type { Locale } from "@/i18n/locales";
+import { localeOr } from "@/i18n/locales";
+import { columnIn } from "@/i18n/text";
 import type { z } from "zod";
 import type { reportProblemSchema } from "@/domain/gift-codes";
 import { deliversAtOnce } from "@/domain/order";
@@ -30,7 +33,7 @@ import { needsReview } from "@/domain/gift-settings";
  */
 
 const site = () => getEnv().APP_URL.replace(/\/+$/, "");
-const localeOf = (value: string): "en" | "ar" => (value === "ar" ? "ar" : "en");
+const localeOf = (value: string): Locale => localeOr(value);
 export const giftOrderUrl = (locale: string, orderId: string) =>
   `${site()}/${localeOf(locale)}${accountRoutes.order(orderId)}`;
 
@@ -99,7 +102,7 @@ export async function deliverCodes(
           number: order.number,
           orderUrl: giftOrderUrl(order.locale, orderId),
           lines: order.items.map((l) => ({
-            title: (locale === "ar" ? l.titleAr : l.titleEn) || l.titleEn,
+            title: columnIn(l, "title", locale),
             quantity: l.quantity,
           })),
           total: order.total,
@@ -199,7 +202,7 @@ export async function reportProblem(
             problemNumber: made.number,
             orderNumber: code.number,
             orderUrl: giftOrderUrl(locale, code.orderId),
-            product: locale === "ar" ? full.code.product.titleAr : full.code.product.titleEn,
+            product: columnIn(full.code.product, "title", locale),
             ...(mailbox ? { mailbox } : {}),
           },
         },

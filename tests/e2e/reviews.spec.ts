@@ -180,7 +180,7 @@ test.describe("a signed-in shopper", () => {
     await form.getByTestId("review-submit").click();
     await expect(page.getByTestId("review-status")).toHaveText("شكرًا لك. تقييمك منشور الآن.");
     const item = page.getByTestId("review-item").filter({ hasText: `${first} H.` });
-    await expect(item.locator('p[lang="ar"]')).toContainText("كارت ممتاز");
+    await expect(item.locator('p [lang="ar"]')).toContainText("كارت ممتاز");
     // Clean up so the product's rating is not skewed run after run.
     await page.getByTestId("review-delete").click();
     await page.getByTestId("review-confirm-delete").click();

@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
@@ -37,7 +38,7 @@ export default async function ReturnPage({ params }: Props) {
   if (!view) notFound();
   if (view.reasons.length === 0) redirect({ href: accountRoutes.order(orderId), locale });
   const t = await getTranslations({ locale, namespace: "Account.returns" });
-  const pick = (en: string, ar: string) => (locale === "ar" ? ar : en) || en;
+  const pick = (en: string, ar: string) => textIn({ en, ar }, locale);
 
   const lines = view.lines.map((line) => {
     const item = view.ledger.items.find((i) => i.id === line.itemId)!;

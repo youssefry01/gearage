@@ -1,3 +1,5 @@
+import { localeOr, locales } from "@/i18n/locales";
+import { columnIn } from "@/i18n/text";
 import { z } from "zod";
 import { deliveryOf } from "@/domain/delivery-address";
 import {
@@ -99,7 +101,7 @@ export async function startCardPayment(
       paymentId: attempt.id,
       orderNumber: order.number,
       amount: order.total,
-      locale: order.locale === "ar" ? "ar" : "en",
+      locale: localeOr(order.locale),
       expiresInSeconds: seconds,
       customer: {
         name: order.customerName,
@@ -357,7 +359,7 @@ async function closeUnfulfillable(tx: TxClient, ctx: Ctx): Promise<string> {
   return "paid_unfulfillable";
 }
 
-const orderLocale = z.enum(["en", "ar"]);
+const orderLocale = z.enum(locales);
 
 /** The "order placed" email for a card order, built from what the order stored (never from the live catalog). */
 async function queueConfirmation(tx: TxClient, orderId: string, now: Date): Promise<string | null> {
@@ -374,7 +376,7 @@ async function queueConfirmation(tx: TxClient, orderId: string, now: Date): Prom
         number: o.number,
         orderUrl: `${getEnv().APP_URL.replace(/\/+$/, "")}/${locale}/checkout/confirmation/${o.id}`,
         lines: o.items.map((l) => ({
-          title: (locale === "ar" ? l.titleAr : l.titleEn) || l.titleEn,
+          title: columnIn(l, "title", locale),
           quantity: l.quantity,
           lineTotal: l.lineSubtotal,
         })),

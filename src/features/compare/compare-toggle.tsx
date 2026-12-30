@@ -1,5 +1,6 @@
 "use client";
 
+import { textIn } from "@/i18n/text";
 import { Check } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { CompareItem } from "@/domain/compare-storage";
@@ -49,7 +50,7 @@ export function CompareToggle({
       </span>
       <span className="pointer-events-none">
         {t("toggle")}
-        <span className="sr-only"> {item.title[locale]}</span>
+        <span className="sr-only"> {textIn(item.title, locale)}</span>
       </span>
     </label>
   );

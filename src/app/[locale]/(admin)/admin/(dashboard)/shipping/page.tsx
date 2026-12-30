@@ -1,3 +1,4 @@
+import { joinIn, columnIn } from "@/i18n/text";
 import { getTranslations } from "next-intl/server";
 import { adminRoutes } from "@/config/admin-routes";
 import { requireStaff } from "@/features/admin/require-staff";
@@ -17,7 +18,10 @@ export default async function ShippingPage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: "Admin.zones" });
   const c = await getTranslations({ locale, namespace: "Admin.common" });
   const names = (codes: readonly string[]) =>
-    codes.map((g) => governorateName(g, locale)).join(locale === "ar" ? "، " : ", ");
+    joinIn(
+      codes.map((g) => governorateName(g, locale)),
+      locale,
+    );
   return (
     <>
       <PageHeader title={t("title")} description={t("body")} />
@@ -33,7 +37,7 @@ export default async function ShippingPage({ params }: Props) {
         governorates={sortedGovernorates(locale)}
         rows={zones.map((z) => ({
           id: z.id,
-          title: locale === "ar" ? z.nameAr : z.nameEn,
+          title: columnIn(z, "name", locale),
           detail: `${formatPrice(z.fee, locale)} · ${t("days", { min: z.etaMinDays, max: z.etaMaxDays })} · ${names(z.governorates)}`,
           badge: z.isActive
             ? { tone: "good", text: c("active") }

@@ -213,6 +213,7 @@ model Product {
   priceHistory       ProductPriceHistory[]
   slugRedirects      ProductSlugRedirect[]
   giftCodes          GiftCode[]
+  questions          ProductQuestion[]
 
   @@index([categoryId, status])
   @@index([brandId])

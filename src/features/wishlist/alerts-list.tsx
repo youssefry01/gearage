@@ -6,7 +6,7 @@ import { useState } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { Link, useRouter } from "@/i18n/navigation";
 import { productHref } from "@/domain/catalog";
-import type { AlertLocale } from "@/domain/wishlist";
+import type { Locale } from "@/i18n/locales";
 import { patchSaved } from "./saved-client";
 import { setStockAlertAction } from "./wishlist.actions";
 
@@ -25,7 +25,7 @@ export type AlertListItem = {
  */
 export function AlertsList({ items }: { items: AlertListItem[] }) {
   const t = useTranslations("Account.notifications");
-  const locale = useLocale() as AlertLocale;
+  const locale = useLocale() as Locale;
   const router = useRouter();
   const queryClient = useQueryClient();
   const [busyId, setBusyId] = useState<string | null>(null);

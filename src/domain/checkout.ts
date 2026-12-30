@@ -1,3 +1,4 @@
+import { locales } from "@/i18n/locales";
 import { z } from "zod";
 import { PAYMENT_METHODS } from "./payment-settings";
 
@@ -27,7 +28,7 @@ export const placeOrderSchema = z
     acceptedTerms: z.literal(true),
     /** The terms for codes; required by the server for gift cards. */
     acceptedCodeTerms: z.boolean().default(false),
-    locale: z.enum(["en", "ar"]),
+    locale: z.enum(locales),
     /** How the shopper pays. The server refuses what is switched off or not possible for this order. */
     paymentMethod: z.enum(PAYMENT_METHODS).default("COD"),
   })

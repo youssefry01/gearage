@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -34,7 +35,7 @@ export default async function ContactPage({ params, searchParams }: Props) {
     getTranslations({ locale, namespace: "Contact" }),
   ]);
   const crumbs = await getTranslations({ locale, namespace: "Breadcrumb" });
-  const address = contact.address[locale] ?? contact.address.en;
+  const address = textIn(contact.address, locale);
   const reachable = contact.phone || contact.whatsapp || contact.email || address;
   const row = "flex min-h-11 flex-col justify-center";
   const link =

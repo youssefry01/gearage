@@ -1,3 +1,6 @@
+import type { Locale } from "@/i18n/locales";
+import { localeOr } from "@/i18n/locales";
+import { columnIn } from "@/i18n/text";
 import { Prisma } from "@/generated/prisma/client";
 import { priceCart, type CartProduct } from "@/domain/cart";
 import {
@@ -92,7 +95,7 @@ export type PlaceOrderInput = {
    */
   paymentMethod: PaymentMethod;
   /** The page language; emails about the order use it. */
-  locale: "en" | "ar";
+  locale: Locale;
   /** The shopper ticked the terms box. Must be literally true. */
   acceptedTerms: boolean;
   /** Gift cards: the shopper ticked the terms for codes. */
@@ -430,7 +433,7 @@ async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<Plac
                     number: order.number,
                     orderUrl: `${base}/${input.locale}/checkout/confirmation/${order.id}`,
                     lines: lines.map((l) => ({
-                      title: (input.locale === "ar" ? l.titleAr : l.titleEn) || l.titleEn,
+                      title: columnIn(l, "title", input.locale),
                       quantity: l.quantity,
                       lineTotal: l.lineSubtotal,
                     })),
@@ -600,7 +603,7 @@ export async function queueCancellationNotice(
 ): Promise<string | null> {
   const o = await repo.findOrderById(orderId, tx);
   if (!o) return null;
-  const locale = o.locale === "ar" ? "ar" : "en";
+  const locale = localeOr(o.locale);
   return enqueueEmail(
     {
       template: "order-cancelled",

@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { Package } from "lucide-react";
 import { displayStatus } from "@/domain/payment-view";
 import type { Metadata } from "next";
@@ -71,7 +72,7 @@ export default async function OrdersPage({ params, searchParams }: Props) {
           </div>
           <ul className="flex flex-col gap-3" data-testid="order-list">
             {result.orders.map((o) => {
-              const title = (locale === "ar" ? o.firstTitleAr : o.firstTitleEn) || o.firstTitleEn;
+              const title = columnIn(o, "firstTitle", locale);
               return (
                 <li
                   key={o.id}

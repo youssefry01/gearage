@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { getTranslations } from "next-intl/server";
 import { PageLinks } from "@/components/layout/page-links";
 import { adminRoutes } from "@/config/admin-routes";
@@ -66,7 +67,7 @@ export default async function InventoryPage({ params, searchParams }: Props) {
                   href={adminRoutes.inventoryItem(r.id)}
                   className="text-link hover:text-link-hover flex min-h-11 flex-col justify-center font-semibold underline-offset-4 hover:underline"
                 >
-                  <bdi>{locale === "ar" ? r.titleAr : r.titleEn}</bdi>
+                  <bdi>{columnIn(r, "title", locale)}</bdi>
                   <bdi
                     dir="ltr"
                     translate="no"

@@ -1,5 +1,6 @@
 "use client";
 
+import { textIn } from "@/i18n/text";
 import { ImageOff, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -95,7 +96,7 @@ export function CompareTray() {
                     <button
                       type="button"
                       onClick={() => useCompareStore.getState().remove(item.slug)}
-                      aria-label={t("trayRemove", { title: item.title[locale] })}
+                      aria-label={t("trayRemove", { title: textIn(item.title, locale) })}
                       data-testid="compare-tray-remove"
                       className="rounded-control border-border hover:border-input relative size-14 border bg-white transition-colors"
                     >

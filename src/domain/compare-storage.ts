@@ -1,3 +1,5 @@
+import { locales } from "@/i18n/locales";
+import type { LocalText } from "@/i18n/text";
 import { isValidSlug } from "./catalog";
 import { COMPARE_MAX } from "./compare";
 
@@ -9,13 +11,25 @@ import { COMPARE_MAX } from "./compare";
 export type CompareItem = {
   slug: string;
   group: string;
-  title: { en: string; ar: string };
+  title: LocalText;
   /** Pictures from our own storage: one, two to four parts of a bundle, or none. */
   images: string[];
 };
 
 const str = (v: unknown, max: number): string | null =>
   typeof v === "string" && v.length > 0 && v.length <= max ? v : null;
+
+/** The title in the languages the store knows; without the English one the entry is not ours. */
+function titleOf(raw: unknown): LocalText | null {
+  const given = (raw ?? {}) as Record<string, unknown>;
+  const en = str(given["en"], 300);
+  if (!en) return null;
+  const rest = locales.flatMap((l) => {
+    const text = str(given[l], 300);
+    return text ? [[l, text] as const] : [];
+  });
+  return { ...Object.fromEntries(rest), en };
+}
 
 /** The address hosted pictures start with (next.config.ts); empty when the site serves them itself. */
 const PICTURES = process.env.NEXT_PUBLIC_PICTURES ?? "";
@@ -42,17 +56,15 @@ export function parseStoredCompare(raw: unknown): CompareItem[] {
     const e = entry as Record<string, unknown>;
     const slug = str(e["slug"], 80);
     const group = str(e["group"], 200);
-    const title = e["title"] as Record<string, unknown> | null | undefined;
-    const en = str(title?.["en"], 300);
-    const ar = str(title?.["ar"], 300);
-    if (!slug || !isValidSlug(slug) || !group || !en || !ar) continue;
+    const title = titleOf(e["title"]);
+    if (!slug || !isValidSlug(slug) || !group || !title) continue;
     if (out.some((o) => o.slug === slug)) continue;
     // One group per list: a tampered or older list with mixed groups keeps the first group.
     if (out[0] && out[0].group !== group) continue;
     out.push({
       slug,
       group,
-      title: { en, ar },
+      title,
       // Lists saved before had one `image`.
       images: ownImages(e["images"] ?? [e["image"]]),
     });

@@ -24,6 +24,8 @@ export const EMAIL_TEMPLATES = [
   "codes-checking",
   "code-problem",
   "code-problem-notify",
+  "question-notify",
+  "question-answered",
   "back-in-stock",
   "contact-received",
   "contact-notify",
@@ -62,6 +64,9 @@ export const EMAIL_CATEGORIES = {
   "codes-checking": "transactional",
   "code-problem": "transactional",
   "code-problem-notify": "transactional",
+  // The answer to a question the person asked themselves, sent once (ADR 0061).
+  "question-notify": "transactional",
+  "question-answered": "transactional",
   // Asked for by the person, sent once, never marketing (ADR 0042).
   "back-in-stock": "transactional",
   "account-deleted": "transactional",
@@ -261,6 +266,18 @@ export const emailPayloads = {
     videoUrl: httpUrl.nullable(),
     adminUrl: httpUrl,
   }),
+  "question-notify": z.object({
+    number: z.number().int().min(1),
+    product: z.string().min(1).max(300),
+    question: z.string().min(1).max(500),
+    adminUrl: httpUrl,
+  }),
+  "question-answered": z.object({
+    product: z.string().min(1).max(300),
+    question: z.string().min(1).max(500),
+    answer: z.string().min(1).max(2000),
+    productUrl: httpUrl,
+  }),
   // The product's name in the language the alert was asked in, a link to its page, and a link to where alerts are managed.
   "back-in-stock": z.object({
     productTitle: z.string().min(1).max(300),
@@ -321,6 +338,8 @@ export function outboxExpiry(template: EmailTemplate, payload: unknown, now: Dat
           template === "codes-checking" ||
           template === "code-problem" ||
           template === "code-problem-notify" ||
+          template === "question-notify" ||
+          template === "question-answered" ||
           template === "contact-received" ||
           template === "contact-notify"
         ? 48 * 60

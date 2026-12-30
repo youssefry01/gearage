@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import { useLocale, useTranslations } from "next-intl";
 import { categoryHref } from "@/domain/category-tree";
 import type { ProductTopic } from "@/domain/product-topics";
@@ -26,7 +27,7 @@ export function ProductTopics({ topics }: { topics: readonly ProductTopic[] }) {
               className="bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground duration-fast text-small inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 transition-colors"
             >
               {topic.label ? (
-                <span className="text-muted-foreground">{topic.label[locale]}</span>
+                <span className="text-muted-foreground">{textIn(topic.label, locale)}</span>
               ) : null}{" "}
               <span className="font-medium">
                 <SpecValue display={topic.value} />

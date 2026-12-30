@@ -1,3 +1,4 @@
+import { nativeNameOf, localeOr } from "@/i18n/locales";
 import { getTranslations } from "next-intl/server";
 import { adminRoutes } from "@/config/admin-routes";
 import { requireStaff } from "@/features/admin/require-staff";
@@ -16,7 +17,6 @@ export default async function NewsletterPage({ params, searchParams }: Props) {
   const { locale } = await requireStaff((await params).locale, "settings", adminRoutes.subscribers);
   const { rows, total, page, pages, accounts } = await listSubscribers(await searchParams);
   const t = await getTranslations({ locale, namespace: "Admin.newsletter" });
-  const c = await getTranslations({ locale, namespace: "Admin.common" });
   return (
     <>
       <PageHeader
@@ -48,7 +48,7 @@ export default async function NewsletterPage({ params, searchParams }: Props) {
               <Cell>
                 <bdi dir="ltr">{r.email}</bdi>
               </Cell>
-              <Cell>{c(r.locale === "ar" ? "arabic" : "english")}</Cell>
+              <Cell>{nativeNameOf(localeOr(r.locale))}</Cell>
               <Cell>{r.confirmedAt ? formatDate(r.confirmedAt, locale) : ""}</Cell>
             </tr>
           ))}

@@ -7,7 +7,7 @@ import { documentNumber } from "@/domain/invoice";
 import { deliveryOf } from "@/domain/delivery-address";
 import { formatPrice } from "@/domain/money";
 import type { SellerSettings } from "@/domain/store-settings";
-import type { Locale } from "@/i18n/locales";
+import { directionOf, type Locale } from "@/i18n/locales";
 import { formatDate } from "@/lib/format-datetime";
 import type { OrderDocuments } from "@/server/services/invoice.service";
 
@@ -40,11 +40,11 @@ export async function InvoiceDocument({
   /** One label in both languages. */
   const both = (key: Key) => (
     <>
-      <span lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+      <span lang={locale} dir={directionOf(locale)}>
         {t(key)}
       </span>
       {" / "}
-      <span lang={other} dir={other === "ar" ? "rtl" : "ltr"}>
+      <span lang={other} dir={directionOf(other)}>
         {t2(key)}
       </span>
     </>

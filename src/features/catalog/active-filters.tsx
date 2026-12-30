@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import { X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -33,7 +34,7 @@ export function ActiveFilters({
   if (activeFilterCount(filters) === 0) return null;
 
   const optionLabel = (options: ListingView["brandOptions"], value: string) =>
-    options.find((o) => o.value === value)?.label[locale] ?? value;
+    textIn(options.find((o) => o.value === value)?.label, locale) ?? value;
   const money = (piastres: number) => formatPrice(piastres, locale);
   const chips: Chip[] = [];
 
@@ -79,7 +80,7 @@ export function ActiveFilters({
     });
   for (const [key, sel] of Object.entries(filters.specs)) {
     const facet = view.specFacets.find((s) => s.key === key);
-    const title = facet?.label[locale] ?? key;
+    const title = textIn(facet?.label, locale) || key;
     if (sel.values)
       for (const v of sel.values) {
         const label = facet?.kind === "checkbox" ? optionLabel(facet.options, v) : v;

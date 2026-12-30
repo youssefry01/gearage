@@ -91,6 +91,8 @@ test.describe("invoices", () => {
   });
 
   test("only the owner, and only after delivery", async ({ page, baseURL, browser }) => {
+    // Two people sign up and order.
+    test.setTimeout(90_000);
     const { orderId } = await placeOrderAsNewAccount(page, baseURL!, uniqueEmail("undelivered"));
     await page.goto(`/en/account/orders/${orderId}/invoice`);
     await expect(page).toHaveURL(new RegExp(`/en/account/orders/${orderId}$`));

@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -73,7 +74,7 @@ export default async function NotificationsPage({ params }: Props) {
           items={alerts.map((a) => ({
             productId: a.productId,
             slug: a.slug,
-            title: a.title[locale as Locale],
+            title: textIn(a.title, locale as Locale),
             sentLabel: a.notifiedAt ? formatDate(a.notifiedAt, locale as Locale) : null,
           }))}
         />

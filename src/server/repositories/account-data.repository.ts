@@ -188,6 +188,16 @@ export async function readExport(userId: string, db: Db) {
       omit: { id: true, userId: true, productId: true },
       include: { product: productRef },
     }),
+    questions: await db.productQuestion.findMany({
+      where: { userId },
+      select: {
+        question: true,
+        answer: true,
+        answeredAt: true,
+        createdAt: true,
+        product: productRef,
+      },
+    }),
     helpfulVotes: await db.reviewVote.findMany({
       where: { userId },
       select: { createdAt: true, review: { select: { product: productRef } } },

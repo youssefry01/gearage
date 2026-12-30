@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locales";
 import type { PaymentMethod } from "@/domain/payment-settings";
 import type { LineSnapshot, OrderStatus, PartSource, PaymentStatus } from "@/domain/order";
 import type { VatClass } from "@/domain/money";
@@ -114,7 +115,7 @@ export type NewOrder = {
   customerName: string;
   customerEmail: string;
   customerPhone: string;
-  locale: "en" | "ar";
+  locale: Locale;
   paymentMethod: PaymentMethod;
   /** UNPAID for Cash on Delivery, AWAITING for an order that is paid first. */
   paymentStatus?: "UNPAID" | "AWAITING";

@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import { SearchX } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
@@ -84,7 +85,7 @@ function Empty({
                   href={`/c/${c.path}`}
                   className="text-small bg-secondary text-secondary-foreground hover:bg-accent inline-flex min-h-11 items-center rounded-full px-4"
                 >
-                  {c.name[locale]}
+                  {textIn(c.name, locale)}
                 </Link>
               </li>
             ))}
@@ -162,7 +163,7 @@ export function SearchResults({
         empty={<Empty view={view} topCategories={topCategories} clearHref={clearHref} />}
         nofollowPagination={seo.nofollowPagination}
         categoryFacet={categoryFacetData(view)}
-        {...(lastCategory ? { categoryLabel: lastCategory.name[locale] } : {})}
+        {...(lastCategory ? { categoryLabel: textIn(lastCategory.name, locale) } : {})}
       />
     </main>
   );

@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { getTranslations } from "next-intl/server";
 import { buttonStyles } from "@/components/ui/button";
 import { accountRoutes } from "@/config/routes";
@@ -26,9 +27,7 @@ export async function OrderReturns({
   const money = (n: number) => formatPrice(n, locale);
   const number = new Intl.NumberFormat(locale, { numberingSystem: "latn" });
   const titles = new Map(
-    ledger.items
-      .flatMap((i) => i.components)
-      .map((c) => [c.id, (locale === "ar" ? c.titleAr : c.titleEn) || c.titleEn]),
+    ledger.items.flatMap((i) => i.components).map((c) => [c.id, columnIn(c, "title", locale)]),
   );
   // The last date any open reason allows.
   const last =

@@ -25,7 +25,7 @@ describe("placeOrderSchema", () => {
       { ...valid, idempotencyKey: "short" },
       { ...valid, idempotencyKey: "has spaces in it!!" },
       { ...valid, addressId: "not-a-uuid" },
-      { ...valid, locale: "fr" },
+      { ...valid, locale: "xx" },
       { ...valid, total: 1 }, // nothing but the declared fields
       { ...valid, userId: "someone-else" },
     ])

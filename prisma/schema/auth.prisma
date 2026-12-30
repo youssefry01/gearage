@@ -58,6 +58,7 @@ model User {
   orders             Order[]
   returns            ReturnRequest[]
   codeProblems       CodeProblem[]
+  questions          ProductQuestion[]
   /// Saved products and back-in-stock alerts.
   wishlistItems      WishlistItem[]
   stockAlerts        StockAlert[]

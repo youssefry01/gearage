@@ -10,40 +10,40 @@
 
 ## 2. Milestones
 
-| Milestone | What it delivered                                                                                                                 |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| M1        | Foundations: tooling, CI, design tokens, light and dark themes, English and Arabic (right to left), header, footer, cookie choice |
-| M2        | Catalog schema, stock with row locks, bundles without a stock number of their own, compatibility rules, seed data                 |
-| M3        | Listings with filters, home page, product and bundle pages                                                                        |
-| M4        | Search in both languages with typo tolerance, compare, recently viewed                                                            |
-| M5        | Accounts: verification, sign-in with lockout, reset, email change with undo, devices, address book                                |
-| M6        | Shipping zones, cart, promo codes, Cash on Delivery checkout, order history                                                       |
-| M7        | Card payments (Paymob) with signed webhooks, status page                                                                          |
-| M8        | Reviews, wishlist, stock alerts, notifications, data export and deletion, returns, refunds, invoices                              |
-| M9        | Back office: roles, two-step sign-in, audit log, orders, returns, refunds, stock, overview                                        |
-| M10       | Back office catalog: products, bundles, pictures, categories, brands, tags, CSV; the PC Builder                                   |
-| M11       | Back office for promo codes, shipping, customers, reviews, messages, content and settings; versioned legal texts                  |
-| M12       | Trust pages: legal texts, contact, questions, branches with a map, about, newsletter; serial numbers and warranty dates           |
-| M13       | Hardening: security policy and headers, error reporting, hosted image storage, product feed, installable app, documentation       |
-| M14       | New look, product pages in tabs with a gallery, reviews from customers only, pausing orders, a visitors page                      |
-| M15       | Gift cards with encrypted codes, payment methods that can be paused, a shared cache for the catalog                               |
+| Milestone | What it delivered                                                                                                                                         |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1        | Foundations: tooling, CI, design tokens, light and dark themes, English and Arabic (right to left), header, footer, cookie choice                         |
+| M2        | Catalog schema, stock with row locks, bundles without a stock number of their own, compatibility rules, seed data                                         |
+| M3        | Listings with filters, home page, product and bundle pages                                                                                                |
+| M4        | Search in both languages with typo tolerance, compare, recently viewed                                                                                    |
+| M5        | Accounts: verification, sign-in with lockout, reset, email change with undo, devices, address book                                                        |
+| M6        | Shipping zones, cart, promo codes, Cash on Delivery checkout, order history                                                                               |
+| M7        | Card payments (Paymob) with signed webhooks, status page                                                                                                  |
+| M8        | Reviews, wishlist, stock alerts, notifications, data export and deletion, returns, refunds, invoices                                                      |
+| M9        | Back office: roles, two-step sign-in, audit log, orders, returns, refunds, stock, overview                                                                |
+| M10       | Back office catalog: products, bundles, pictures, categories, brands, tags, CSV; the PC Builder                                                           |
+| M11       | Back office for promo codes, shipping, customers, reviews, messages, content and settings; versioned legal texts                                          |
+| M12       | Trust pages: legal texts, contact, questions, branches with a map, about, newsletter; serial numbers and warranty dates                                   |
+| M13       | Hardening: security policy and headers, error reporting, hosted image storage, product feed, installable app, documentation                               |
+| M14       | New look, product pages in tabs with a gallery, reviews from customers only, pausing orders, a visitors page                                              |
+| M15       | Gift cards with encrypted codes, payment methods that can be paused, a shared cache for the catalog, questions on product pages, ready for more languages |
 
 ## 3. Decisions
 
-| Area        | Decision                                                                                                                                                                                   |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| App         | One Next.js application with strict layers, no separate backend (ADR 0001)                                                                                                                 |
-| Database    | PostgreSQL through Prisma, raw SQL for locks, views and search; hand-written migrations (ADR 0014)                                                                                         |
-| Accounts    | Better Auth behind our own `getSession()` (ADR 0002, 0024). Checkout needs a verified email; a guest cart merges at sign-in                                                                |
-| Payments    | Cash on Delivery, cards through Paymob behind an interface (ADR 0036), and transfers confirmed by staff, each with a switch (ADR 0059). Live cards need a merchant account, which has fees |
-| Gift cards  | Codes encrypted under a key of their own, given to an order in the transaction that records its payment, never in an email (ADR 0059)                                                      |
-| Stock       | Cash on Delivery takes stock when the order is placed; a card order holds it for 30 minutes, then takes it (ADR 0008)                                                                      |
-| Search      | One document per product in both languages, with typo tolerance and synonyms, kept current by triggers (ADR 0019)                                                                          |
-| Email       | Brevo through an outbox with retries (ADR 0022)                                                                                                                                            |
-| Rate limits | Upstash, with PostgreSQL behind it (ADR 0021)                                                                                                                                              |
-| Languages   | English and Arabic; the browser's language first, then the visitor's choice (ADR 0006). One address per product, Western digits                                                            |
-| Look        | Black and white. Orange only for the logo, the cart count and the running slide (ADR 0052)                                                                                                 |
-| Hosting     | Vercel and Supabase, both free for a demo. Real sales need a paid plan or another host                                                                                                     |
+| Area        | Decision                                                                                                                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App         | One Next.js application with strict layers, no separate backend (ADR 0001)                                                                                                                   |
+| Database    | PostgreSQL through Prisma, raw SQL for locks, views and search; hand-written migrations (ADR 0014)                                                                                           |
+| Accounts    | Better Auth behind our own `getSession()` (ADR 0002, 0024). Checkout needs a verified email; a guest cart merges at sign-in                                                                  |
+| Payments    | Cash on Delivery, cards through Paymob behind an interface (ADR 0036), and transfers confirmed by staff, each with a switch (ADR 0059). Live cards need a merchant account, which has fees   |
+| Gift cards  | Codes encrypted under a key of their own, given to an order in the transaction that records its payment, never in an email (ADR 0059)                                                        |
+| Stock       | Cash on Delivery takes stock when the order is placed; a card order holds it for 30 minutes, then takes it (ADR 0008)                                                                        |
+| Search      | One document per product in both languages, with typo tolerance and synonyms, kept current by triggers (ADR 0019)                                                                            |
+| Email       | Brevo through an outbox with retries (ADR 0022)                                                                                                                                              |
+| Rate limits | Upstash, with PostgreSQL behind it (ADR 0021)                                                                                                                                                |
+| Languages   | English and Arabic; the browser's language first, then the visitor's choice (ADR 0006). A new one is an entry and a file of translations (ADR 0060). One address per product, Western digits |
+| Look        | Black and white. Orange only for the logo, the cart count and the running slide (ADR 0052)                                                                                                   |
+| Hosting     | Vercel and Supabase, both free for a demo. Real sales need a paid plan or another host                                                                                                       |
 
 ## 4. Architecture
 
@@ -67,7 +67,7 @@ Search (ADR 0019): normalize with `domain/search-normalize` ONLY (its SQL twins 
 
 - **Never hardcode the store name**: use `src/config/brand.ts` (code) or `{brand}`/`{tagline}` (messages). `npm run brand:check` enforces it.
 - **Never write hex colors** in components: semantic classes only. Add/change colors in `src/design/tokens.ts`, then `npm run tokens:build`; add a `CONTRAST_PAIRS` entry for every new usage.
-- **i18n**: no hardcoded UI strings; every message exists in all locales with identical keys/placeholders (test-enforced). Use logical CSS (`ms-`, `ps-`, `start-`, `text-start`), never `left/right`. No letter-spacing on Arabic (the `tracking-display` token is 0 under `:lang(ar)`).
+- **i18n**: no hardcoded UI strings; every message exists in all locales with identical keys/placeholders (test-enforced). Texts of the store's owner go through `src/i18n/text.ts`, never `locale === "ar"` (ADR 0060). Use logical CSS (`ms-`, `ps-`, `start-`, `text-start`), never `left/right`. No letter-spacing on Arabic (the `tracking-display` token is 0 under `:lang(ar)`).
 - **Metadata**: pages return `pageMetadata(locale, ...)` from `src/lib/seo.ts`. Never return a partial `openGraph` (Next replaces nested objects).
 - **Responsive**: mobile-first; every page works at 320px; no horizontal page scroll. Add new pages to `PAGES` in `tests/e2e/viewports.ts`.
 - **Tailwind class order**: Prettier's Tailwind plugin reorders class strings. When scripting edits, rewrite whole files instead of string-replacing class lists.
@@ -142,7 +142,7 @@ Search (ADR 0019): normalize with `domain/search-normalize` ONLY (its SQL twins 
 
 - **First administrator:** register, verify the email, then `npm run ops -- staff grant you@example.com admin`. The next sign-in asks to set up a code app. Everyone else gets a role under **Staff**.
 - **Lost phone:** a recovery code, another administrator (**Staff**, "Reset code app"), or the command above again.
-- **Roles:** staff run orders, returns, stock, products, customers, reviews and messages. Administrators also handle refunds, gift card codes, transfers, promo codes, shipping, settings, legal texts, staff and the activity log.
+- **Roles:** staff run orders, returns, stock, products, customers, reviews, product questions and messages. Administrators also handle refunds, gift card codes, transfers, promo codes, shipping, settings, legal texts, staff and the activity log.
 - **Every working day:** Overview shows new orders, returns to decide, refunds owed (send within 7 days), low stock and unread messages. **Visitors** shows who comes, from where, and what they searched for in vain.
 - **Gift cards:** upload codes on the product's page; a reference may follow each code after a comma. **Gift card codes** shows what is left, **Code problems** the reports to answer.
 - **Transfers:** switch them on under **Settings, Payment methods**. When the money has arrived, open the order and write down its reference: goods go on, codes are delivered.

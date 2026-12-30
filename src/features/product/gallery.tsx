@@ -1,5 +1,6 @@
 "use client";
 
+import { textIn } from "@/i18n/text";
 import { ChevronLeft, ChevronRight, ImageOff, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -190,7 +191,7 @@ function Viewer({
               <div key={i} inert={!current} style={{ order }} className={`${slide} h-full`}>
                 <Image
                   src={image.url}
-                  alt={image.alt[locale]}
+                  alt={textIn(image.alt, locale)}
                   fill
                   sizes="100vw"
                   unoptimized={image.isSvg}
@@ -298,7 +299,7 @@ export function ProductGallery({ images, title }: { images: readonly PageImage[]
                 >
                   <Image
                     src={image.url}
-                    alt={image.alt[locale]}
+                    alt={textIn(image.alt, locale)}
                     fill
                     sizes="(min-width: 1024px) 33rem, 100vw"
                     priority={i === 0}

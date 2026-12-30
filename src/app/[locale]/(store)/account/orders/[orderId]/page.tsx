@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import { ArrowLeft, FileText } from "lucide-react";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
@@ -96,7 +97,7 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
   const ta = await getTranslations({ locale, namespace: "Account.addresses" });
   const money = (n: number) => formatPrice(n, locale);
   const number = new Intl.NumberFormat(locale, { numberingSystem: "latn" });
-  const pick = (en: string, ar: string) => (locale === "ar" ? ar : en) || en;
+  const pick = (en: string, ar: string) => textIn({ en, ar }, locale);
 
   // Null for gift cards: they go nowhere.
   const ship = deliveryOf(order);

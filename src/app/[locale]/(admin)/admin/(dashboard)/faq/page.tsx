@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { getTranslations } from "next-intl/server";
 import { adminRoutes } from "@/config/admin-routes";
 import { requireStaff } from "@/features/admin/require-staff";
@@ -19,7 +20,7 @@ export default async function FaqPage({ params }: Props) {
       <FaqManager
         rows={list.map((f) => ({
           id: f.id,
-          title: locale === "ar" ? f.questionAr : f.questionEn,
+          title: columnIn(f, "question", locale),
           detail: t(`topics.${f.topic}`),
           badge: f.isActive ? undefined : { tone: "neutral", text: c("hidden") },
         }))}

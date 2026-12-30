@@ -9,6 +9,7 @@ Everything else (every page in both languages, both themes and ten screen sizes,
 - [ ] Sign-up code, password reset, password changed, email change with its cancel and undo links
 - [ ] Order placed, card order paid, shipped, cancelled, return update, refund sent
 - [ ] Transfer details, codes ready, codes being checked, and the answers to a code problem
+- [ ] The answer to a question about a product
 - [ ] Back in stock, newsletter confirmation, account deleted
 - [ ] The same emails in Arabic: right to left, and nothing in the spam folder
 

@@ -21,3 +21,4 @@ Keeping whole pages was tried first, with a hidden twin for addresses with a que
 
 - A page can show stock that is five minutes old, longer on a page nobody visited for a while. The cart says so before anyone pays.
 - A change made directly in the database shows only when the time is over.
+- Next.js renews an old value only after a page that worked, never after a 404. A category the cache does not know is therefore looked up in the database before the page says it does not exist, at most once a minute.

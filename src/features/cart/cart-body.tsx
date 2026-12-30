@@ -1,5 +1,6 @@
 "use client";
 
+import { textIn } from "@/i18n/text";
 import { CircleAlert, ImageOff, Info, ShoppingBag, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -212,7 +213,7 @@ function CartLine({
 }) {
   const t = useTranslations("Cart");
   const locale = useLocale() as Locale;
-  const title = line.title[locale];
+  const title = textIn(line.title, locale);
   const money = (n: number) => formatPrice(n, locale);
   const gone = line.status === "unavailable" || line.status === "out_of_stock";
   const note =
@@ -240,7 +241,7 @@ function CartLine({
           {line.image ? (
             <Image
               src={line.image.url}
-              alt={line.image.alt[locale]}
+              alt={textIn(line.image.alt, locale)}
               fill
               sizes="96px"
               unoptimized={line.image.url.endsWith(".svg")}
@@ -254,7 +255,7 @@ function CartLine({
         </div>
         <div className="flex min-w-0 flex-col gap-1">
           {line.brand ? (
-            <p className="text-small text-muted-foreground">{line.brand[locale]}</p>
+            <p className="text-small text-muted-foreground">{textIn(line.brand, locale)}</p>
           ) : null}
           <h3 className="font-semibold break-words">
             {line.slug ? (

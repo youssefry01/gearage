@@ -44,7 +44,7 @@ describe("stockAlertToggleSchema", () => {
       stockAlertToggleSchema.safeParse({ productId: id, on: true, locale: "ar" }).success,
     ).toBe(true);
     expect(
-      stockAlertToggleSchema.safeParse({ productId: id, on: true, locale: "fr" }).success,
+      stockAlertToggleSchema.safeParse({ productId: id, on: true, locale: "xx" }).success,
     ).toBe(false);
     expect(stockAlertToggleSchema.safeParse({ productId: id, on: true }).success).toBe(false);
   });

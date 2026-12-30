@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { buttonStyles } from "@/components/ui/button";
@@ -23,7 +24,7 @@ export default async function StockItemPage({ params }: Props) {
   return (
     <>
       <PageHeader
-        title={<bdi>{locale === "ar" ? item.titleAr : item.titleEn}</bdi>}
+        title={<bdi>{columnIn(item, "title", locale)}</bdi>}
         description={
           <bdi dir="ltr" translate="no">
             {item.sku}

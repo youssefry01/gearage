@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { createHash } from "node:crypto";
 import type { z } from "zod";
 import { brandVars } from "@/config/brand";
@@ -11,7 +12,7 @@ import {
   type LegalType,
 } from "@/domain/store-content";
 import type { Prisma } from "@/generated/prisma/client";
-import type { Locale } from "@/i18n/locales";
+import { localeOr, type Locale } from "@/i18n/locales";
 import { AppError } from "@/lib/errors";
 import { formatDate } from "@/lib/format-datetime";
 import { getEnv } from "@/lib/env";
@@ -60,9 +61,8 @@ export async function getPublicLegal(type: LegalType, locale: Locale, now = new 
       })
     : null;
   const pick = (v: { bodyEn: string; bodyAr: string }) =>
-    fillLegal(locale === "ar" ? v.bodyAr : v.bodyEn, locale);
-  const summary = (v: { summaryEn: string; summaryAr: string }) =>
-    locale === "ar" ? v.summaryAr : v.summaryEn;
+    fillLegal(columnIn(v, "body", locale), locale);
+  const summary = (v: { summaryEn: string; summaryAr: string }) => columnIn(v, "summary", locale);
   return {
     body: pick(row ?? legalTemplates[type]),
     draft: !row,
@@ -301,7 +301,7 @@ export async function sendLegalNotices(now = new Date()): Promise<number> {
         select: { id: true, email: true, locale: true },
       });
       for (const u of users) {
-        const locale: Locale = u.locale === "ar" ? "ar" : "en";
+        const locale: Locale = localeOr(u.locale);
         await enqueueEmail(
           {
             template: "legal-notice",
@@ -310,7 +310,7 @@ export async function sendLegalNotices(now = new Date()): Promise<number> {
             payload: {
               document: v.type,
               effectiveOn: formatDate(v.effectiveAt!, locale),
-              summary: locale === "ar" ? v.summaryAr : v.summaryEn,
+              summary: columnIn(v, "summary", locale),
               url: `${getEnv().APP_URL.replace(/\/+$/, "")}/${locale}${LEGAL_PATHS[v.type]}`,
             },
           },

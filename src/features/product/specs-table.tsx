@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import { useLocale, useTranslations } from "next-intl";
 import { dimensionsMm, type SpecDisplay, type SpecRow } from "@/domain/product-page";
 import type { Locale } from "@/i18n/locales";
@@ -19,7 +20,7 @@ export function SpecValue({ display }: { display: SpecDisplay }) {
   const number = useNumber();
   switch (display.kind) {
     case "text":
-      return <>{display.text[locale]}</>;
+      return <>{textIn(display.text, locale)}</>;
     case "number":
       return (
         <bdi>
@@ -43,7 +44,7 @@ export function GeneralFacts({ product }: { product: ProductPage }) {
   const dims = dimensionsMm(product.facts);
   const weight = product.facts.weightGrams;
   const rows: { label: string; value: React.ReactNode }[] = [];
-  if (product.brand) rows.push({ label: t("brand"), value: product.brand.name[locale] });
+  if (product.brand) rows.push({ label: t("brand"), value: textIn(product.brand.name, locale) });
   if (product.modelName) rows.push({ label: t("model"), value: <bdi>{product.modelName}</bdi> });
   rows.push({ label: t("sku"), value: <bdi>{product.sku}</bdi> });
   if (product.mpn) rows.push({ label: t("mpn"), value: <bdi>{product.mpn}</bdi> });
@@ -103,7 +104,7 @@ export function SpecsTable({ rows }: { rows: readonly SpecRow[] }) {
         {rows.map((r) => (
           <tr key={r.key}>
             <th scope="row" className={th}>
-              {r.label[locale]}
+              {textIn(r.label, locale)}
             </th>
             <td className={td}>
               <SpecValue display={r.display} />

@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { ExternalLink } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -87,7 +88,7 @@ export default async function CodeProblemPage({ params }: Props) {
                   label: t("card"),
                   value: (
                     <Link href={adminRoutes.product(p.code.product.id)} className={rowLink}>
-                      <bdi>{locale === "ar" ? p.code.product.titleAr : p.code.product.titleEn}</bdi>
+                      <bdi>{columnIn(p.code.product, "title", locale)}</bdi>
                     </Link>
                   ),
                 },

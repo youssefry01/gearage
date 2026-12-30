@@ -1,5 +1,6 @@
 "use client";
 
+import { textIn } from "@/i18n/text";
 import { Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -113,7 +114,7 @@ export function SearchBox({ className = "" }: { className?: string }) {
         key: `p-${p.id}`,
         group: "products",
         href: productHref(p.slug),
-        label: p.title[locale],
+        label: textIn(p.title, locale),
         detail: formatPrice(p.effectivePrice, locale),
         image: p.image ? { url: p.image.url, alt: "" } : null,
         note: p.ordersPaused
@@ -127,14 +128,14 @@ export function SearchBox({ className = "" }: { className?: string }) {
         key: `c-${c.path}`,
         group: "categories",
         href: `/c/${c.path}`,
-        label: c.name[locale],
+        label: textIn(c.name, locale),
       });
     for (const b of data.brands)
       options.push({
         key: `b-${b.slug}`,
         group: "brands",
         href: searchHref({ brand: b.slug }),
-        label: b.name[locale],
+        label: textIn(b.name, locale),
       });
     if (data.total > 0)
       options.push({

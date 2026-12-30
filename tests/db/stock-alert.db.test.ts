@@ -138,12 +138,12 @@ describe("asking for an alert", () => {
     expect(await db().stockAlert.count()).toBe(0);
   });
 
-  it("rejects a language the shop does not have at the database", async () => {
+  it("rejects what is not a language at the database", async () => {
     const u = await makeUser();
     const p = await makeProduct({ onHand: 0 });
     await expectDbError(
       db().stockAlert.create({
-        data: { userId: u.id, productId: p.id, locale: "fr", createdAt: new Date() },
+        data: { userId: u.id, productId: p.id, locale: "French", createdAt: new Date() },
       }),
       /stock_alert_locale_check/,
     );

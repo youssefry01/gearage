@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { getTranslations } from "next-intl/server";
 import { PageLinks } from "@/components/layout/page-links";
 import { adminRoutes } from "@/config/admin-routes";
@@ -53,7 +54,7 @@ export default async function CodesPage({ params, searchParams }: Props) {
               <tr key={c.id}>
                 <Cell>
                   <Link href={`${adminRoutes.product(c.id)}#codes`} className={rowLink}>
-                    <bdi>{locale === "ar" ? c.titleAr : c.titleEn}</bdi>
+                    <bdi>{columnIn(c, "title", locale)}</bdi>
                   </Link>{" "}
                   {c.status === "ACTIVE" ? null : (
                     <Badge>{st(`statuses.${c.status as "DRAFT"}`)}</Badge>

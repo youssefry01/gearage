@@ -1,6 +1,7 @@
 import { poundsText } from "@/domain/admin-input";
 import { EDITABLE_TYPES, specText, type EditableType } from "@/domain/product-admin";
 import type { Locale } from "@/i18n/locales";
+import { columnIn } from "@/i18n/text";
 import type { Editor } from "@/server/services/admin-product.service";
 import type { EditorPart, EditorValues } from "./product-editor";
 
@@ -10,7 +11,6 @@ const s = (v: string | number | null | undefined) =>
 /** Turns database rows into what the editor's fields show. */
 export function editorProps(e: Editor, locale: Locale, type: EditableType) {
   const p = e.product;
-  const ar = locale === "ar";
   const values: EditorValues = {
     id: p?.id ?? null,
     type: p ? (EDITABLE_TYPES.find((x) => x === p.type) ?? "PHYSICAL") : type,
@@ -58,7 +58,7 @@ export function editorProps(e: Editor, locale: Locale, type: EditableType) {
   };
   const parts: EditorPart[] = e.parts.map((x) => ({
     id: x.id,
-    title: ar ? x.titleAr : x.titleEn,
+    title: columnIn(x, "title", locale),
     sku: x.sku,
     price: x.price ?? 0,
     cost: x.cost,
@@ -74,9 +74,9 @@ export function editorProps(e: Editor, locale: Locale, type: EditableType) {
     categories: e.categories.map((c) => ({
       id: c.id,
       path: c.path,
-      label: `${"\u2003".repeat(c.depth - 1)}${ar ? c.nameAr : c.nameEn}`,
+      label: `${"\u2003".repeat(c.depth - 1)}${columnIn(c, "name", locale)}`,
     })),
-    brands: e.brands.map((b) => ({ id: b.id, label: ar ? (b.nameAr ?? b.nameEn) : b.nameEn })),
-    tags: e.tags.map((t) => ({ id: t.id, label: ar ? t.nameAr : t.nameEn })),
+    brands: e.brands.map((b) => ({ id: b.id, label: columnIn(b, "name", locale) })),
+    tags: e.tags.map((t) => ({ id: t.id, label: columnIn(t, "name", locale) })),
   };
 }

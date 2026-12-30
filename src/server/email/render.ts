@@ -4,7 +4,7 @@ import { formatAddressLines } from "@/domain/address";
 import { formatPrice } from "@/domain/money";
 import { REFUND_DAYS } from "@/domain/refund";
 import { emailPayloads, type EmailPayload, type EmailTemplate } from "@/domain/email-outbox";
-import type { Locale } from "@/i18n/locales";
+import { directionOf, type Locale } from "@/i18n/locales";
 import { brandColors, colorTokens } from "@/design/tokens";
 import { interpolateBrand } from "@/i18n/brand-messages";
 import type en from "../../../messages/en.json";
@@ -51,8 +51,8 @@ function layout(
   blocks: Block[],
   footer: string,
 ): RenderedEmail["html"] {
-  const dir = locale === "ar" ? "rtl" : "ltr";
-  const align = locale === "ar" ? "right" : "left";
+  const dir = directionOf(locale);
+  const align = dir === "rtl" ? "right" : "left";
   return `<!doctype html>
 <html lang="${locale}" dir="${dir}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(title)}</title></head>
@@ -594,6 +594,37 @@ export async function renderEmail<T extends EmailTemplate>(
         ]),
         paragraph(p.details),
         button(t.button, p.adminUrl),
+      ];
+      break;
+    }
+    case "question-notify": {
+      const p = payload as EmailPayload<"question-notify">;
+      const t = m.questionNotify;
+      subject = fill(t.subject, { product: p.product });
+      title = t.heading;
+      blocks = [
+        heading(t.heading),
+        muted(p.product),
+        paragraph(p.question),
+        button(t.button, p.adminUrl),
+      ];
+      break;
+    }
+    case "question-answered": {
+      const p = payload as EmailPayload<"question-answered">;
+      const t = m.questionAnswered;
+      subject = fill(t.subject, { product: p.product });
+      title = t.heading;
+      blocks = [
+        heading(t.heading),
+        muted(fill(t.asked, { question: p.question })),
+        ...p.answer
+          .split("\n")
+          .filter((line) => line.trim())
+          .map((line) => paragraph(line)),
+        button(t.button, p.productUrl),
+        muted(t.fallback),
+        linkLine(p.productUrl),
       ];
       break;
     }

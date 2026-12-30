@@ -1,3 +1,4 @@
+import type { LocalText } from "@/i18n/text";
 import {
   hasActiveFilters,
   type ListingFilters,
@@ -27,7 +28,8 @@ import {
   type SpecOwnerResolver,
 } from "./category.service";
 
-export type Bilingual = { en: string; ar: string };
+/** A text of the store's owner, in every language it exists in. Shown with `textIn` (ADR 0060). */
+export type Bilingual = LocalText;
 
 /** What a product card needs. Prices are integer piastres; names are both locales (the UI picks one). */
 export type ProductCardData = {

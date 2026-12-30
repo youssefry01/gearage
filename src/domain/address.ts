@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locales";
 import { z } from "zod";
 import { phoneSchema } from "@/domain/auth";
 import { GOVERNORATE_CODES, governorateName } from "@/domain/egypt-governorates";
@@ -99,7 +100,7 @@ export function formatAddressLines(
     AddressView,
     "governorate" | "city" | "area" | "street" | "building" | "floor" | "apartment" | "landmark"
   >,
-  locale: "en" | "ar",
+  locale: Locale,
   words: { floor: string; apartment: string; landmark: string },
 ): string[] {
   const unit = [

@@ -7,6 +7,10 @@ export const locales = ["en", "ar"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "en";
 
+/** A language as stored text (an order, an email address): one the store no longer knows becomes the default. */
+export const localeOr = (value: string): Locale =>
+  (locales as readonly string[]).includes(value) ? (value as Locale) : defaultLocale;
+
 const RTL_LANGUAGES = new Set(["ar", "fa", "he", "ur", "ps", "sd", "ug", "yi", "ckb", "dv"]);
 
 export function directionOf(locale: string): "ltr" | "rtl" {

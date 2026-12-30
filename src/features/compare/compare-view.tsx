@@ -1,3 +1,4 @@
+import { textIn } from "@/i18n/text";
 import { CircleAlert, CircleCheck, CirclePause, CircleX, ImageOff, Info } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
@@ -62,7 +63,7 @@ function Cell({ cell }: { cell: CompareCell }) {
     case "spec":
       return <SpecValue display={cell.display} />;
     case "text":
-      return <>{cell.text[locale]}</>;
+      return <>{textIn(cell.text, locale)}</>;
     case "money":
       return <bdi className="font-semibold">{formatPrice(cell.amount, locale)}</bdi>;
     case "number":
@@ -81,7 +82,7 @@ function Cell({ cell }: { cell: CompareCell }) {
       return (
         <ul className="flex flex-col gap-1">
           {cell.items.map((i) => (
-            <li key={i.en}>{i[locale]}</li>
+            <li key={i.en}>{textIn(i, locale)}</li>
           ))}
         </ul>
       );
@@ -149,7 +150,7 @@ export function CompareBody({
     view.kind === "bundles"
       ? t("headingBundles")
       : view.categoryName
-        ? t("headingParts", { category: view.categoryName[locale] })
+        ? t("headingParts", { category: textIn(view.categoryName, locale) })
         : t("title");
   const toggleHref = `${routes.compare}?p=${compareParam(slugs)}${differencesOnly ? "" : "&diff=1"}`;
 
@@ -231,7 +232,7 @@ export function CompareBody({
                   <span className="sr-only">{t("attributeColumn")}</span>
                 </th>
                 {view.columns.map((c) => {
-                  const title = c.title[locale];
+                  const title = textIn(c.title, locale);
                   return (
                     <th
                       key={c.slug}
@@ -244,7 +245,7 @@ export function CompareBody({
                           {c.image ? (
                             <Image
                               src={c.image.url}
-                              alt={c.image.alt[locale]}
+                              alt={textIn(c.image.alt, locale)}
                               fill
                               sizes="128px"
                               unoptimized={c.image.isSvg}
@@ -258,7 +259,9 @@ export function CompareBody({
                           )}
                         </div>
                         {c.brand ? (
-                          <p className="text-small text-muted-foreground">{c.brand[locale]}</p>
+                          <p className="text-small text-muted-foreground">
+                            {textIn(c.brand, locale)}
+                          </p>
                         ) : null}
                         <Link
                           href={productHref(c.slug)}
@@ -292,7 +295,7 @@ export function CompareBody({
                 {s.rows.map((r) => {
                   const known = r.id in ROW_LABEL;
                   const label =
-                    r.label?.[locale] ??
+                    textIn(r.label, locale) ||
                     (known ? t(ROW_LABEL[r.id as keyof typeof ROW_LABEL]) : r.id);
                   return (
                     <tr

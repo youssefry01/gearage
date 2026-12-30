@@ -1,5 +1,6 @@
 "use client";
 
+import { textIn } from "@/i18n/text";
 import { useQueryClient } from "@tanstack/react-query";
 import { CircleAlert, Info, ShoppingBag } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -438,9 +439,7 @@ export function CheckoutBody({
                   className="flex items-baseline justify-between gap-3 py-3 first:pt-0 last:pb-0"
                 >
                   <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="font-medium break-words">
-                      {locale === "ar" ? l.title.ar : l.title.en}
-                    </span>
+                    <span className="font-medium break-words">{textIn(l.title, locale)}</span>
                     <span className="text-small text-muted-foreground">
                       {t("itemQty", { count: l.quantity })}
                       {l.type === "BUNDLE" ? ` · ${t("bundleTag")}` : ""}

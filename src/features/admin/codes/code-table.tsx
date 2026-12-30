@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { getTranslations } from "next-intl/server";
 import { adminRoutes } from "@/config/admin-routes";
 import { Link } from "@/i18n/navigation";
@@ -46,7 +47,7 @@ export async function CodeTable({
           {withProduct ? (
             <Cell>
               <Link href={adminRoutes.product(c.product.id)} className={rowLink}>
-                <bdi>{locale === "ar" ? c.product.titleAr : c.product.titleEn}</bdi>
+                <bdi>{columnIn(c.product, "title", locale)}</bdi>
               </Link>
             </Cell>
           ) : null}

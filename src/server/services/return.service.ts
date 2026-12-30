@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locales";
 import { getEnv } from "@/lib/env";
 import { AppError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
@@ -59,7 +60,7 @@ export type RequestReturnInput = {
   selection: readonly Selection[];
   /** A fresh random value per form; a double click with the same key is ONE request. */
   idempotencyKey: string;
-  locale: "en" | "ar";
+  locale: Locale;
 };
 
 export async function requestReturn(

@@ -1,3 +1,4 @@
+import { columnIn } from "@/i18n/text";
 import { getTranslations } from "next-intl/server";
 import { adminRoutes } from "@/config/admin-routes";
 import { requireStaff } from "@/features/admin/require-staff";
@@ -35,7 +36,7 @@ export default async function PromosPage({ params }: Props) {
         now={utcToCairo(now)}
         categories={categories.map((c) => ({
           id: c.id,
-          label: locale === "ar" ? c.nameAr : c.nameEn,
+          label: columnIn(c, "name", locale),
         }))}
         rows={rows.map((p) => {
           const s = state(p);

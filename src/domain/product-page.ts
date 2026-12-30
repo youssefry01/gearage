@@ -1,7 +1,9 @@
+import type { LocalText } from "@/i18n/text";
 import type { BuildPart } from "./compatibility";
 import type { SpecDef } from "./specs";
 
-export type Bilingual = { en: string; ar: string };
+/** A text of the store's owner, in every language it exists in. Shown with `textIn` (ADR 0060). */
+export type Bilingual = LocalText;
 
 /** How one spec value is shown. Numbers stay numbers (the UI formats digits and unit per locale). */
 export type SpecDisplay =

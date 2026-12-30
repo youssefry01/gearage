@@ -1,9 +1,10 @@
+import type { LocalText } from "@/i18n/text";
 import { ownImages, type CompareItem } from "@/domain/compare-storage";
 
 type Source = {
   slug: string;
   compareGroup: string | null;
-  title: { en: string; ar: string };
+  title: LocalText;
   image: { url: string } | null;
   /** The photos of a bundle's parts, when they stand for it. */
   partImages: readonly string[];
@@ -15,7 +16,7 @@ export function toCompareItem(p: Source): CompareItem | null {
   return {
     slug: p.slug,
     group: p.compareGroup,
-    title: { en: p.title.en, ar: p.title.ar },
+    title: p.title,
     images: ownImages(p.partImages.length > 0 ? p.partImages : p.image ? [p.image.url] : []),
   };
 }

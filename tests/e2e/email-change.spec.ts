@@ -72,6 +72,7 @@ test.describe("email change", () => {
     browser,
     baseURL,
   }) => {
+    test.slow(); // two browsers and several password hashes
     const oldEmail = unique("old");
     const newEmail = unique("new");
     await registerAndVerify(page, oldEmail);
