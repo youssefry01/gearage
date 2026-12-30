@@ -1,24 +1,15 @@
 import type { Metadata } from "next";
-import { allCategoryPaths } from "@/domain/category-tree";
 import { CategoryPage, categoryMetadata } from "@/features/catalog/category-page";
-import { buildAhead } from "@/lib/build-ahead";
-import { getCategoryTree } from "@/server/services/category.service";
 
-type Props = { params: Promise<{ locale: string; slug: string[] }> };
+type Props = {
+  params: Promise<{ locale: string; slug: string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
-/**
- * A category without filters: kept in the cache and renewed every five minutes, or at once after a staff change. With
- * filters the same address is answered by `live/c` (ADR 0058, src/proxy.ts).
- */
-export const revalidate = 300;
-export const generateStaticParams = () =>
-  buildAhead(async () =>
-    allCategoryPaths(await getCategoryTree()).map((path) => ({ slug: path.split("/") })),
-  );
+// Dynamic on purpose: the filters live in the query string (ADR 0016).
+export const generateMetadata = async ({ params, searchParams }: Props): Promise<Metadata> =>
+  categoryMetadata(await params, await searchParams);
 
-export const generateMetadata = async ({ params }: Props): Promise<Metadata> =>
-  categoryMetadata(await params);
-
-export default async function CategoryRoute({ params }: Props) {
-  return <CategoryPage params={await params} />;
+export default async function CategoryRoute({ params, searchParams }: Props) {
+  return <CategoryPage params={await params} query={await searchParams} />;
 }

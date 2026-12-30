@@ -30,10 +30,9 @@ flowchart LR
 ## Request to page
 
 - Every page lives under `src/app/[locale]/`: `(store)` for shoppers, `(admin)` for staff. `src/proxy.ts` picks the language and sets the Content Security Policy.
-- **Cached pages** (home, guides, categories, products) never contain anything personal. The header asks `/api/account/state` after the page loads, hearts ask `/api/account/saved`, and the cart asks `/api/cart` ([ADR 0028](adr/0028-header-account-menu-and-state.md)).
+- **Cached pages** (home, guides) never contain anything personal. The header asks `/api/account/state` after the page loads, hearts ask `/api/account/saved`, and the cart asks `/api/cart` ([ADR 0028](adr/0028-header-account-menu-and-state.md)).
 - **Pages per request:** listings, products, search, account, checkout and the back office.
-- A staff change calls `refreshCatalog()`, so cached pages are rebuilt on the next visit. An order or a review refreshes only its products.
-- A category or product with filters, a sort or a page number in its address is answered live by its twin under `/live` ([ADR 0058](adr/0058-cached-category-and-product-pages.md)).
+- A staff change calls `refreshCatalog()`, so cached pages are rebuilt on the next visit.
 
 ## Data
 
