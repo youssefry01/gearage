@@ -50,6 +50,14 @@ export function can(role: UserRole, capability: Capability): boolean {
   return role === "STAFF" && STAFF_CAN.has(capability);
 }
 
+export const ROLE_COLUMNS = ["STAFF", "ADMIN"] as const satisfies readonly StaffRole[];
+/** What each role may do, as the Staff page shows it. Made from the rules above, so it cannot say something else (ADR 0064). */
+export const roleTable = (): { capability: Capability; allowed: Record<StaffRole, boolean> }[] =>
+  CAPABILITIES.map((capability) => ({
+    capability,
+    allowed: { STAFF: can("STAFF", capability), ADMIN: can("ADMIN", capability) },
+  }));
+
 /** A staff session is asked for an authenticator code again after this long. */
 export const STAFF_VERIFICATION_HOURS = 12;
 
@@ -58,6 +66,12 @@ export function isStaffVerified(verifiedAt: Date | null, now: Date): boolean {
   const age = now.getTime() - verifiedAt.getTime();
   return age >= 0 && age < STAFF_VERIFICATION_HOURS * 3_600_000;
 }
+
+/** Work done from a terminal by whoever holds the database (`npm run ops`). */
+export const COMMAND_LINE: StaffActor = {
+  id: "00000000-0000-4000-8000-000000000000",
+  label: "Command line",
+};
 
 /** The person acting, as the audit log and order history record them. */
 export type StaffActor = { id: string; label: string };

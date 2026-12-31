@@ -11,6 +11,7 @@ import {
   type StaffActor,
   type StaffRole,
   type UserRole,
+  COMMAND_LINE,
 } from "@/domain/staff";
 import {
   base32Encode,
@@ -129,6 +130,8 @@ export async function confirmEnrollment(session: AppSession, code: string, deps:
       tx,
     );
     await repo.markSessionVerified(session.sessionId, now, tx);
+    // The first administrator of a new store is its owner.
+    if ((await repo.lockAdmins(tx)) === 1) await repo.claimOwnership(userId, tx);
     await recordAudit(
       tx,
       { id: userId, label: actorLabel(session.user) },
@@ -196,14 +199,21 @@ export async function listStaff() {
     email: u.email,
     name: `${u.firstName} ${u.lastName}`.trim(),
     role: u.role as StaffRole,
+    isOwner: u.isOwner,
     enrolled: !!u.staffTotp?.confirmedAt,
     lastVerifiedAt: u.sessions[0]?.staffVerifiedAt ?? null,
   }));
 }
 
+const ownerOnly = () =>
+  new AppError("FORBIDDEN", "The owner's access cannot be changed", {
+    details: { issue: "owner_protected" },
+  });
+
 /**
  * Gives or takes a role. The account must already exist with a verified email; the person signs in again and sets up an
- * authenticator before anything opens. The last admin can never be removed, and nobody changes their own role.
+ * authenticator before anything opens. The last admin can never be removed, nobody changes their own role, and nobody changes the
+ * owner's (ADR 0064).
  */
 export async function setStaffRole(
   target: { email: string } | { id: string },
@@ -227,6 +237,7 @@ export async function setStaffRole(
   if (user.id === actor.id)
     throw new AppError("CONFLICT", "Not your own role", { details: { issue: "own_role" } });
   if (user.role === role) return { changed: false };
+  if (user.isOwner) throw ownerOnly();
   await getDb().$transaction(async (tx) => {
     const admins = await repo.lockAdmins(tx);
     if (user.role === "ADMIN" && admins <= 1)
@@ -255,6 +266,8 @@ export async function resetAuthenticator(userId: string, actor: StaffActor, deps
     throw new AppError("NOT_FOUND", "No such staff member");
   if (user.id === actor.id)
     throw new AppError("CONFLICT", "Not your own", { details: { issue: "own_role" } });
+  // From a terminal it is the way back in for an owner who lost both the phone and the recovery codes.
+  if (user.isOwner && actor.id !== COMMAND_LINE.id) throw ownerOnly();
   await getDb().$transaction(async (tx) => {
     await repo.resetTotp(userId, tx);
     await recordAudit(
@@ -267,6 +280,58 @@ export async function resetAuthenticator(userId: string, actor: StaffActor, deps
         label: user.email,
       },
       clock(deps),
+    );
+  });
+}
+
+/**
+ * Hands the store over to another administrator (ADR 0064). Only the owner can, with a fresh code from their app, so an open
+ * browser alone is not enough. The old owner stays an administrator.
+ */
+export async function handOverOwnership(
+  session: AppSession,
+  targetId: string,
+  code: string,
+  deps: Deps = {},
+): Promise<void> {
+  const owner = await repo.findOwner();
+  if (owner?.id !== session.user.id) throw ownerOnly();
+  await verifyStaffCode(session, code, deps);
+  await makeOwner(targetId, { id: session.user.id, label: actorLabel(session.user) }, deps);
+}
+
+/**
+ * Makes an administrator the owner, whoever was it before. Without the checks above: only for the command line, where whoever runs
+ * it already holds the database.
+ */
+export async function makeOwner(
+  targetId: string,
+  actor: StaffActor,
+  deps: Deps = {},
+): Promise<void> {
+  const now = clock(deps);
+  await getDb().$transaction(async (tx) => {
+    await repo.lockAdmins(tx);
+    const target = await repo.findById(targetId, tx);
+    const totp = target && (await repo.findTotp(target.id, tx));
+    if (target?.role !== "ADMIN" || !totp?.confirmedAt)
+      throw new AppError("CONFLICT", "Only an administrator with a code app", {
+        details: { issue: "owner_needs_admin" },
+      });
+    const before = await repo.findOwner(tx);
+    if (before?.id === target.id) return;
+    await repo.moveOwnership(target.id, now, tx);
+    await recordAudit(
+      tx,
+      actor,
+      {
+        action: "staff.owner_changed",
+        entityType: "staff",
+        entityId: target.id,
+        label: target.email,
+        details: { from: before?.email ?? null },
+      },
+      now,
     );
   });
 }

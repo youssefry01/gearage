@@ -1,6 +1,6 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { StaffActor } from "@/domain/staff";
+import { COMMAND_LINE, type StaffActor } from "@/domain/staff";
 import { codeForStep, stepAt } from "@/domain/totp";
 import { db, expectDbError, makeProduct, onHandOf, resetData } from "./helpers";
 
@@ -16,6 +16,7 @@ const work = await import("@/server/services/return-staff.service");
 const orders = await import("@/server/services/order.service");
 const payments = await import("@/server/services/payment.service");
 const cart = await import("@/server/services/cart.service");
+const { getDeletionBlockers } = await import("@/server/services/account-data.service");
 const { getAdminOrder } = await import("@/server/services/admin-order.service");
 const { adjustByStaff } = await import("@/server/services/admin-stock.service");
 
@@ -170,6 +171,84 @@ describe("roles", () => {
     await expect(
       staff.setStaffRole({ id: unverified.user.id }, "STAFF", other.actor, at()),
     ).rejects.toMatchObject({ details: { issue: "unverified_account" } });
+  });
+});
+
+describe("the owner (ADR 0064)", () => {
+  /** An administrator with a code app, set up the real way. */
+  async function admin() {
+    const p = await person("ADMIN");
+    const { secret } = await staff.startEnrollment(p.session, at());
+    await staff.confirmEnrollment(p.session, codeAt(secret), at());
+    return { ...p, code: (seconds: number) => codeAt(secret, seconds) };
+  }
+  const owners = async () =>
+    (await db().user.findMany({ where: { isOwner: true } })).map((u) => u.id);
+  const issue = (name: string) => ({ details: { issue: name } });
+
+  it("is the first administrator of a new store, and no later one", async () => {
+    const first = await admin();
+    await admin();
+    expect(await owners()).toEqual([first.user.id]);
+  });
+
+  it("cannot be demoted, removed or locked out by another administrator", async () => {
+    const [owner, other] = [await admin(), await admin()];
+    for (const role of ["STAFF", "CUSTOMER"] as const)
+      await expect(
+        staff.setStaffRole({ id: owner.user.id }, role, other.actor, at()),
+      ).rejects.toMatchObject(issue("owner_protected"));
+    await expect(staff.resetAuthenticator(owner.user.id, other.actor, at())).rejects.toMatchObject(
+      issue("owner_protected"),
+    );
+    // The other way round it works.
+    await staff.setStaffRole({ id: other.user.id }, "STAFF", owner.actor, at());
+    expect(await owners()).toEqual([owner.user.id]);
+  });
+
+  it("is guarded by the database too: always an administrator, and only one", async () => {
+    const [owner, other] = [await admin(), await admin()];
+    await expect(
+      db().user.update({ where: { id: owner.user.id }, data: { role: "CUSTOMER" } }),
+    ).rejects.toThrow(/user_owner_is_admin_chk/);
+    await expect(
+      db().user.update({ where: { id: other.user.id }, data: { isOwner: true } }),
+    ).rejects.toThrow();
+    expect(await owners()).toEqual([owner.user.id]);
+  });
+
+  it("hands over only with a fresh code, only to an administrator with a code app", async () => {
+    const [owner, other] = [await admin(), await admin()];
+    const clerk = await person("STAFF");
+    await expect(
+      staff.handOverOwnership(other.session, other.user.id, other.code(60), at(60)),
+    ).rejects.toMatchObject(issue("owner_protected"));
+    await expect(
+      staff.handOverOwnership(owner.session, other.user.id, "000000", at(60)),
+    ).rejects.toMatchObject(issue("wrong_code"));
+    await expect(
+      staff.handOverOwnership(owner.session, clerk.user.id, owner.code(60), at(60)),
+    ).rejects.toMatchObject(issue("owner_needs_admin"));
+    expect(await owners()).toEqual([owner.user.id]);
+
+    await staff.handOverOwnership(owner.session, other.user.id, owner.code(120), at(120));
+    expect(await owners()).toEqual([other.user.id]);
+    expect(await db().user.findUnique({ where: { id: owner.user.id } })).toMatchObject({
+      role: "ADMIN",
+    });
+    expect(await audits()).toContain("staff.owner_changed");
+  });
+
+  it("cannot delete the account while owning the store", async () => {
+    const owner = await admin();
+    expect(await getDeletionBlockers(owner.user.id)).toEqual(["owner"]);
+  });
+
+  it("gets back in from the command line when phone and recovery codes are gone", async () => {
+    const owner = await admin();
+    await staff.resetAuthenticator(owner.user.id, COMMAND_LINE, at());
+    expect(await owners()).toEqual([owner.user.id]);
+    expect(await db().staffTotp.count({ where: { userId: owner.user.id } })).toBe(0);
   });
 });
 

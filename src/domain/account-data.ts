@@ -17,6 +17,7 @@ export const DELETION_BLOCKERS = [
   "open_report",
   "refund_owed",
   "recent_email_change",
+  "owner",
 ] as const;
 export type DeletionBlocker = (typeof DELETION_BLOCKERS)[number];
 
@@ -24,6 +25,8 @@ export type DeletionFacts = {
   orders: readonly (RefundFacts & { openReturns: number; openReports?: number })[];
   /** An email change can still be undone from the old mailbox. */
   liveEmailRevert: boolean;
+  /** The store must not be left without its owner (ADR 0064). */
+  isOwner?: boolean;
 };
 
 const OPEN = new Set(["PENDING", "CONFIRMED", "PACKED", "SHIPPED"]);
@@ -42,6 +45,7 @@ export function deletionBlockers(facts: DeletionFacts): DeletionBlocker[] {
     if (refundBalance(o).owed > 0) found.add("refund_owed");
   }
   if (facts.liveEmailRevert) found.add("recent_email_change");
+  if (facts.isOwner) found.add("owner");
   return DELETION_BLOCKERS.filter((b) => found.has(b));
 }
 

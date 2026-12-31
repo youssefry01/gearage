@@ -1,5 +1,7 @@
 "use server";
 
+import { getSession } from "@/server/auth/session";
+import { AppError } from "@/lib/errors";
 import { z } from "zod";
 import { optionalText, requiredText } from "@/domain/admin-input";
 import { shippingSettingsSchema } from "@/domain/shipping";
@@ -127,6 +129,14 @@ export const changeRoleAction = staffAction("staff")
   .action(async ({ parsedInput: i, ctx }) =>
     staff.setStaffRole({ id: i.id }, i.role, ctx.staff.actor),
   );
+export const handOverAction = staffAction("staff")
+  .inputSchema(z.object({ id, code: z.string().trim().min(6, "wrong_code").max(40, "wrong_code") }))
+  .action(async ({ parsedInput: i }) => {
+    const session = await getSession();
+    if (!session) throw new AppError("UNAUTHENTICATED", "Please sign in.");
+    await staff.handOverOwnership(session, i.id, i.code);
+    return { ok: true };
+  });
 export const resetAuthenticatorAction = staffAction("staff")
   .inputSchema(z.object({ id }))
   .action(async ({ parsedInput: i, ctx }) => {

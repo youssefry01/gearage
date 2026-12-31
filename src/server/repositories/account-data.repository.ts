@@ -57,6 +57,7 @@ export async function deletionFacts(userId: string, now: Date, db: Db = getDb())
       };
     }),
     liveEmailRevert: reverts > 0,
+    isOwner: (await db.user.count({ where: { id: userId, isOwner: true } })) > 0,
   };
 }
 

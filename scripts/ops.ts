@@ -12,6 +12,8 @@
  *   npm run ops -- order 100004 delivered          (confirmed | packed | shipped | delivered)
  *   npm run ops -- order 100004 shipped --carrier Bosta --tracking 123456
  *   npm run ops -- staff grant you@example.com admin     (admin | staff | none; the account must exist and be verified)
+ *   npm run ops -- staff owner you@example.com           (the one administrator nobody else can change; ADR 0064)
+ *   npm run ops -- staff reset you@example.com           (phone and recovery codes lost: a new code app at the next sign-in)
  *   npm run ops -- staff list
  *   npm run ops -- seller show
  *   npm run ops -- seller set seller.json          (who invoices are from; see docs/adr/0045)
@@ -24,15 +26,19 @@ import { hostOf, isLocalHost } from "../prisma/guard";
 import { formatPrice } from "@/domain/money";
 import { RETURN_STATUSES } from "@/domain/returns";
 import { dispatchEmail } from "@/server/services/email.service";
+import { COMMAND_LINE } from "@/domain/staff";
 import * as staff from "@/server/services/return-staff.service";
 import { readSeller, saveSeller } from "@/server/services/seller.service";
-import { listStaff, setStaffRole } from "@/server/services/staff.service";
+import {
+  listStaff,
+  makeOwner,
+  resetAuthenticator,
+  setStaffRole,
+} from "@/server/services/staff.service";
 import { parseArgs, parseEgp, parseNumber } from "./lib/ops-args";
 
 loadEnv({ quiet: true });
 
-/** Who the audit log names for a change made from the command line. No account has this id. */
-const CLI_ACTOR = { id: "00000000-0000-4000-8000-000000000000", label: "Command line" };
 const money = (n: number) => formatPrice(n, "en");
 
 async function run(): Promise<string[]> {
@@ -104,15 +110,27 @@ async function run(): Promise<string[]> {
   if (command === "staff" && a === "grant") {
     const role = ({ admin: "ADMIN", staff: "STAFF", none: "CUSTOMER" } as const)[words[3] ?? ""];
     if (!b || !role) throw new Error("Use: staff grant <email> admin|staff|none");
-    const done = await setStaffRole({ email: b }, role, CLI_ACTOR);
+    const done = await setStaffRole({ email: b }, role, COMMAND_LINE);
     console.log(
       done.changed ? `${b} is now ${role}. They must sign in again.` : "Nothing to change.",
     );
     return [];
   }
+  if (command === "staff" && (a === "owner" || a === "reset")) {
+    const person = b && (await listStaff()).find((p) => p.email === b.trim().toLowerCase());
+    if (!person) throw new Error(`Use: staff ${a} <email of someone with access>`);
+    if (a === "owner") await makeOwner(person.id, COMMAND_LINE);
+    else await resetAuthenticator(person.id, COMMAND_LINE);
+    console.log(
+      a === "owner" ? `${b} is now the owner.` : `${b} sets up a new code app at the next sign-in.`,
+    );
+    return [];
+  }
   if (command === "staff" && a === "list") {
     for (const p of await listStaff())
-      console.log(`${p.role.padEnd(6)} ${p.email}${p.enrolled ? "" : "  (no authenticator yet)"}`);
+      console.log(
+        `${(p.isOwner ? "OWNER" : p.role).padEnd(6)} ${p.email}${p.enrolled ? "" : "  (no authenticator yet)"}`,
+      );
     return [];
   }
   if (command === "seller" && a === "show") {

@@ -21,6 +21,7 @@ import {
   grantRoleAction,
   moderateReviewAction,
   publishLegalAction,
+  handOverAction,
   resetAuthenticatorAction,
   saveLegalDraftAction,
   saveSettingAction,
@@ -497,15 +498,20 @@ export function StaffRowActions({
   id,
   role,
   enrolled,
+  canHandOver,
 }: {
   id: string;
   role: "STAFF" | "ADMIN";
   enrolled: boolean;
+  /** The viewer owns the store, and this person could take it over. */
+  canHandOver: boolean;
 }) {
   const t = useTranslations("Admin.staff");
   const change = useAdminAction(changeRoleAction);
   const reset = useAdminAction(resetAuthenticatorAction);
-  const busy = change.pending || reset.pending;
+  const [handing, setHanding] = useState(false);
+  const handOver = useAdminAction(handOverAction, { success: t("ownerChanged") });
+  const busy = change.pending || reset.pending || handOver.pending;
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
@@ -534,7 +540,40 @@ export function StaffRowActions({
         >
           {t("remove")}
         </ConfirmButton>
+        {canHandOver ? (
+          <Button
+            variant="ghost"
+            disabled={busy}
+            aria-expanded={handing}
+            onClick={() => setHanding(!handing)}
+          >
+            {t("makeOwner")}
+          </Button>
+        ) : null}
       </div>
+      {canHandOver && handing ? (
+        <form
+          noValidate
+          className="border-border rounded-control flex max-w-md flex-col gap-3 border p-4"
+          data-testid="hand-over"
+          onSubmit={(e) => handOver.run({ id, code: reader(e).text("code") })}
+        >
+          <p className="text-small">{t("makeOwnerQuestion")}</p>
+          <Input
+            label={t("ownerCode")}
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            dir="ltr"
+            maxLength={40}
+            error={handOver.fields.code}
+          />
+          <Button type="submit" disabled={busy} className="self-start">
+            {t("makeOwner")}
+          </Button>
+          <StatusLine message={handOver.message} />
+        </form>
+      ) : null}
       {change.message?.tone === "bad" || reset.message?.tone === "bad" ? (
         <StatusLine message={change.message ?? reset.message} />
       ) : null}

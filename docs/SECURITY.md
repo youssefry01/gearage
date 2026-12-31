@@ -112,14 +112,15 @@ An email change can be undone from the old mailbox for 7 days (ADR 0027); after 
 
 ## Back office (ADR 0046)
 
-| Threat                                                            | Defence                                                                                     | Proof                                             |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| A stolen staff password                                           | A code app is required, again every 12 hours; codes work once; wrong codes are rate limited | `staff.db.test.ts`                                |
-| A customer or a lower role opens an admin page or calls an action | Every page and action checks the capability itself; the answer is a 404                     | `return-staff.structure.test.ts`, `admin.spec.ts` |
-| Someone denies or hides a change                                  | Append-only log in the same transaction, enforced by a trigger                              | `staff.db.test.ts`                                |
-| A former employee keeps access                                    | Changing or removing a role deletes every session at once                                   | `staff.db.test.ts`                                |
-| A harmful file is uploaded as a picture                           | Type read from the bytes, re-encoded, SVG refused, served with a policy that runs nothing   | `storage.test.ts`, `admin-catalog.db.test.ts`     |
-| A spreadsheet formula hides in an export                          | Cells that start like a formula are quoted                                                  | `csv.test.ts`                                     |
+| Threat                                                            | Defence                                                                                                                        | Proof                                             |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| A stolen staff password                                           | A code app is required, again every 12 hours; codes work once; wrong codes are rate limited                                    | `staff.db.test.ts`                                |
+| An administrator turning on the owner                             | The owner's role and code app cannot be changed by others, in the service and in the database; handing over needs a fresh code | `staff.db.test.ts`                                |
+| A customer or a lower role opens an admin page or calls an action | Every page and action checks the capability itself; the answer is a 404                                                        | `return-staff.structure.test.ts`, `admin.spec.ts` |
+| Someone denies or hides a change                                  | Append-only log in the same transaction, enforced by a trigger                                                                 | `staff.db.test.ts`                                |
+| A former employee keeps access                                    | Changing or removing a role deletes every session at once                                                                      | `staff.db.test.ts`                                |
+| A harmful file is uploaded as a picture                           | Type read from the bytes, re-encoded, SVG refused, served with a policy that runs nothing                                      | `storage.test.ts`, `admin-catalog.db.test.ts`     |
+| A spreadsheet formula hides in an export                          | Cells that start like a formula are quoted                                                                                     | `csv.test.ts`                                     |
 
 ## Pages and headers (ADR 0049)
 

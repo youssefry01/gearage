@@ -1437,7 +1437,8 @@
       "deleteSubmit": "Delete my account",
       "deleteWorking": "Deleting…",
       "open_return": "You have a return that isn’t finished. Cancel it or wait until we receive the items.",
-      "open_report": "You reported a problem with a code and it isn’t settled. Wait for our answer."
+      "open_report": "You reported a problem with a code and it isn’t settled. Wait for our answer.",
+      "owner": "You own this store. Make another administrator the owner first, on the Staff page."
     },
     "returns": {
       "sectionTitle": "Returns and refunds",
@@ -1841,7 +1842,8 @@
       },
       "roles": {
         "STAFF": "Staff",
-        "ADMIN": "Administrator"
+        "ADMIN": "Administrator",
+        "OWNER": "Owner"
       },
       "home": "Overview",
       "visitors": "Visitors",
@@ -1977,7 +1979,9 @@
       "no_free_code": "No free code is left for this card. Upload some first.",
       "problem_closed": "This report is already closed. Reload the page.",
       "nothing_paid": "Nothing was paid for this code.",
-      "stock_gone": "The items were sold meanwhile. Cancel this order and send the money back."
+      "stock_gone": "The items were sold meanwhile. Cancel this order and send the money back.",
+      "owner_protected": "The owner’s access can’t be changed. Only the owner can hand it over.",
+      "owner_needs_admin": "Only an administrator who has set up a code app can become the owner."
     },
     "twoStep": {
       "verifyTitle": "Enter your code",
@@ -2813,7 +2817,38 @@
       "reset": "Reset code app",
       "resetQuestion": "Their phone is lost? They’ll be signed out and set up a new one.",
       "remove": "Remove access",
-      "removeQuestion": "They lose access at once and keep their customer account."
+      "removeQuestion": "They lose access at once and keep their customer account.",
+      "ownerNote": "Nobody else can change or remove this access.",
+      "makeOwner": "Make owner",
+      "makeOwnerQuestion": "They become the owner and nobody can remove them, not even you. You stay an administrator. Enter a code from your code app to confirm.",
+      "ownerCode": "Code from your app",
+      "ownerChanged": "The store has a new owner.",
+      "rolesTitle": "What each role can do",
+      "rolesBody": "The rules the back office checks on every page and every action.",
+      "task": "Task",
+      "yes": "Yes",
+      "no": "No",
+      "protected": "Protected from other administrators",
+      "can": {
+        "orders": "See orders and visitor numbers, process and cancel orders",
+        "returns": "Decide and receive returns",
+        "refunds": "Record refunds, confirm transfers",
+        "inventory": "Change stock",
+        "codes": "Upload, see and withdraw gift card codes",
+        "problems": "Answer reports about codes",
+        "catalog": "Edit products, categories, brands and tags",
+        "catalog_import": "Import products from a file",
+        "customers": "See customers, stop one from ordering",
+        "reviews": "Hide or show reviews",
+        "messages": "Answer messages and product questions",
+        "content": "Edit branches and common questions",
+        "promos": "Manage promo codes",
+        "shipping": "Set delivery zones and fees",
+        "settings": "Change store settings, payment methods and protection; newsletter list",
+        "legal": "Edit and publish legal texts",
+        "staff": "Give and remove access",
+        "audit": "Read the activity log"
+      }
     },
     "audit": {
       "title": "Activity log",

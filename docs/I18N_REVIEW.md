@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-3280 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+3313 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -1228,6 +1228,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.data.deleteWorking | Deleting… | جارٍ الحذف… |
 | messages: Account.data.open_return | You have a return that isn’t finished. Cancel it or wait until we receive the items. | لديك طلب إرجاع لم يكتمل. ألغه أو انتظر حتى نستلم المنتجات. |
 | messages: Account.data.open_report | You reported a problem with a code and it isn’t settled. Wait for our answer. | لديك بلاغ عن كود لم يُحسم بعد. انتظر ردّنا. |
+| messages: Account.data.owner | You own this store. Make another administrator the owner first, on the Staff page. | أنت مالك هذا المتجر. اجعل مديرًا آخر المالك أولًا من صفحة فريق العمل. |
 | messages: Account.returns.sectionTitle | Returns and refunds | الإرجاع ورد الأموال |
 | messages: Account.returns.request | Return items | إرجاع منتجات |
 | messages: Account.returns.deadline | You can return items until {date}. | يمكنك الإرجاع حتى {date}. |
@@ -1581,6 +1582,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.nav.groups.store | Store | المتجر |
 | messages: Admin.nav.roles.STAFF | Staff | موظف |
 | messages: Admin.nav.roles.ADMIN | Administrator | مدير |
+| messages: Admin.nav.roles.OWNER | Owner | المالك |
 | messages: Admin.nav.home | Overview | نظرة عامة |
 | messages: Admin.nav.visitors | Visitors | الزوار |
 | messages: Admin.nav.orders | Orders | الطلبات |
@@ -1712,6 +1714,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.errors.problem_closed | This report is already closed. Reload the page. | هذا البلاغ مغلق بالفعل. أعد تحميل الصفحة. |
 | messages: Admin.errors.nothing_paid | Nothing was paid for this code. | لم يُدفع شيء مقابل هذا الكود. |
 | messages: Admin.errors.stock_gone | The items were sold meanwhile. Cancel this order and send the money back. | بيعت المنتجات في هذه الأثناء. ألغِ الطلب وأعد المبلغ. |
+| messages: Admin.errors.owner_protected | The owner’s access can’t be changed. Only the owner can hand it over. | لا يمكن تغيير صلاحيات المالك. المالك وحده يستطيع نقل الملكية. |
+| messages: Admin.errors.owner_needs_admin | Only an administrator who has set up a code app can become the owner. | لا يصبح مالكًا إلا مدير أعدّ تطبيق الأكواد. |
 | messages: Admin.twoStep.verifyTitle | Enter your code | أدخل الرمز |
 | messages: Admin.twoStep.verifyBody | Open your authenticator app and type the 6-digit code. | افتح تطبيق المصادقة واكتب الرمز المكوّن من 6 أرقام. |
 | messages: Admin.twoStep.enrollTitle | Protect your staff access | أمّن دخولك كموظف |
@@ -2454,6 +2458,35 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.staff.resetQuestion | Their phone is lost? They’ll be signed out and set up a new one. | فقد هاتفه؟ سيتم تسجيل خروجه ويُعد هاتفًا جديدًا. |
 | messages: Admin.staff.remove | Remove access | إزالة الصلاحية |
 | messages: Admin.staff.removeQuestion | They lose access at once and keep their customer account. | يفقد الصلاحية فورًا ويحتفظ بحسابه كعميل. |
+| messages: Admin.staff.ownerNote | Nobody else can change or remove this access. | لا يمكن لأحد آخر تغيير هذه الصلاحيات أو إزالتها. |
+| messages: Admin.staff.makeOwner | Make owner | اجعله المالك |
+| messages: Admin.staff.makeOwnerQuestion | They become the owner and nobody can remove them, not even you. You stay an administrator. Enter a code from your code app to confirm. | سيصبح المالك ولن يستطيع أحد إزالته، ولا أنت. وستبقى مديرًا. أدخل كودًا من تطبيق الأكواد للتأكيد. |
+| messages: Admin.staff.ownerCode | Code from your app | كود من تطبيقك |
+| messages: Admin.staff.ownerChanged | The store has a new owner. | أصبح للمتجر مالك جديد. |
+| messages: Admin.staff.rolesTitle | What each role can do | ما يستطيع كل دور فعله |
+| messages: Admin.staff.rolesBody | The rules the back office checks on every page and every action. | القواعد التي تتحقق منها لوحة الإدارة في كل صفحة وكل إجراء. |
+| messages: Admin.staff.task | Task | المهمة |
+| messages: Admin.staff.yes | Yes | نعم |
+| messages: Admin.staff.no | No | لا |
+| messages: Admin.staff.protected | Protected from other administrators | محمي من بقية المديرين |
+| messages: Admin.staff.can.orders | See orders and visitor numbers, process and cancel orders | عرض الطلبات وأعداد الزوار، ومعالجة الطلبات وإلغاؤها |
+| messages: Admin.staff.can.returns | Decide and receive returns | البت في المرتجعات واستلامها |
+| messages: Admin.staff.can.refunds | Record refunds, confirm transfers | تسجيل المبالغ المستردة وتأكيد التحويلات |
+| messages: Admin.staff.can.inventory | Change stock | تعديل المخزون |
+| messages: Admin.staff.can.codes | Upload, see and withdraw gift card codes | رفع أكواد بطاقات الهدايا وعرضها وسحبها |
+| messages: Admin.staff.can.problems | Answer reports about codes | الرد على بلاغات الأكواد |
+| messages: Admin.staff.can.catalog | Edit products, categories, brands and tags | تعديل المنتجات والفئات والعلامات والوسوم |
+| messages: Admin.staff.can.catalog_import | Import products from a file | استيراد المنتجات من ملف |
+| messages: Admin.staff.can.customers | See customers, stop one from ordering | عرض العملاء ومنع عميل من الطلب |
+| messages: Admin.staff.can.reviews | Hide or show reviews | إخفاء التقييمات أو إظهارها |
+| messages: Admin.staff.can.messages | Answer messages and product questions | الرد على الرسائل وأسئلة المنتجات |
+| messages: Admin.staff.can.content | Edit branches and common questions | تعديل الفروع والأسئلة الشائعة |
+| messages: Admin.staff.can.promos | Manage promo codes | إدارة أكواد الخصم |
+| messages: Admin.staff.can.shipping | Set delivery zones and fees | تحديد مناطق التوصيل ورسومه |
+| messages: Admin.staff.can.settings | Change store settings, payment methods and protection; newsletter list | تغيير إعدادات المتجر وطرق الدفع والحماية، وقائمة النشرة |
+| messages: Admin.staff.can.legal | Edit and publish legal texts | تعديل النصوص القانونية ونشرها |
+| messages: Admin.staff.can.staff | Give and remove access | منح الصلاحيات وإزالتها |
+| messages: Admin.staff.can.audit | Read the activity log | قراءة سجل النشاط |
 | messages: Admin.audit.title | Activity log | سجل النشاط |
 | messages: Admin.audit.body | {count, plural, one {# entry} other {# entries}}. Nobody can change or delete them. | {count, plural, one {سجل واحد} two {سجلان} few {# سجلات} many {# سجلًا} other {# سجل}}. لا يمكن لأحد تغييرها أو حذفها. |
 | messages: Admin.audit.when | When | الوقت |

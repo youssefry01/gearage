@@ -70,13 +70,14 @@ export async function useRecoveryCode(
 export const listStaff = (db: Db = getDb()) =>
   db.user.findMany({
     where: { role: { not: "CUSTOMER" } },
-    orderBy: [{ role: "desc" }, { createdAt: "asc" }],
+    orderBy: [{ isOwner: "desc" }, { role: "desc" }, { createdAt: "asc" }],
     select: {
       id: true,
       email: true,
       firstName: true,
       lastName: true,
       role: true,
+      isOwner: true,
       staffTotp: { select: { confirmedAt: true } },
       sessions: { orderBy: { updatedAt: "desc" }, take: 1, select: { staffVerifiedAt: true } },
     },
@@ -91,6 +92,7 @@ export const findByEmail = (email: string, db: Db = getDb()) =>
       firstName: true,
       lastName: true,
       role: true,
+      isOwner: true,
       emailVerified: true,
     },
   });
@@ -104,6 +106,7 @@ export const findById = (id: string, db: Db = getDb()) =>
       firstName: true,
       lastName: true,
       role: true,
+      isOwner: true,
       emailVerified: true,
     },
   });
@@ -127,3 +130,20 @@ export async function resetTotp(userId: string, tx: Tx) {
   await tx.staffRecoveryCode.deleteMany({ where: { userId } });
   await tx.session.deleteMany({ where: { userId } });
 }
+
+export const findOwner = (db: Db = getDb()) =>
+  db.user.findFirst({ where: { isOwner: true }, select: { id: true, email: true } });
+
+/** Moves the ownership. The old owner first, because the database allows only one. */
+export async function moveOwnership(toUserId: string, now: Date, tx: Tx) {
+  await tx.user.updateMany({
+    where: { isOwner: true },
+    data: { isOwner: false, updatedAt: now },
+  });
+  await tx.user.update({ where: { id: toUserId }, data: { isOwner: true, updatedAt: now } });
+}
+
+/** Makes this administrator the owner when there is none yet. */
+export const claimOwnership = (userId: string, tx: Tx) =>
+  tx.$executeRaw`UPDATE "user" SET "isOwner" = true WHERE "id" = ${userId}::uuid AND "role" = 'ADMIN'
+    AND NOT EXISTS (SELECT 1 FROM "user" WHERE "isOwner")`;
