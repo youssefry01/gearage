@@ -50,7 +50,7 @@ export const bundles: readonly SeedBundle[] = [
       `A balanced AM4 build: a Ryzen 5 5600 (boxed cooler included), a B550 board, 16 GB of DDR4, an RTX 4060, a 1 TB NVMe drive and a 650 W power supply in a compact Micro-ATX case. ${loose}`,
       "تجميعة AM4 متوازنة: معالج Ryzen 5 5600 (المبرد داخل العلبة) ولوحة B550 وذاكرة DDR4 بسعة 16 جيجا وكارت RTX 4060 وقرص NVMe بسعة 1 تيرا ومصدر طاقة 650 واط في صندوق Micro-ATX صغير. القطع تُشحن منفصلة بدون تركيب، ولكل قطعة ضمانها الخاص.",
     ),
-    fixedPriceEgp: 35000,
+    fixedPriceEgp: 50500,
     warrantyMonths: 12,
     items: [
       { sku: "CPU-AMD-R5-5600" },
@@ -92,7 +92,7 @@ export const bundles: readonly SeedBundle[] = [
       `A current-generation build centred on a Ryzen 5 7600 and a 16 GB RTX 5060 Ti, with 32 GB of DDR5-6000, a fast 1 TB NVMe drive, an air cooler and a 750 W Gold power supply in an airflow case. ${loose}`,
       "تجميعة من الجيل الحالي تدور حول معالج Ryzen 5 7600 وكارت RTX 5060 Ti بسعة 16 جيجا مع ذاكرة DDR5-6000 بسعة 32 جيجا وقرص NVMe سريع بسعة 1 تيرا ومبرد هوائي ومصدر طاقة 750 واط Gold في صندوق جيد التهوية. القطع تُشحن منفصلة بدون تركيب، ولكل قطعة ضمانها الخاص.",
     ),
-    fixedPriceEgp: 63500,
+    fixedPriceEgp: 106000,
     warrantyMonths: 12,
     items: [
       { sku: "CPU-AMD-R5-7600" },
@@ -125,7 +125,7 @@ export const bundles: readonly SeedBundle[] = [
       `A Core i5-14400F (boxed cooler included) on a Micro-ATX B760 board with 32 GB of DDR4, paired with a 16 GB RX 9070 XT, a 1 TB NVMe drive and an 850 W Gold power supply in a roomy case. ${loose}`,
       "معالج Core i5-14400F (المبرد داخل العلبة) على لوحة B760 بحجم Micro-ATX مع ذاكرة DDR4 بسعة 32 جيجا، مع كارت RX 9070 XT بسعة 16 جيجا وقرص NVMe بسعة 1 تيرا ومصدر طاقة 850 واط Gold في صندوق واسع. القطع تُشحن منفصلة بدون تركيب، ولكل قطعة ضمانها الخاص.",
     ),
-    fixedPriceEgp: 73500,
+    fixedPriceEgp: 98500,
     warrantyMonths: 12,
     items: [
       { sku: "CPU-INT-I5-14400F" },
@@ -157,7 +157,7 @@ export const bundles: readonly SeedBundle[] = [
       `A no-compromise gaming build: the Ryzen 7 7800X3D, an RTX 5080 Founders Edition, 32 GB of low-latency DDR5-6000, a 2 TB PCIe 4.0 drive, a 360 mm liquid cooler and a 1000 W Gold power supply. ${loose}`,
       "تجميعة ألعاب بلا تنازلات: معالج Ryzen 7 7800X3D وكارت RTX 5080 Founders Edition وذاكرة DDR5-6000 منخفضة زمن الاستجابة بسعة 32 جيجا وقرص PCIe 4.0 بسعة 2 تيرا ومبرد مائي 360 مم ومصدر طاقة 1000 واط Gold. القطع تُشحن منفصلة بدون تركيب، ولكل قطعة ضمانها الخاص.",
     ),
-    fixedPriceEgp: 143500,
+    fixedPriceEgp: 197000,
     warrantyMonths: 12,
     items: [
       { sku: "CPU-AMD-R7-7800X3D" },
@@ -190,7 +190,7 @@ export const bundles: readonly SeedBundle[] = [
       `Built for rendering, compiling and editing: a Ryzen 9 9950X with a dual-tower air cooler, 64 GB of DDR5, an RTX 5070, a 2 TB system drive plus a 1 TB scratch drive and an 850 W Gold power supply. ${loose}`,
       "مبنية للريندر والبرمجة والمونتاج: معالج Ryzen 9 9950X مع مبرد هوائي ببرجين وذاكرة DDR5 بسعة 64 جيجا وكارت RTX 5070 وقرص نظام بسعة 2 تيرا مع قرص عمل بسعة 1 تيرا ومصدر طاقة 850 واط Gold. القطع تُشحن منفصلة بدون تركيب، ولكل قطعة ضمانها الخاص.",
     ),
-    fixedPriceEgp: 120000,
+    fixedPriceEgp: 196000,
     warrantyMonths: 12,
     items: [
       { sku: "CPU-AMD-R9-9950X" },
@@ -224,7 +224,7 @@ export const bundles: readonly SeedBundle[] = [
       `A Ryzen 5 7600 with built-in graphics and its boxed cooler, 16 GB of DDR5, a 1 TB NVMe drive and a 550 W power supply in a compact Micro-ATX case. ${loose}`,
       "معالج Ryzen 5 7600 برسوميات مدمجة ومبرده داخل العلبة، مع ذاكرة DDR5 بسعة 16 جيجا وقرص NVMe بسعة 1 تيرا ومصدر طاقة 550 واط في صندوق Micro-ATX صغير. القطع تُشحن منفصلة بدون تركيب، ولكل قطعة ضمانها الخاص.",
     ),
-    fixedPriceEgp: 25500,
+    fixedPriceEgp: 40500,
     warrantyMonths: 12,
     items: [
       { sku: "CPU-AMD-R5-7600" },

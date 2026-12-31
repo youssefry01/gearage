@@ -62,7 +62,7 @@ test.describe("promo code: apply, show, remove", () => {
     context,
     baseURL,
   }) => {
-    await seedGuestCart(context, baseURL!, [{ slug: SLUGS.cheap, quantity: 1 }]); // 3,300 EGP
+    await seedGuestCart(context, baseURL!, [{ slug: SLUGS.cheap, quantity: 1 }]); // 3,700 EGP
     await openCart(page);
     await expect(page.getByTestId("cart-promo-discount")).toHaveCount(0);
 
@@ -70,8 +70,8 @@ test.describe("promo code: apply, show, remove", () => {
     await expect(page.getByTestId("cart-promo-applied")).toContainText("SAVE200 applied");
     await expect(page.getByTestId("cart-promo-discount")).toContainText("200");
     await expect(page.getByTestId("cart-promo-discount")).toContainText("\u2212");
-    await expect(page.getByTestId("cart-goods-total")).toContainText("3,300");
-    await expect(page.getByTestId("cart-total")).toContainText("3,100");
+    await expect(page.getByTestId("cart-goods-total")).toContainText("3,700");
+    await expect(page.getByTestId("cart-total")).toContainText("3,500");
     await expect(message(page)).toContainText("Promo code applied");
 
     // The browser keeps the code only, in its stored (upper-case) form, and it survives a reload.
@@ -79,16 +79,16 @@ test.describe("promo code: apply, show, remove", () => {
     await page.reload();
     await readyCart(page);
     await expect(page.getByTestId("cart-promo-applied")).toBeVisible();
-    await expect(page.getByTestId("cart-total")).toContainText("3,100");
+    await expect(page.getByTestId("cart-total")).toContainText("3,500");
 
     await page.getByTestId("cart-promo-remove").click();
     await expect(page.getByTestId("cart-promo-discount")).toHaveCount(0);
-    await expect(page.getByTestId("cart-total")).toContainText("3,300");
+    await expect(page.getByTestId("cart-total")).toContainText("3,700");
     await expect(page.getByTestId("cart-announce")).toHaveText("Promo code removed");
     expect(await storedCode(page)).toBeNull();
   });
 
-  test("a percentage code is capped: 10% of 6,600 is 660, the cap makes it 500", async ({
+  test("a percentage code is capped: 10% of 7,400 is 740, the cap makes it 500", async ({
     page,
     context,
     baseURL,
@@ -97,7 +97,7 @@ test.describe("promo code: apply, show, remove", () => {
     await openCart(page);
     await apply(page, "WELCOME10");
     await expect(page.getByTestId("cart-promo-discount")).toContainText("500");
-    await expect(page.getByTestId("cart-total")).toContainText("6,100");
+    await expect(page.getByTestId("cart-total")).toContainText("6,900");
   });
 
   test("Enter in the box applies the code (keyboard)", async ({ page, context, baseURL }) => {
@@ -108,7 +108,7 @@ test.describe("promo code: apply, show, remove", () => {
     await expect(page.getByTestId("cart-promo-applied")).toBeVisible();
   });
 
-  test("a percent code leaves a bundle alone: 10% of the 3,300 EGP part only, not of the bundle", async ({
+  test("a percent code leaves a bundle alone: 10% of the 3,700 EGP part only, not of the bundle", async ({
     page,
     context,
     baseURL,
@@ -119,8 +119,8 @@ test.describe("promo code: apply, show, remove", () => {
     ]);
     await openCart(page);
     await apply(page, "WELCOME10");
-    // 10% of the part is 330; 10% of everything would hit the 500 cap.
-    await expect(page.getByTestId("cart-promo-discount")).toContainText("330");
+    // 10% of the part is 370; 10% of everything would hit the 500 cap.
+    await expect(page.getByTestId("cart-promo-discount")).toContainText("370");
   });
 
   test("a cart of only a bundle gets the one generic message from a percent code", async ({
@@ -135,7 +135,7 @@ test.describe("promo code: apply, show, remove", () => {
     await expect(page.getByTestId("cart-promo-discount")).toHaveCount(0);
   });
 
-  test("a category code discounts only its category (15% of the 1,150 EGP keyboard)", async ({
+  test("a category code discounts only its category (15% of the 1,350 EGP keyboard)", async ({
     page,
     context,
     baseURL,
@@ -146,7 +146,7 @@ test.describe("promo code: apply, show, remove", () => {
     ]);
     await openCart(page);
     await apply(page, "PERIPHERALS15");
-    await expect(page.getByTestId("cart-promo-discount")).toContainText("172.50");
+    await expect(page.getByTestId("cart-promo-discount")).toContainText("202.50");
   });
 
   test("a category-restricted code does nothing for a cart outside its category", async ({
@@ -208,7 +208,7 @@ test.describe("promo code: one generic failure, nothing to probe", () => {
     baseURL,
   }) => {
     const cards = await seededCards(baseURL!);
-    const keyboard = cards.get(SLUGS.keyboard)!.id; // 1,150 EGP: below the 2,000 minimum of WELCOME10
+    const keyboard = cards.get(SLUGS.keyboard)!.id; // 1,350 EGP: below the 2,000 minimum of WELCOME10
     const small = (await (
       await request.get(`/api/cart?lines=${keyboard}.1&promo=WELCOME10`)
     ).json()) as {
@@ -221,7 +221,7 @@ test.describe("promo code: one generic failure, nothing to probe", () => {
     ).json()) as {
       data: { promo: { status: string; discount: number } };
     };
-    expect(big.data.promo).toMatchObject({ status: "applied", discount: 230_00 });
+    expect(big.data.promo).toMatchObject({ status: "applied", discount: 270_00 });
   });
 
   test("the API never stores anything: the same request twice gives the same discount", async ({
@@ -244,13 +244,13 @@ test.describe("promo code: delivery", () => {
     context,
     baseURL,
   }) => {
-    await seedGuestCart(context, baseURL!, [{ slug: SLUGS.cheap, quantity: 1 }]); // 3,300 EGP
+    await seedGuestCart(context, baseURL!, [{ slug: SLUGS.cheap, quantity: 1 }]); // 3,700 EGP
     await openCart(page);
     await page.getByTestId("cart-governorate").selectOption("cairo");
-    await expect(page.getByTestId("cart-amount-to-waive")).toContainText("1,700");
+    await expect(page.getByTestId("cart-amount-to-waive")).toContainText("1,300");
     await apply(page, "SAVE200");
-    await expect(page.getByTestId("cart-amount-to-waive")).toContainText("1,900");
-    await expect(page.getByTestId("cart-total")).toContainText("3,160");
+    await expect(page.getByTestId("cart-amount-to-waive")).toContainText("1,500");
+    await expect(page.getByTestId("cart-total")).toContainText("3,560");
   });
 });
 
@@ -293,7 +293,7 @@ test.describe("promo code: signed in", () => {
     await openCart(page);
     await apply(page, "WELCOME10");
     await expect(page.getByTestId("cart-promo-discount")).toContainText("500");
-    await expect(page.getByTestId("cart-total")).toContainText("6,100");
+    await expect(page.getByTestId("cart-total")).toContainText("6,900");
 
     const header = (await page.context().cookies()).map((c) => `${c.name}=${c.value}`).join("; ");
     const other = cards.get(SLUGS.plenty)!.id;

@@ -2,7 +2,7 @@ import type { SpecDef } from "@/domain/specs";
 import type { Localized, SeedBrand, SeedCategory } from "../types";
 
 /**
- * Sample gift cards (ADR 0059): one product per brand, region and amount. PRICES ARE ILLUSTRATIVE, and which amounts exist in a
+ * Sample gift cards (ADR 0059): one product per brand, region and amount. PRICES ARE A SAMPLE of 31 December 2026, and which amounts exist in a
  * region changes: check both before selling. How a card is redeemed follows the official help pages (docs/SEEDING.md).
  */
 const t = (en: string, ar: string): Localized => ({ en, ar });
@@ -449,13 +449,22 @@ ${riotRedeem.ar}`,
   },
 ];
 
-/** Sample pounds for one unit of the card's money, with a small margin. */
+/**
+ * What Egyptian card shops ask for one unit of the card's money (31 December 2026): about a fifth above the bank rate, because the
+ * codes are bought abroad.
+ */
 const EGP_PER: Partial<Record<Currency, number>> = {
-  USD: 53,
-  EUR: 58,
-  GBP: 68,
-  AED: 14.5,
-  Robux: 0.62,
+  USD: 64,
+  EUR: 69,
+  GBP: 85,
+  AED: 17.5,
+};
+/** The same for cards in Robux, where a larger one costs less per Robux. */
+const ROBUX_EGP: Readonly<Record<number, number>> = {
+  800: 650,
+  2000: 1400,
+  4500: 3100,
+  10_000: 6300,
 };
 const REGION_CODE: Partial<Record<Region, string>> = {
   global: "GL",
@@ -521,7 +530,7 @@ export const giftCards: readonly GiftCard[] = giftFamilies.flatMap((family) =>
           : `${currency} ${amount}`;
       const gives = family.gives?.(region, currency, amount) ?? {};
       const gets = pointsOf(gives);
-      const rate = EGP_PER[currency]!;
+      const price = currency === "Robux" ? ROBUX_EGP[amount]! : amount * EGP_PER[currency]!;
       return {
         sku: `GC-${family.code}-${REGION_CODE[region]}-${currency === "Robux" ? "R" : ""}${amount}`,
         slug: `${family.brand}-gift-card-${currency.toLowerCase()}-${amount}-${region}`,
@@ -540,8 +549,8 @@ export const giftCards: readonly GiftCard[] = giftFamilies.flatMap((family) =>
         gives,
         printed: gives.robux ? "" : gets.en,
         family,
-        priceEgp: Math.round((amount * rate) / 5) * 5,
-        costEgp: Math.round(amount * rate * 0.94),
+        priceEgp: Math.round(price / 5) * 5,
+        costEgp: Math.round(price * 0.94),
       };
     }),
   ),

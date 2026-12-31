@@ -24,7 +24,8 @@ const { getReturnView, requestReturn } = await import("@/server/services/return.
 const { loadLedger } = await import("@/server/repositories/return.repository");
 const { balanceOf } = await import("@/server/services/return-ledger");
 
-const NOW = new Date("2026-12-30T10:00:00Z");
+// The real time: the database frees a hold by its own clock.
+const NOW = new Date();
 const at = (seconds: number) => new Date(NOW.getTime() + seconds * 1000);
 const clock = (seconds = 0) => ({ now: () => at(seconds) });
 const ACTOR = { id: randomUUID(), label: "Owner" };

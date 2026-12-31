@@ -139,7 +139,7 @@ Everything runs without outside accounts: emails are written to `.emails/` and t
 
 **The back office** is at `/en/admin`. Register an account, then make it the first administrator with `npm run ops -- staff grant you@example.com admin` and sign in again. It asks you to set up a code app such as Google Authenticator.
 
-**Demo data.** The seed creates 53 categories, 21 brands, 79 products and 6 PC bundles, and is safe to run again. It creates 3 sample branches and no users, orders or reviews. Prices are illustrative and some specs are flagged for checking ([docs/SEEDING.md](docs/SEEDING.md)). The pictures are generated placeholders ([docs/ASSETS.md](docs/ASSETS.md)).
+**Demo data.** The seed creates 53 categories, 21 brands, 79 products and 6 PC bundles, and is safe to run again. It creates 3 sample branches and no users, orders or reviews. Prices follow Egyptian shops at the end of December 2026, are not kept up to date, and some specs are flagged for checking ([docs/SEEDING.md](docs/SEEDING.md)). The pictures are generated placeholders ([docs/ASSETS.md](docs/ASSETS.md)).
 
 **Safety.** `prisma migrate dev`, `migrate reset`, `db push`, `db seed`, `db execute` and `prisma studio` refuse to run against a database that is not local (`prisma/guard.ts`).
 

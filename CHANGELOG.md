@@ -8,6 +8,7 @@ What each milestone added, newest first. The milestones are listed in [HANDOFF.m
 - **Gift cards** (ADR 0059) for Valorant, League of Legends, Riot Games, Steam, Roblox and PlayStation, with a choice of region and amount. Paid orders get their codes at once, in the order's page and never by email.
 - **What a card gives:** Valorant Points, Riot Points and Robux are in the name, on the picture and next to the price. Staff can change the numbers per card (ADR 0062).
 - **Global cards:** Roblox in dollars, with the Robux by region of the account, Roblox in Robux, and Steam in dollars.
+- **Current prices:** products, bundles and gift cards follow what Egyptian shops asked at the end of December 2026.
 - **Codes in the back office:** upload a list with a reference for each, see what is left, withdraw one, and get a warning when a card runs out. Codes are encrypted and every look is written down.
 - **When a code does not work:** the buyer reports it from the order with a recording, and staff send another code, the money or an answer.
 - **Payment methods** can be switched off and on. Transfers (InstaPay, wallet, bank) are new: staff confirm the money and the order goes on by itself.

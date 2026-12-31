@@ -12,7 +12,7 @@ import { signInAsStaff } from "./staff-ui";
 // Refunds the card gateway reports (ADR 0051), through the real signed route. The amounts are the order's own.
 test.beforeAll(() => restockForE2E(KEYBOARD));
 
-const PRICE = 1_210_00;
+const PRICE = 1_410_00;
 
 async function payByCard(page: Page, baseURL: string, email: string) {
   await reachCheckoutReady(page, baseURL, email);
@@ -20,7 +20,7 @@ async function payByCard(page: Page, baseURL: string, email: string) {
   await whenHydrated(page.getByTestId("mock-pay"));
   await page.getByTestId("mock-pay").click();
   await expect(page).toHaveURL(new RegExp(`/confirmation/${placed.orderId}$`));
-  await expect(page.getByTestId("order-total")).toContainText("1,210");
+  await expect(page.getByTestId("order-total")).toContainText("1,410");
   return placed;
 }
 
@@ -84,7 +84,7 @@ test("staff see a refund made before the order was cancelled, and record it in t
   ] as const) {
     await staff.setViewportSize({ width, height: 900 });
     await staff.goto(`/${locale}/admin/orders/${number}`);
-    await expect(notice).toContainText(/1,210/);
+    await expect(notice).toContainText(/1,410/);
     const over = await staff.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -102,7 +102,7 @@ test("staff see a refund made before the order was cancelled, and record it in t
   await staff.getByTestId("admin-cancel-confirm").click();
 
   const form = staff.getByTestId("refund-form");
-  await expect(form.getByLabel("Amount in EGP")).toHaveValue(/^1210(\.00)?$/);
+  await expect(form.getByLabel("Amount in EGP")).toHaveValue(/^1410(\.00)?$/);
   await expect(form.getByLabel("Transfer reference")).toHaveValue(/^Mock /);
   await form.getByRole("button", { name: "Record refund" }).click();
   await expect(staff.getByTestId("refund-form")).toHaveCount(0);

@@ -2,14 +2,14 @@ import type { BrowserContext, Page } from "@playwright/test";
 
 /** Seeded products the cart specs use. Stock and prices come from the seed (illustrative), so tests read them live. */
 export const SLUGS = {
-  /** 3 in stock, 3,300 EGP: below the 5,000 EGP threshold alone, above it with two. */
-  cheap: "kingston-nv3-1tb-nvme-m-2-ssd",
+  /** 3 in stock, 3,700 EGP: below the 5,000 EGP threshold alone, above it with two. */
+  cheap: "cooler-master-masterliquid-ml240l-v2-rgb-240mm-aio",
   /** 2 in stock. */
   scarce: "nvidia-geforce-rtx-5080-founders-edition-16gb",
   outOfStock: "intel-arc-b580-limited-edition-12gb",
   plenty: "asus-dual-geforce-rtx-4060-oc-edition-8gb",
   bundle: "budget-gaming-pc-ryzen-5-5600-rtx-4060",
-  /** A keyboard, 1,150 EGP, 50 in stock: the one product the category-restricted code PERIPHERALS15 applies to. */
+  /** A keyboard, 1,350 EGP, 50 in stock: the one product the category-restricted code PERIPHERALS15 applies to. */
   keyboard: "redragon-k552-kumara-mechanical-gaming-keyboard-tkl",
 } as const;
 

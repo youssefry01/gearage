@@ -68,11 +68,20 @@ with its own definitions overrides its family (`components/cooling/case-fans`). 
 `RANGE` for continuous numbers, `TOGGLE` for booleans. Numeric lists (case radiator sizes) are stored as `STRING_LIST` of integers
 as strings ("360") until a `NUMBER_LIST` type is justified; the compatibility module accepts both.
 
-## Prices are illustrative
+## Prices
 
-Every price in the data files is an **illustrative sample in EGP**, not a live market price, and cost is a flat 88% of the price
-unless a product sets `costEgp`. Shipping fees, delivery estimates, warranty periods and the free-shipping threshold are
-illustrative too. Set real values in the back office before launch. Money is stored as integer piastres.
+The prices are a **snapshot of Egyptian shops on 31 December 2026**, rounded. Nothing keeps them up to date: set your own in the back
+office before launch, and look again at memory, storage and graphics cards, which moved the most that year.
+
+- **50 products** have the price shops ask for that model, or asked last when it is sold out.
+- **29 products** are hardly sold in Egypt any more, or only as a close relative. Their price is an estimate from the nearest model on sale:
+  `MIC-HYPERX-QUADCAST-S`, `CASE-CM-MASTERBOX-Q300L`, `CASE-CM-NR200P`, `COOL-CM-HYPER-212-BLACK`, `COOL-CM-MASTERLIQUID-ML360L-V2`, `GPU-INTEL-ARC-B580-LE-12G`, `GPU-NVIDIA-RTX5080-FE`, `RAM-KINGSTON-FURY-D4-16G-3200`, `RAM-CORSAIR-VENGEANCE-D5-32G-6000`, `RAM-CORSAIR-VENGEANCE-D5-64G-5600`, `RAM-KINGSTON-FURY-D5-16G-5600`, `RAM-KINGSTON-FURY-D5-32G-6000`, `RAM-KINGSTON-RENEGADE-D5-32G-6400`, `MB-MSI-PRO-B650M-A-WIFI`, `MB-ASUS-TUF-B760-PLUS-WIFI-D4`, `MB-MSI-PRO-B760M-A-WIFI-DDR4`, `PSU-CM-MWE-BRONZE-550-V2`, `SSD-SAMSUNG-990EVO-1TB`, `SSD-WD-BLUE-SN580-1TB`, `LAP-LENOVO-THINKPAD-E14-G5`, `LAP-ASUS-TUF-A15-FA507NV`, `LAP-LENOVO-LOQ-15IRX9`, `LAP-ASUS-ZENBOOK-14-OLED-UX3405MA`, `MON-GIGABYTE-M27Q`, `MON-LG-27GP850-B`, `MON-LG-24MR400-B`, `MON-SAMSUNG-ODYSSEY-G5-34`, `NET-TPLINK-ARCHER-TX20E`, `HS-HYPERX-CLOUD-II`.
+- **Bundles** keep the saving over their parts that they had before, about 5%.
+- **"Was" prices** are samples: they keep the same percentage off, and no shop asked them.
+- **Gift cards** use one rate per currency, about a fifth above the bank rate, as Egyptian card shops do.
+
+Cost is a flat 88% of the price unless a product sets `costEgp`. Shipping fees, delivery estimates, warranty periods and the
+free-shipping threshold are illustrative. Money is stored as integer piastres.
 
 ## Images
 

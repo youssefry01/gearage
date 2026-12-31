@@ -77,17 +77,17 @@ test.describe("guest cart", () => {
     await expect(badge(page)).toHaveText("1");
     await openCart(page);
     await expect(page.locator(lineSel)).toHaveCount(1);
-    await expect(page.getByTestId("cart-line-total")).toContainText("3,300");
-    await expect(page.getByTestId("cart-goods-total")).toContainText("3,300");
+    await expect(page.getByTestId("cart-line-total")).toContainText("3,700");
+    await expect(page.getByTestId("cart-goods-total")).toContainText("3,700");
 
     await setQuantity(page.getByLabel(/^Quantity for/), 2);
-    await expect(page.getByTestId("cart-goods-total")).toContainText("6,600");
+    await expect(page.getByTestId("cart-goods-total")).toContainText("7,400");
     await expect(page.getByTestId("cart-announce")).toHaveText("Quantity updated");
     await expect(badge(page)).toHaveText("2");
 
     await page.reload();
     await readyCart(page);
-    await expect(page.getByTestId("cart-goods-total")).toContainText("6,600");
+    await expect(page.getByTestId("cart-goods-total")).toContainText("7,400");
 
     await page.getByTestId("cart-remove").click();
     await expect(page.getByTestId("cart-empty")).toBeVisible();
@@ -172,7 +172,7 @@ test.describe("guest cart", () => {
     await expect(out).toHaveCount(1);
     await expect(out.getByTestId("cart-note-stock")).toContainText("Out of stock right now");
     await expect(out.getByLabel(/^Quantity for/)).toHaveCount(0);
-    await expect(page.getByTestId("cart-goods-total")).toContainText("3,300");
+    await expect(page.getByTestId("cart-goods-total")).toContainText("3,700");
   });
 
   test("a reduced quantity and a changed price each say so, the total uses the new numbers, and Got it clears them", async ({
@@ -190,7 +190,7 @@ test.describe("guest cart", () => {
     await expect(
       page.getByRole("paragraph").filter({ hasText: "Some items changed" }),
     ).toBeVisible();
-    await expect(page.getByTestId("cart-goods-total")).toContainText("164,000");
+    await expect(page.getByTestId("cart-goods-total")).toContainText("214,000");
     // Reading the cart never rewrites the shopper's own numbers.
     expect(Object.values((await stored(page))!.state!.lines!)).toEqual([5]);
 
@@ -213,21 +213,21 @@ test.describe("guest cart", () => {
     await expect(page.getByTestId("cart-delivery")).toHaveCount(0);
     await expect(page.getByTestId("cart-delivery-fee")).toHaveCount(0);
     await expect(page.getByText("Choose a governorate to estimate")).toBeVisible();
-    await expect(page.getByTestId("cart-total")).toContainText("3,300");
+    await expect(page.getByTestId("cart-total")).toContainText("3,700");
 
     await page.getByTestId("cart-governorate").selectOption("cairo");
     await expect(page.getByTestId("cart-delivery-fee")).toContainText("60");
     await expect(page.getByTestId("cart-delivery")).toContainText("Delivery fee (estimate)");
     await expect(page.getByTestId("cart-delivery")).toContainText("1 to 2 working days");
-    await expect(page.getByTestId("cart-amount-to-waive")).toContainText("1,700");
-    await expect(page.getByTestId("cart-total")).toContainText("3,360");
+    await expect(page.getByTestId("cart-amount-to-waive")).toContainText("1,300");
+    await expect(page.getByTestId("cart-total")).toContainText("3,760");
     await expect(page.getByText("samples while the store is in demo mode")).toBeVisible();
 
     await setQuantity(page.getByLabel(/^Quantity for/), 2);
     await expect(page.getByTestId("cart-delivery-fee")).toContainText("0");
     await expect(page.getByText("Fee waived at this total")).toBeVisible();
     await expect(page.getByTestId("cart-amount-to-waive")).toHaveCount(0);
-    await expect(page.getByTestId("cart-total")).toContainText("6,600");
+    await expect(page.getByTestId("cart-total")).toContainText("7,400");
 
     // The choice is remembered on this device, as a code from the fixed list.
     await page.reload();
@@ -262,7 +262,7 @@ test.describe("guest cart", () => {
     await expect(page.getByTestId("cart-note-price")).toContainText("تغيّر السعر");
     await page.getByTestId("cart-governorate").selectOption("cairo");
     await expect(page.getByTestId("cart-delivery")).toContainText("رسوم التوصيل (تقديرية)");
-    await expect(page.getByTestId("cart-goods-total")).toContainText("6,600");
+    await expect(page.getByTestId("cart-goods-total")).toContainText("7,400");
   });
 
   test("the summary sticks under the real header on a wide screen", async ({
@@ -340,7 +340,7 @@ test.describe("signed-in cart", () => {
     await expect(badge(page)).toHaveText("2");
     await openCart(page);
     await expect(page.locator(lineSel)).toHaveCount(1);
-    await expect(page.getByTestId("cart-goods-total")).toContainText("6,600");
+    await expect(page.getByTestId("cart-goods-total")).toContainText("7,400");
     expect(Object.keys((await stored(page))?.state?.lines ?? {})).toHaveLength(0);
 
     // A second device: sign in there and the same cart is waiting.
@@ -348,12 +348,12 @@ test.describe("signed-in cart", () => {
     const page2 = await other.newPage();
     await signIn(page2, email);
     await openCart(page2);
-    await expect(page2.getByTestId("cart-goods-total")).toContainText("6,600");
+    await expect(page2.getByTestId("cart-goods-total")).toContainText("7,400");
     await setQuantity(page2.getByLabel(/^Quantity for/), 1);
-    await expect(page2.getByTestId("cart-goods-total")).toContainText("3,300");
+    await expect(page2.getByTestId("cart-goods-total")).toContainText("3,700");
     await page.reload();
     await readyCart(page);
-    await expect(page.getByTestId("cart-goods-total")).toContainText("3,300");
+    await expect(page.getByTestId("cart-goods-total")).toContainText("3,700");
     await page.getByTestId("cart-remove").click();
     await expect(page.getByTestId("cart-empty")).toBeVisible();
     await other.close();

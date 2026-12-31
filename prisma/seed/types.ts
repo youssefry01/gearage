@@ -39,7 +39,7 @@ export type SeedProduct = {
   title: Localized;
   short: Localized;
   description?: Localized;
-  /** ILLUSTRATIVE price in whole EGP (not a live market price). */
+  /** Price in whole EGP: what Egyptian shops asked on 31 December 2026, or an estimate (docs/SEEDING.md). Not kept up to date. */
   priceEgp: number;
   compareAtEgp?: number;
   /** Illustrative unit cost in whole EGP. Default: 88% of the price. */

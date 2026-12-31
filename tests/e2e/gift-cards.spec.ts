@@ -89,6 +89,7 @@ test("a gift card is added, sold, opened, reported and replaced", async ({ page,
   await accessible(buyer);
   await buyer.getByTestId("checkout-place-order").click();
   await expect(buyer).toHaveURL(/\/en\/checkout\/mock-gateway\//);
+  await whenHydrated(buyer.getByTestId("mock-pay"));
   await buyer.getByTestId("mock-pay").click();
   await expect(buyer).toHaveURL(/\/en\/account\/orders\/[0-9a-f-]{36}$/, { timeout: 20_000 });
   // The first email was the sign-up code.
