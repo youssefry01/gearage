@@ -1,5 +1,6 @@
 "use client";
 
+import { TRAP_FIELD } from "@/config/forms";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -59,7 +60,7 @@ export function RegisterForm({ siteKey }: { siteKey: string | null }) {
     const res = await registerAction({
       ...values,
       locale,
-      website: extra("website"),
+      website: extra(TRAP_FIELD),
       human: extra(HUMAN_CHECK_FIELD),
     });
     // An answer works once.
@@ -152,7 +153,14 @@ export function RegisterForm({ siteKey }: { siteKey: string | null }) {
 
       {/* People never see this field; a robot that fills in every field does. */}
       <div aria-hidden className="absolute -start-[9999px]">
-        <input name="website" tabIndex={-1} autoComplete="off" className="size-px" />
+        <input
+          name={TRAP_FIELD}
+          tabIndex={-1}
+          autoComplete="off"
+          data-1p-ignore
+          data-lpignore="true"
+          className="size-px"
+        />
       </div>
       {siteKey ? <HumanCheck siteKey={siteKey} locale={locale} /> : null}
 

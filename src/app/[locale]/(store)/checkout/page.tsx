@@ -25,6 +25,7 @@ import {
   getOrderingSettings,
   getPaymentSettings,
 } from "@/server/services/store-settings.service";
+import { getPayLater } from "@/server/services/protection.service";
 
 /** Per-visitor page: it reads the session cookie, so it is never prerendered or cached (ADR 0024). */
 export const dynamic = "force-dynamic";
@@ -76,6 +77,8 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
     getPaymentSettings(),
     getGiftSettings(),
   ]);
+  const goods = offeredMethods(payments, { cardReady, prepaidOnly: false });
+  const payLater = await getPayLater(session.user.id, goods.includes("CARD"));
   const words = {
     floor: ta("floorWord"),
     apartment: ta("apartmentWord"),
@@ -120,9 +123,10 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
           addresses={cards}
           max={MAX_ADDRESSES}
           methods={{
-            goods: offeredMethods(payments, { cardReady, prepaidOnly: false }),
+            goods,
             codes: offeredMethods(payments, { cardReady, prepaidOnly: true }),
           }}
+          payLater={payLater}
           transferHours={payments.transferHours}
           codeTerms={ownCodeTerms(gifts, locale)}
           only={wanted === "goods" || wanted === "codes" ? wanted : null}

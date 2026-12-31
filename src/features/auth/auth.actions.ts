@@ -15,7 +15,6 @@ import { locales } from "@/i18n/locales";
 import { authedAction, publicAction } from "@/server/actions/client";
 import { clearPendingEmail, getPendingEmail, setPendingEmail } from "@/server/auth/pending";
 import { AppError } from "@/lib/errors";
-import { logger } from "@/lib/logger";
 import { isHuman } from "@/server/security/human-check";
 import * as auth from "@/server/services/auth.service";
 import * as emailChange from "@/server/services/email-change.service";
@@ -45,13 +44,8 @@ export const registerAction = publicAction
     }),
   )
   .action(async ({ parsedInput: { website, human, ...parsedInput } }) => {
-    if (website) {
-      // The same answer as always, so a robot learns nothing.
-      logger.info("register_robot_dropped");
-      await setPendingEmail(parsedInput.email);
-      return { status: "check-email" as const };
-    }
-    if (!(await isHuman(human)))
+    // Said openly, not swallowed: if it ever hits a real person, they must not wait for an email that never comes.
+    if (website || !(await isHuman(human)))
       throw new AppError("FORBIDDEN", "The bot check failed", { details: { issue: "bot_check" } });
     const result = await auth.register(parsedInput, parsedInput.locale);
     // Same cookie whether or not the address already has an account (no enumeration); see server/auth/pending.ts.

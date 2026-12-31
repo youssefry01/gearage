@@ -585,7 +585,7 @@ export async function renderEmail<T extends EmailTemplate>(
       blocks = [
         heading(t[p.kind].heading),
         paragraph(t[p.kind].body),
-        paragraph(t.todo),
+        paragraph(t[p.kind].todo),
         button(t[p.kind].button, p.adminUrl),
       ];
       break;

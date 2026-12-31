@@ -1,4 +1,5 @@
 import { expect, test } from "./fixtures";
+import { SLUGS } from "./cart-fixtures";
 import { whenHydrated } from "./helpers";
 import { withLocalDb } from "./restock";
 import { placeOrderAsNewAccount, uniqueEmail } from "./order-ui";
@@ -37,15 +38,21 @@ test("staff cancel a fake order from the list, stop the account and let it order
   await staff.getByRole("table").getByRole("link").first().click();
   const ordering = staff.getByTestId("customer-ordering");
   await expect(ordering).toContainText("Stopped from ordering");
+  // The checkout says so before the button, not after it.
+  await page.goto(`/en/p/${SLUGS.keyboard}`);
+  await whenHydrated(page.getByRole("button", { name: "Add to cart" }).first());
+  await page.getByRole("button", { name: "Add to cart" }).first().click();
+  await expect(page.getByRole("status").filter({ hasText: /added/i }).first()).toBeAttached();
+  await page.goto("/en/checkout");
+  await expect(page.getByTestId("checkout-method-cod")).toBeDisabled();
+  await expect(page.getByTestId("checkout-payment")).toContainText("can’t place orders");
   await whenHydrated(ordering.getByRole("button"));
   await ordering.getByRole("button", { name: "Allow to order again" }).click();
   await expect(ordering).toContainText("This customer can place orders.");
   await office.close();
 });
 
-test("a robot that fills in the hidden field gets the usual answer and no account", async ({
-  page,
-}) => {
+test("a robot that fills in the hidden field gets no account and is told so", async ({ page }) => {
   const email = uniqueEmail("robot");
   await page.goto("/en/register");
   await whenHydrated(page.getByRole("button", { name: "Create account" }));
@@ -55,11 +62,11 @@ test("a robot that fills in the hidden field gets the usual answer and no accoun
   await page.getByLabel("Mobile number").fill("010 1234 5678");
   await page.getByLabel("Password", { exact: true }).fill("a long robot passphrase 2026");
   await page.getByRole("checkbox", { name: /accept/i }).check();
-  await page.locator('input[name="website"]').evaluate((el: HTMLInputElement) => {
+  await page.locator('input[name="hp-7"]').evaluate((el: HTMLInputElement) => {
     el.value = "https://spam.example";
   });
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/en\/verify-email$/);
+  await expect(page.getByText("confirm that you’re a person")).toBeVisible();
   await withLocalDb(async (db) => {
     const found = await db.query(`SELECT 1 FROM "user" WHERE "email" = $1`, [email]);
     expect(found.rowCount).toBe(0);

@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-3278 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+3280 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -802,11 +802,12 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Email.attackNotify.signups.heading | Sign-ups reached the hourly limit | وصلت التسجيلات إلى حد الساعة |
 | messages: Email.attackNotify.signups.body | More people than usual tried to sign up or asked for an email. New sign-ups wait for now; your customers can still sign in, order and get their emails. | حاول عدد أكبر من المعتاد التسجيل أو طلب رسالة. التسجيلات الجديدة متوقفة مؤقتًا، ولا يزال عملاؤك قادرين على الدخول والطلب واستلام رسائلهم. |
 | messages: Email.attackNotify.signups.button | Open settings | افتح الإعدادات |
+| messages: Email.attackNotify.signups.todo | If these are robots, turn on “Under attack” in Settings. If it is a busy day, the limit follows your email plan (EMAIL_DAILY_LIMIT); a larger plan raises it. | إذا كانت روبوتات، فعّل «تحت الهجوم» من الإعدادات. وإذا كان يومًا مزدحمًا، فالحد يتبع خطة البريد (EMAIL_DAILY_LIMIT)، وخطة أكبر ترفعه. |
 | messages: Email.attackNotify.orders.subject | Unusual number of unpaid orders | عدد غير معتاد من الطلبات غير المدفوعة |
 | messages: Email.attackNotify.orders.heading | Unpaid orders from new customers reached the hourly limit | وصلت الطلبات غير المدفوعة من العملاء الجدد إلى حد الساعة |
 | messages: Email.attackNotify.orders.body | No more are taken for now. Card payment still works, and so do orders of customers who have bought before. | لا يُقبل المزيد حاليًا. يعمل الدفع بالبطاقة كالمعتاد، وكذلك طلبات العملاء الذين اشتروا من قبل. |
 | messages: Email.attackNotify.orders.button | Check the orders | راجع الطلبات |
-| messages: Email.attackNotify.todo | If these are robots, turn on “Under attack” in Settings, then select and cancel the fake orders together. If it is a busy day, raise the limits there. | إذا كانت روبوتات، فعّل «تحت الهجوم» من الإعدادات، ثم حدّد الطلبات الوهمية وألغها معًا. وإذا كان يومًا مزدحمًا، ارفع الحدود من هناك. |
+| messages: Email.attackNotify.orders.todo | If these are robots, turn on “Under attack” in Settings, then select and cancel the fake orders together. If it is a busy day, raise the limits there. | إذا كانت روبوتات، فعّل «تحت الهجوم» من الإعدادات، ثم حدّد الطلبات الوهمية وألغها معًا. وإذا كان يومًا مزدحمًا، ارفع الحدود من هناك. |
 | messages: Auth.login.title | Sign in | تسجيل الدخول |
 | messages: Auth.login.metaDescription | Sign in to your {brand} account. | سجّل الدخول إلى حسابك في {brand}. |
 | messages: Auth.login.intro | Welcome back. Sign in to see your orders and saved items. | مرحبًا بعودتك. سجّل الدخول لمتابعة طلباتك وعناصرك المحفوظة. |
@@ -1345,7 +1346,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Checkout.errors.codeTermsNotAccepted | Accept the terms for codes to place your order. | وافق على شروط الأكواد لتتمكن من تأكيد طلبك. |
 | messages: Checkout.errors.codeLimit | You have reached the number of gift cards one person can order in a day. Order fewer, or come back tomorrow. | وصلت إلى الحد اليومي لعدد بطاقات الهدايا للشخص الواحد. قلّل العدد أو عد غدًا. |
 | messages: Checkout.errors.ordersBlocked | This account can’t place orders. Please contact us. | لا يمكن لهذا الحساب إرسال طلبات. تواصل معنا. |
-| messages: Checkout.errors.openOrders | You already have several orders we haven’t been paid for. Pay for one, or wait until one arrives, then order again. | لديك بالفعل عدة طلبات لم تُدفع بعد. ادفع أحدها أو انتظر وصوله ثم اطلب من جديد. |
+| messages: Checkout.errors.openOrders | Several orders for you or this phone number haven’t been paid yet. Pay this one by card, or wait until one arrives. | توجد عدة طلبات لك أو لهذا الهاتف لم تُدفع بعد. ادفع هذا الطلب بالبطاقة، أو انتظر حتى يصل أحدها. |
 | messages: Checkout.errors.prepaidOnly | For a first order, please pay by card right now. | للطلب الأول، ادفع بالبطاقة حاليًا. |
 | messages: Checkout.errors.firstOrderMax | This is too large to pay later on a first order. Pay by card, or order less. | هذا المبلغ كبير للدفع لاحقًا في الطلب الأول. ادفع بالبطاقة أو قلّل الطلب. |
 | messages: Checkout.errors.payLaterBusy | We can’t take more unpaid orders from new customers this hour. Pay by card, or try again later. | لا يمكننا قبول المزيد من الطلبات غير المدفوعة من عملاء جدد هذه الساعة. ادفع بالبطاقة أو حاول لاحقًا. |
@@ -1388,6 +1389,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Checkout.codeTermsLabel | I have read the important terms for codes and agree to them. | قرأتُ الشروط المهمة للأكواد وأوافق عليها. |
 | messages: Checkout.otherGoods | The other items in your cart are a separate order. | باقي منتجات سلتك في طلب منفصل. |
 | messages: Checkout.otherCodes | The gift cards in your cart are a separate order. | بطاقات الهدايا في سلتك في طلب منفصل. |
+| messages: Checkout.payLaterMax | A first order above {max} is paid by card. After it arrives, you can choose any way to pay. | يُدفع الطلب الأول الذي يزيد عن {max} بالبطاقة. وبعد وصوله يمكنك اختيار أي طريقة دفع. |
 | messages: Payment.opening | Opening the payment page… | جارٍ فتح صفحة الدفع… |
 | messages: Payment.payNow | Pay now | ادفع الآن |
 | messages: Payment.errors.closed | The payment time has run out for this order. | انتهت مهلة الدفع لهذا الطلب. |

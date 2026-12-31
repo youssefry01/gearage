@@ -327,6 +327,7 @@ async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<Plac
         method: input.paymentMethod,
         total: money.total,
         blocked: user.ordersBlockedAt !== null,
+        cardOffered: offered.includes("CARD"),
         now,
       });
 

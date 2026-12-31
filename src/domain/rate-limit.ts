@@ -38,7 +38,7 @@ export const policies = {
   registerIp: policy("auth.register.ip", 10, 60 * 60, "closed"),
   // For the whole store, not per connection, so they hold against a group (ADR 0063). A mailbox counts once however its address
   // is written; a domain that is not a public mail service can belong to one attacker.
-  registerMailbox: policy("auth.register.mailbox", 3, 24 * 60 * 60, "closed"),
+  registerMailbox: policy("auth.register.mailbox", 5, 24 * 60 * 60, "closed"),
   registerDomain: policy("auth.register.domain", 20, 24 * 60 * 60, "closed"),
   // The maximum of these two follows the email plan (`strangerMail` in domain/protection.ts).
   strangerMailHour: policy("auth.mail.hour", 30, 60 * 60, "closed"),

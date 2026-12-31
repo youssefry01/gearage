@@ -12,7 +12,7 @@ import { hmacHex } from "@/server/security/keys";
 import { dispatchAfterResponse } from "@/server/services/after-response";
 import { enqueueEmail } from "@/server/services/email.service";
 import { enforceLimit } from "@/server/services/enforce-limit";
-import { takeStrangerMail } from "@/server/services/protection.service";
+import { mayMailStranger, takeStrangerMail } from "@/server/services/protection.service";
 import { getContactSettings } from "@/server/services/store-settings.service";
 
 const site = () => getEnv().APP_URL.replace(/\/+$/, "");
@@ -37,10 +37,12 @@ export async function sendContactMessage(
     return { number: null };
   }
   await enforceLimit(policies.contactEmail, data.email);
-  await takeStrangerMail();
+  // During an attack the message is still taken and waits under Messages; only its two emails are left out (ADR 0063).
+  const mail = await mayMailStranger();
   const to = await storeMailbox();
   const { number, ids } = await getDb().$transaction(async (tx) => {
     const m = await tx.contactMessage.create({ data: { ...data, createdAt: now, updatedAt: now } });
+    if (!mail) return { number: m.number, ids: [] };
     const sent = [
       await enqueueEmail(
         {

@@ -9,6 +9,7 @@ import { Button, buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { checkoutRoutes, accountRoutes, routes } from "@/config/routes";
 import { checkoutOutcome } from "@/domain/checkout";
+import type { PayLater } from "@/domain/protection";
 import type { OrderKind } from "@/domain/order";
 import type { PaymentMethod } from "@/domain/payment-settings";
 import { PAYMOB_TEST_CARD } from "@/domain/paymob-mode";
@@ -52,6 +53,8 @@ type Props = {
   defaults: Pick<AddressFormValues, "recipientName" | "phone">;
   /** The ways to pay that are switched on and possible, for goods and for gift cards (ADR 0059). */
   methods: Record<OrderKind, PaymentMethod[]>;
+  /** Whether this person may pay later, known before they press the button (ADR 0063). */
+  payLater: PayLater;
   /** How long an order waits for a transfer. */
   transferHours: number;
   /** The owner's own terms for codes in this language, or null for the built-in ones. */
@@ -75,6 +78,7 @@ export function CheckoutBody({
   max,
   defaults,
   methods,
+  payLater,
   transferHours,
   codeTerms,
   only,
@@ -106,7 +110,6 @@ export function CheckoutBody({
   const [acceptedCodes, setAcceptedCodes] = useState(false);
   const [picked, setMethod] = useState<PaymentMethod | null>(null);
   const offered = methods[kind];
-  const method = picked && offered.includes(picked) ? picked : (offered[0] ?? null);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   // One key per page load: a retry or a double click with the same key is ONE order (ADR 0033 item 9).
   const [idempotencyKey] = useState(() => crypto.randomUUID());
@@ -153,6 +156,18 @@ export function CheckoutBody({
       : delivery.status === "ok"
         ? add(view.totals.goodsTotal, delivery.fee)
         : null;
+    // Why this order cannot be paid later, in words, or null. The server decides again when the order is placed.
+    const tooLarge = payLater.max !== null && total !== null && total > payLater.max;
+    const later =
+      payLater.issue !== null
+        ? t(`errors.${checkoutOutcome({ issue: payLater.issue }).messageKey}`)
+        : tooLarge
+          ? t("payLaterMax", { max: money(payLater.max!) })
+          : null;
+    const whyNot = (m: PaymentMethod) =>
+      m === "CARD" && payLater.issue !== "orders_blocked" ? null : later;
+    const usable = offered.filter((m) => whyNot(m) === null);
+    const method = picked && usable.includes(picked) ? picked : (usable[0] ?? null);
     const ready =
       signedIn &&
       view.mode === "user" &&
@@ -392,12 +407,16 @@ export function CheckoutBody({
                     key={m}
                     value={m}
                     checked={method === m}
+                    disabled={whyNot(m) !== null}
                     onSelect={() => setMethod(m)}
                     title={t(`payment${NAME[m]}`)}
-                    body={t(`payment${NAME[m]}Body`, {
-                      minutes: PAYMENT_WINDOW_MINUTES,
-                      hours: transferHours,
-                    })}
+                    body={
+                      whyNot(m) ??
+                      t(`payment${NAME[m]}Body`, {
+                        minutes: PAYMENT_WINDOW_MINUTES,
+                        hours: transferHours,
+                      })
+                    }
                   />
                 ))}
                 {cardTestMode && offered.includes("CARD") ? (
@@ -419,7 +438,9 @@ export function CheckoutBody({
             ) : (
               <>
                 <p className="font-semibold">{t("paymentCod")}</p>
-                <p className="text-small text-muted-foreground">{t("paymentCodBody")}</p>
+                <p className="text-small text-muted-foreground">
+                  {whyNot("COD") ?? t("paymentCodBody")}
+                </p>
               </>
             )}
           </section>
@@ -584,41 +605,49 @@ const NAME = { COD: "Cod", CARD: "Card", TRANSFER: "Transfer" } as const;
 function PaymentChoice({
   value,
   checked,
+  disabled,
   onSelect,
   title,
   body,
 }: {
   value: PaymentMethod;
   checked: boolean;
+  /** Cannot be chosen for this order; `body` says why. */
+  disabled: boolean;
   onSelect: () => void;
   title: string;
   body: string;
 }) {
   return (
     <label
-      className={`rounded-control flex min-h-11 cursor-pointer items-start gap-3 border p-3 ${
-        checked ? "border-primary bg-accent" : "border-border hover:border-primary"
+      className={`rounded-control flex min-h-11 items-start gap-3 border p-3 ${
+        disabled
+          ? "border-border cursor-not-allowed"
+          : checked
+            ? "border-primary bg-accent cursor-pointer"
+            : "border-border hover:border-primary cursor-pointer"
       }`}
     >
       <span className="relative -ms-2 -mt-2 size-11 shrink-0">
         <input
           type="radio"
           name="payment-method"
+          disabled={disabled}
           value={value}
           checked={checked}
           onChange={onSelect}
-          className="peer absolute inset-0 size-full cursor-pointer opacity-0"
+          className="peer absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
           data-testid={`checkout-method-${value.toLowerCase()}`}
         />
         <span
           aria-hidden
-          className="border-input bg-background peer-checked:border-primary peer-focus-visible:ring-ring pointer-events-none absolute start-3 top-3 flex size-5 items-center justify-center rounded-full border peer-focus-visible:ring-2 [&>span]:hidden peer-checked:[&>span]:block"
+          className="border-input bg-background peer-checked:border-primary peer-focus-visible:ring-ring pointer-events-none absolute start-3 top-3 flex size-5 items-center justify-center rounded-full border peer-focus-visible:ring-2 peer-disabled:opacity-40 [&>span]:hidden peer-checked:[&>span]:block"
         >
           <span className="bg-primary size-2.5 rounded-full" />
         </span>
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-semibold">{title}</span>
+        <span className={`font-semibold ${disabled ? "text-muted-foreground" : ""}`}>{title}</span>
         <span className="text-small text-muted-foreground">{body}</span>
       </span>
     </label>

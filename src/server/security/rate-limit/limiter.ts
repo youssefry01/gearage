@@ -37,12 +37,12 @@ export function createLimiter(deps: LimiterDeps): Limiter {
   const breakerMs = deps.breakerMs ?? 30_000;
   const scale = deps.scale ?? 1;
   let primaryDownUntil = 0;
-  const refusedUntil = new Map<string, number>();
+  const refusedUntil = new Map<string, { until: number; max: number }>();
 
-  function remember(key: string, untilMs: number, nowMs: number) {
+  function remember(key: string, max: number, untilMs: number, nowMs: number) {
     if (refusedUntil.size >= REMEMBERED_MAX)
-      for (const [k, until] of refusedUntil) if (until <= nowMs) refusedUntil.delete(k);
-    if (refusedUntil.size < REMEMBERED_MAX) refusedUntil.set(key, untilMs);
+      for (const [k, { until }] of refusedUntil) if (until <= nowMs) refusedUntil.delete(k);
+    if (refusedUntil.size < REMEMBERED_MAX) refusedUntil.set(key, { until: untilMs, max });
   }
 
   async function tryStore(store: CounterStore, key: string, windowSec: number, nowMs: number) {
@@ -62,10 +62,11 @@ export function createLimiter(deps: LimiterDeps): Limiter {
 
       const refused = refusedUntil.get(key);
       if (refused !== undefined) {
-        if (refused > nowMs)
+        // A higher maximum than the one that refused (the owner raised it) asks the store again.
+        if (refused.until > nowMs && max <= refused.max)
           return {
             allowed: false,
-            retryAfterSec: retryAfterSeconds(refused, nowMs),
+            retryAfterSec: retryAfterSeconds(refused.until, nowMs),
             unavailable: false,
           };
         refusedUntil.delete(key);
@@ -86,7 +87,7 @@ export function createLimiter(deps: LimiterDeps): Limiter {
         };
       }
       const allowed = isAllowed(outcome.count, max);
-      if (!allowed) remember(key, outcome.resetAtMs, nowMs);
+      if (!allowed) remember(key, max, outcome.resetAtMs, nowMs);
       return {
         allowed,
         retryAfterSec: allowed ? 0 : retryAfterSeconds(outcome.resetAtMs, nowMs),

@@ -22,6 +22,8 @@ vi.mock("@/server/services/after-response", () => ({ dispatchAfterResponse: () =
 const auth = await import("@/server/services/auth.service");
 const cart = await import("@/server/services/cart.service");
 const orders = await import("@/server/services/order.service");
+const contact = await import("@/server/services/contact.service");
+const protection = await import("@/server/services/protection.service");
 const staff = await import("@/server/services/admin-protection.service");
 const { saveSetting } = await import("@/server/services/admin-store.service");
 const { getLimiter, setLimiterForTests } = await import("@/server/security/rate-limit/limiter");
@@ -87,9 +89,9 @@ describe("a wave of sign-ups", () => {
   }, 60_000);
 
   it("counts one mailbox as one, and all addresses of a private domain together", async () => {
-    const dots = ["mona", "m.ona", "mo.na+1", "mon.a+2", "mona+3"];
-    const same = await atOnce(5, (i) => signUp(i, `${dots[i]}@gmail.com`));
-    expect(same.filter((r) => r.status === "fulfilled")).toHaveLength(3);
+    const dots = ["mona", "m.ona", "mo.na+1", "mon.a+2", "mona+3", "m.o.n.a", "mona+4"];
+    const same = await atOnce(7, (i) => signUp(i, `${dots[i]}@gmail.com`));
+    expect(same.filter((r) => r.status === "fulfilled")).toHaveLength(5);
     const domain = await atOnce(24, (i) => signUp(100 + i, `x${i}@evil.example`));
     expect(domain.filter((r) => r.status === "fulfilled")).toHaveLength(20);
   }, 60_000);
@@ -208,6 +210,49 @@ describe("a wave of unpaid orders", () => {
       details: { issue: "first_order_max" },
     });
   });
+});
+
+describe("an ordinary customer", () => {
+  it("may always pay now, however many orders are still on the way, and is told beforehand", async () => {
+    const product = await shop(50);
+    const s = await shopper();
+    expect(await protection.getPayLater(s.user.id, true)).toEqual({ issue: null, max: 50_000_00 });
+    for (let i = 0; i < 3; i++) await order(s, product.id);
+    expect(await protection.getPayLater(s.user.id, true)).toMatchObject({ issue: "open_orders" });
+    await expect(order(s, product.id)).rejects.toMatchObject({ details: { issue: "open_orders" } });
+    const paying = { userId: s.user.id, phone: s.address.phone, blocked: false, cardOffered: true };
+    await db().$transaction((tx) =>
+      protection.guardOrder(tx, { ...paying, method: "CARD", total: 90_000_00, now: new Date() }),
+    );
+    await db().order.updateMany({ data: { status: "DELIVERED" } });
+    expect(await protection.getPayLater(s.user.id, true)).toEqual({ issue: null, max: null });
+  });
+
+  it("can write to the store and get a new password while sign-ups are full", async () => {
+    await atOnce(40, (i) => signUp(i, `robot${i}@gmail.com`));
+    const before = await db().emailOutbox.count();
+    const sent = await contact.sendContactMessage({
+      name: "Mona",
+      email: "mona@example.test",
+      topic: "ORDER",
+      body: "Where is my order?",
+      locale: "en",
+    } as never);
+    expect(sent.number).toEqual(expect.any(Number));
+    expect(await db().contactMessage.count()).toBe(1);
+    expect(await db().emailOutbox.count()).toBe(before);
+    const customer = await shopper();
+    await auth.requestPasswordReset(customer.user.email, "en");
+    expect(await db().emailOutbox.count({ where: { toEmail: customer.user.email } })).toBe(1);
+  }, 60_000);
+
+  it("can sign up again soon after the owner raised the limit or the attack is over", async () => {
+    await protect({ underAttack: true });
+    const during = await atOnce(12, (i) => signUp(i, `a${i}@gmail.com`));
+    expect(during.filter((r) => r.status === "fulfilled")).toHaveLength(10);
+    await protect({ underAttack: false });
+    await expect(signUp(50, "person@gmail.com")).resolves.toMatchObject({ status: "check-email" });
+  }, 60_000);
 });
 
 describe("cleaning up", () => {

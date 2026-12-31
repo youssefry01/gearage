@@ -16,7 +16,7 @@ Limits per connection and per account stop one attacker. A group with a connecti
 
 **Orders that are not paid yet** (Cash on Delivery, transfer, and card orders waiting for payment) keep items from others. Inside the order's transaction:
 
-4. A new customer, and a delivery phone, may have **3** open. Someone who has paid or received an order may have three times as many.
+4. A new customer, and a delivery phone, may have **3** open. Someone who has paid or received an order may have three times as many. **Paying by card now is never refused because of them.**
 5. A new customer may pay later up to an **amount** (50,000 EGP), and the whole store takes **15** such orders an hour. A lock lets them through one at a time, so many at the same moment cannot all see a free place.
 6. **Under attack**, a switch: new customers pay by card, and sign-ups get a third of their hourly share. Customers who bought before notice nothing.
 
@@ -28,6 +28,12 @@ Limits per connection and per account stop one attacker. A group with a connecti
 **The database**
 
 9. A server remembers who is over a limit and refuses the rest itself, so a flood does not become one database write per request.
+
+**Ordinary customers**
+
+10. The checkout tells people beforehand when an order must be paid now, and up to which amount it can wait, with card payment chosen for them. Without card payment there is no largest amount, so nobody is left without a way to order.
+11. The contact form takes messages also when no more emails may go to strangers; the message waits in the back office. Password emails never count, because they only go to people with an account.
+12. The hidden field has a name that means nothing, so no password manager fills it in, and a refusal is said openly: a real person must never wait for an email that is not coming.
 
 ## Consequences
 

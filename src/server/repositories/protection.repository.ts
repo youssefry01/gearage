@@ -24,9 +24,10 @@ export async function isKnownCustomer(tx: Tx, userId: string): Promise<boolean> 
 }
 
 export async function countOpenOrders(tx: Tx, userId: string, phone: string | null) {
-  const rows = await tx.$queryRaw<{ customer: number; phone: number }[]>`
+  const rows = await tx.$queryRaw<{ customer: number; phone: number; waiting: number }[]>`
     SELECT count(*) FILTER (WHERE o."userId" = ${userId}::uuid)::int AS "customer",
-           count(*) FILTER (WHERE o."shipPhone" = ${phone})::int AS "phone"
+           count(*) FILTER (WHERE o."shipPhone" = ${phone})::int AS "phone",
+           count(*) FILTER (WHERE o."userId" = ${userId}::uuid AND o."paymentMethod" = 'CARD')::int AS "waiting"
     FROM "customer_order" o
     WHERE (o."userId" = ${userId}::uuid OR o."shipPhone" = ${phone}) AND ${OPEN}`;
   return rows[0]!;

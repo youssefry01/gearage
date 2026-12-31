@@ -1,5 +1,6 @@
 "use client";
 
+import { TRAP_FIELD } from "@/config/forms";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -94,7 +95,7 @@ export function ContactForm({
             orderNumber: x("orderNumber"),
             body: x("body"),
             locale,
-            website: x("website"),
+            website: x(TRAP_FIELD),
           }).catch(() => undefined);
           if (res?.data) return setSent(res.data.number);
           const v = res?.validationErrors;
@@ -172,8 +173,15 @@ export function ContactForm({
       </div>
       <div aria-hidden className="absolute -start-[9999px]">
         <label>
-          Website
-          <input name="website" tabIndex={-1} autoComplete="off" className="size-px" />
+          Leave this empty
+          <input
+            name={TRAP_FIELD}
+            tabIndex={-1}
+            autoComplete="off"
+            data-1p-ignore
+            data-lpignore="true"
+            className="size-px"
+          />
         </label>
       </div>
       <p className="text-small text-muted-foreground">{t("privacy")}</p>

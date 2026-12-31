@@ -942,15 +942,16 @@
         "subject": "Unusual number of sign-ups",
         "heading": "Sign-ups reached the hourly limit",
         "body": "More people than usual tried to sign up or asked for an email. New sign-ups wait for now; your customers can still sign in, order and get their emails.",
-        "button": "Open settings"
+        "button": "Open settings",
+        "todo": "If these are robots, turn on “Under attack” in Settings. If it is a busy day, the limit follows your email plan (EMAIL_DAILY_LIMIT); a larger plan raises it."
       },
       "orders": {
         "subject": "Unusual number of unpaid orders",
         "heading": "Unpaid orders from new customers reached the hourly limit",
         "body": "No more are taken for now. Card payment still works, and so do orders of customers who have bought before.",
-        "button": "Check the orders"
-      },
-      "todo": "If these are robots, turn on “Under attack” in Settings, then select and cancel the fake orders together. If it is a busy day, raise the limits there."
+        "button": "Check the orders",
+        "todo": "If these are robots, turn on “Under attack” in Settings, then select and cancel the fake orders together. If it is a busy day, raise the limits there."
+      }
     }
   },
   "Auth": {
@@ -1571,7 +1572,7 @@
       "codeTermsNotAccepted": "Accept the terms for codes to place your order.",
       "codeLimit": "You have reached the number of gift cards one person can order in a day. Order fewer, or come back tomorrow.",
       "ordersBlocked": "This account can’t place orders. Please contact us.",
-      "openOrders": "You already have several orders we haven’t been paid for. Pay for one, or wait until one arrives, then order again.",
+      "openOrders": "Several orders for you or this phone number haven’t been paid yet. Pay this one by card, or wait until one arrives.",
       "prepaidOnly": "For a first order, please pay by card right now.",
       "firstOrderMax": "This is too large to pay later on a first order. Pay by card, or order less.",
       "payLaterBusy": "We can’t take more unpaid orders from new customers this hour. Pay by card, or try again later."
@@ -1616,7 +1617,8 @@
     "codesBody": "Your codes appear in your order as soon as it is paid, and we email you. No address is needed.",
     "codeTermsLabel": "I have read the important terms for codes and agree to them.",
     "otherGoods": "The other items in your cart are a separate order.",
-    "otherCodes": "The gift cards in your cart are a separate order."
+    "otherCodes": "The gift cards in your cart are a separate order.",
+    "payLaterMax": "A first order above {max} is paid by card. After it arrives, you can choose any way to pay."
   },
   "Payment": {
     "opening": "Opening the payment page…",

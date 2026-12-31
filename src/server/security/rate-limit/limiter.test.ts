@@ -61,6 +61,12 @@ describe("limiter", () => {
     advance(60_001);
     expect((await limiter.hit(open, "flood")).allowed).toBe(true);
   });
+  it("asks the store again when the maximum was raised meanwhile", async () => {
+    const { limiter } = setup({ withPrimary: false });
+    for (let i = 0; i < 3; i++) await limiter.hit(open, "busy");
+    expect((await limiter.hit(open, "busy")).allowed).toBe(false);
+    expect((await limiter.hit({ ...open, max: 10 }, "busy")).allowed).toBe(true);
+  });
   it("counts subjects and policies separately", async () => {
     const { limiter } = setup();
     await limiter.hit(open, "a");

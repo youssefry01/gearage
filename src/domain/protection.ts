@@ -30,7 +30,11 @@ export type OrderFacts = {
   blocked: boolean;
   /** Has paid for or received an order. */
   known: boolean;
+  /** Card payment is offered, so nobody is left without a way to order. */
+  cardOffered: boolean;
   openOfCustomer: number;
+  /** Card orders of this customer that wait for their payment now. */
+  waitingOfCustomer: number;
   openOfPhone: number;
   /** Pay-later orders of new customers in the last hour. */
   newLastHour: number;
@@ -44,13 +48,29 @@ export type OrderRefusal =
 export function refuseOrder(f: OrderFacts, s: ProtectionSettings): OrderRefusal | null {
   if (f.blocked) return "orders_blocked";
   const open = s.openOrders * (f.known ? KNOWN_FACTOR : 1);
+  // Someone who pays now is welcome, whatever is still on its way to them.
+  if (f.method === "CARD") {
+    if (f.waitingOfCustomer >= open) return "open_orders";
+    return !f.known && f.newWaitingForCard >= s.newPerHour * CARD_FACTOR ? "pay_later_busy" : null;
+  }
   if (f.openOfCustomer >= open || f.openOfPhone >= open) return "open_orders";
   if (f.known) return null;
-  if (f.method === "CARD")
-    return f.newWaitingForCard >= s.newPerHour * CARD_FACTOR ? "pay_later_busy" : null;
   if (s.underAttack) return "prepaid_only";
-  if (s.newCustomerMax !== null && f.total > s.newCustomerMax) return "first_order_max";
+  if (f.cardOffered && s.newCustomerMax !== null && f.total > s.newCustomerMax)
+    return "first_order_max";
   return f.newLastHour >= s.newPerHour ? "pay_later_busy" : null;
+}
+
+/** What the checkout tells someone before they press the button: why they cannot pay later, and up to which amount they can. */
+export type PayLater = { issue: OrderRefusal | null; max: number | null };
+export function payLaterFor(
+  f: Omit<OrderFacts, "method" | "total">,
+  s: ProtectionSettings,
+): PayLater {
+  return {
+    issue: refuseOrder({ ...f, method: "COD", total: 0 }, s),
+    max: f.known || !f.cardOffered ? null : s.newCustomerMax,
+  };
 }
 
 /**

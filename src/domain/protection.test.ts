@@ -3,6 +3,7 @@ import {
   defaultProtectionSettings as normal,
   isSharedDomain,
   mailboxOf,
+  payLaterFor,
   refuseOrder,
   strangerMail,
   type OrderFacts,
@@ -13,7 +14,9 @@ const facts = (over: Partial<OrderFacts> = {}): OrderFacts => ({
   total: 1000_00,
   blocked: false,
   known: false,
+  cardOffered: true,
   openOfCustomer: 0,
+  waitingOfCustomer: 0,
   openOfPhone: 0,
   newLastHour: 0,
   newWaitingForCard: 0,
@@ -33,6 +36,14 @@ describe("an unpaid order", () => {
     expect(refuseOrder(facts({ openOfPhone: 3 }), normal)).toBe("open_orders");
     expect(refuseOrder(facts({ openOfPhone: 3, known: true }), normal)).toBeNull();
     expect(refuseOrder(facts({ openOfPhone: 9, known: true }), normal)).toBe("open_orders");
+  });
+  it("never stands in the way of someone who pays by card now", () => {
+    const busy = facts({ method: "CARD", openOfCustomer: 9, openOfPhone: 9, newLastHour: 99 });
+    expect(refuseOrder(busy, normal)).toBeNull();
+    expect(refuseOrder({ ...busy, waitingOfCustomer: 3 }, normal)).toBe("open_orders");
+  });
+  it("of a new customer may be any amount when there is no card payment to offer instead", () => {
+    expect(refuseOrder(facts({ total: 90_000_00, cardOffered: false }), normal)).toBeNull();
   });
   it("of a new customer has a largest amount, unless the owner takes it away", () => {
     expect(refuseOrder(facts({ total: 50_000_01 }), normal)).toBe("first_order_max");
@@ -56,6 +67,12 @@ describe("an unpaid order", () => {
       "orders_blocked",
     );
   });
+});
+
+it("the checkout knows beforehand who can pay later, and up to which amount", () => {
+  expect(payLaterFor(facts(), normal)).toEqual({ issue: null, max: 50_000_00 });
+  expect(payLaterFor(facts({ known: true }), attack)).toEqual({ issue: null, max: null });
+  expect(payLaterFor(facts(), attack)).toEqual({ issue: "prepaid_only", max: 50_000_00 });
 });
 
 describe("addresses", () => {

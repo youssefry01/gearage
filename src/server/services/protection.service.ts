@@ -5,6 +5,8 @@ import {
   isSharedDomain,
   mailboxOf,
   type OrderFacts,
+  type PayLater,
+  payLaterFor,
   refuseOrder,
   strangerMail,
 } from "@/domain/protection";
@@ -12,6 +14,7 @@ import { policies } from "@/domain/rate-limit";
 import { getEnv } from "@/lib/env";
 import { AppError, isAppError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
+import { getDb } from "@/server/db";
 import * as repo from "@/server/repositories/protection.repository";
 import { getLimiter } from "@/server/security/rate-limit/limiter";
 import { dispatchAfterResponse } from "@/server/services/after-response";
@@ -72,6 +75,17 @@ export async function takeStrangerMail(): Promise<void> {
   }
 }
 
+/** The same without refusing: false when nothing more may be sent to strangers for now. */
+export async function mayMailStranger(): Promise<boolean> {
+  try {
+    await takeStrangerMail();
+    return true;
+  } catch (error) {
+    if (isAppError(error) && error.code === "RATE_LIMITED") return false;
+    throw error;
+  }
+}
+
 /**
  * Before an account is made, and before the costly password hash. The same for every address, known or not, so the answer says
  * nothing about who has an account.
@@ -83,35 +97,67 @@ export async function guardSignUp(email: string): Promise<void> {
   await takeStrangerMail();
 }
 
-type OrderInput = Pick<OrderFacts, "method" | "total" | "blocked"> & {
-  userId: string;
-  phone: string | null;
-  now: Date;
-};
-
-/** Refuses an order that would keep items from others without payment, beyond what the owner allows. Inside the order's transaction. */
-export async function guardOrder(tx: Prisma.TransactionClient, input: OrderInput): Promise<void> {
-  const settings = await getProtectionSettings();
+type Facts = Omit<OrderFacts, "method" | "total">;
+async function factsFor(
+  tx: Prisma.TransactionClient,
+  input: {
+    userId: string;
+    phone: string | null;
+    blocked: boolean;
+    cardOffered: boolean;
+    now: Date;
+  },
+  lock: boolean,
+): Promise<Facts> {
   const known = await repo.isKnownCustomer(tx, input.userId);
-  if (!known) await repo.lockNewCustomerOrders(tx);
+  if (lock && !known) await repo.lockNewCustomerOrders(tx);
   const open = await repo.countOpenOrders(tx, input.userId, input.phone);
   const fresh = known
     ? { lastHour: 0, waiting: 0 }
     : await repo.countNewCustomerOrders(tx, input.now);
+  return {
+    blocked: input.blocked,
+    known,
+    cardOffered: input.cardOffered,
+    openOfCustomer: open.customer,
+    openOfPhone: open.phone,
+    waitingOfCustomer: open.waiting,
+    newLastHour: fresh.lastHour,
+    newWaitingForCard: fresh.waiting,
+  };
+}
+
+type OrderInput = Parameters<typeof factsFor>[1] & Pick<OrderFacts, "method" | "total">;
+
+/** Refuses an order that would keep items from others without payment, beyond what the owner allows. Inside the order's transaction. */
+export async function guardOrder(tx: Prisma.TransactionClient, input: OrderInput): Promise<void> {
+  const facts = await factsFor(tx, input, true);
   const issue = refuseOrder(
-    {
-      method: input.method,
-      total: input.total,
-      blocked: input.blocked,
-      known,
-      openOfCustomer: open.customer,
-      openOfPhone: open.phone,
-      newLastHour: fresh.lastHour,
-      newWaitingForCard: fresh.waiting,
-    },
-    settings,
+    { ...facts, method: input.method, total: input.total },
+    await getProtectionSettings(),
   );
   if (issue) throw new AppError("CONFLICT", "This order cannot be placed", { details: { issue } });
+}
+
+/** The same rules for the checkout page, so that nobody learns only after pressing the button that they must pay first. */
+export async function getPayLater(userId: string, cardOffered: boolean): Promise<PayLater> {
+  const db = getDb();
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    select: { ordersBlockedAt: true },
+  });
+  const facts = await factsFor(
+    db,
+    {
+      userId,
+      phone: null,
+      blocked: Boolean(user?.ordersBlockedAt),
+      cardOffered,
+      now: new Date(),
+    },
+    false,
+  );
+  return payLaterFor(facts, await getProtectionSettings());
 }
 
 /** After a refusal, outside the transaction that was rolled back. */
