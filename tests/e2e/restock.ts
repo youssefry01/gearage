@@ -248,3 +248,14 @@ export async function receiveReturnForE2E(orderId: string): Promise<void> {
     );
   });
 }
+
+/** Puts one product on sale, or ends the sale with null. The seed has no sales: a "was" price must be a real one. */
+export async function saleForE2E(slug: string, percentMore: number | null): Promise<void> {
+  await withLocalDb((db) =>
+    db.query(
+      `UPDATE "product" SET "compareAtPrice" = CASE WHEN $2::int IS NULL THEN NULL ELSE "price" + "price" * $2::int / 100 END
+       WHERE "slug" = $1`,
+      [slug, percentMore],
+    ),
+  );
+}

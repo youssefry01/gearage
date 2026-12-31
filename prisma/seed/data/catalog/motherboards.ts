@@ -107,7 +107,6 @@ export const motherboards: readonly SeedProduct[] = [
       "لوحة كاملة الحجم بمقبس AM5 وتغذية طاقة قوية وواي فاي 6E وذاكرة DDR5.",
     ),
     priceEgp: 13900,
-    compareAtEgp: 15600,
     warrantyMonths: 36,
     stock: 9,
     views: 3500,

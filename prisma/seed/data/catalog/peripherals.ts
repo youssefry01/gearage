@@ -141,7 +141,6 @@ export const peripherals: readonly SeedProduct[] = [
       "ماوس ألعاب سلكي شهير بحساس 25600 DPI وأوزان قابلة للتعديل.",
     ),
     priceEgp: 2300,
-    compareAtEgp: 2750,
     warrantyMonths: 24,
     stock: 31,
     views: 5100,

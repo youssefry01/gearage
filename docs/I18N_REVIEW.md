@@ -31,7 +31,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Home.categoriesTitle | Shop by category | تسوّق حسب الفئة |
 | messages: Home.productCount | {count, plural, one {# product} other {# products}} | {count, plural, zero {لا توجد منتجات} one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}} |
 | messages: Home.dealsTitle | Deals | العروض |
-| messages: Home.dealsLead | Big savings, in stock. | توفير كبير، ومتوفرة في المخزون. |
+| messages: Home.dealsLead | Cheaper right now, and in stock. | أقل سعرًا الآن، ومتوفرة في المخزون. |
 | messages: Home.featuredTitle | Featured | منتجات مميزة |
 | messages: Home.featuredLead | Picked by the store, in stock. | اختيارات المتجر، ومتوفرة في المخزون. |
 | messages: Home.bestSellersTitle | Best sellers | الأكثر مبيعًا |

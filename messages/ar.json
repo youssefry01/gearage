@@ -20,7 +20,7 @@
     "categoriesTitle": "تسوّق حسب الفئة",
     "productCount": "{count, plural, zero {لا توجد منتجات} one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}}",
     "dealsTitle": "العروض",
-    "dealsLead": "توفير كبير، ومتوفرة في المخزون.",
+    "dealsLead": "أقل سعرًا الآن، ومتوفرة في المخزون.",
     "featuredTitle": "منتجات مميزة",
     "featuredLead": "اختيارات المتجر، ومتوفرة في المخزون.",
     "bestSellersTitle": "الأكثر مبيعًا",

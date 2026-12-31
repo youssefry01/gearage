@@ -106,7 +106,8 @@ export function Hero({ data }: { data: HomeData }) {
   const t = useTranslations("Home");
   const locale = useLocale() as Locale;
   const { hero, rails } = data;
-  const deal = rails.deals[0] ?? null;
+  // Bundles are deals too: the one on the slide before is not shown twice.
+  const deal = rails.deals.find((p) => p.id !== hero?.product.id) ?? null;
   const pick = rails.featured.find((p) => p.type !== "BUNDLE" && p.id !== deal?.id) ?? null;
   // The first slide shows a few real products; without photos, the store's own first picks.
   const faces = [...rails.featured, ...rails.bestSellers]

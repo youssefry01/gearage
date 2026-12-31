@@ -144,9 +144,17 @@ describe("listing: seeded catalog", () => {
   });
 
   it("cards carry image, brand and savings inputs", async () => {
-    const view = await getListing("components", {}, 500);
-    expect(view.items.every((i) => i.image !== null)).toBe(true);
-    expect(view.items.some((i) => i.compareAtPrice !== null)).toBe(true);
+    const { id, effectivePrice } = (await getListing("components", {}, 500)).items[0]!;
+    const was = (compareAtPrice: number | null) =>
+      db().product.update({ where: { id }, data: { compareAtPrice } });
+    await was(effectivePrice + 100_00);
+    try {
+      const view = await getListing("components", {}, 500);
+      expect(view.items.every((i) => i.image !== null)).toBe(true);
+      expect(view.items.find((i) => i.id === id)?.compareAtPrice).toBe(effectivePrice + 100_00);
+    } finally {
+      await was(null);
+    }
     const bundles = await getListing("pc-bundles", {}, 50);
     expect(bundles.items.length).toBeGreaterThan(0);
     for (const b of bundles.items) {

@@ -45,7 +45,6 @@ export const laptops: readonly SeedProduct[] = [
       "لابتوب ألعاب اقتصادي بشاشة 144 هرتز وكارت RTX 4050 للعب بدقة 1080p.",
     ),
     priceEgp: 58500,
-    compareAtEgp: 63400,
     warrantyMonths: 24,
     stock: 7,
     views: 5200,

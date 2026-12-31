@@ -60,7 +60,6 @@ export const audioAccessories: readonly SeedProduct[] = [
       "ميكروفون USB معروف بأنماط التقاط متعددة للبودكاست والمكالمات.",
     ),
     priceEgp: 7000,
-    compareAtEgp: 8200,
     warrantyMonths: 24,
     stock: 12,
     views: 2400,

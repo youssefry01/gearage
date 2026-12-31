@@ -79,7 +79,6 @@ export const storage: readonly SeedProduct[] = [
       "قرص PCIe 4.0 رائد بسعة 2 تيرا للمونتاج ومكتبات الألعاب الكبيرة.",
     ),
     priceEgp: 23900,
-    compareAtEgp: 28000,
     warrantyMonths: 60,
     stock: 15,
     views: 4800,

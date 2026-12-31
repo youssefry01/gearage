@@ -4,12 +4,12 @@ import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 import { expect, test } from "./fixtures";
 import { openTab, setQuantity, whenHydrated } from "./helpers";
-import { pauseOrdersForE2E } from "./restock";
+import { pauseOrdersForE2E, saleForE2E } from "./restock";
 
 // Needs the seeded catalog (CI seeds it; locally run `npm run db:seed` first).
 
 const PART = "nvidia-geforce-rtx-5080-founders-edition-16gb"; // low stock, 3 showcase blocks incl. a video
-const DISCOUNTED = "amd-ryzen-5-7600-processor"; // has a compare-at price
+const DISCOUNTED = "amd-ryzen-9-9950x-processor"; // put on sale by its test
 const SOLD_OUT = "gigabyte-radeon-rx-7600-gaming-oc-8gb";
 const BUNDLE = "budget-gaming-pc-ryzen-5-5600-rtx-4060";
 const SHORT_BUNDLE = "high-end-gaming-pc-ryzen-7-7800x3d-rtx-5080";
@@ -104,9 +104,19 @@ test.describe("product page", () => {
   });
 
   test("a discounted part shows the old price, percent off and the saving", async ({ page }) => {
-    await page.goto(`/en/p/${DISCOUNTED}`);
-    await expect(page.getByText(/% off/)).toBeVisible();
-    await expect(page.getByTestId("product-savings")).toContainText("You save");
+    await saleForE2E(DISCOUNTED, 10);
+    try {
+      // Changed behind the store's back, so it shows when the kept values are renewed (ADR 0058).
+      await expect(async () => {
+        await page.goto(`/en/p/${DISCOUNTED}`);
+        await expect(page.getByText(/% off/)).toBeVisible({ timeout: 1000 });
+        await expect(page.getByTestId("product-savings")).toContainText("You save", {
+          timeout: 1000,
+        });
+      }).toPass();
+    } finally {
+      await saleForE2E(DISCOUNTED, null);
+    }
   });
 
   test("a part whose orders are paused stays on the page and says so", async ({ page }) => {

@@ -170,7 +170,8 @@ describe("seed: product data", () => {
       SELECT count(*)::int AS n FROM "product" p JOIN "product_availability" a ON a."productId" = p."id"
       WHERE p."type" = 'PHYSICAL' AND a."available" > 0 AND a."available" <= p."lowStockThreshold"`;
     expect(low[0]?.n).toBeGreaterThanOrEqual(3);
-    expect(data.products.filter((p) => p.compareAtEgp).length).toBeGreaterThanOrEqual(10);
+    // A "was" price is one the store really asked, so sample products have none.
+    expect(data.products.filter((p) => p.compareAtEgp)).toEqual([]);
     // "Most viewed" and "best sellers" need an unambiguous top 10 (no ties) to be testable.
     for (const field of ["views", "sold"] as const) {
       const top = data.products
