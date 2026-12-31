@@ -24,9 +24,15 @@ test("the owner is out of reach for other administrators, and everyone sees what
   await expect(protectedRow).toContainText("Owner");
   await expect(protectedRow).toContainText("Nobody else can change or remove this access.");
   await expect(protectedRow.getByRole("button")).toHaveCount(0);
-  await expect(other.getByRole("button", { name: "Make owner" })).toHaveCount(0);
+  for (const name of ["Make owner", "Make administrator", "Make staff"])
+    await expect(other.getByRole("button", { name })).toHaveCount(0);
+  await expect(other.getByTestId("staff-grant").getByLabel("Role")).toHaveCount(0);
 
   await page.goto("/en/admin/staff");
+  await expect(page.getByTestId("staff-grant").getByLabel("Role").getByRole("option")).toHaveText([
+    "Staff",
+    "Administrator",
+  ]);
   const row = page.getByTestId("staff-row").filter({ hasText: admin });
   await row.getByRole("button", { name: "Make owner" }).click();
   const form = page.getByTestId("hand-over");
@@ -38,6 +44,12 @@ test("the owner is out of reach for other administrators, and everyone sees what
   const refunds = page.getByTestId("can-refunds").getByRole("cell");
   await expect(refunds).toHaveText([/refunds/i, "No", "Yes", "Yes"]);
   await expect(page.getByTestId("can-orders").getByRole("cell").nth(1)).toHaveText("Yes");
+  await expect(page.getByTestId("can-administrators").getByRole("cell")).toHaveText([
+    /administrators/,
+    "No",
+    "No",
+    "Yes",
+  ]);
   await expect(page.getByTestId("can-protected").getByRole("cell").last()).toHaveText("Yes");
   await office.close();
 });

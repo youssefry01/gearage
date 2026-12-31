@@ -12,6 +12,7 @@ import {
   type StaffRole,
   type UserRole,
   COMMAND_LINE,
+  needsOwner,
 } from "@/domain/staff";
 import {
   base32Encode,
@@ -210,10 +211,19 @@ const ownerOnly = () =>
     details: { issue: "owner_protected" },
   });
 
+/** Read inside the transaction, so someone who just handed the store over no longer counts as its owner. */
+async function requireOwner(actor: StaffActor, tx: Parameters<typeof repo.lockAdmins>[0]) {
+  if (actor.id === COMMAND_LINE.id) return;
+  if ((await repo.findOwner(tx))?.id !== actor.id)
+    throw new AppError("FORBIDDEN", "Only the owner manages administrators", {
+      details: { issue: "owner_only" },
+    });
+}
+
 /**
  * Gives or takes a role. The account must already exist with a verified email; the person signs in again and sets up an
  * authenticator before anything opens. The last admin can never be removed, nobody changes their own role, and nobody changes the
- * owner's (ADR 0064).
+ * owner's. Only the owner makes or changes administrators (ADR 0064).
  */
 export async function setStaffRole(
   target: { email: string } | { id: string },
@@ -237,9 +247,11 @@ export async function setStaffRole(
   if (user.id === actor.id)
     throw new AppError("CONFLICT", "Not your own role", { details: { issue: "own_role" } });
   if (user.role === role) return { changed: false };
-  if (user.isOwner) throw ownerOnly();
   await getDb().$transaction(async (tx) => {
     const admins = await repo.lockAdmins(tx);
+    const current = await repo.findById(user.id, tx);
+    if (current?.isOwner) throw ownerOnly();
+    if (needsOwner((current ?? user).role as UserRole, role)) await requireOwner(actor, tx);
     if (user.role === "ADMIN" && admins <= 1)
       throw new AppError("CONFLICT", "The last admin", { details: { issue: "last_admin" } });
     await repo.setRole(user.id, role, now, tx);
@@ -269,6 +281,8 @@ export async function resetAuthenticator(userId: string, actor: StaffActor, deps
   // From a terminal it is the way back in for an owner who lost both the phone and the recovery codes.
   if (user.isOwner && actor.id !== COMMAND_LINE.id) throw ownerOnly();
   await getDb().$transaction(async (tx) => {
+    await repo.lockAdmins(tx);
+    if (user.role === "ADMIN") await requireOwner(actor, tx);
     await repo.resetTotp(userId, tx);
     await recordAudit(
       tx,

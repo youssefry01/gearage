@@ -8,7 +8,7 @@ What each milestone added, newest first. The milestones are listed in [HANDOFF.m
 - **Unpaid orders** of new customers have limits: how many at a time, up to which amount, and how many in an hour for the whole store. Customers who bought before hardly notice.
 - **Under attack:** one switch in Settings. You get an email when a limit is reached.
 - **Cleaning up:** select fake orders, cancel them together without sending emails, and stop those accounts from ordering.
-- **Owner:** one administrator nobody else can change, remove or lock out, and a table on the Staff page of what each role can do (ADR 0064).
+- **Owner:** one administrator nobody else can change, remove or lock out, and who alone adds and removes administrators. A table on the Staff page shows what each role can do (ADR 0064).
 - **Bot check** by Cloudflare on the sign-up form, when its free keys are set.
 
 ## M15 — Speed gift cards and questions (2026-12-30)

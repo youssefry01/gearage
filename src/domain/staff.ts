@@ -50,6 +50,12 @@ export function can(role: UserRole, capability: Capability): boolean {
   return role === "STAFF" && STAFF_CAN.has(capability);
 }
 
+/** What only the owner may do (ADR 0064): the rows under the shared ones in the table on the Staff page. */
+export const OWNER_ONLY = ["administrators", "protected"] as const;
+/** Making someone an administrator, or changing one, is up to the owner. Administrators manage staff. */
+export const needsOwner = (from: UserRole, to: UserRole): boolean =>
+  from === "ADMIN" || to === "ADMIN";
+
 export const ROLE_COLUMNS = ["STAFF", "ADMIN"] as const satisfies readonly StaffRole[];
 /** What each role may do, as the Staff page shows it. Made from the rules above, so it cannot say something else (ADR 0064). */
 export const roleTable = (): { capability: Capability; allowed: Record<StaffRole, boolean> }[] =>

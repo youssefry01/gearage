@@ -1,7 +1,15 @@
 import { readFileSync } from "node:fs";
 import { locales } from "@/i18n/locales";
 import { describe, expect, it } from "vitest";
-import { can, CAPABILITIES, isStaffVerified, STAFF_VERIFICATION_HOURS, roleTable } from "./staff";
+import {
+  can,
+  CAPABILITIES,
+  isStaffVerified,
+  needsOwner,
+  roleTable,
+  STAFF_VERIFICATION_HOURS,
+  USER_ROLES,
+} from "./staff";
 
 describe("staff permissions", () => {
   it("lets a customer do nothing and an admin everything", () => {
@@ -24,6 +32,12 @@ describe("staff permissions", () => {
       "staff",
       "audit",
     ]);
+  });
+
+  it("leaves administrators to the owner, and staff to administrators", () => {
+    for (const from of USER_ROLES)
+      for (const to of USER_ROLES)
+        expect(needsOwner(from, to)).toBe(from === "ADMIN" || to === "ADMIN");
   });
 
   it("asks for a code again after the verification period, and never trusts a time in the future", () => {

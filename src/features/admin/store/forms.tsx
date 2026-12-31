@@ -457,7 +457,8 @@ export function MessageForm({
   );
 }
 
-export function GrantForm() {
+/** Only the owner can make someone an administrator, so only they choose a role. */
+export function GrantForm({ isOwner }: { isOwner: boolean }) {
   const t = useTranslations("Admin.staff");
   const n = useTranslations("Admin.nav");
   const { run, pending, message, fields } = useAdminAction(grantRoleAction, {
@@ -470,7 +471,7 @@ export function GrantForm() {
       data-testid="staff-grant"
       onSubmit={(e) => {
         const f = reader(e);
-        run({ email: f.text("email"), role: f.text("role") as "STAFF" });
+        run({ email: f.text("email"), role: isOwner ? (f.text("role") as "STAFF") : "STAFF" });
       }}
     >
       <div className={grid}>
@@ -482,10 +483,12 @@ export function GrantForm() {
           dir="ltr"
           error={fields.email}
         />
-        <Select label={t("role")} name="role" defaultValue="STAFF">
-          <option value="STAFF">{n("roles.STAFF")}</option>
-          <option value="ADMIN">{n("roles.ADMIN")}</option>
-        </Select>
+        {isOwner ? (
+          <Select label={t("role")} name="role" defaultValue="STAFF">
+            <option value="STAFF">{n("roles.STAFF")}</option>
+            <option value="ADMIN">{n("roles.ADMIN")}</option>
+          </Select>
+        ) : null}
       </div>
       <Button type="submit" disabled={pending} className="self-start">
         {t("grant")}
@@ -498,30 +501,33 @@ export function StaffRowActions({
   id,
   role,
   enrolled,
-  canHandOver,
+  isOwner,
 }: {
   id: string;
   role: "STAFF" | "ADMIN";
   enrolled: boolean;
-  /** The viewer owns the store, and this person could take it over. */
-  canHandOver: boolean;
+  /** The viewer owns the store. For others this is only shown for staff. */
+  isOwner: boolean;
 }) {
   const t = useTranslations("Admin.staff");
   const change = useAdminAction(changeRoleAction);
   const reset = useAdminAction(resetAuthenticatorAction);
+  const canHandOver = isOwner && role === "ADMIN" && enrolled;
   const [handing, setHanding] = useState(false);
   const handOver = useAdminAction(handOverAction, { success: t("ownerChanged") });
   const busy = change.pending || reset.pending || handOver.pending;
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
-        <Button
-          variant="secondary"
-          disabled={busy}
-          onClick={() => change.run({ id, role: role === "ADMIN" ? "STAFF" : "ADMIN" })}
-        >
-          {t(role === "ADMIN" ? "makeStaff" : "makeAdmin")}
-        </Button>
+        {isOwner ? (
+          <Button
+            variant="secondary"
+            disabled={busy}
+            onClick={() => change.run({ id, role: role === "ADMIN" ? "STAFF" : "ADMIN" })}
+          >
+            {t(role === "ADMIN" ? "makeStaff" : "makeAdmin")}
+          </Button>
+        ) : null}
         {enrolled ? (
           <ConfirmButton
             question={t("resetQuestion")}

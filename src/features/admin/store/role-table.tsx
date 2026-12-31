@@ -1,7 +1,7 @@
 import { Check, Minus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/locales";
-import { ROLE_COLUMNS, roleTable } from "@/domain/staff";
+import { OWNER_ONLY, ROLE_COLUMNS, roleTable } from "@/domain/staff";
 import { Cell, DataTable } from "../ui/kit";
 
 /** What each role can do, from the same rules every page and action checks (ADR 0064). */
@@ -33,17 +33,19 @@ export async function RoleTable({ locale }: { locale: Locale }) {
           {ROLE_COLUMNS.map((role) => (
             <Cell key={role}>{mark(allowed[role])}</Cell>
           ))}
-          {/* The owner is an administrator with a protected account. */}
+          {/* The owner can do everything an administrator can. */}
           <Cell>{mark(allowed.ADMIN)}</Cell>
         </tr>
       ))}
-      <tr data-testid="can-protected">
-        <Cell>{t("protected")}</Cell>
-        {ROLE_COLUMNS.map((role) => (
-          <Cell key={role}>{mark(false)}</Cell>
-        ))}
-        <Cell>{mark(true)}</Cell>
-      </tr>
+      {OWNER_ONLY.map((key) => (
+        <tr key={key} data-testid={`can-${key}`}>
+          <Cell>{t(key)}</Cell>
+          {ROLE_COLUMNS.map((role) => (
+            <Cell key={role}>{mark(false)}</Cell>
+          ))}
+          <Cell>{mark(true)}</Cell>
+        </tr>
+      ))}
     </DataTable>
   );
 }

@@ -1981,7 +1981,8 @@
       "nothing_paid": "Nothing was paid for this code.",
       "stock_gone": "The items were sold meanwhile. Cancel this order and send the money back.",
       "owner_protected": "The owner’s access can’t be changed. Only the owner can hand it over.",
-      "owner_needs_admin": "Only an administrator who has set up a code app can become the owner."
+      "owner_needs_admin": "Only an administrator who has set up a code app can become the owner.",
+      "owner_only": "Only the owner can add, change or remove administrators."
     },
     "twoStep": {
       "verifyTitle": "Enter your code",
@@ -2846,9 +2847,11 @@
         "shipping": "Set delivery zones and fees",
         "settings": "Change store settings, payment methods and protection; newsletter list",
         "legal": "Edit and publish legal texts",
-        "staff": "Give and remove access",
+        "staff": "Give staff access and remove it",
         "audit": "Read the activity log"
-      }
+      },
+      "adminNote": "Only the owner can change an administrator.",
+      "administrators": "Add, change and remove administrators; hand the store over"
     },
     "audit": {
       "title": "Activity log",

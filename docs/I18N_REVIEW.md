@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-3313 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+3316 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -1716,6 +1716,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.errors.stock_gone | The items were sold meanwhile. Cancel this order and send the money back. | بيعت المنتجات في هذه الأثناء. ألغِ الطلب وأعد المبلغ. |
 | messages: Admin.errors.owner_protected | The owner’s access can’t be changed. Only the owner can hand it over. | لا يمكن تغيير صلاحيات المالك. المالك وحده يستطيع نقل الملكية. |
 | messages: Admin.errors.owner_needs_admin | Only an administrator who has set up a code app can become the owner. | لا يصبح مالكًا إلا مدير أعدّ تطبيق الأكواد. |
+| messages: Admin.errors.owner_only | Only the owner can add, change or remove administrators. | المالك وحده يستطيع إضافة المديرين أو تغييرهم أو إزالتهم. |
 | messages: Admin.twoStep.verifyTitle | Enter your code | أدخل الرمز |
 | messages: Admin.twoStep.verifyBody | Open your authenticator app and type the 6-digit code. | افتح تطبيق المصادقة واكتب الرمز المكوّن من 6 أرقام. |
 | messages: Admin.twoStep.enrollTitle | Protect your staff access | أمّن دخولك كموظف |
@@ -2485,8 +2486,10 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.staff.can.shipping | Set delivery zones and fees | تحديد مناطق التوصيل ورسومه |
 | messages: Admin.staff.can.settings | Change store settings, payment methods and protection; newsletter list | تغيير إعدادات المتجر وطرق الدفع والحماية، وقائمة النشرة |
 | messages: Admin.staff.can.legal | Edit and publish legal texts | تعديل النصوص القانونية ونشرها |
-| messages: Admin.staff.can.staff | Give and remove access | منح الصلاحيات وإزالتها |
+| messages: Admin.staff.can.staff | Give staff access and remove it | منح صلاحيات الموظفين وإزالتها |
 | messages: Admin.staff.can.audit | Read the activity log | قراءة سجل النشاط |
+| messages: Admin.staff.adminNote | Only the owner can change an administrator. | المالك وحده يستطيع تغيير صلاحيات مدير. |
+| messages: Admin.staff.administrators | Add, change and remove administrators; hand the store over | إضافة المديرين وتغييرهم وإزالتهم، ونقل ملكية المتجر |
 | messages: Admin.audit.title | Activity log | سجل النشاط |
 | messages: Admin.audit.body | {count, plural, one {# entry} other {# entries}}. Nobody can change or delete them. | {count, plural, one {سجل واحد} two {سجلان} few {# سجلات} many {# سجلًا} other {# سجل}}. لا يمكن لأحد تغييرها أو حذفها. |
 | messages: Admin.audit.when | When | الوقت |

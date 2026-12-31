@@ -45,19 +45,16 @@ export default async function StaffPage({ params }: Props) {
               </span>
             ) : p.isOwner ? (
               <span className="text-small text-muted-foreground">{t("ownerNote")}</span>
+            ) : p.role === "ADMIN" && !iOwn ? (
+              <span className="text-small text-muted-foreground">{t("adminNote")}</span>
             ) : (
-              <StaffRowActions
-                id={p.id}
-                role={p.role}
-                enrolled={p.enrolled}
-                canHandOver={iOwn && p.role === "ADMIN" && p.enrolled}
-              />
+              <StaffRowActions id={p.id} role={p.role} enrolled={p.enrolled} isOwner={iOwn} />
             )}
           </li>
         ))}
       </ul>
       <Card title={t("add")}>
-        <GrantForm />
+        <GrantForm isOwner={iOwn} />
       </Card>
       <Card title={t("rolesTitle")}>
         <p className="text-small text-muted-foreground">{t("rolesBody")}</p>

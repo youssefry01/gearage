@@ -155,22 +155,29 @@ describe("the second step", () => {
 describe("roles", () => {
   it("changes a role, signs the person out and never removes the last admin", async () => {
     const boss = await person("ADMIN");
+    await db().user.update({ where: { id: boss.user.id }, data: { isOwner: true } });
     const other = await person();
     await staff.setStaffRole({ email: other.user.email.toUpperCase() }, "ADMIN", boss.actor, at());
     expect(await db().session.count({ where: { userId: other.user.id } })).toBe(0);
     await expect(
       staff.setStaffRole({ id: boss.user.id }, "CUSTOMER", boss.actor, at()),
     ).rejects.toMatchObject({ details: { issue: "own_role" } });
-    const both = await Promise.allSettled([
-      staff.setStaffRole({ id: boss.user.id }, "CUSTOMER", other.actor, at()),
-      staff.setStaffRole({ id: other.user.id }, "CUSTOMER", boss.actor, at()),
-    ]);
-    expect(both.filter((r) => r.status === "fulfilled")).toHaveLength(1);
-    expect(await db().user.count({ where: { role: "ADMIN" } })).toBe(1);
     const unverified = await person("CUSTOMER", false);
     await expect(
       staff.setStaffRole({ id: unverified.user.id }, "STAFF", other.actor, at()),
     ).rejects.toMatchObject({ details: { issue: "unverified_account" } });
+  });
+
+  it("two removals at the same moment leave one administrator", async () => {
+    const [one, two] = [await person("ADMIN"), await person("ADMIN")];
+    const both = await Promise.allSettled(
+      [one, two].map((p) => staff.setStaffRole({ id: p.user.id }, "CUSTOMER", COMMAND_LINE, at())),
+    );
+    expect(both.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(both.find((r) => r.status === "rejected")).toMatchObject({
+      reason: { details: { issue: "last_admin" } },
+    });
+    expect(await db().user.count({ where: { role: "ADMIN" } })).toBe(1);
   });
 });
 
@@ -204,6 +211,42 @@ describe("the owner (ADR 0064)", () => {
     // The other way round it works.
     await staff.setStaffRole({ id: other.user.id }, "STAFF", owner.actor, at());
     expect(await owners()).toEqual([owner.user.id]);
+  });
+
+  it("alone adds, changes, removes and resets administrators; administrators manage staff", async () => {
+    const [owner, other, third] = [await admin(), await admin(), await admin()];
+    const [clerk, shopper] = [await person("STAFF"), await person()];
+    const refused = async (p: Promise<unknown>) =>
+      expect(p).rejects.toMatchObject(issue("owner_only"));
+    await refused(staff.setStaffRole({ email: shopper.user.email }, "ADMIN", other.actor, at()));
+    await refused(staff.setStaffRole({ id: clerk.user.id }, "ADMIN", other.actor, at()));
+    await refused(staff.setStaffRole({ id: third.user.id }, "STAFF", other.actor, at()));
+    await refused(staff.setStaffRole({ id: third.user.id }, "CUSTOMER", other.actor, at()));
+    await refused(staff.resetAuthenticator(third.user.id, other.actor, at()));
+    const role = async (p: { user: { id: string } }) =>
+      (await db().user.findUniqueOrThrow({ where: { id: p.user.id } })).role;
+    expect([await role(shopper), await role(clerk), await role(third)]).toEqual([
+      "CUSTOMER",
+      "STAFF",
+      "ADMIN",
+    ]);
+    expect(await db().staffTotp.count({ where: { userId: third.user.id } })).toBe(1);
+
+    await staff.setStaffRole({ email: shopper.user.email }, "STAFF", other.actor, at());
+    await staff.resetAuthenticator(shopper.user.id, other.actor, at());
+    await staff.setStaffRole({ id: shopper.user.id }, "CUSTOMER", other.actor, at());
+    expect(await role(shopper)).toBe("CUSTOMER");
+
+    await staff.setStaffRole({ id: clerk.user.id }, "ADMIN", owner.actor, at());
+    await staff.resetAuthenticator(third.user.id, owner.actor, at());
+    await staff.setStaffRole({ id: third.user.id }, "CUSTOMER", owner.actor, at());
+    expect([await role(clerk), await role(third)]).toEqual(["ADMIN", "CUSTOMER"]);
+
+    // After handing over, the old owner is an administrator like the others.
+    await staff.handOverOwnership(owner.session, other.user.id, owner.code(120), at(120));
+    await refused(staff.setStaffRole({ id: clerk.user.id }, "STAFF", owner.actor, at(130)));
+    await staff.setStaffRole({ id: clerk.user.id }, "STAFF", other.actor, at(130));
+    expect(await role(clerk)).toBe("STAFF");
   });
 
   it("is guarded by the database too: always an administrator, and only one", async () => {
