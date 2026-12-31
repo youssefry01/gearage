@@ -9,6 +9,7 @@ import type {
 import { brands } from "./brands";
 import { bundleSpecs, bundles } from "./bundles";
 import { audioAccessories, audioAccessorySpecs } from "./catalog/audio-accessories";
+import { controllers, controllerSpecs } from "./catalog/controllers";
 import { cpuSpecs, cpus } from "./catalog/cpus";
 import { gpuSpecs, gpus } from "./catalog/gpus";
 import { laptopSpecs, laptops } from "./catalog/laptops";
@@ -52,6 +53,7 @@ const specFiles: readonly SeedSpecs[] = [
   laptopSpecs,
   monitorSpecs,
   peripheralSpecs,
+  controllerSpecs,
   networkingSpecs,
   audioAccessorySpecs,
   bundleSpecs,
@@ -94,6 +96,7 @@ export function loadSeedData(): SeedData {
       ...monitors,
       ...peripherals,
       ...redragon,
+      ...controllers,
       ...networking,
       ...audioAccessories,
     ].map(withDescription),

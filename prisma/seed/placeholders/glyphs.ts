@@ -20,6 +20,7 @@ export type GlyphKind =
   | "keyboard"
   | "mouse"
   | "headset"
+  | "gamepad"
   | "webcam"
   | "router"
   | "card"
@@ -150,6 +151,16 @@ export const GLYPHS: Record<GlyphKind, (s: Strokes) => string> = {
     r(70, 200, 46, 90, 14, f) +
     r(284, 200, 46, 90, 14, f) +
     `<path d="M100 290 C 100 330 150 330 180 322" fill="none" stroke="${f}"/>`,
+  gamepad: ({ a, f }) =>
+    `<path d="M130 110 H270 C 330 110 352 170 362 250 C 368 300 318 312 292 268 L 276 240 H124 L 108 268 C 82 312 32 300 38 250 C 48 170 70 110 130 110 Z" fill="none" stroke="${a}"/>` +
+    l(126, 146, 126, 190, f) +
+    l(104, 168, 148, 168, f) +
+    c(274, 150, 9, f) +
+    c(274, 186, 9, f) +
+    c(256, 168, 9, f) +
+    c(292, 168, 9, f) +
+    c(166, 208, 16, f) +
+    c(234, 208, 16, f),
   webcam: ({ a, f }) =>
     c(200, 150, 80, a) +
     c(200, 150, 44, f) +

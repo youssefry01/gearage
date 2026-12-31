@@ -23,4 +23,11 @@ export const brands: readonly SeedBrand[] = [
   { slug: "tp-link", name: "TP-Link", website: "https://www.tp-link.com" },
   { slug: "lg", name: "LG", website: "https://www.lg.com" },
   { slug: "lenovo", name: "Lenovo", website: "https://www.lenovo.com" },
+  { slug: "sony", name: "Sony", website: "https://www.sony.com" },
+  { slug: "xbox", name: "Xbox", website: "https://www.xbox.com" },
+  { slug: "gamesir", name: "GameSir", website: "https://www.gamesir.com" },
+  { slug: "8bitdo", name: "8BitDo", website: "https://www.8bitdo.com" },
+  { slug: "alienware", name: "Alienware", website: "https://www.dell.com" },
+  { slug: "xpg", name: "XPG", website: "https://www.xpg.com" },
+  { slug: "xigmatek", name: "XIGMATEK", website: "https://www.xigmatek.com" },
 ];

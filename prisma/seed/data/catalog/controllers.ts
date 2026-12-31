@@ -1,0 +1,332 @@
+import type { SeedProduct, SeedSpecs } from "../../types";
+import { boolSpec, enumSpec, listSpec, numberSpec, option, t } from "../helpers";
+
+export const controllerSpecs: SeedSpecs = {
+  "peripherals/controllers": [
+    listSpec("works_with", "Works with", "يعمل مع", { required: true, facet: "CHECKBOX" }),
+    listSpec("connectivity", "Connectivity", "الاتصال", { facet: "CHECKBOX" }),
+    enumSpec(
+      "sticks",
+      "Drift-resistant sticks",
+      "عصي مقاومة للانحراف",
+      [option("Hall effect", "Hall effect", "تأثير هول"), option("TMR", "TMR", "TMR")],
+      { facet: "CHECKBOX" },
+    ),
+    numberSpec("back_buttons", "Back buttons", "أزرار خلفية", { min: 0, max: 8 }),
+    numberSpec("battery_mah", "Battery", "البطارية", { unit: "mAh" }),
+    boolSpec("headset_jack", "3.5 mm headset jack", "منفذ سماعة 3.5 مم", { filter: true }),
+  ],
+};
+
+/**
+ * Facts come from the makers' data sheets and the shops whose prices were used (31 December 2026); what they did not say, or said
+ * differently, is left out. Sales and views start at zero.
+ */
+const fresh = {
+  category: "peripherals/controllers",
+  warrantyMonths: 12,
+  views: 0,
+  sold: 0,
+} as const;
+const dualSense = {
+  connectivity: ["Bluetooth", "USB-C"],
+  works_with: ["PlayStation 5", "PC", "Android", "iOS"],
+  battery_mah: 1560,
+  headset_jack: true,
+};
+
+export const controllers: readonly SeedProduct[] = [
+  {
+    ...fresh,
+    sku: "PAD-SONY-DUALSENSE-WHITE",
+    brand: "sony",
+    model: "DualSense",
+    mpn: "CFI-ZCT1W",
+    title: t(
+      "Sony DualSense Wireless Controller for PS5 (White)",
+      "ذراع تحكم Sony DualSense لاسلكي لجهاز PS5 (أبيض)",
+    ),
+    short: t(
+      "The PlayStation 5 controller, with vibration you can feel and triggers that push back.",
+      "ذراع بلايستيشن 5 باهتزاز دقيق وأزرار خلفية تقاوم الضغط.",
+    ),
+    priceEgp: 4500,
+    stock: 22,
+    addedDaysAgo: 36,
+    tags: ["gaming", "wireless"],
+    specs: dualSense,
+    weightGrams: 280,
+  },
+  {
+    ...fresh,
+    sku: "PAD-SONY-DUALSENSE-BLACK",
+    brand: "sony",
+    model: "DualSense",
+    title: t(
+      "Sony DualSense Wireless Controller for PS5 (Midnight Black)",
+      "ذراع تحكم Sony DualSense لاسلكي لجهاز PS5 (أسود)",
+    ),
+    short: t("The PlayStation 5 controller in black.", "ذراع بلايستيشن 5 باللون الأسود."),
+    priceEgp: 4600,
+    stock: 17,
+    addedDaysAgo: 58,
+    tags: ["gaming", "wireless"],
+    specs: dualSense,
+    weightGrams: 280,
+  },
+  {
+    ...fresh,
+    sku: "PAD-SONY-DUALSHOCK-4-BLACK",
+    brand: "sony",
+    model: "DualShock 4",
+    title: t(
+      "Sony DualShock 4 Wireless Controller for PS4 (Black)",
+      "ذراع تحكم Sony DualShock 4 لاسلكي لجهاز PS4 (أسود)",
+    ),
+    short: t(
+      "The original PlayStation 4 controller, with a touchpad and a light bar.",
+      "ذراع بلايستيشن 4 الأصلي بلوحة لمس وشريط ضوئي.",
+    ),
+    priceEgp: 3750,
+    stock: 9,
+    addedDaysAgo: 133,
+    tags: ["gaming", "wireless", "previous-gen"],
+    specs: {
+      works_with: ["PlayStation 4"],
+      connectivity: ["Bluetooth"],
+      battery_mah: 1000,
+      headset_jack: true,
+    },
+    weightGrams: 210,
+  },
+  {
+    ...fresh,
+    sku: "PAD-XBOX-WIRELESS-BLACK",
+    brand: "xbox",
+    model: "Xbox Wireless Controller",
+    title: t(
+      "Xbox Wireless Controller with USB-C Cable (Carbon Black)",
+      "ذراع تحكم لاسلكي Xbox Wireless Controller مع كابل USB-C (أسود)",
+    ),
+    short: t(
+      "For Xbox, Windows and phones, with a cable in the box.",
+      "لأجهزة Xbox وويندوز والهواتف، والكابل داخل العلبة.",
+    ),
+    priceEgp: 4300,
+    stock: 12,
+    addedDaysAgo: 71,
+    tags: ["gaming", "wireless"],
+    specs: {
+      works_with: ["Xbox", "PC", "Android", "iOS"],
+      connectivity: ["Xbox Wireless", "Bluetooth", "USB-C"],
+      headset_jack: true,
+    },
+  },
+  {
+    ...fresh,
+    sku: "PAD-REDRAGON-G807-SATURN",
+    brand: "redragon",
+    model: "G807 Saturn",
+    title: t("Redragon G807 Saturn Wired Controller", "ذراع تحكم سلكي Redragon G807 Saturn"),
+    short: t(
+      "Plug it in and play: a simple wired controller for the PC.",
+      "وصّله والعب: ذراع سلكي بسيط للكمبيوتر.",
+    ),
+    priceEgp: 1050,
+    stock: 31,
+    addedDaysAgo: 92,
+    tags: ["gaming", "budget"],
+    specs: {
+      works_with: ["PC", "PlayStation 3", "Android"],
+      connectivity: ["USB"],
+      headset_jack: false,
+    },
+  },
+  {
+    ...fresh,
+    sku: "PAD-REDRAGON-G808-HARROW-PRO",
+    brand: "redragon",
+    model: "G808 Harrow Pro",
+    title: t(
+      "Redragon G808 Harrow Pro Wireless Controller",
+      "ذراع تحكم لاسلكي Redragon G808 Harrow Pro",
+    ),
+    short: t(
+      "Wireless through a small USB receiver, for the PC and older consoles.",
+      "لاسلكي بمستقبل USB صغير للكمبيوتر والأجهزة الأقدم.",
+    ),
+    priceEgp: 1800,
+    stock: 14,
+    addedDaysAgo: 108,
+    tags: ["gaming", "wireless", "budget"],
+    specs: {
+      works_with: ["PC", "PlayStation 3", "Android"],
+      connectivity: ["Wireless 2.4 GHz", "USB"],
+    },
+  },
+  {
+    ...fresh,
+    sku: "PAD-REDRAGON-G818-JUNO",
+    brand: "redragon",
+    model: "G818 Juno",
+    title: t(
+      "Redragon G818 Juno Bluetooth Controller for PS4 and PC",
+      "ذراع تحكم بلوتوث Redragon G818 Juno لجهاز PS4 والكمبيوتر",
+    ),
+    short: t(
+      "A PS4-style controller with touchpad and motion sensor, for less.",
+      "ذراع بأسلوب PS4 مع لوحة لمس وحساس حركة بسعر أقل.",
+    ),
+    priceEgp: 1900,
+    stock: 18,
+    addedDaysAgo: 65,
+    tags: ["gaming", "wireless", "budget"],
+    specs: {
+      works_with: ["PlayStation 4", "PlayStation 3", "PC", "Android", "iOS"],
+      connectivity: ["Bluetooth", "USB-C"],
+      battery_mah: 600,
+      headset_jack: true,
+    },
+  },
+  {
+    ...fresh,
+    sku: "PAD-REDRAGON-G820-DARKFLAME",
+    brand: "redragon",
+    model: "G820 DarkFlame",
+    title: t(
+      "Redragon G820 DarkFlame Wireless Controller",
+      "ذراع تحكم لاسلكي Redragon G820 DarkFlame",
+    ),
+    short: t(
+      "Magnetic sticks that resist drift, and three ways to connect.",
+      "عصي مغناطيسية تقاوم الانحراف وثلاث طرق للاتصال.",
+    ),
+    priceEgp: 1800,
+    stock: 16,
+    addedDaysAgo: 44,
+    tags: ["gaming", "wireless", "rgb"],
+    specs: {
+      works_with: ["PC", "Nintendo Switch", "Android"],
+      connectivity: ["Wireless 2.4 GHz", "Bluetooth", "USB-C"],
+      sticks: "Hall effect",
+      battery_mah: 600,
+      headset_jack: true,
+    },
+  },
+  {
+    ...fresh,
+    sku: "PAD-GAMESIR-G7-SE",
+    brand: "gamesir",
+    model: "G7 SE",
+    title: t(
+      "GameSir G7 SE Wired Controller for Xbox and PC",
+      "ذراع تحكم سلكي GameSir G7 SE لأجهزة Xbox والكمبيوتر",
+    ),
+    short: t(
+      "Licensed for Xbox, with magnetic sticks and triggers and two back buttons.",
+      "مرخص لأجهزة Xbox بعصي وأزرار خلفية مغناطيسية وزرين في الخلف.",
+    ),
+    priceEgp: 2200,
+    stock: 20,
+    addedDaysAgo: 50,
+    tags: ["gaming"],
+    specs: {
+      works_with: ["Xbox", "PC"],
+      connectivity: ["USB-C"],
+      sticks: "Hall effect",
+      back_buttons: 2,
+      headset_jack: true,
+    },
+    weightGrams: 221,
+  },
+  {
+    ...fresh,
+    sku: "PAD-GAMESIR-G7-PRO",
+    brand: "gamesir",
+    model: "G7 Pro",
+    title: t(
+      "GameSir G7 Pro Controller with Charging Dock",
+      "ذراع تحكم GameSir G7 Pro مع قاعدة شحن",
+    ),
+    short: t(
+      "Wired on Xbox, wireless on the PC and the phone, with a dock to charge it.",
+      "سلكي على Xbox ولاسلكي على الكمبيوتر والهاتف، مع قاعدة لشحنه.",
+    ),
+    priceEgp: 4700,
+    stock: 7,
+    addedDaysAgo: 39,
+    tags: ["gaming", "wireless", "high-end"],
+    specs: {
+      works_with: ["Xbox", "PC", "Android"],
+      connectivity: ["Wireless 2.4 GHz", "Bluetooth", "USB-C"],
+      sticks: "TMR",
+      headset_jack: true,
+    },
+  },
+  {
+    ...fresh,
+    sku: "PAD-GAMESIR-NOVA-2-LITE",
+    brand: "gamesir",
+    model: "Nova 2 Lite",
+    title: t("GameSir Nova 2 Lite Wireless Controller", "ذراع تحكم لاسلكي GameSir Nova 2 Lite"),
+    short: t(
+      "Magnetic sticks and triggers for the PC, the Switch and the phone.",
+      "عصي وأزرار خلفية مغناطيسية للكمبيوتر وسويتش والهاتف.",
+    ),
+    priceEgp: 1900,
+    stock: 19,
+    addedDaysAgo: 47,
+    tags: ["gaming", "wireless", "budget"],
+    specs: {
+      works_with: ["PC", "Nintendo Switch", "Android"],
+      connectivity: ["Wireless 2.4 GHz", "Bluetooth", "USB-C"],
+      sticks: "Hall effect",
+      back_buttons: 2,
+      battery_mah: 600,
+    },
+    weightGrams: 225,
+  },
+  {
+    ...fresh,
+    sku: "PAD-GAMESIR-X5-LITE",
+    brand: "gamesir",
+    model: "X5 Lite",
+    title: t(
+      "GameSir X5 Lite USB-C Controller for Android Phones",
+      "ذراع تحكم GameSir X5 Lite بمنفذ USB-C لهواتف أندرويد",
+    ),
+    short: t(
+      "Holds your phone in the middle and turns it into a handheld console.",
+      "يثبت هاتفك في المنتصف ويحوله إلى جهاز ألعاب محمول.",
+    ),
+    priceEgp: 1700,
+    stock: 13,
+    addedDaysAgo: 83,
+    tags: ["gaming", "compact"],
+    specs: { works_with: ["Android"], connectivity: ["USB-C"], sticks: "Hall effect" },
+    weightGrams: 135,
+  },
+  {
+    ...fresh,
+    sku: "PAD-8BITDO-ULTIMATE-C",
+    brand: "8bitdo",
+    model: "Ultimate C 2.4G",
+    title: t(
+      "8BitDo Ultimate C 2.4G Wireless Controller",
+      "ذراع تحكم لاسلكي 8BitDo Ultimate C 2.4G",
+    ),
+    short: t(
+      "Colorful, light on the budget, and ready as soon as the receiver is in.",
+      "ملون واقتصادي وجاهز فور توصيل المستقبل.",
+    ),
+    priceEgp: 2000,
+    stock: 11,
+    addedDaysAgo: 99,
+    tags: ["gaming", "wireless", "budget"],
+    specs: {
+      works_with: ["PC", "Android"],
+      connectivity: ["Wireless 2.4 GHz", "USB"],
+      battery_mah: 480,
+    },
+  },
+];

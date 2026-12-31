@@ -6,6 +6,14 @@ import { z } from "zod";
  * Each entry was matched by the maker's part number and its picture was looked at before it was added.
  */
 export const ICECAT_PRODUCTS: Readonly<Record<string, readonly [brand: string, code: string]>> = {
+  "GPU-ASUS-PROART-RTX4060-O8G": ["ASUS", "PROART-RTX4060-O8G"],
+  "MB-GIGABYTE-B550-AORUS-ELITE-V2": ["Gigabyte", "B550 AORUS ELITE V2"],
+  "MON-ALIENWARE-AW2521HFLA": ["DELL", "AW2521HFLA"],
+  "PAD-SONY-DUALSENSE-BLACK": ["Sony", "9827696"],
+  "PAD-SONY-DUALSENSE-WHITE": ["Sony", "CFI-ZCT1W"],
+  "PAD-SONY-DUALSHOCK-4-BLACK": ["Sony", "CUH-ZCT2"],
+  "RAM-XPG-SPECTRIX-D60G-16G-3600": ["ADATA", "AX4U36008G18A-DT60"],
+  "SSD-GIGABYTE-AORUS-GEN4-1TB": ["Gigabyte", "GP-ASM2NE6100TTTD"],
   "GPU-ASUS-DUAL-RTX4060-O8G": ["ASUS", "DUAL-RTX4060-O8G"],
   "GPU-ASUS-PRIME-RTX5070-O12G": ["ASUS", "PRIME-RTX5070-O12G"],
   "GPU-GIGABYTE-RTX5060TI-WF-16G": ["Gigabyte", "GV-N506TWF2OC-16GD"],
@@ -79,8 +87,8 @@ const answer = z.object({
   }),
 });
 
-/** Looked at and left out: a bottle that comes with a card, a near-copy, and two with a grey border. */
-const LEFT_OUT = new Set(["104400248", "76546783", "95234471", "95234470"]);
+/** Looked at and left out: a bottle that comes with a card, a near-copy, two with a grey border, and one with drawn arrows. */
+const LEFT_OUT = new Set(["104400248", "76546783", "95234471", "95234470", "46614430"]);
 /** As many as the product editor allows. */
 const MAX_PICTURES = 12;
 /** Some originals are print files of 25 MB and more; one of them holds up everything behind it. */

@@ -20,7 +20,13 @@ import {
   priceOf,
   productSlug,
 } from "./derive";
-import { allPlaceholderAssets, PRODUCT_IMAGE_COUNT, productAssets } from "./placeholders";
+import {
+  allPlaceholderAssets,
+  PRODUCT_IMAGE_COUNT,
+  productAssets,
+  type PlaceholderAsset,
+} from "./placeholders";
+import { brandTile } from "./placeholders/svg";
 import type { Localized, SeedBundle, SeedProduct, ShowcaseSeed } from "./types";
 import { branches } from "./data/branches";
 import { photos } from "./data/photos";
@@ -754,7 +760,7 @@ export async function runSeed(options: SeedOptions): Promise<SeedReport> {
 /**
  * Adds the products of the sample catalog that a store does not have yet, for a hosted store that is already running. Only what is
  * missing is added, one product at a time, so it can be stopped and repeated and never undoes what staff changed, archived or
- * deleted. Categories, brands and tags must be there already.
+ * deleted. A category or brand the new products need is added first, with its filters; tags must be there already.
  */
 export async function addMissingProducts({
   storage,
@@ -776,11 +782,69 @@ export async function addMissingProducts({
       key: c.path,
     })),
   );
+  const put = (asset: PlaceholderAsset) =>
+    storage.put({
+      key: asset.key,
+      body: new TextEncoder().encode(asset.svg),
+      contentType: "image/svg+xml",
+      overwrite: true,
+    });
+  const wantedPaths = new Set(missing.map((p) => p.category));
+  for (const [order, c] of data.categories.entries()) {
+    if (categoryIds.has(c.path) || !wantedPaths.has(c.path)) continue;
+    const parent = categoryParentPath(c);
+    if (parent && !categoryIds.has(parent)) throw new Error(`${c.path}: "${parent}" is missing`);
+    await put(allPlaceholderAssets(data).find((x) => x.key === keys.category(c.path))!);
+    const defs = data.specDefinitions[c.path];
+    await db.$transaction(async (tx) => {
+      const row = await tx.category.create({
+        data: {
+          path: c.path,
+          slug: categorySlug(c),
+          depth: categoryDepth(c),
+          parentId: parent ? categoryIds.get(parent)! : null,
+          nameEn: c.name.en,
+          nameAr: c.name.ar,
+          descriptionEn: c.description?.en ?? null,
+          descriptionAr: c.description?.ar ?? null,
+          imageKey: keys.category(c.path),
+          sortOrder: order,
+          isActive: c.active !== false,
+        },
+      });
+      categoryIds.set(c.path, row.id);
+      await syncSpecDefinitions({
+        tx,
+        report: emptyReport(),
+        data: { ...data, specDefinitions: defs ? { [c.path]: defs } : {} },
+        categoryIds,
+        brandIds: new Map(),
+        tagIds: new Map(),
+        productIds: new Map(),
+      });
+    }, TX_OPTIONS);
+  }
   const bySlug = { select: { id: true, slug: true } } as const;
   const slugs = (rows: { id: string; slug: string }[]) =>
     ids(rows.map((r) => ({ id: r.id, key: r.slug })));
   const brandIds = slugs(await db.brand.findMany(bySlug));
   const tagIds = slugs(await db.tag.findMany(bySlug));
+  const wantedBrands = new Set(missing.map((p) => p.brand));
+  const last = (await db.brand.aggregate({ _max: { sortOrder: true } }))._max.sortOrder ?? 0;
+  for (const [i, b] of data.brands.entries()) {
+    if (brandIds.has(b.slug) || !wantedBrands.has(b.slug)) continue;
+    await put({ key: keys.brand(b.slug), svg: brandTile(b.name) });
+    const row = await db.brand.create({
+      data: {
+        slug: b.slug,
+        nameEn: b.name,
+        websiteUrl: b.website ?? null,
+        logoKey: keys.brand(b.slug),
+        sortOrder: last + i + 1,
+      },
+    });
+    brandIds.set(b.slug, row.id);
+  }
   for (const p of missing)
     if (
       !categoryIds.has(p.category) ||
@@ -791,13 +855,7 @@ export async function addMissingProducts({
 
   const added: string[] = [];
   for (const p of missing) {
-    for (const asset of productAssets(data, p))
-      await storage.put({
-        key: asset.key,
-        body: new TextEncoder().encode(asset.svg),
-        contentType: "image/svg+xml",
-        overwrite: true,
-      });
+    for (const asset of productAssets(data, p)) await put(asset);
     await db.$transaction(
       (tx) =>
         syncPhysical(

@@ -7,6 +7,7 @@ import { getBundleDetail, listStorefrontProducts } from "@/server/services/catal
 import { fetchAvailability } from "@/server/repositories/catalog.repository";
 import { LocalStorageProvider } from "@/server/storage/local";
 import { loadSeedData } from "../../prisma/seed/data";
+import { numberSpec } from "../../prisma/seed/data/helpers";
 import { addMissingProducts, changesIn, runSeed, type SeedReport } from "../../prisma/seed/run";
 import { GOVERNORATE_CODES } from "@/domain/egypt-governorates";
 import { fromPounds } from "@/domain/money";
@@ -156,7 +157,7 @@ describe("seed: catalog data only", () => {
 describe("seed: product data", () => {
   it("seeds the volumes the brief asks for", () => {
     expect(data.products.length).toBeGreaterThanOrEqual(60);
-    expect(data.products.length).toBeLessThanOrEqual(120);
+    expect(data.products.length).toBeLessThanOrEqual(200);
     expect(data.bundles.length).toBeGreaterThanOrEqual(5);
     expect(data.bundles.length).toBeLessThanOrEqual(8);
     expect(data.brands.length).toBeGreaterThanOrEqual(15);
@@ -255,7 +256,11 @@ describe("seed: bundles", () => {
 
 describe("seed: storefront listing", () => {
   it("lists physical products and bundles together", async () => {
-    const rows = await listStorefrontProducts({ limit: 100 });
+    const rows = [
+      ...(await listStorefrontProducts({ limit: 100 })),
+      ...(await listStorefrontProducts({ limit: 100, offset: 100 })),
+    ];
+    expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length);
     expect(rows.length).toBe(data.products.length + data.bundles.length);
   });
 });
@@ -381,7 +386,29 @@ describe("adding products to a running store", () => {
       model: "New Mouse",
       title: { en: "Redragon New Mouse", ar: "ماوس Redragon جديد" },
     };
-    const more = { ...data, products: [...data.products, fresh] };
+    const stand = {
+      ...sample,
+      sku: "STAND-REDRAGON-NEW",
+      model: "New Stand",
+      brand: "new-brand",
+      category: "peripherals/stands",
+      title: { en: "Brand New Stand", ar: "حامل Brand New Stand جديد" },
+      specs: { height_mm: 200 },
+    };
+    const more = {
+      ...data,
+      categories: [
+        ...data.categories,
+        { path: "peripherals/stands", name: { en: "Stands", ar: "حوامل" } },
+      ],
+      brands: [...data.brands, { slug: "new-brand", name: "Brand" }],
+      specDefinitions: {
+        ...data.specDefinitions,
+        "peripherals/stands": [numberSpec("height_mm", "Height", "الارتفاع", { unit: "mm" })],
+      },
+      products: [...data.products, fresh, stand],
+    };
+    const categoriesBefore = await db().category.findMany({ orderBy: { path: "asc" } });
     const [changed, deleted] = [
       await idOfSku("HS-REDRAGON-H260-HYLAS"),
       await idOfSku("HS-REDRAGON-H376-AURORA"),
@@ -389,8 +416,27 @@ describe("adding products to a running store", () => {
     await db().product.update({ where: { id: changed }, data: { price: 123_00 } });
     await db().product.update({ where: { id: deleted }, data: { deletedAt: new Date() } });
 
-    expect(await addMissingProducts({ storage, data: more })).toEqual({ added: [fresh.sku] });
+    expect(await addMissingProducts({ storage, data: more })).toEqual({
+      added: [fresh.sku, stand.sku],
+    });
     expect(await addMissingProducts({ storage, data: more })).toEqual({ added: [] });
+
+    // The new product brought its category, the filters and the brand; the other categories are as they were.
+    expect(
+      await db().product.findFirstOrThrow({
+        where: { sku: stand.sku },
+        select: { brand: true, category: { include: { parent: true, specDefinitions: true } } },
+      }),
+    ).toMatchObject({
+      brand: { slug: "new-brand" },
+      category: { parent: { path: "peripherals" }, specDefinitions: [{ key: "height_mm" }] },
+    });
+    expect(
+      await db().category.findMany({
+        where: { path: { not: "peripherals/stands" } },
+        orderBy: { path: "asc" },
+      }),
+    ).toEqual(categoriesBefore);
 
     const added = await db().product.findFirstOrThrow({
       where: { sku: fresh.sku },

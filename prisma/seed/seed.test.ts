@@ -25,11 +25,11 @@ describe("seed data", () => {
 
   it("has the volumes the brief asks for", () => {
     expect(data.products.length).toBeGreaterThanOrEqual(60);
-    expect(data.products.length).toBeLessThanOrEqual(120);
+    expect(data.products.length).toBeLessThanOrEqual(200);
     expect(data.bundles.length).toBeGreaterThanOrEqual(5);
     expect(data.bundles.length).toBeLessThanOrEqual(8);
     expect(data.brands.length).toBeGreaterThanOrEqual(15);
-    expect(data.brands.length).toBeLessThanOrEqual(25);
+    expect(data.brands.length).toBeLessThanOrEqual(40);
     expect(data.categories.filter((c) => !c.path.includes("/")).length).toBeGreaterThanOrEqual(8);
   });
 

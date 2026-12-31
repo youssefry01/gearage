@@ -60,11 +60,11 @@ type Expectation = {
 // Expectations come from the seeded catalog (prisma/seed/data); when the seed changes, review this table with it.
 const QUALITY: Expectation[] = [
   // model numbers, spelled every way
-  { q: "rtx 4060", tier: "exact", top: /Dual GeForce RTX 4060/, min: 3, max: 3 },
-  { q: "RTX4060", tier: "exact", top: /Dual GeForce RTX 4060/, min: 3, max: 3 },
-  { q: "rtx-4060", tier: "exact", top: /Dual GeForce RTX 4060/, min: 3, max: 3 },
-  { q: "4060", tier: "exact", top: /RTX 4060/, min: 3, max: 3 },
-  { q: "٤٠٦٠", tier: "exact", top: /RTX 4060/, min: 3, max: 3 },
+  { q: "rtx 4060", tier: "exact", top: /^ASUS (Dual|ProArt) GeForce RTX 4060/, min: 4, max: 4 },
+  { q: "RTX4060", tier: "exact", top: /^ASUS (Dual|ProArt) GeForce RTX 4060/, min: 4, max: 4 },
+  { q: "rtx-4060", tier: "exact", top: /^ASUS (Dual|ProArt) GeForce RTX 4060/, min: 4, max: 4 },
+  { q: "4060", tier: "exact", top: /RTX 4060/, min: 4, max: 4 },
+  { q: "٤٠٦٠", tier: "exact", top: /RTX 4060/, min: 4, max: 4 },
   { q: "geforce rtx 5060 ti", tier: "exact", top: /RTX 5060 Ti WINDFORCE/ },
   { q: "ryzen 5 5600", tier: "exact", top: /Ryzen 5 5600 Processor/ },
   { q: "ryzen5 5600", tier: "exact", top: /Ryzen 5 5600 Processor/ },
@@ -83,8 +83,8 @@ const QUALITY: Expectation[] = [
   {
     q: "gpu",
     tier: "exact",
-    min: 9,
-    max: 9,
+    min: 10,
+    max: 10,
     category: { prefix: "components/graphics-cards", count: 9 },
   },
   {
@@ -175,6 +175,14 @@ const QUALITY: Expectation[] = [
   },
   { q: "لابتوب لينوفوو", tier: "corrected", every: /Lenovo/ },
   { q: "مازربورد ايسوز", tier: "corrected", every: /ASUS/ },
+  // controllers, by the words people use in Egypt too
+  { q: "controller", tier: "exact", category: { prefix: "peripherals/controllers", count: 10 } },
+  { q: "gamepad", tier: "exact", category: { prefix: "peripherals/controllers", count: 10 } },
+  { q: "دراع", tier: "exact", category: { prefix: "peripherals/controllers", count: 10 } },
+  { q: "دراعات", tier: "exact", category: { prefix: "peripherals/controllers", count: 10 } },
+  { q: "كونترولر", tier: "exact", category: { prefix: "peripherals/controllers", count: 10 } },
+  { q: "ps5", tier: "exact", lead: { re: /PS5/, count: 2 }, min: 2 },
+  { q: "playstation 4", tier: "exact", lead: { re: /PS4/, count: 1 } },
   // prefixes are not typos
   { q: "lapto", tier: "exact", min: 5 },
   { q: "gigabyt", tier: "exact", min: 5 },
@@ -182,7 +190,7 @@ const QUALITY: Expectation[] = [
   { q: "x870", tier: "none", max: 0 },
   { q: "gtx 1080", tier: "none", max: 0 },
   { q: "4070", tier: "none", max: 0 },
-  { q: "playstation", tier: "none", max: 0 },
+  { q: "printer", tier: "none", max: 0 },
   { q: "seasonic", tier: "none", max: 0 },
   { q: "xyzzy", tier: "none", max: 0 },
   // relaxing: some words match, and it says so
@@ -453,7 +461,7 @@ describe("suggestions", () => {
     const s = await getSuggestions("gpu");
     expect(s.products.length).toBeGreaterThan(0);
     expect(s.products.length).toBeLessThanOrEqual(5);
-    expect(s.total).toBe(9);
+    expect(s.total).toBe(10);
     expect(s.categories.map((c) => c.path)).toContain("components/graphics-cards");
   });
 

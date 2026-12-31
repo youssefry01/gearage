@@ -77,6 +77,7 @@ export const categories: readonly SeedCategory[] = [
   { path: "peripherals/keyboards", name: t("Keyboards", "لوحات المفاتيح") },
   { path: "peripherals/mice", name: t("Mice", "الفأرات") },
   { path: "peripherals/headsets", name: t("Headsets", "سماعات الرأس") },
+  { path: "peripherals/controllers", name: t("Controllers", "أذرع التحكم") },
   { path: "peripherals/webcams", name: t("Webcams", "كاميرات الويب") },
 
   // 6. Networking

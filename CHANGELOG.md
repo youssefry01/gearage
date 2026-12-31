@@ -12,7 +12,10 @@ What each milestone added, newest first. The milestones are listed in [HANDOFF.m
 - **Fixed questions on product pages:** answers the store wrote, chosen in the back office with one tick, with their own set for gift cards. Customers no longer ask in public (ADR 0065).
 - **15 more Redragon products:** mice, headsets, keyboards, a microphone, a webcam and a mouse pad, at the prices Egyptian shops ask. `npm run hosting -- products` adds new sample products to a running store.
 - **Search results open in a new tab** with a middle click, Ctrl or Cmd, and from the browser's menu, like any link.
-- **Official pictures** for the Lenovo LOQ 15IRX9.
+- **Controllers:** a category of their own with 13 models for PlayStation, Xbox, PC and phones, and filters for what they work with.
+- **15 more products:** processors, a graphics card, memory, storage, a motherboard, cases, cooling, a power supply, a monitor, mice and headsets.
+- **Extras in the PC Builder:** monitor, keyboard, mouse and headset in one line that folds out (ADR 0066).
+- **Official pictures** for the Lenovo LOQ 15IRX9 and eight of the new products.
 - **Bot check** by Cloudflare on the sign-up form, when its free keys are set.
 
 ## M15 — Speed gift cards and questions (2026-12-30)

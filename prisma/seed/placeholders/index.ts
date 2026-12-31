@@ -28,6 +28,7 @@ const KIND_BY_PREFIX: readonly (readonly [string, GlyphKind])[] = [
   ["peripherals/keyboards", "keyboard"],
   ["peripherals/mice", "mouse"],
   ["peripherals/headsets", "headset"],
+  ["peripherals/controllers", "gamepad"],
   ["peripherals/webcams", "webcam"],
   ["peripherals", "keyboard"],
   ["networking/routers", "router"],
