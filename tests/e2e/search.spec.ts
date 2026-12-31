@@ -8,6 +8,34 @@ import { minTarget, whenHydrated } from "./helpers";
 const box = (page: Page) => page.locator("#site-search");
 
 test.describe("header search suggestions", () => {
+  test("a result is a real link: a middle click or Ctrl opens a new tab, a plain click goes there", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/en");
+    await whenHydrated(box(page));
+    await box(page).fill("redragon");
+    const list = page.getByRole("listbox", { name: "Search suggestions" });
+    const result = list.getByRole("option").first();
+    await expect(result).toContainText("Redragon");
+    const href = (await result.getAttribute("href"))!;
+    expect(href).toMatch(/^\/en\/p\/redragon-/);
+
+    for (const how of [{ button: "middle" }, { modifiers: ["ControlOrMeta"] }] satisfies Parameters<
+      typeof result.click
+    >[0][]) {
+      const [tab] = await Promise.all([context.waitForEvent("page"), result.click(how)]);
+      await expect(tab).toHaveURL(new RegExp(`${href}$`));
+      await tab.close();
+      // The page and the list stay, for opening the next one.
+      await expect(page).toHaveURL(/\/en$/);
+      await expect(list).toBeVisible();
+    }
+    await result.click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(list).toHaveCount(0);
+  });
+
   test("typing shows suggestions; the arrow keys move the highlight; Enter opens the product", async ({
     page,
   }) => {

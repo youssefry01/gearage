@@ -19,7 +19,7 @@ import { productHref } from "@/domain/catalog";
 import { formatPrice } from "@/domain/money";
 import { cleanQueryInput } from "@/domain/search-normalize";
 import type { Locale } from "@/i18n/locales";
-import { usePathname, useRouter } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { routes } from "@/config/routes";
 import type { Suggestions } from "@/server/services/search.service";
 
@@ -171,9 +171,12 @@ export function SearchBox({ className = "" }: { className?: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeIndex]);
 
-  const go = (href: string) => {
+  const close = () => {
     setOpen(false);
     setActive(-1);
+  };
+  const go = (href: string) => {
+    close();
     router.push(href);
   };
 
@@ -321,7 +324,7 @@ export function SearchBox({ className = "" }: { className?: string }) {
                           option={o}
                           id={optionId(i)}
                           selected={i === activeIndex}
-                          onChoose={() => go(o.href)}
+                          onChoose={close}
                           onHover={() => setActive(i)}
                         />
                       );
@@ -341,7 +344,7 @@ export function SearchBox({ className = "" }: { className?: string }) {
                         option={o}
                         id={optionId(i)}
                         selected={i === activeIndex}
-                        onChoose={() => go(o.href)}
+                        onChoose={close}
                         onHover={() => setActive(i)}
                         emphasized
                       />
@@ -372,37 +375,46 @@ function Row({
 }) {
   const t = useTranslations("Search");
   return (
-    <li
-      id={id}
-      role="option"
-      aria-selected={selected}
-      onClick={onChoose}
-      onMouseMove={onHover}
-      className={`flex min-h-11 cursor-pointer items-center gap-3 px-4 py-1.5 ${selected ? "bg-accent text-accent-foreground" : ""} ${emphasized ? "border-border border-t font-semibold" : ""}`}
-    >
-      {option.group === "products" ? (
-        <span className="bg-muted relative size-10 shrink-0 overflow-hidden rounded-[0.375rem]">
-          {option.image ? (
-            <Image
-              src={option.image.url}
-              alt=""
-              fill
-              sizes="40px"
-              unoptimized={option.image.url.endsWith(".svg")}
-              className="product-picture object-contain p-0.5"
-            />
+    // A real link, so a middle click, Ctrl or Cmd and the browser's menu open it in a new tab. The list stays open then.
+    <li role="presentation">
+      <Link
+        href={option.href}
+        prefetch={false}
+        id={id}
+        role="option"
+        aria-selected={selected}
+        tabIndex={-1}
+        draggable={false}
+        onClick={(e) => {
+          if (!(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) onChoose();
+        }}
+        onMouseMove={onHover}
+        className={`flex min-h-11 cursor-pointer items-center gap-3 px-4 py-1.5 ${selected ? "bg-accent text-accent-foreground" : ""} ${emphasized ? "border-border border-t font-semibold" : ""}`}
+      >
+        {option.group === "products" ? (
+          <span className="bg-muted relative size-10 shrink-0 overflow-hidden rounded-[0.375rem]">
+            {option.image ? (
+              <Image
+                src={option.image.url}
+                alt=""
+                fill
+                sizes="40px"
+                unoptimized={option.image.url.endsWith(".svg")}
+                className="product-picture object-contain p-0.5"
+              />
+            ) : null}
+          </span>
+        ) : null}
+        <span className="min-w-0 flex-1">
+          <span className="line-clamp-2 break-words">{option.label}</span>
+          {option.note ? (
+            <span className="text-small text-muted-foreground block">{t(option.note)}</span>
           ) : null}
         </span>
-      ) : null}
-      <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 break-words">{option.label}</span>
-        {option.note ? (
-          <span className="text-small text-muted-foreground block">{t(option.note)}</span>
+        {option.detail ? (
+          <span className="text-small shrink-0 font-semibold tabular-nums">{option.detail}</span>
         ) : null}
-      </span>
-      {option.detail ? (
-        <span className="text-small shrink-0 font-semibold tabular-nums">{option.detail}</span>
-      ) : null}
+      </Link>
     </li>
   );
 }
