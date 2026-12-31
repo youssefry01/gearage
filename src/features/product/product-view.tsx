@@ -27,8 +27,7 @@ import { aggregateRatingForJsonLd, type ReviewSort } from "@/domain/review";
 import { productJsonLd, serializeJsonLd } from "@/lib/json-ld";
 import { siteUrl } from "@/lib/site-url";
 import type { ProductPage } from "@/server/services/product.service";
-import type { PublicQuestion } from "@/domain/questions";
-import { QuestionsSection } from "@/features/questions/questions-section";
+import type { ProductFaq } from "@/server/services/content.service";
 import { RatingLine } from "@/features/reviews/rating-summary";
 import { ReviewsSection } from "@/features/reviews/reviews-section";
 import { AddToCart } from "./add-to-cart";
@@ -39,6 +38,7 @@ import { ProductTabs, type ProductTab } from "./product-tabs";
 import { GiftPicker } from "@/features/gift-cards/gift-picker";
 import { GiftYieldBox } from "@/features/gift-cards/gift-yield";
 import { CodeTerms } from "@/features/gift-cards/code-terms";
+import { ProductQuestions } from "./product-questions";
 import { ProductTopics } from "./product-topics";
 import { Showcase } from "./showcase";
 import { GeneralFacts, SpecsTable } from "./specs-table";
@@ -53,7 +53,7 @@ export function ProductView({
   reviewsQuery,
 }: {
   product: ProductPage;
-  questions: readonly PublicQuestion[];
+  questions: ProductFaq;
   reviewsQuery: { sort: ReviewSort; page: number };
 }) {
   const t = useTranslations("Product");
@@ -161,17 +161,16 @@ export function ProductView({
         </section>
       ),
     },
-    {
-      value: "questions",
-      label: t("tabQuestions"),
-      count:
-        questions.length > 0
-          ? new Intl.NumberFormat(locale, { numberingSystem: "latn" }).format(questions.length)
-          : undefined,
-      content: (
-        <QuestionsSection productId={product.id} slug={product.slug} questions={questions} />
-      ),
-    },
+    // Fixed questions; a store without any has no empty tab.
+    ...(questions.length > 0
+      ? [
+          {
+            value: "questions",
+            label: t("tabQuestions"),
+            content: <ProductQuestions questions={questions} />,
+          },
+        ]
+      : []),
     {
       value: "reviews",
       label: t("tabReviews"),

@@ -7,11 +7,10 @@ import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { routes } from "@/config/routes";
 import { routing } from "@/i18n/routing";
 import { pageMetadata } from "@/lib/seo";
-import { ChevronDown } from "lucide-react";
 import { buttonStyles } from "@/components/ui/button";
 import { parseMarkdown } from "@/domain/markdown";
 import { FAQ_TOPICS } from "@/domain/store-content";
-import { Markdown } from "@/features/content/markdown";
+import { FaqList } from "@/features/content/faq-list";
 import { Link } from "@/i18n/navigation";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { listPublicFaq } from "@/server/services/content.service";
@@ -77,24 +76,11 @@ export default async function FaqPage({ params }: Props) {
             <h2 id={`faq-${topic}`} className="text-heading font-semibold">
               {t(`topics.${topic}`)}
             </h2>
-            <div className="border-border divide-border divide-y border-y">
-              {list
+            <FaqList
+              items={list
                 .filter((f) => f.topic === topic)
-                .map((f) => (
-                  <details key={f.id} className="group">
-                    <summary className="hover:text-link flex min-h-14 list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
-                      {q(f)}
-                      <ChevronDown
-                        aria-hidden
-                        className="text-muted-foreground duration-base size-5 shrink-0 transition-transform group-open:rotate-180"
-                      />
-                    </summary>
-                    <div className="text-muted-foreground max-w-prose pb-5">
-                      <Markdown source={a(f)} />
-                    </div>
-                  </details>
-                ))}
-            </div>
+                .map((f) => ({ id: f.id, question: q(f), answer: a(f) }))}
+            />
           </section>
         ))}
       </div>

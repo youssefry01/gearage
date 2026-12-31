@@ -370,7 +370,10 @@
     "photoResized": "resized",
     "deliveryGift": "The code appears in your order after payment, and we email you.",
     "returnsGift": "Codes cannot be returned. If one does not work, report it from your order.",
-    "tabQuestions": "Questions"
+    "tabQuestions": "Questions",
+    "questionsMore": "Something else?",
+    "questionsContact": "Contact us",
+    "questionsAll": "All questions"
   },
   "Compatibility": {
     "ok": "All parts verified compatible",
@@ -924,18 +927,6 @@
         "WRONG_VALUE": "The amount is wrong",
         "OTHER": "Something else"
       }
-    },
-    "questionNotify": {
-      "subject": "New question: {product}",
-      "heading": "A shopper asks about a product",
-      "button": "Answer it"
-    },
-    "questionAnswered": {
-      "subject": "We answered your question about {product}",
-      "heading": "Our answer to your question",
-      "asked": "You asked: {question}",
-      "button": "Open the product",
-      "fallback": "If the button doesn't work, copy this link into your browser:"
     },
     "attackNotify": {
       "signups": {
@@ -1867,8 +1858,7 @@
       "staff": "Staff",
       "audit": "Activity log",
       "codes": "Gift card codes",
-      "problems": "Code problems",
-      "questions": "Product questions"
+      "problems": "Code problems"
     },
     "common": {
       "keep": "Keep it",
@@ -2055,8 +2045,7 @@
       "latest": "Latest orders",
       "lowest": "Lowest stock",
       "openProblems": "{count, plural, one {# code problem to answer} other {# code problems to answer}}",
-      "lowCodes": "{count, plural, one {# gift card is running out of codes} other {# gift cards are running out of codes}}",
-      "newQuestions": "{count, plural, one {# question to answer} other {# questions to answer}}"
+      "lowCodes": "{count, plural, one {# gift card is running out of codes} other {# gift cards are running out of codes}}"
     },
     "visitors": {
       "title": "Visitors",
@@ -2645,7 +2634,7 @@
     },
     "faq": {
       "title": "Questions and answers",
-      "body": "Shown on the questions page, grouped by topic.",
+      "body": "Shown on the questions page, grouped by topic. Tick the ones that also belong on product pages.",
       "builtIn": "The store shows its built-in answers. Copy them here to edit them and add your own.",
       "adopt": "Copy and edit",
       "quantityFor": "Quantity for {title}",
@@ -2664,8 +2653,12 @@
         "PAYMENT": "Payment",
         "RETURNS": "Returns",
         "PRODUCTS": "Products",
-        "ACCOUNT": "Your account"
-      }
+        "ACCOUNT": "Your account",
+        "GIFT_CARDS": "Gift cards"
+      },
+      "onProducts": "Show on product pages",
+      "onProductsHint": "Questions with the topic Gift cards show on gift cards only, the others on all other products.",
+      "onProductPages": "on product pages"
     },
     "newsletter": {
       "title": "Newsletter",
@@ -2841,7 +2834,7 @@
         "catalog_import": "Import products from a file",
         "customers": "See customers, stop one from ordering",
         "reviews": "Hide or show reviews",
-        "messages": "Answer messages and product questions",
+        "messages": "Answer messages",
         "content": "Edit branches and common questions",
         "promos": "Manage promo codes",
         "shipping": "Set delivery zones and fees",
@@ -2961,18 +2954,6 @@
       "reject": "Reject",
       "rejectQuestion": "The customer is told why, and this report is closed.",
       "saved": "Done. The customer was told by email."
-    },
-    "questions": {
-      "title": "Product questions",
-      "waiting": "To answer",
-      "empty": "No questions here",
-      "answer": "Your answer",
-      "answerHint": "It appears on the product page with the question, and the customer gets it by email.",
-      "publish": "Publish the answer",
-      "change": "Change the answer",
-      "hide": "Hide",
-      "show": "Show again",
-      "saved": "Saved. It is on the product page now."
     }
   },
   "Legal": {
@@ -3040,7 +3021,8 @@
       "PAYMENT": "Payment",
       "RETURNS": "Returns",
       "PRODUCTS": "Products",
-      "ACCOUNT": "Your account"
+      "ACCOUNT": "Your account",
+      "GIFT_CARDS": "Gift cards"
     }
   },
   "Branches": {
@@ -3266,26 +3248,5 @@
     "until": "We keep your items until {date}.",
     "chat": "Send the proof on WhatsApp",
     "message": "Hello, I sent {amount} for order {number}."
-  },
-  "Questions": {
-    "title": "Questions and answers",
-    "none": "Nobody has asked about this product yet.",
-    "askedBy": "Asked by {name}",
-    "answeredOn": "answered {date}",
-    "askTitle": "Ask about this product",
-    "askBody": "We answer by email, and your question appears here with our answer and your first name.",
-    "signIn": "Sign in to ask",
-    "label": "Your question",
-    "send": "Send question",
-    "sent": "Thank you. We answer by email.",
-    "orders": "About an order? <link>Contact us</link> instead, so it stays private.",
-    "errors": {
-      "too_short": "Write at least 10 characters.",
-      "generic": "Something went wrong. Try again.",
-      "rate_limited": "Too many questions at once. Try again later.",
-      "signed_out": "Your session ended. Sign in again.",
-      "email_unverified": "Verify your email address first.",
-      "too_many_waiting": "Five of your questions still wait for an answer. Give us a little time."
-    }
   }
 }

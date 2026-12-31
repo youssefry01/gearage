@@ -343,11 +343,46 @@ describe("questions", () => {
         answerAr: first.answerAr,
         sortOrder: 0,
         isActive: false,
+        showOnProducts: first.showOnProducts,
       },
       actor,
       NOW,
     );
     expect(await content.listPublicFaq()).toHaveLength(before.length - 1);
+  });
+
+  it("puts the ticked ones on product pages, and gift cards show only their own", async () => {
+    const shown = async (gift: number) =>
+      (await content.listProductFaq(gift)).map((f) => f.questionEn);
+    const builtIn = [await shown(0), await shown(1)];
+    await content.adoptDefaultFaq(actor, NOW);
+    expect([(await shown(0)).toSorted(), (await shown(1)).toSorted()]).toEqual(
+      builtIn.map((list) => list.toSorted()),
+    );
+    const add = (topic: "PRODUCTS" | "GIFT_CARDS", question: string, onProducts: boolean) =>
+      content.saveFaq(
+        {
+          id: null,
+          topic,
+          questionEn: question,
+          questionAr: question,
+          answerEn: "Yes.",
+          answerAr: "نعم.",
+          sortOrder: 0,
+          isActive: true,
+          showOnProducts: onProducts,
+        },
+        actor,
+        NOW,
+      );
+    await add("PRODUCTS", "Ticked?", true);
+    await add("PRODUCTS", "Not ticked?", false);
+    await add("GIFT_CARDS", "About a card?", true);
+    const [goods, cards] = [await shown(0), await shown(1)];
+    expect(goods).toContain("Ticked?");
+    expect(cards).toContain("About a card?");
+    expect([...goods, ...cards]).not.toContain("Not ticked?");
+    expect(goods.filter((q) => cards.includes(q))).toEqual([]);
   });
 });
 

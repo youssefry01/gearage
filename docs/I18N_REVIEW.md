@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-3316 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+3287 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -336,6 +336,9 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Product.deliveryGift | The code appears in your order after payment, and we email you. | يظهر الكود في طلبك بعد الدفع، ونرسل إليك بريدًا. |
 | messages: Product.returnsGift | Codes cannot be returned. If one does not work, report it from your order. | لا يمكن إرجاع الأكواد. إذا لم يعمل أحدها، أبلغ عنه من صفحة طلبك. |
 | messages: Product.tabQuestions | Questions | الأسئلة |
+| messages: Product.questionsMore | Something else? | سؤال آخر؟ |
+| messages: Product.questionsContact | Contact us | تواصل معنا |
+| messages: Product.questionsAll | All questions | كل الأسئلة |
 | messages: Compatibility.ok | All parts verified compatible | تم التحقق من توافق جميع القطع |
 | messages: Compatibility.notes | Compatible, with notes | متوافقة مع ملاحظات |
 | messages: Compatibility.problem | Compatibility problem | مشكلة في التوافق |
@@ -790,14 +793,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Email.codeProblemNotify.reasons.WRONG_REGION | It is for another region | يخص منطقة أخرى |
 | messages: Email.codeProblemNotify.reasons.WRONG_VALUE | The amount is wrong | القيمة غير صحيحة |
 | messages: Email.codeProblemNotify.reasons.OTHER | Something else | سبب آخر |
-| messages: Email.questionNotify.subject | New question: {product} | سؤال جديد: {product} |
-| messages: Email.questionNotify.heading | A shopper asks about a product | متسوق يسأل عن منتج |
-| messages: Email.questionNotify.button | Answer it | أجب عنه |
-| messages: Email.questionAnswered.subject | We answered your question about {product} | أجبنا عن سؤالك حول {product} |
-| messages: Email.questionAnswered.heading | Our answer to your question | ردّنا على سؤالك |
-| messages: Email.questionAnswered.asked | You asked: {question} | سألت: {question} |
-| messages: Email.questionAnswered.button | Open the product | افتح المنتج |
-| messages: Email.questionAnswered.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك: |
 | messages: Email.attackNotify.signups.subject | Unusual number of sign-ups | عدد غير معتاد من التسجيلات |
 | messages: Email.attackNotify.signups.heading | Sign-ups reached the hourly limit | وصلت التسجيلات إلى حد الساعة |
 | messages: Email.attackNotify.signups.body | More people than usual tried to sign up or asked for an email. New sign-ups wait for now; your customers can still sign in, order and get their emails. | حاول عدد أكبر من المعتاد التسجيل أو طلب رسالة. التسجيلات الجديدة متوقفة مؤقتًا، ولا يزال عملاؤك قادرين على الدخول والطلب واستلام رسائلهم. |
@@ -1606,7 +1601,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.nav.audit | Activity log | سجل النشاط |
 | messages: Admin.nav.codes | Gift card codes | أكواد البطاقات |
 | messages: Admin.nav.problems | Code problems | مشكلات الأكواد |
-| messages: Admin.nav.questions | Product questions | أسئلة المنتجات |
 | messages: Admin.common.keep | Keep it | تراجع |
 | messages: Admin.common.save | Save | حفظ |
 | messages: Admin.common.saving | Saving… | جارٍ الحفظ… |
@@ -1780,7 +1774,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.overview.lowest | Lowest stock | أقل المخزون |
 | messages: Admin.overview.openProblems | {count, plural, one {# code problem to answer} other {# code problems to answer}} | {count, plural, one {مشكلة كود واحدة تحتاج ردًا} two {مشكلتا أكواد تحتاجان ردًا} few {# مشكلات أكواد تحتاج ردًا} many {# مشكلة أكواد تحتاج ردًا} other {# مشكلة أكواد تحتاج ردًا}} |
 | messages: Admin.overview.lowCodes | {count, plural, one {# gift card is running out of codes} other {# gift cards are running out of codes}} | {count, plural, one {بطاقة هدايا واحدة أوشكت أكوادها على النفاد} two {بطاقتا هدايا أوشكت أكوادهما على النفاد} few {# بطاقات هدايا أوشكت أكوادها على النفاد} many {# بطاقة هدايا أوشكت أكوادها على النفاد} other {# بطاقة هدايا أوشكت أكوادها على النفاد}} |
-| messages: Admin.overview.newQuestions | {count, plural, one {# question to answer} other {# questions to answer}} | {count, plural, one {سؤال واحد يحتاج ردًا} two {سؤالان يحتاجان ردًا} few {# أسئلة تحتاج ردًا} many {# سؤالًا يحتاج ردًا} other {# سؤال يحتاج ردًا}} |
 | messages: Admin.visitors.title | Visitors | الزوار |
 | messages: Admin.visitors.body | Counted without cookies or names. A person counts once a day. Search robots and administrators are left out. | العدّ بلا ملفات ارتباط ولا أسماء. يُحسب الشخص مرة واحدة في اليوم، ولا تُحسب روبوتات البحث ولا المديرون. |
 | messages: Admin.visitors.visitors | Visitors | الزوار |
@@ -2301,7 +2294,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.branch.days.thu | Thursday | الخميس |
 | messages: Admin.branch.days.fri | Friday | الجمعة |
 | messages: Admin.faq.title | Questions and answers | الأسئلة الشائعة |
-| messages: Admin.faq.body | Shown on the questions page, grouped by topic. | تظهر في صفحة الأسئلة الشائعة حسب الموضوع. |
+| messages: Admin.faq.body | Shown on the questions page, grouped by topic. Tick the ones that also belong on product pages. | تظهر في صفحة الأسئلة حسب الموضوع. اختر ما يظهر منها أيضًا في صفحات المنتجات. |
 | messages: Admin.faq.builtIn | The store shows its built-in answers. Copy them here to edit them and add your own. | يعرض المتجر الإجابات المدمجة. انسخها هنا لتعديلها وإضافة إجاباتك. |
 | messages: Admin.faq.adopt | Copy and edit | نسخ وتعديل |
 | messages: Admin.faq.quantityFor | Quantity for {title} | الكمية لـ {title} |
@@ -2320,6 +2313,10 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.faq.topics.RETURNS | Returns | الإرجاع |
 | messages: Admin.faq.topics.PRODUCTS | Products | المنتجات |
 | messages: Admin.faq.topics.ACCOUNT | Your account | حسابك |
+| messages: Admin.faq.topics.GIFT_CARDS | Gift cards | بطاقات الهدايا |
+| messages: Admin.faq.onProducts | Show on product pages | إظهاره في صفحات المنتجات |
+| messages: Admin.faq.onProductsHint | Questions with the topic Gift cards show on gift cards only, the others on all other products. | أسئلة موضوع «بطاقات الهدايا» تظهر في بطاقات الهدايا فقط، وغيرها في بقية المنتجات. |
+| messages: Admin.faq.onProductPages | on product pages | في صفحات المنتجات |
 | messages: Admin.newsletter.title | Newsletter | النشرة البريدية |
 | messages: Admin.newsletter.body | {subscribers} confirmed sign-ups and {accounts} accounts agreed to news. The export holds both, without repeats. | {subscribers} اشتراكات مؤكدة و{accounts} حسابات وافقت على الأخبار. يشمل التصدير الجميع دون تكرار. |
 | messages: Admin.newsletter.export | Export for sending | تصدير للإرسال |
@@ -2480,7 +2477,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.staff.can.catalog_import | Import products from a file | استيراد المنتجات من ملف |
 | messages: Admin.staff.can.customers | See customers, stop one from ordering | عرض العملاء ومنع عميل من الطلب |
 | messages: Admin.staff.can.reviews | Hide or show reviews | إخفاء التقييمات أو إظهارها |
-| messages: Admin.staff.can.messages | Answer messages and product questions | الرد على الرسائل وأسئلة المنتجات |
+| messages: Admin.staff.can.messages | Answer messages | الرد على الرسائل |
 | messages: Admin.staff.can.content | Edit branches and common questions | تعديل الفروع والأسئلة الشائعة |
 | messages: Admin.staff.can.promos | Manage promo codes | إدارة أكواد الخصم |
 | messages: Admin.staff.can.shipping | Set delivery zones and fees | تحديد مناطق التوصيل ورسومه |
@@ -2587,16 +2584,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.problems.reject | Reject | رفض |
 | messages: Admin.problems.rejectQuestion | The customer is told why, and this report is closed. | يُخبر العميل بالسبب، ويُغلق هذا البلاغ. |
 | messages: Admin.problems.saved | Done. The customer was told by email. | تم، وأُبلغ العميل بالبريد. |
-| messages: Admin.questions.title | Product questions | أسئلة المنتجات |
-| messages: Admin.questions.waiting | To answer | تحتاج ردًا |
-| messages: Admin.questions.empty | No questions here | لا توجد أسئلة هنا |
-| messages: Admin.questions.answer | Your answer | ردّك |
-| messages: Admin.questions.answerHint | It appears on the product page with the question, and the customer gets it by email. | يظهر في صفحة المنتج مع السؤال، ويصل إلى العميل بالبريد. |
-| messages: Admin.questions.publish | Publish the answer | انشر الرد |
-| messages: Admin.questions.change | Change the answer | عدّل الرد |
-| messages: Admin.questions.hide | Hide | إخفاء |
-| messages: Admin.questions.show | Show again | إظهار من جديد |
-| messages: Admin.questions.saved | Saved. It is on the product page now. | تم الحفظ، وهو الآن في صفحة المنتج. |
 | messages: Legal.version | Version {version}, in force since {date} | النسخة {version}، سارية منذ {date} |
 | messages: Legal.draft | This is a draft. It still needs a legal review and doesn’t bind anyone yet. | هذه مسودة. ما زالت تحتاج إلى مراجعة قانونية ولا تُلزم أحدًا بعد. |
 | messages: Legal.coming | A new version applies from {date} | تسري نسخة جديدة من {date} |
@@ -2653,6 +2640,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Faq.topics.RETURNS | Returns | الإرجاع |
 | messages: Faq.topics.PRODUCTS | Products | المنتجات |
 | messages: Faq.topics.ACCOUNT | Your account | حسابك |
+| messages: Faq.topics.GIFT_CARDS | Gift cards | بطاقات الهدايا |
 | messages: Branches.title | Branches | الفروع |
 | messages: Branches.intro | Addresses, opening hours and directions. | العناوين ومواعيد العمل والاتجاهات. |
 | messages: Branches.none | We don’t have a branch open to visitors yet. You can order online. | لا يوجد لدينا فرع مفتوح للزوار بعد. يمكنك الطلب عبر الموقع. |
@@ -2825,23 +2813,6 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Transfer.until | We keep your items until {date}. | نحتفظ بمنتجاتك حتى {date}. |
 | messages: Transfer.chat | Send the proof on WhatsApp | أرسل إثبات التحويل على واتساب |
 | messages: Transfer.message | Hello, I sent {amount} for order {number}. | مرحبًا، حوّلت {amount} للطلب رقم {number}. |
-| messages: Questions.title | Questions and answers | الأسئلة والأجوبة |
-| messages: Questions.none | Nobody has asked about this product yet. | لم يسأل أحد عن هذا المنتج بعد. |
-| messages: Questions.askedBy | Asked by {name} | سأل {name} |
-| messages: Questions.answeredOn | answered {date} | وأجبنا في {date} |
-| messages: Questions.askTitle | Ask about this product | اسأل عن هذا المنتج |
-| messages: Questions.askBody | We answer by email, and your question appears here with our answer and your first name. | نرد عليك بالبريد، ويظهر سؤالك هنا مع ردّنا واسمك الأول. |
-| messages: Questions.signIn | Sign in to ask | سجّل الدخول لتسأل |
-| messages: Questions.label | Your question | سؤالك |
-| messages: Questions.send | Send question | أرسل السؤال |
-| messages: Questions.sent | Thank you. We answer by email. | شكرًا لك. سنرد عليك بالبريد. |
-| messages: Questions.orders | About an order? <link>Contact us</link> instead, so it stays private. | سؤالك عن طلب؟ <link>تواصل معنا</link> ليبقى خاصًا. |
-| messages: Questions.errors.too_short | Write at least 10 characters. | اكتب 10 أحرف على الأقل. |
-| messages: Questions.errors.generic | Something went wrong. Try again. | حدث خطأ. حاول مرة أخرى. |
-| messages: Questions.errors.rate_limited | Too many questions at once. Try again later. | أسئلة كثيرة دفعة واحدة. حاول لاحقًا. |
-| messages: Questions.errors.signed_out | Your session ended. Sign in again. | انتهت جلستك. سجّل الدخول من جديد. |
-| messages: Questions.errors.email_unverified | Verify your email address first. | أكّد بريدك الإلكتروني أولًا. |
-| messages: Questions.errors.too_many_waiting | Five of your questions still wait for an answer. Give us a little time. | ما زالت خمسة من أسئلتك تنتظر الرد. أمهلنا قليلًا. |
 
 ## Brand copy
 

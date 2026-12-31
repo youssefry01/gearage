@@ -160,8 +160,18 @@ export const FAQ_TOPICS = [
   "PAYMENT",
   "RETURNS",
   "PRODUCTS",
+  "GIFT_CARDS",
   "ACCOUNT",
 ] as const;
+/**
+ * The questions a product page shows (ADR 0065). Delivery and returns mean nothing for a code, so gift cards have their own.
+ */
+export const faqForProduct = <
+  T extends { topic: (typeof FAQ_TOPICS)[number]; showOnProducts: boolean },
+>(
+  list: readonly T[],
+  isGiftCard: boolean,
+): T[] => list.filter((f) => f.showOnProducts && (f.topic === "GIFT_CARDS") === isGiftCard);
 export const faqSchema = z.object({
   id: z.uuid().nullable(),
   topic: z.enum(FAQ_TOPICS),
@@ -171,6 +181,7 @@ export const faqSchema = z.object({
   answerAr: requiredText(3000),
   sortOrder: whole(0, 1000),
   isActive: z.boolean(),
+  showOnProducts: z.boolean(),
 });
 
 export const CONTACT_TOPICS = [

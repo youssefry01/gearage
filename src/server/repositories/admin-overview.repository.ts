@@ -35,7 +35,7 @@ export function topProducts(from: Date, take: number): Promise<TopRow[]> {
 
 export async function waitingCounts() {
   const db = getDb();
-  const [orders, problems, questions, returns, messages, stock] = await Promise.all([
+  const [orders, problems, returns, messages, stock] = await Promise.all([
     db.order.count({
       where: {
         status: "PENDING",
@@ -44,7 +44,6 @@ export async function waitingCounts() {
       },
     }),
     db.codeProblem.count({ where: { status: "OPEN" } }),
-    db.productQuestion.count({ where: { answer: null, hidden: false } }),
     db.returnRequest.count({ where: { status: { in: ["REQUESTED", "APPROVED"] } } }),
     db.contactMessage.count({ where: { status: "NEW" } }),
     db.$queryRaw<{ goods: number; cards: number }[]>`
@@ -56,7 +55,6 @@ export async function waitingCounts() {
   return {
     orders,
     problems,
-    questions,
     returns,
     messages,
     inventory: stock[0]?.goods ?? 0,

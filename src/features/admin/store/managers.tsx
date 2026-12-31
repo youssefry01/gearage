@@ -416,6 +416,7 @@ export type FaqValues = {
   answerAr: string;
   sortOrder: string;
   isActive: boolean;
+  showOnProducts: boolean;
 };
 export function FaqManager({ rows, values }: { rows: RecordRow[]; values: FaqValues[] }) {
   const t = useTranslations("Admin.faq");
@@ -463,6 +464,7 @@ function FaqForm({ v, close }: { v: FaqValues | null; close: Close }) {
           answerAr: f.text("answerAr"),
           sortOrder: f.text("sortOrder") || "0",
           isActive: f.on("isActive"),
+          showOnProducts: f.on("showOnProducts"),
         });
       }}
     >
@@ -522,6 +524,12 @@ function FaqForm({ v, close }: { v: FaqValues | null; close: Close }) {
         />
       </div>
       <Check label={t("active")} name="isActive" defaultChecked={v?.isActive ?? true} />
+      <Check
+        label={t("onProducts")}
+        name="showOnProducts"
+        defaultChecked={v?.showOnProducts ?? false}
+      />
+      <p className="text-small text-muted-foreground">{t("onProductsHint")}</p>
       <FormFooter
         pending={pending}
         onCancel={close}

@@ -66,21 +66,24 @@ enum FaqTopic {
   RETURNS
   PRODUCTS
   ACCOUNT
+  GIFT_CARDS
 }
 
 model FaqEntry {
-  id         String   @id @default(uuid(7)) @db.Uuid
+  id             String   @id @default(uuid(7)) @db.Uuid
   /// Stable key of a seeded entry; null for one written by staff.
-  seedKey    String?  @unique
-  topic      FaqTopic
-  questionEn String
-  questionAr String
-  answerEn   String
-  answerAr   String
-  isActive   Boolean  @default(true)
-  sortOrder  Int      @default(0)
-  createdAt  DateTime
-  updatedAt  DateTime
+  seedKey        String?  @unique
+  topic          FaqTopic
+  questionEn     String
+  questionAr     String
+  answerEn       String
+  answerAr       String
+  isActive       Boolean  @default(true)
+  /// Also stands on product pages (ADR 0065): the ones about gift cards on gift cards, the others on everything else.
+  showOnProducts Boolean  @default(false)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime
+  updatedAt      DateTime
 
   @@index([topic, sortOrder])
   @@map("faq_entry")

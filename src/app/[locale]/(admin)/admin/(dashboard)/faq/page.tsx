@@ -21,7 +21,9 @@ export default async function FaqPage({ params }: Props) {
         rows={list.map((f) => ({
           id: f.id,
           title: columnIn(f, "question", locale),
-          detail: t(`topics.${f.topic}`),
+          detail: f.showOnProducts
+            ? `${t(`topics.${f.topic}`)} · ${t("onProductPages")}`
+            : t(`topics.${f.topic}`),
           badge: f.isActive ? undefined : { tone: "neutral", text: c("hidden") },
         }))}
         values={list.map((f) => ({ ...f, sortOrder: String(f.sortOrder) }))}

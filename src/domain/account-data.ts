@@ -65,7 +65,6 @@ export const USER_LINKED_TABLES = {
   cart: { onDelete: "delete", export: "cart" },
   review: { onDelete: "delete", export: "reviews" },
   review_vote: { onDelete: "delete", export: "helpfulVotes" },
-  product_question: { onDelete: "delete", export: "questions" },
   wishlist_item: { onDelete: "delete", export: "wishlist" },
   stock_alert: { onDelete: "delete", export: "stockAlerts" },
   legal_acceptance: { onDelete: "delete", export: "acceptedTerms" },

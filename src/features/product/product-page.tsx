@@ -12,7 +12,7 @@ import type { Locale } from "@/i18n/locales";
 import { routing } from "@/i18n/routing";
 import { clip, pageMetadata } from "@/lib/seo";
 import { getProductPage, getRenamedSlug } from "@/server/services/product.service";
-import { getQuestions } from "@/server/services/question.service";
+import { listProductFaq } from "@/server/services/content.service";
 import { ProductView } from "./product-view";
 
 type Params = { locale: string; slug: string };
@@ -68,7 +68,7 @@ export async function ProductPage({
   return (
     <ProductView
       product={product}
-      questions={await getQuestions(product.slug, product.id)}
+      questions={await listProductFaq(product.type === "GIFT_CARD" ? 1 : 0)}
       reviewsQuery={{
         sort: parseReviewSort(first(query.rsort)),
         page: parsePageParam(first(query.rpage)),

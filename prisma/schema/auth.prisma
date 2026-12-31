@@ -39,10 +39,10 @@ model User {
   marketingConsentAt DateTime?
 
   /// Staff access (ADR 0046). Changed only by an admin or the command line, never by a form a shopper can reach.
-  role UserRole @default(CUSTOMER)
+  role            UserRole  @default(CUSTOMER)
   /// The one administrator whose access nobody else can change (ADR 0064). At most one row (partial unique index), always ADMIN
   /// (CHECK), both in the migration.
-  isOwner Boolean @default(false)
+  isOwner         Boolean   @default(false)
   /// Set by staff for an account that placed fake orders: it can sign in but not order (ADR 0063).
   ordersBlockedAt DateTime?
 
@@ -63,7 +63,6 @@ model User {
   orders             Order[]
   returns            ReturnRequest[]
   codeProblems       CodeProblem[]
-  questions          ProductQuestion[]
   /// Saved products and back-in-stock alerts.
   wishlistItems      WishlistItem[]
   stockAlerts        StockAlert[]

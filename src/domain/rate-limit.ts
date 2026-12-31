@@ -114,8 +114,6 @@ export const policies = {
   // one go, and nobody opens more than a few dozen by hand. A report writes a row and sends two emails.
   codeRevealUser: policy("code.reveal.user", 60, 60 * 60, "open"),
   codeReportUser: policy("code.report.user", 10, 60 * 60, "open"),
-  // Questions on product pages (ADR 0061): each one is an email to the store and work for somebody.
-  questionAskUser: policy("question.ask.user", 10, 60 * 60, "open"),
   reviewWriteUser: policy("review.write.user", 20, 60 * 60, "open"),
   reviewVoteUser: policy("review.vote.user", 120, 60 * 60, "open"),
   // Changing a notification choice (ADR 0041): a person flips a switch a few times; each real change is one

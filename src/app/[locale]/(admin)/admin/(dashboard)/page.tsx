@@ -78,11 +78,6 @@ export default async function OverviewPage({ params, searchParams }: Props) {
       href: adminRoutes.messages,
     },
     {
-      show: o.waiting.questions,
-      text: t("newQuestions", { count: o.waiting.questions }),
-      href: adminRoutes.questions,
-    },
-    {
       show: o.waiting.problems,
       text: t("openProblems", { count: o.waiting.problems }),
       href: adminRoutes.problems,

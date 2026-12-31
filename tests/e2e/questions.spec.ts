@@ -1,56 +1,69 @@
 import AxeBuilder from "@axe-core/playwright";
-import { waitForEmail } from "./emails";
 import { expect, test } from "./fixtures";
 import { openTab, whenHydrated } from "./helpers";
-import { registerAndVerify, uniqueEmail } from "./order-ui";
 import { signInAsStaff } from "./staff-ui";
 
-const SLUG = "logitech-g640-large-cloth-gaming-mouse-pad";
+const PART = "logitech-g640-large-cloth-gaming-mouse-pad";
+const CARD = "valorant-gift-card-eur-20-europe";
 
-test("a shopper asks, staff answer, and the answer stands on the page", async ({
-  page,
-  browser,
-  baseURL,
-}) => {
+// Fixed questions, written by the store (ADR 0065).
+for (const [locale, tab, delivery, region] of [
+  ["en", /^Questions$/, "How much is delivery?", "Will the code work on my account?"],
+  ["ar", /^الأسئلة$/, "كم تكلفة التوصيل؟", "هل سيعمل الكود على حسابي؟"],
+] as const)
+  test(`${locale}: a product and a gift card show their own questions, and nobody can post`, async ({
+    page,
+  }) => {
+    for (const [slug, shown, missing] of [
+      [PART, delivery, region],
+      [CARD, region, delivery],
+    ] as const) {
+      await page.goto(`/${locale}/p/${slug}`);
+      await openTab(page, tab);
+      const section = page.getByTestId("questions");
+      await expect(section.locator("details")).not.toHaveCount(0);
+      await expect(section).not.toContainText(missing);
+      const entry = section.locator("details").filter({ hasText: shown });
+      await entry.locator("summary").click();
+      await expect(entry).toHaveAttribute("open", "");
+      await expect(section.getByRole("textbox")).toHaveCount(0);
+      await expect(section.locator('a[href$="/contact"]')).toBeVisible();
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map((v) => v.id)).toEqual([]);
+    }
+  });
+
+test("staff write a question and tick it for product pages", async ({ page }) => {
   test.setTimeout(120_000);
-  const email = uniqueEmail("asks");
-  const question = `Can I wash it, model ${Date.now()}?`;
-  await registerAndVerify(page, email);
-  await page.goto(`/en/p/${SLUG}`);
-  await openTab(page, /Questions/);
-  await whenHydrated(page.getByTestId("ask-send"));
-  await page.getByTestId("ask-text").fill("short");
-  await page.getByTestId("ask-send").click();
-  await expect(page.getByTestId("ask").getByRole("alert")).toHaveText(/at least 10/);
-  await page.getByTestId("ask-text").fill(question);
-  await page.getByTestId("ask-send").click();
-  await expect(page.getByTestId("ask").getByRole("status")).toHaveText(/We answer by email/);
+  const question = `Is this a test ${Date.now()}?`;
+  await signInAsStaff(page, "staff");
+  await page.goto("/en/admin/faq");
+  const adopt = page.getByTestId("faq-adopt");
+  const add = page.getByRole("button", { name: "New question" });
+  await expect(adopt.or(add)).toBeVisible();
+  if (await adopt.isVisible()) {
+    await whenHydrated(adopt);
+    await adopt.click();
+  }
+  await whenHydrated(add);
+  await add.click();
+  await page.getByLabel("Question in English").fill(question);
+  await page.getByLabel("Question in Arabic").fill(question);
+  await page.getByLabel("Answer in English").fill("Yes, it is.");
+  await page.getByLabel("Answer in Arabic").fill("نعم.");
+  await expect(page.getByLabel("Show on product pages")).not.toBeChecked();
+  await page.getByLabel("Topic").selectOption("PRODUCTS");
+  await page.getByLabel("Show on product pages").check();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText(question)).toBeVisible();
+
+  await page.goto("/en/faq");
+  await expect(page.getByText(question)).toBeVisible();
+  await page.goto(`/en/p/${PART}`);
+  await openTab(page, /^Questions$/);
+  await page.getByTestId("questions").getByText(question).click();
+  await expect(page.getByTestId("questions")).toContainText("Yes, it is.");
+  await page.goto(`/en/p/${CARD}`);
+  await openTab(page, /^Questions$/);
   await expect(page.getByTestId("questions")).not.toContainText(question);
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations.map((v) => v.id)).toEqual([]);
-
-  const office = await browser.newContext({ baseURL });
-  const staff = await office.newPage();
-  await signInAsStaff(staff, "staff");
-  await staff.goto("/en/admin/questions?view=all");
-  const row = staff.getByTestId("admin-question").filter({ hasText: question });
-  await whenHydrated(row.getByRole("button", { name: "Publish the answer" }));
-  await row.getByLabel("Your answer").fill("Yes, by hand.\nLet it dry flat.");
-  await row.getByRole("button", { name: "Publish the answer" }).click();
-  await expect(row.getByRole("button", { name: "Change the answer" })).toBeVisible();
-  await office.close();
-
-  const mail = await waitForEmail(email, 2);
-  expect(mail.text).toContain("Yes, by hand.");
-  // Only the part after # differs from the open page, which alone would not load it again.
-  await page.goto(`/en/p/${SLUG}#questions`);
-  await page.reload();
-  await expect(page.getByTestId("question-list")).toContainText(question);
-  await expect(page.getByTestId("question-list")).toContainText("Asked by Mona H.");
-});
-
-test("a guest is asked to sign in, and comes back to the questions", async ({ page }) => {
-  await page.goto(`/ar/p/${SLUG}#questions`);
-  await page.getByRole("link", { name: "سجّل الدخول لتسأل" }).click();
-  await expect(page).toHaveURL(/\/ar\/login\?next=.*questions/);
 });

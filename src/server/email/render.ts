@@ -610,37 +610,6 @@ export async function renderEmail<T extends EmailTemplate>(
       ];
       break;
     }
-    case "question-notify": {
-      const p = payload as EmailPayload<"question-notify">;
-      const t = m.questionNotify;
-      subject = fill(t.subject, { product: p.product });
-      title = t.heading;
-      blocks = [
-        heading(t.heading),
-        muted(p.product),
-        paragraph(p.question),
-        button(t.button, p.adminUrl),
-      ];
-      break;
-    }
-    case "question-answered": {
-      const p = payload as EmailPayload<"question-answered">;
-      const t = m.questionAnswered;
-      subject = fill(t.subject, { product: p.product });
-      title = t.heading;
-      blocks = [
-        heading(t.heading),
-        muted(fill(t.asked, { question: p.question })),
-        ...p.answer
-          .split("\n")
-          .filter((line) => line.trim())
-          .map((line) => paragraph(line)),
-        button(t.button, p.productUrl),
-        muted(t.fallback),
-        linkLine(p.productUrl),
-      ];
-      break;
-    }
     case "back-in-stock": {
       const p = payload as EmailPayload<"back-in-stock">;
       subject = fill(m.backInStock.subject, { title: p.productTitle });

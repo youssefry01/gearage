@@ -1,6 +1,6 @@
 # ADR 0061: Questions on product pages
 
-Status: accepted (2026-12-30).
+Status: replaced by [ADR 0065](0065-fixed-questions-on-product-pages.md) (2026-12-31).
 
 ## Context
 

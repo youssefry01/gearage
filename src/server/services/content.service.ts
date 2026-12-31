@@ -1,9 +1,15 @@
 import type { z } from "zod";
 import { defaultFaq } from "@/config/faq-defaults";
 import type { StaffActor } from "@/domain/staff";
-import { hoursSchema, type branchSchema, type faqSchema } from "@/domain/store-content";
+import {
+  faqForProduct,
+  hoursSchema,
+  type branchSchema,
+  type faqSchema,
+} from "@/domain/store-content";
 import { AppError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
+import { shared } from "@/server/cache/shared";
 import { getDb } from "@/server/db";
 import { recordAudit } from "@/server/services/audit.service";
 
@@ -33,6 +39,18 @@ export async function listPublicFaq() {
   }
   return defaultFaq.map((f, i) => ({ ...f, id: f.seedKey, sortOrder: i, isActive: true }));
 }
+type PublicFaq = Awaited<ReturnType<typeof listPublicFaq>>[number];
+/** For product pages, from the shared cache (ADR 0058): any change by staff drops it. */
+export const listProductFaq = shared("product-faq", async (isGiftCard: number) =>
+  faqForProduct<PublicFaq>(await listPublicFaq(), isGiftCard === 1).map((f) => ({
+    id: f.id,
+    questionEn: f.questionEn,
+    questionAr: f.questionAr,
+    answerEn: f.answerEn,
+    answerAr: f.answerAr,
+  })),
+);
+export type ProductFaq = Awaited<ReturnType<typeof listProductFaq>>;
 export const listFaq = () =>
   getDb().faqEntry.findMany({
     orderBy: [{ topic: "asc" }, { sortOrder: "asc" }, { createdAt: "asc" }],
