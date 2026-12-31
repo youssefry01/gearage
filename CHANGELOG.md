@@ -2,6 +2,14 @@
 
 What each milestone added, newest first. The milestones are listed in [HANDOFF.md](HANDOFF.md#2-milestones), the reasons behind a decision in the [ADRs](docs/adr).
 
+## M16 — Protection against robots (2026-12-31)
+
+- **Sign-ups** are limited for the whole store, not only per connection, and half of the daily emails are kept for customers (ADR 0063).
+- **Unpaid orders** of new customers have limits: how many at a time, up to which amount, and how many in an hour for the whole store. Customers who bought before hardly notice.
+- **Under attack:** one switch in Settings. You get an email when a limit is reached.
+- **Cleaning up:** select fake orders, cancel them together without sending emails, and stop those accounts from ordering.
+- **Bot check** by Cloudflare on the sign-up form, when its free keys are set.
+
 ## M15 — Speed gift cards and questions (2026-12-30)
 
 - **Faster pages:** what categories and products read from the database is kept in a shared cache, and a change shows at once (ADR 0058).

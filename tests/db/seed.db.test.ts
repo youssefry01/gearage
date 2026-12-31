@@ -46,6 +46,7 @@ const idOfSku = async (sku: string) =>
 
 beforeAll(async () => {
   await resetData();
+  await db().storeSetting.deleteMany();
   dir = await mkdtemp(join(tmpdir(), "seed-test-"));
   storage = new LocalStorageProvider(dir, "/uploads", { allowSvg: true });
   first = await runSeed({ storage });

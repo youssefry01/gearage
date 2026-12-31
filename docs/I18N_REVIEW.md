@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-3238 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+3278 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -798,6 +798,15 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Email.questionAnswered.asked | You asked: {question} | سألت: {question} |
 | messages: Email.questionAnswered.button | Open the product | افتح المنتج |
 | messages: Email.questionAnswered.fallback | If the button doesn't work, copy this link into your browser: | إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك: |
+| messages: Email.attackNotify.signups.subject | Unusual number of sign-ups | عدد غير معتاد من التسجيلات |
+| messages: Email.attackNotify.signups.heading | Sign-ups reached the hourly limit | وصلت التسجيلات إلى حد الساعة |
+| messages: Email.attackNotify.signups.body | More people than usual tried to sign up or asked for an email. New sign-ups wait for now; your customers can still sign in, order and get their emails. | حاول عدد أكبر من المعتاد التسجيل أو طلب رسالة. التسجيلات الجديدة متوقفة مؤقتًا، ولا يزال عملاؤك قادرين على الدخول والطلب واستلام رسائلهم. |
+| messages: Email.attackNotify.signups.button | Open settings | افتح الإعدادات |
+| messages: Email.attackNotify.orders.subject | Unusual number of unpaid orders | عدد غير معتاد من الطلبات غير المدفوعة |
+| messages: Email.attackNotify.orders.heading | Unpaid orders from new customers reached the hourly limit | وصلت الطلبات غير المدفوعة من العملاء الجدد إلى حد الساعة |
+| messages: Email.attackNotify.orders.body | No more are taken for now. Card payment still works, and so do orders of customers who have bought before. | لا يُقبل المزيد حاليًا. يعمل الدفع بالبطاقة كالمعتاد، وكذلك طلبات العملاء الذين اشتروا من قبل. |
+| messages: Email.attackNotify.orders.button | Check the orders | راجع الطلبات |
+| messages: Email.attackNotify.todo | If these are robots, turn on “Under attack” in Settings, then select and cancel the fake orders together. If it is a busy day, raise the limits there. | إذا كانت روبوتات، فعّل «تحت الهجوم» من الإعدادات، ثم حدّد الطلبات الوهمية وألغها معًا. وإذا كان يومًا مزدحمًا، ارفع الحدود من هناك. |
 | messages: Auth.login.title | Sign in | تسجيل الدخول |
 | messages: Auth.login.metaDescription | Sign in to your {brand} account. | سجّل الدخول إلى حسابك في {brand}. |
 | messages: Auth.login.intro | Welcome back. Sign in to see your orders and saved items. | مرحبًا بعودتك. سجّل الدخول لمتابعة طلباتك وعناصرك المحفوظة. |
@@ -900,6 +909,8 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Auth.errors.address_not_found | That address could not be found. It may have been deleted. | تعذّر العثور على هذا العنوان. ربما تم حذفه. |
 | messages: Auth.errors.invalid_address | That address could not be found. | تعذّر العثور على هذا العنوان. |
 | messages: Auth.errors.deletion_blocked | Your account can’t be deleted yet. Reload the page to see why. | لا يمكن حذف حسابك الآن. أعد تحميل الصفحة لمعرفة السبب. |
+| messages: Auth.errors.busy | Too many people are signing up right now. Please try again in {minutes} min. | يسجّل عدد كبير من الأشخاص الآن. حاول مرة أخرى بعد {minutes} دقيقة. |
+| messages: Auth.errors.bot_check | We couldn’t confirm that you’re a person. Wait a moment and try again. | لم نتمكن من التأكد من أنك إنسان. انتظر لحظة ثم حاول مرة أخرى. |
 | messages: Auth.forgot.title | Reset your password | إعادة تعيين كلمة المرور |
 | messages: Auth.forgot.metaDescription | Request a link to reset your password. | اطلب رابطًا لإعادة تعيين كلمة المرور. |
 | messages: Auth.forgot.intro | Enter your email and we'll send a link to choose a new password, if an account exists. | أدخل بريدك الإلكتروني وسنرسل رابطًا لاختيار كلمة مرور جديدة، إذا كان الحساب موجودًا. |
@@ -1333,6 +1344,11 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Checkout.errors.methodUnavailable | This way to pay is not available right now. Choose another one. | طريقة الدفع هذه غير متاحة الآن. اختر طريقة أخرى. |
 | messages: Checkout.errors.codeTermsNotAccepted | Accept the terms for codes to place your order. | وافق على شروط الأكواد لتتمكن من تأكيد طلبك. |
 | messages: Checkout.errors.codeLimit | You have reached the number of gift cards one person can order in a day. Order fewer, or come back tomorrow. | وصلت إلى الحد اليومي لعدد بطاقات الهدايا للشخص الواحد. قلّل العدد أو عد غدًا. |
+| messages: Checkout.errors.ordersBlocked | This account can’t place orders. Please contact us. | لا يمكن لهذا الحساب إرسال طلبات. تواصل معنا. |
+| messages: Checkout.errors.openOrders | You already have several orders we haven’t been paid for. Pay for one, or wait until one arrives, then order again. | لديك بالفعل عدة طلبات لم تُدفع بعد. ادفع أحدها أو انتظر وصوله ثم اطلب من جديد. |
+| messages: Checkout.errors.prepaidOnly | For a first order, please pay by card right now. | للطلب الأول، ادفع بالبطاقة حاليًا. |
+| messages: Checkout.errors.firstOrderMax | This is too large to pay later on a first order. Pay by card, or order less. | هذا المبلغ كبير للدفع لاحقًا في الطلب الأول. ادفع بالبطاقة أو قلّل الطلب. |
+| messages: Checkout.errors.payLaterBusy | We can’t take more unpaid orders from new customers this hour. Pay by card, or try again later. | لا يمكننا قبول المزيد من الطلبات غير المدفوعة من عملاء جدد هذه الساعة. ادفع بالبطاقة أو حاول لاحقًا. |
 | messages: Checkout.confirmation.title | Order placed | تم استلام طلبك |
 | messages: Checkout.confirmation.heading | Thank you, your order is placed | شكرًا لك، تم استلام طلبك |
 | messages: Checkout.confirmation.number | Order number | رقم الطلب |
@@ -1790,6 +1806,15 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.orders.total | Total | الإجمالي |
 | messages: Admin.orders.empty | No orders here | لا توجد طلبات هنا |
 | messages: Admin.orders.emptyBody | Try another filter or search. | جرّب فلترًا أو بحثًا آخر. |
+| messages: Admin.orders.select | Select order {number} | حدّد الطلب {number} |
+| messages: Admin.orders.selectAll | Select all on this page | حدّد كل ما في الصفحة |
+| messages: Admin.orders.selected | {count, plural, =0 {None selected} one {# order selected} other {# orders selected}} | {count, plural, =0 {لم يُحدد شيء} one {طلب واحد محدد} two {طلبان محددان} few {# طلبات محددة} many {# طلبًا محددًا} other {# طلب محدد}} |
+| messages: Admin.orders.cancelSelected | Cancel selected | ألغِ المحدد |
+| messages: Admin.orders.blockToo | Also stop these customers from ordering | وامنع هؤلاء العملاء من الطلب أيضًا |
+| messages: Admin.orders.cancelSelectedHint | For fake orders. The items go back into stock and nobody gets an email. An order that is already paid stays. | للطلبات الوهمية. تعود المنتجات إلى المخزون ولا تصل رسالة لأحد. ويبقى الطلب المدفوع كما هو. |
+| messages: Admin.orders.cancelSelectedConfirm | Cancel {count, plural, one {# order} other {# orders}}? This cannot be undone. | إلغاء {count, plural, one {طلب واحد} two {طلبين} few {# طلبات} many {# طلبًا} other {# طلب}}؟ لا يمكن التراجع. |
+| messages: Admin.orders.cancelledMany | {done} cancelled, {kept} left as they were. | أُلغي {done}، وبقي {kept} كما هو. |
+| messages: Admin.orders.newCustomer | New customer | عميل جديد |
 | messages: Admin.order.title | Order {number} | الطلب {number} |
 | messages: Admin.order.placedOn | Placed {date} | بتاريخ {date} |
 | messages: Admin.order.next | Next step | الخطوة التالية |
@@ -2206,6 +2231,11 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.customers.date | Date | التاريخ |
 | messages: Admin.customers.status | Status | الحالة |
 | messages: Admin.customers.total | Total | الإجمالي |
+| messages: Admin.customers.ordering | Ordering | الطلب |
+| messages: Admin.customers.orderingOn | This customer can place orders. | يمكن لهذا العميل إرسال طلبات. |
+| messages: Admin.customers.orderingOff | Stopped from ordering since {date}. | ممنوع من الطلب منذ {date}. |
+| messages: Admin.customers.blockOrders | Stop from ordering | امنع من الطلب |
+| messages: Admin.customers.allowOrders | Allow to order again | اسمح بالطلب من جديد |
 | messages: Admin.reviews.title | Reviews | التقييمات |
 | messages: Admin.reviews.empty | No reviews here | لا توجد تقييمات هنا |
 | messages: Admin.reviews.stars | {count} of 5 stars | {count} من 5 نجوم |
@@ -2393,6 +2423,16 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.settings.codeTermsEn | Important terms (English) | الشروط المهمة (بالإنجليزية) |
 | messages: Admin.settings.codeTermsAr | Important terms (Arabic) | الشروط المهمة (بالعربية) |
 | messages: Admin.settings.codeTermsHint | One point per line. Empty: the built-in terms about the recording. | نقطة في كل سطر. فارغ: الشروط المدمجة الخاصة بالتسجيل. |
+| messages: Admin.settings.protection | Protection against robots | الحماية من الروبوتات |
+| messages: Admin.settings.protectionHint | These limits count for the whole store, so they also hold when many attackers work together. Customers who have paid or received an order are hardly affected. | تُحسب هذه الحدود للمتجر كله، فتعمل أيضًا عندما يعمل عدد من المهاجمين معًا. ولا تكاد تؤثر على من دفع أو استلم طلبًا من قبل. |
+| messages: Admin.settings.underAttack | Under attack | تحت الهجوم |
+| messages: Admin.settings.underAttackHint | New customers must pay by card, and fewer people can sign up in an hour. Turn it off when it is over. | على العملاء الجدد الدفع بالبطاقة، ويقل عدد التسجيلات في الساعة. أوقفه بعد انتهاء الهجوم. |
+| messages: Admin.settings.openOrders | Unpaid orders at a time | الطلبات غير المدفوعة في وقت واحد |
+| messages: Admin.settings.openOrdersHint | For each new customer and each delivery phone. Known customers may have three times as many. | لكل عميل جديد ولكل هاتف توصيل. ويُسمح للعملاء المعروفين بثلاثة أضعافها. |
+| messages: Admin.settings.newCustomerMax | Largest first order to pay later (EGP) | أكبر طلب أول بالدفع لاحقًا (جنيه) |
+| messages: Admin.settings.newCustomerMaxHint | Above this a new customer pays by card. Empty: no limit. | فوق هذا المبلغ يدفع العميل الجديد بالبطاقة. فارغ: بلا حد. |
+| messages: Admin.settings.newPerHour | Unpaid orders from new customers in an hour | الطلبات غير المدفوعة من عملاء جدد في الساعة |
+| messages: Admin.settings.newPerHourHint | For the whole store. You get an email when it is reached. | للمتجر كله. تصلك رسالة عند الوصول إليه. |
 | messages: Admin.staff.title | Staff | فريق العمل |
 | messages: Admin.staff.body | Staff run orders, stock, products and messages. Administrators also handle money, rules and people. | يدير الموظفون الطلبات والمخزون والمنتجات والرسائل. ويتولى المديرون أيضًا الأموال والقواعد والأشخاص. |
 | messages: Admin.staff.quantityFor | Quantity for {title} | الكمية لـ {title} |

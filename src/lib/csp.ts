@@ -11,19 +11,33 @@ export type CspOptions = {
   dev?: boolean;
   /** Origin of the image storage when it is not this site. */
   imageOrigin?: string | null;
+  /**
+   * The bot check on the sign-up form runs in a frame of Cloudflare's (ADR 0063). Allowed on every page, because a link to the form
+   * keeps the policy of the page it was followed from.
+   */
+  botCheck?: boolean;
   https?: boolean;
 };
+
+const BOT_CHECK = "https://challenges.cloudflare.com";
 
 /**
  * The Content Security Policy of a page (ADR 0049). Pages with personal data (account, checkout, admin) are rendered per
  * request and get a nonce. Public pages are cached as files, which cannot carry a nonce, so they allow the framework's
  * inline scripts but still no script from any other site.
  */
-export function contentSecurityPolicy({ nonce, dev, imageOrigin, https }: CspOptions): string {
+export function contentSecurityPolicy({
+  nonce,
+  dev,
+  imageOrigin,
+  botCheck,
+  https,
+}: CspOptions): string {
   const scripts = nonce
     ? ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", THEME_SCRIPT_HASH]
     : ["'self'", "'unsafe-inline'"];
   if (dev) scripts.push("'unsafe-eval'");
+  if (botCheck) scripts.push(BOT_CHECK);
   const images = ["'self'", "data:", "blob:", "https://tile.openstreetmap.org"];
   if (imageOrigin) images.push(imageOrigin);
   return [
@@ -34,7 +48,7 @@ export function contentSecurityPolicy({ nonce, dev, imageOrigin, https }: CspOpt
     `img-src ${images.join(" ")}`,
     "font-src 'self' data:",
     `connect-src 'self'${dev ? " ws: wss:" : ""}`,
-    "frame-src https://www.youtube-nocookie.com",
+    `frame-src https://www.youtube-nocookie.com${botCheck ? ` ${BOT_CHECK}` : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

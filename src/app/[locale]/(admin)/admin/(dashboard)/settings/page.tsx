@@ -9,6 +9,7 @@ import {
   TopBarForm,
 } from "@/features/admin/store/forms";
 import { GiftCardsForm, PaymentsForm } from "@/features/admin/store/sale-forms";
+import { ProtectionForm } from "@/features/admin/protection/protection-form";
 import { Card, PageHeader } from "@/features/admin/ui/kit";
 import { cardPaymentsEnabled } from "@/server/payments";
 import { getSettingsAdmin } from "@/server/services/admin-store.service";
@@ -39,6 +40,9 @@ export default async function SettingsPage({ params }: Props) {
       </Card>
       <Card title={t("giftcards")}>
         <GiftCardsForm value={s.giftcards} />
+      </Card>
+      <Card title={t("protection")}>
+        <ProtectionForm value={s.protection} />
       </Card>
       <Card title={t("contact")}>
         <ContactSettingsForm value={s.contact} />

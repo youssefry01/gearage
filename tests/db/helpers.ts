@@ -15,6 +15,13 @@ export async function resetData(): Promise<void> {
     SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename NOT LIKE '\\_prisma%'`;
   const list = tables.map((t) => `"${t.tablename}"`).join(", ");
   await client.$executeRawUnsafe(`TRUNCATE ${list} RESTART IDENTITY CASCADE`);
+  // Tests place many orders for one person in a moment; the limits against robots have a test file of their own (ADR 0063).
+  await client.storeSetting.create({
+    data: {
+      key: "protection",
+      value: { openOrders: 100_000, newPerHour: 100_000, newCustomerMax: null },
+    },
+  });
 }
 
 // --- Order ids for tests that exercise stock and promo code without placing real orders -----------------------------

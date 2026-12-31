@@ -54,6 +54,13 @@ describe("limiter", () => {
     expect(third).toMatchObject({ allowed: false, unavailable: false });
     expect(third.retryAfterSec).toBe(60);
   });
+  it("remembers who is over the limit, so a flood does not reach the store", async () => {
+    const { limiter, fallback, advance } = setup({ withPrimary: false });
+    for (let i = 0; i < 50; i++) await limiter.hit(open, "flood");
+    expect(fallback.state.calls).toBe(3);
+    advance(60_001);
+    expect((await limiter.hit(open, "flood")).allowed).toBe(true);
+  });
   it("counts subjects and policies separately", async () => {
     const { limiter } = setup();
     await limiter.hit(open, "a");

@@ -16,6 +16,7 @@ export default function proxy(request: NextRequest) {
     nonce,
     dev: process.env.NODE_ENV === "development",
     imageOrigin: originOf(process.env.STORAGE_PUBLIC_BASE_URL),
+    botCheck: Boolean(process.env.TURNSTILE_SITE_KEY),
     https: publicAddress()?.startsWith("https://"),
   });
   const headers = new Headers(request.headers);

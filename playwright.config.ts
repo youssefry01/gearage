@@ -60,6 +60,8 @@ export default defineConfig({
       BREVO_API_KEY: "",
       UPSTASH_REDIS_REST_URL: "",
       UPSTASH_REDIS_REST_TOKEN: "",
+      TURNSTILE_SITE_KEY: "",
+      TURNSTILE_SECRET_KEY: "",
       // Parallel workers share one IP, so scale every rate limit up (the real values are covered by DB tests).
       RATE_LIMIT_SCALE: "50",
       // Throw-away secrets: e2e must not depend on, or use, the developer's real ones.

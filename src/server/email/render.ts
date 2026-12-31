@@ -577,6 +577,19 @@ export async function renderEmail<T extends EmailTemplate>(
       ];
       break;
     }
+    case "attack-notify": {
+      const p = payload as EmailPayload<"attack-notify">;
+      const t = m.attackNotify;
+      subject = t[p.kind].subject;
+      title = t[p.kind].heading;
+      blocks = [
+        heading(t[p.kind].heading),
+        paragraph(t[p.kind].body),
+        paragraph(t.todo),
+        button(t[p.kind].button, p.adminUrl),
+      ];
+      break;
+    }
     case "code-problem-notify": {
       const p = payload as EmailPayload<"code-problem-notify">;
       const t = m.codeProblemNotify;

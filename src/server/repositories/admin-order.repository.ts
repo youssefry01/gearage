@@ -47,6 +47,7 @@ function whereOf({ q, status, payment, method }: OrderFilter): Prisma.OrderWhere
 
 const listSelect = {
   id: true,
+  userId: true,
   number: true,
   status: true,
   paymentMethod: true,

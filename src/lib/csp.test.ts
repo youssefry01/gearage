@@ -36,4 +36,11 @@ describe("content security policy", () => {
     expect(originOf("/uploads")).toBeNull();
     expect(originOf(undefined)).toBeNull();
   });
+
+  it("lets Cloudflare's bot check in only when it is set up", () => {
+    const signUp = contentSecurityPolicy({ botCheck: true });
+    expect(directive(signUp, "script-src")).toContain("https://challenges.cloudflare.com");
+    expect(directive(signUp, "frame-src")).toContain("https://challenges.cloudflare.com");
+    expect(contentSecurityPolicy({})).not.toContain("cloudflare");
+  });
 });

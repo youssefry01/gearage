@@ -936,6 +936,21 @@
       "asked": "You asked: {question}",
       "button": "Open the product",
       "fallback": "If the button doesn't work, copy this link into your browser:"
+    },
+    "attackNotify": {
+      "signups": {
+        "subject": "Unusual number of sign-ups",
+        "heading": "Sign-ups reached the hourly limit",
+        "body": "More people than usual tried to sign up or asked for an email. New sign-ups wait for now; your customers can still sign in, order and get their emails.",
+        "button": "Open settings"
+      },
+      "orders": {
+        "subject": "Unusual number of unpaid orders",
+        "heading": "Unpaid orders from new customers reached the hourly limit",
+        "body": "No more are taken for now. Card payment still works, and so do orders of customers who have bought before.",
+        "button": "Check the orders"
+      },
+      "todo": "If these are robots, turn on “Under attack” in Settings, then select and cancel the fake orders together. If it is a busy day, raise the limits there."
     }
   },
   "Auth": {
@@ -1053,7 +1068,9 @@
       "address_limit": "You have reached the limit of saved addresses. Delete one first.",
       "address_not_found": "That address could not be found. It may have been deleted.",
       "invalid_address": "That address could not be found.",
-      "deletion_blocked": "Your account can’t be deleted yet. Reload the page to see why."
+      "deletion_blocked": "Your account can’t be deleted yet. Reload the page to see why.",
+      "busy": "Too many people are signing up right now. Please try again in {minutes} min.",
+      "bot_check": "We couldn’t confirm that you’re a person. Wait a moment and try again."
     },
     "forgot": {
       "title": "Reset your password",
@@ -1552,7 +1569,12 @@
       "cardUnavailable": "Card payment isn't available right now. Choose another way to pay or try again later.",
       "methodUnavailable": "This way to pay is not available right now. Choose another one.",
       "codeTermsNotAccepted": "Accept the terms for codes to place your order.",
-      "codeLimit": "You have reached the number of gift cards one person can order in a day. Order fewer, or come back tomorrow."
+      "codeLimit": "You have reached the number of gift cards one person can order in a day. Order fewer, or come back tomorrow.",
+      "ordersBlocked": "This account can’t place orders. Please contact us.",
+      "openOrders": "You already have several orders we haven’t been paid for. Pay for one, or wait until one arrives, then order again.",
+      "prepaidOnly": "For a first order, please pay by card right now.",
+      "firstOrderMax": "This is too large to pay later on a first order. Pay by card, or order less.",
+      "payLaterBusy": "We can’t take more unpaid orders from new customers this hour. Pay by card, or try again later."
     },
     "confirmation": {
       "title": "Order placed",
@@ -2063,7 +2085,16 @@
       "placed": "Placed",
       "total": "Total",
       "empty": "No orders here",
-      "emptyBody": "Try another filter or search."
+      "emptyBody": "Try another filter or search.",
+      "select": "Select order {number}",
+      "selectAll": "Select all on this page",
+      "selected": "{count, plural, =0 {None selected} one {# order selected} other {# orders selected}}",
+      "cancelSelected": "Cancel selected",
+      "blockToo": "Also stop these customers from ordering",
+      "cancelSelectedHint": "For fake orders. The items go back into stock and nobody gets an email. An order that is already paid stays.",
+      "cancelSelectedConfirm": "Cancel {count, plural, one {# order} other {# orders}}? This cannot be undone.",
+      "cancelledMany": "{done} cancelled, {kept} left as they were.",
+      "newCustomer": "New customer"
     },
     "order": {
       "title": "Order {number}",
@@ -2529,7 +2560,12 @@
       "noOrders": "No orders yet.",
       "date": "Date",
       "status": "Status",
-      "total": "Total"
+      "total": "Total",
+      "ordering": "Ordering",
+      "orderingOn": "This customer can place orders.",
+      "orderingOff": "Stopped from ordering since {date}.",
+      "blockOrders": "Stop from ordering",
+      "allowOrders": "Allow to order again"
     },
     "reviews": {
       "title": "Reviews",
@@ -2744,7 +2780,17 @@
       "holdAboveHint": "Larger orders wait until you press “Deliver the codes”. Empty: every paid order is delivered at once.",
       "codeTermsEn": "Important terms (English)",
       "codeTermsAr": "Important terms (Arabic)",
-      "codeTermsHint": "One point per line. Empty: the built-in terms about the recording."
+      "codeTermsHint": "One point per line. Empty: the built-in terms about the recording.",
+      "protection": "Protection against robots",
+      "protectionHint": "These limits count for the whole store, so they also hold when many attackers work together. Customers who have paid or received an order are hardly affected.",
+      "underAttack": "Under attack",
+      "underAttackHint": "New customers must pay by card, and fewer people can sign up in an hour. Turn it off when it is over.",
+      "openOrders": "Unpaid orders at a time",
+      "openOrdersHint": "For each new customer and each delivery phone. Known customers may have three times as many.",
+      "newCustomerMax": "Largest first order to pay later (EGP)",
+      "newCustomerMaxHint": "Above this a new customer pays by card. Empty: no limit.",
+      "newPerHour": "Unpaid orders from new customers in an hour",
+      "newPerHourHint": "For the whole store. You get an email when it is reached."
     },
     "staff": {
       "title": "Staff",

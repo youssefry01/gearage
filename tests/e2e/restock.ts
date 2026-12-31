@@ -259,3 +259,14 @@ export async function saleForE2E(slug: string, percentMore: number | null): Prom
     ),
   );
 }
+
+/** The suite is one very busy shopper: the limits against robots (ADR 0063) have database tests of their own. */
+export async function relaxProtectionForE2E(): Promise<void> {
+  await withLocalDb((db) =>
+    db.query(
+      `INSERT INTO "store_setting" ("key", "value", "updatedAt") VALUES ('protection', $1::jsonb, now())
+       ON CONFLICT ("key") DO UPDATE SET "value" = EXCLUDED."value"`,
+      [JSON.stringify({ openOrders: 100_000, newPerHour: 100_000, newCustomerMax: null })],
+    ),
+  );
+}

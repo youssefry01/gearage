@@ -49,6 +49,11 @@ export type CheckoutMessageKey =
   | "codeTermsNotAccepted"
   | "codeLimit"
   | "ordersPaused"
+  | "ordersBlocked"
+  | "openOrders"
+  | "prepaidOnly"
+  | "firstOrderMax"
+  | "payLaterBusy"
   | "promoUnavailable"
   | "deliveryUnavailable"
   | "totalChanged"
@@ -101,6 +106,16 @@ export function checkoutOutcome(
       return stay("codeTermsNotAccepted");
     case "code_limit":
       return stay("codeLimit");
+    case "orders_blocked":
+      return stay("ordersBlocked");
+    case "open_orders":
+      return stay("openOrders");
+    case "prepaid_only":
+      return stay("prepaidOnly");
+    case "first_order_max":
+      return stay("firstOrderMax");
+    case "pay_later_busy":
+      return stay("payLaterBusy");
     case "orders_paused":
       return stay("ordersPaused");
     case "cart_empty":

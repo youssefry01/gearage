@@ -9,6 +9,7 @@ import { RegisterForm } from "@/features/auth/register-form";
 import { Link, redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getSession } from "@/server/auth/session";
+import { humanCheckKey } from "@/server/security/human-check";
 
 /** Per-visitor page: it reads the session cookie, so it is never prerendered or cached (ADR 0024). */
 export const dynamic = "force-dynamic";
@@ -40,7 +41,7 @@ export default async function RegisterPage({ params }: Props) {
         </>
       }
     >
-      <RegisterForm />
+      <RegisterForm siteKey={humanCheckKey()} />
     </AuthShell>
   );
 }

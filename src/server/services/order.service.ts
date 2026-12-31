@@ -41,6 +41,7 @@ import {
   getPaymentSettings,
 } from "@/server/services/store-settings.service";
 import { enforceLimit } from "@/server/services/enforce-limit";
+import { guardOrder, noteRefusedOrder } from "@/server/services/protection.service";
 import {
   releaseReservations,
   decrementStock,
@@ -180,7 +181,13 @@ async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<Plac
       // 1. The person, the address and the cart (the cart's row lock also serializes two checkouts of one account).
       const user = await tx.user.findUnique({
         where: { id: input.userId },
-        select: { name: true, email: true, phone: true, emailVerified: true },
+        select: {
+          name: true,
+          email: true,
+          phone: true,
+          emailVerified: true,
+          ordersBlockedAt: true,
+        },
       });
       if (!user) throw new AppError("UNAUTHENTICATED", "Please sign in.");
       if (!user.emailVerified)
@@ -313,6 +320,15 @@ async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<Plac
       const money = orderMoney(lines, quote?.fee ?? 0);
       if (money.total !== input.expectedTotal)
         throw conflict("total_changed", { total: money.total });
+
+      await guardOrder(tx, {
+        userId: input.userId,
+        phone: address?.phone ?? null,
+        method: input.paymentMethod,
+        total: money.total,
+        blocked: user.ordersBlockedAt !== null,
+        now,
+      });
 
       // 5. Insert the order (invisible to everyone until commit), then take the stock, then count the promo use.
       const order = await repo.insertOrder(
@@ -475,6 +491,7 @@ async function placeOrder(input: PlaceOrderInput, deps: Deps = {}): Promise<Plac
     if (isIdempotencyConflict(error) || (error instanceof AppError && error.code === "CONFLICT")) {
       const winner = await repo.findOrderByKey(input.userId, input.idempotencyKey);
       if (winner) return { orderId: winner.id, number: winner.number, created: false };
+      await noteRefusedOrder(error);
     }
     // A shortage found under the stock locks: same error, plus the `issue` the checkout screen maps (a superset of
     // the details `decrementStock` set, so existing callers and tests see what they always saw).
@@ -539,7 +556,13 @@ async function closeOrder(
   tx: Parameters<typeof releasePromo>[0],
   order: repo.LockedOrder,
   now: Date,
-  how: { by: "customer" | "system" | "staff"; actorId: string | null; note?: string },
+  how: {
+    by: "customer" | "system" | "staff";
+    actorId: string | null;
+    note?: string;
+    /** No email: a fake order has nobody to tell (ADR 0063). */
+    silent?: boolean;
+  },
 ): Promise<string | null> {
   const unpaid = order.paymentStatus === "AWAITING";
   await giveBackStockAndPromo(tx, order.id, now, { stockTaken: !unpaid });
@@ -563,6 +586,7 @@ async function closeOrder(
     },
     now,
   );
+  if (how.silent) return null;
   return queueCancellationNotice(
     tx,
     order.id,
@@ -581,12 +605,13 @@ export async function cancelLockedOrderByStaff(
   order: repo.LockedOrder,
   actorId: string | null,
   now: Date,
+  options: { silent?: boolean } = {},
 ): Promise<string | null> {
   if (!nextStatuses(order.status, order.digital).includes("CANCELLED"))
     throw new AppError("CONFLICT", "This order can no longer be cancelled", {
       details: { issue: "not_cancellable" },
     });
-  return closeOrder(tx, order, now, { by: "staff", actorId });
+  return closeOrder(tx, order, now, { by: "staff", actorId, silent: options.silent });
 }
 
 /**

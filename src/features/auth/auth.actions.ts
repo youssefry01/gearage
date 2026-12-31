@@ -15,6 +15,8 @@ import { locales } from "@/i18n/locales";
 import { authedAction, publicAction } from "@/server/actions/client";
 import { clearPendingEmail, getPendingEmail, setPendingEmail } from "@/server/auth/pending";
 import { AppError } from "@/lib/errors";
+import { logger } from "@/lib/logger";
+import { isHuman } from "@/server/security/human-check";
 import * as auth from "@/server/services/auth.service";
 import * as emailChange from "@/server/services/email-change.service";
 import { z } from "zod";
@@ -35,8 +37,22 @@ async function requestDevice(): Promise<string | null> {
 
 export const registerAction = publicAction
   .metadata({ policy: policies.registerIp.name })
-  .inputSchema(registerSchema.extend({ locale: localeSchema }))
-  .action(async ({ parsedInput }) => {
+  .inputSchema(
+    registerSchema.extend({
+      locale: localeSchema,
+      website: z.string().max(200).optional(),
+      human: z.string().max(4096).optional(),
+    }),
+  )
+  .action(async ({ parsedInput: { website, human, ...parsedInput } }) => {
+    if (website) {
+      // The same answer as always, so a robot learns nothing.
+      logger.info("register_robot_dropped");
+      await setPendingEmail(parsedInput.email);
+      return { status: "check-email" as const };
+    }
+    if (!(await isHuman(human)))
+      throw new AppError("FORBIDDEN", "The bot check failed", { details: { issue: "bot_check" } });
     const result = await auth.register(parsedInput, parsedInput.locale);
     // Same cookie whether or not the address already has an account (no enumeration); see server/auth/pending.ts.
     await setPendingEmail(parsedInput.email);

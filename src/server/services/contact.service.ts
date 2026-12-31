@@ -12,6 +12,7 @@ import { hmacHex } from "@/server/security/keys";
 import { dispatchAfterResponse } from "@/server/services/after-response";
 import { enqueueEmail } from "@/server/services/email.service";
 import { enforceLimit } from "@/server/services/enforce-limit";
+import { takeStrangerMail } from "@/server/services/protection.service";
 import { getContactSettings } from "@/server/services/store-settings.service";
 
 const site = () => getEnv().APP_URL.replace(/\/+$/, "");
@@ -36,6 +37,7 @@ export async function sendContactMessage(
     return { number: null };
   }
   await enforceLimit(policies.contactEmail, data.email);
+  await takeStrangerMail();
   const to = await storeMailbox();
   const { number, ids } = await getDb().$transaction(async (tx) => {
     const m = await tx.contactMessage.create({ data: { ...data, createdAt: now, updatedAt: now } });
@@ -83,6 +85,7 @@ const tokenHash = (token: string) => hmacHex("newsletter", token);
 export async function subscribe(rawEmail: string, locale: Locale, now = new Date()): Promise<void> {
   const email = rawEmail.trim().toLowerCase();
   await enforceLimit(policies.newsletterEmail, email);
+  await takeStrangerMail();
   const id = await getDb().$transaction(async (tx) => {
     const known = await tx.newsletterSubscriber.findUnique({ where: { email } });
     if (known?.status === "CONFIRMED") return null;

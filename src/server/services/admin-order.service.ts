@@ -1,3 +1,4 @@
+import { knownCustomers } from "@/server/repositories/protection.repository";
 import { z } from "zod";
 import { gatewayReference, unrecordedGatewayRefund } from "@/domain/gateway-refund";
 import { orderAwaitsPayment } from "@/domain/payment";
@@ -47,7 +48,18 @@ export async function listAdminOrders(query: RawQuery) {
     repo.listOrders(filter, { skip: (page - 1) * ADMIN_PAGE_SIZE, take: ADMIN_PAGE_SIZE }),
     repo.countByStatus(),
   ]);
-  return { filter, page, rows, total, pages: pagesOf(total), counts };
+  const known = await knownCustomers(
+    getDb(),
+    rows.flatMap((r) => (r.userId ? [r.userId] : [])),
+  );
+  return {
+    filter,
+    page,
+    rows: rows.map((r) => ({ ...r, isNew: r.userId !== null && !known.has(r.userId) })),
+    total,
+    pages: pagesOf(total),
+    counts,
+  };
 }
 
 /** Everything staff need on one screen, with what may happen next already decided by the state machine. */

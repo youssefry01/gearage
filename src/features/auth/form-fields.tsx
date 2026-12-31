@@ -40,7 +40,9 @@ export function useActionErrorText() {
     if (!error) return errorText("generic")!;
     const minutes = Math.max(1, Math.ceil((error.retryAfterSec ?? 60) / 60));
     if (error.code === "RATE_LIMITED") {
-      return errorText(error.issue === "locked" ? "locked" : "rate_limited", { minutes })!;
+      const known =
+        error.issue === "locked" || error.issue === "busy" ? error.issue : "rate_limited";
+      return errorText(known, { minutes })!;
     }
     if (error.code === "UNAVAILABLE") return errorText("unavailable")!;
     if (error.code === "UNAUTHENTICATED") return errorText("invalid_credentials")!;

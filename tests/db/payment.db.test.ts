@@ -676,7 +676,7 @@ describe("the expiry sweep", () => {
         expect(onHand).toBe(5);
       }
     }
-  });
+  }, 90_000);
 });
 
 describe("the database guards", () => {

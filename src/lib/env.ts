@@ -58,6 +58,8 @@ const serverSchema = z.object({
   /** Display name of the sender; defaults to the store name from the brand config. */
   EMAIL_FROM_NAME: optional(z.string().max(80)),
   EMAIL_REPLY_TO: optional(z.email()),
+  /** Emails the plan sends in a day (Brevo free: 300). People without a proved address may cause half of them (ADR 0063). */
+  EMAIL_DAILY_LIMIT: withDefault(z.coerce.number().int().min(20).max(10_000_000), 300),
   /** Where the `log` provider writes emails. Gitignored. */
   EMAIL_LOG_DIR: withDefault(z.string().min(1), ".emails"),
 
@@ -79,6 +81,10 @@ const serverSchema = z.object({
   PAYMOB_BASE_URL: withDefault(z.url(), "https://accept.paymob.com"),
 
   // --- Rate limiting (ADR 0021) ---
+  /** Cloudflare Turnstile, a bot check on the sign-up form (ADR 0063). Both or neither. */
+  TURNSTILE_SITE_KEY: optional(z.string().min(10).max(100)),
+  TURNSTILE_SECRET_KEY: optional(z.string().min(10).max(100)),
+
   UPSTASH_REDIS_REST_URL: optional(z.url()),
   UPSTASH_REDIS_REST_TOKEN: optional(z.string().min(10)),
 
@@ -194,6 +200,8 @@ function crossChecks(source: NodeJS.ProcessEnv, env: Env): string[] {
         problems.push(`STORAGE_PUBLIC_BASE_URL must be ${expected}`);
     }
   }
+  if (Boolean(env.TURNSTILE_SITE_KEY) !== Boolean(env.TURNSTILE_SECRET_KEY))
+    problems.push("TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY must be set together");
   const gateway = resolvePaymentProvider(env);
   if (gateway === "paymob") {
     const missing = (

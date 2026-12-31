@@ -24,6 +24,7 @@ export const EMAIL_TEMPLATES = [
   "codes-checking",
   "code-problem",
   "code-problem-notify",
+  "attack-notify",
   "question-notify",
   "question-answered",
   "back-in-stock",
@@ -64,6 +65,7 @@ export const EMAIL_CATEGORIES = {
   "codes-checking": "transactional",
   "code-problem": "transactional",
   "code-problem-notify": "transactional",
+  "attack-notify": "transactional",
   // The answer to a question the person asked themselves, sent once (ADR 0061).
   "question-notify": "transactional",
   "question-answered": "transactional",
@@ -255,6 +257,7 @@ export const emailPayloads = {
     mailbox: z.email().optional(),
     amount: z.number().int().min(1).optional(),
   }),
+  "attack-notify": z.object({ kind: z.enum(["signups", "orders"]), adminUrl: httpUrl }),
   "code-problem-notify": z.object({
     problemNumber: z.number().int().min(1),
     orderNumber: z.number().int().min(1),
@@ -338,6 +341,7 @@ export function outboxExpiry(template: EmailTemplate, payload: unknown, now: Dat
           template === "codes-checking" ||
           template === "code-problem" ||
           template === "code-problem-notify" ||
+          template === "attack-notify" ||
           template === "question-notify" ||
           template === "question-answered" ||
           template === "contact-received" ||

@@ -24,6 +24,8 @@ export type LimiterDeps = {
 };
 
 const UNAVAILABLE_RETRY_SEC = 30;
+/** Refused callers one server remembers, so that a flood does not cost a database write per request (ADR 0063). */
+const REMEMBERED_MAX = 20_000;
 
 /**
  * The limiter chain (ADR 0021): primary store (Upstash) -> Postgres fallback -> the policy's failMode.
@@ -35,6 +37,13 @@ export function createLimiter(deps: LimiterDeps): Limiter {
   const breakerMs = deps.breakerMs ?? 30_000;
   const scale = deps.scale ?? 1;
   let primaryDownUntil = 0;
+  const refusedUntil = new Map<string, number>();
+
+  function remember(key: string, untilMs: number, nowMs: number) {
+    if (refusedUntil.size >= REMEMBERED_MAX)
+      for (const [k, until] of refusedUntil) if (until <= nowMs) refusedUntil.delete(k);
+    if (refusedUntil.size < REMEMBERED_MAX) refusedUntil.set(key, untilMs);
+  }
 
   async function tryStore(store: CounterStore, key: string, windowSec: number, nowMs: number) {
     try {
@@ -51,6 +60,17 @@ export function createLimiter(deps: LimiterDeps): Limiter {
       const key = deps.keyFor(policy.name, subject);
       const max = policy.max * scale;
 
+      const refused = refusedUntil.get(key);
+      if (refused !== undefined) {
+        if (refused > nowMs)
+          return {
+            allowed: false,
+            retryAfterSec: retryAfterSeconds(refused, nowMs),
+            unavailable: false,
+          };
+        refusedUntil.delete(key);
+      }
+
       let outcome: { count: number; resetAtMs: number } | null = null;
       if (deps.primary && nowMs >= primaryDownUntil) {
         outcome = await tryStore(deps.primary, key, policy.windowSec, nowMs);
@@ -66,6 +86,7 @@ export function createLimiter(deps: LimiterDeps): Limiter {
         };
       }
       const allowed = isAllowed(outcome.count, max);
+      if (!allowed) remember(key, outcome.resetAtMs, nowMs);
       return {
         allowed,
         retryAfterSec: allowed ? 0 : retryAfterSeconds(outcome.resetAtMs, nowMs),

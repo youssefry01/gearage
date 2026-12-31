@@ -11,7 +11,10 @@ import { db, makeProduct, resetData } from "./helpers";
 
 const BROWSER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140";
 const NOW = new Date("2026-12-29T12:00:00Z");
-const limiter = createLimiter({ primary: null, fallback: postgresStore, keyFor: defaultKeyFor });
+// A new one for each test: it remembers who it refused, and the counters are wiped in between.
+const freshLimiter = () =>
+  createLimiter({ primary: null, fallback: postgresStore, keyFor: defaultKeyFor });
+let limiter = freshLimiter();
 const visit = (over: Partial<Parameters<typeof recordVisit>[0]> = {}) =>
   recordVisit(
     {
@@ -34,6 +37,7 @@ const rows = async () =>
 
 beforeEach(async () => {
   await resetData();
+  limiter = freshLimiter();
   clearCategoryCaches();
   resetSitemapService();
 });

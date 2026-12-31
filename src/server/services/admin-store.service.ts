@@ -1,3 +1,8 @@
+import {
+  defaultProtectionSettings,
+  PROTECTION_SETTINGS_KEY,
+  protectionSettingsSchema,
+} from "@/domain/protection";
 import type { z } from "zod";
 import {
   SHIPPING_SETTINGS_KEY,
@@ -202,6 +207,7 @@ const SCHEMAS = {
   shipping: [SHIPPING_SETTINGS_KEY, shippingSettingsSchema],
   payments: [PAYMENT_SETTINGS_KEY, paymentSettingsSchema],
   giftcards: [GIFT_SETTINGS_KEY, giftSettingsSchema],
+  protection: [PROTECTION_SETTINGS_KEY, protectionSettingsSchema],
 } as const;
 export type SettingName = keyof typeof SCHEMAS;
 
@@ -222,6 +228,9 @@ export async function getSettingsAdmin() {
       .catch(defaultPaymentSettings)
       .parse(read(PAYMENT_SETTINGS_KEY) ?? {}),
     giftcards: giftSettingsSchema.catch(defaultGiftSettings).parse(read(GIFT_SETTINGS_KEY) ?? {}),
+    protection: protectionSettingsSchema
+      .catch(defaultProtectionSettings)
+      .parse(read(PROTECTION_SETTINGS_KEY) ?? {}),
     topbar: topBarSettingsSchema.catch({ lines: [] }).parse(read(TOP_BAR_SETTINGS_KEY) ?? {}),
     seller: sellerSettingsSchema
       .nullable()

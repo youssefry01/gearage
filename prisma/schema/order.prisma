@@ -131,6 +131,7 @@ model Order {
   @@index([userId, placedAt])
   @@index([status, placedAt])
   @@index([paymentStatus, payBefore])
+  @@index([shipPhone])
   @@map("customer_order")
 }
 

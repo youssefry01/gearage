@@ -4,7 +4,7 @@
 
 ## 1. Status
 
-- **Everything planned is built** (M1 to M15) and online as a demo at [gearage-store.vercel.app](https://gearage-store.vercel.app): the store, accounts, checkout with Cash on Delivery, cards and transfers, gift cards with codes, orders, returns, invoices, the back office, legal texts, the PC Builder and the hardening.
+- **Everything planned is built** (M1 to M16) and online as a demo at [gearage-store.vercel.app](https://gearage-store.vercel.app): the store, accounts, checkout with Cash on Delivery, cards and transfers, gift cards with codes, orders, returns, invoices, the back office, legal texts, the PC Builder and the hardening.
 - **Not done, because it needs a person, an account or a device:** see the launch checklist in section 6.
 - The catalog is sample data; its pictures are drawn placeholders, and on the hosted demo official ones for 37 products (docs/ASSETS.md). The store says so on every catalog page until `CATALOG_DEMO_NOTICE=false`.
 
@@ -27,6 +27,7 @@
 | M13       | Hardening: security policy and headers, error reporting, hosted image storage, product feed, installable app, documentation                               |
 | M14       | New look, product pages in tabs with a gallery, reviews from customers only, pausing orders, a visitors page                                              |
 | M15       | Gift cards with encrypted codes, payment methods that can be paused, a shared cache for the catalog, questions on product pages, ready for more languages |
+| M16       | Protection against groups of robots: store-wide limits, an attack switch, cleaning up fake orders                                                         |
 
 ## 3. Decisions
 
@@ -41,6 +42,7 @@
 | Search      | One document per product in both languages, with typo tolerance and synonyms, kept current by triggers (ADR 0019)                                                                            |
 | Email       | Brevo through an outbox with retries (ADR 0022)                                                                                                                                              |
 | Rate limits | Upstash, with PostgreSQL behind it (ADR 0021)                                                                                                                                                |
+| Robots      | Limits for the whole store on sign-ups, emails and unpaid orders, tested with 1,000 robots; Turnstile optional (ADR 0063)                                                                    |
 | Languages   | English and Arabic; the browser's language first, then the visitor's choice (ADR 0006). A new one is an entry and a file of translations (ADR 0060). One address per product, Western digits |
 | Look        | Black and white. Orange only for the logo, the cart count and the running slide (ADR 0052)                                                                                                   |
 | Hosting     | Vercel and Supabase, both free for a demo. Real sales need a paid plan or another host                                                                                                       |
@@ -146,6 +148,7 @@ Search (ADR 0019): normalize with `domain/search-normalize` ONLY (its SQL twins 
 - **Every working day:** Overview shows new orders, returns to decide, refunds owed (send within 7 days), low stock and unread messages. **Visitors** shows who comes, from where, and what they searched for in vain.
 - **Gift cards:** upload codes on the product's page; a reference may follow each code after a comma. **Gift card codes** shows what is left, **Code problems** the reports to answer.
 - **Transfers:** switch them on under **Settings, Payment methods**. When the money has arrived, open the order and write down its reference: goods go on, codes are delivered.
+- **Attack by robots:** you get an email when a store-wide limit is reached. Then: (1) **Settings, Protection against robots**: switch on "Under attack"; (2) Vercel, Firewall: switch on **Attack Mode** (free), which checks every visitor before the store is reached; (3) **Orders, New**: select the fake ones, cancel them together and stop those accounts. Switch both off afterwards. Setting the two free Turnstile keys beforehand makes most of this unnecessary (ADR 0063).
 - **Pausing orders:** for the whole store under **Settings**, for a product in its editor or the product list (ADR 0055).
 - `npm run ops` still does the order and return work from a terminal, for an emergency.
 

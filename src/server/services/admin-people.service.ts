@@ -88,6 +88,7 @@ export async function getCustomer(id: string) {
       createdAt: true,
       marketingConsent: true,
       role: true,
+      ordersBlockedAt: true,
       addresses: { orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }] },
       reviews: {
         orderBy: { createdAt: "desc" },

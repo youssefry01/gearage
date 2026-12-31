@@ -20,10 +20,12 @@ import {
   useActionErrorText,
   useErrorText,
 } from "./form-fields";
+import { HUMAN_CHECK_FIELD, HumanCheck, resetHumanCheck } from "./human-check";
 import { StrengthMeter } from "./strength-meter";
 import { zodResolver } from "./zod-resolver";
 
-export function RegisterForm() {
+/** `siteKey`: Cloudflare's bot check, when it is set up. */
+export function RegisterForm({ siteKey }: { siteKey: string | null }) {
   const t = useTranslations("Auth");
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -50,9 +52,18 @@ export function RegisterForm() {
     (v): v is string => typeof v === "string" && v.length > 1,
   );
 
-  const onSubmit = handleSubmit(async (values) => {
+  const onSubmit = handleSubmit(async (values, event) => {
     setFormError(undefined);
-    const res = await registerAction({ ...values, locale });
+    const form = new FormData(event?.target as HTMLFormElement);
+    const extra = (name: string) => form.get(name)?.toString();
+    const res = await registerAction({
+      ...values,
+      locale,
+      website: extra("website"),
+      human: extra(HUMAN_CHECK_FIELD),
+    });
+    // An answer works once.
+    if (!res.data) resetHumanCheck();
     if (res.data) {
       router.push(routes.verifyEmail); // the address travels in a signed cookie, not in the URL (ADR 0024)
       return;
@@ -138,6 +149,12 @@ export function RegisterForm() {
           {t("register.marketing")}
         </Checkbox>
       </div>
+
+      {/* People never see this field; a robot that fills in every field does. */}
+      <div aria-hidden className="absolute -start-[9999px]">
+        <input name="website" tabIndex={-1} autoComplete="off" className="size-px" />
+      </div>
+      {siteKey ? <HumanCheck siteKey={siteKey} locale={locale} /> : null}
 
       <Button type="submit" disabled={isSubmitting} className="w-full">
         {isSubmitting ? t("register.submitting") : t("register.submit")}

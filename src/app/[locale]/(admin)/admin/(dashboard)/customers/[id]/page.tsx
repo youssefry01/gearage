@@ -1,6 +1,7 @@
 import { nativeNameOf, localeOr } from "@/i18n/locales";
 import { getTranslations } from "next-intl/server";
 import { adminRoutes } from "@/config/admin-routes";
+import { CustomerOrdering } from "@/features/admin/protection/customer-ordering";
 import { requireStaff } from "@/features/admin/require-staff";
 import { notFound } from "next/navigation";
 import { formatAddressLines } from "@/domain/address";
@@ -70,6 +71,14 @@ export default async function CustomerPage({ params }: Props) {
               ]}
             />
           </Card>
+          {u.role === "CUSTOMER" ? (
+            <Card title={t("ordering")}>
+              <CustomerOrdering
+                userId={u.id}
+                stopped={u.ordersBlockedAt ? formatDate(u.ordersBlockedAt, locale) : null}
+              />
+            </Card>
+          ) : null}
           <Card title={t("addresses")}>
             {u.addresses.length === 0 ? (
               <p className="text-small text-muted-foreground">{c("none")}</p>

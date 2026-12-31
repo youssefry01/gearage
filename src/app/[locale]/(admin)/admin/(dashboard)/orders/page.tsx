@@ -3,6 +3,7 @@ import { PageLinks } from "@/components/layout/page-links";
 import { adminRoutes } from "@/config/admin-routes";
 import { formatPrice } from "@/domain/money";
 import { ORDER_STATUSES } from "@/domain/order";
+import { BulkCancel, SelectOrder } from "@/features/admin/protection/bulk-cancel";
 import { requireStaff } from "@/features/admin/require-staff";
 import { ORDER_TONE, PAYMENT_TONE } from "@/features/admin/tones";
 import { FilterBar, FilterSelect, pageHref, ViewTabs } from "@/features/admin/ui/filters";
@@ -25,6 +26,56 @@ export default async function OrdersPage({ params, searchParams }: Props) {
   ]);
   const all = Object.values(counts).reduce((a, b) => a + (b ?? 0), 0);
   const query = { q: filter.q, status: filter.status, payment: filter.payment };
+  // Fake orders are cleaned up where new ones wait.
+  const waiting = filter.status === "PENDING";
+  const payLater = (status: string) => status === "UNPAID" || status === "AWAITING";
+  const table = (
+    <DataTable
+      label={t("title")}
+      head={[
+        ...(waiting
+          ? [{ key: "x", label: <span className="sr-only">{t("selectAll")}</span> }]
+          : []),
+        { key: "n", label: t("number") },
+        { key: "c", label: t("customer") },
+        { key: "p", label: t("placed") },
+        { key: "s", label: t("status") },
+        { key: "m", label: t("payment") },
+        { key: "t", label: t("total"), end: true },
+      ]}
+    >
+      {rows.map((r) => (
+        <tr key={r.id} className="hover:bg-accent/50" data-testid="admin-order-row">
+          {waiting ? (
+            <Cell>{payLater(r.paymentStatus) ? <SelectOrder number={r.number} /> : null}</Cell>
+          ) : null}
+          <Cell>
+            <Link href={adminRoutes.order(r.number)} className={rowLink}>
+              {r.number}
+            </Link>
+          </Cell>
+          <Cell>
+            <bdi>{r.customerName}</bdi>
+            {waiting && r.isNew ? (
+              <span className="ms-2">
+                <Badge tone="neutral">{t("newCustomer")}</Badge>
+              </span>
+            ) : null}
+          </Cell>
+          <Cell className="whitespace-nowrap">{formatDateTime(r.placedAt, locale)}</Cell>
+          <Cell>
+            <Badge tone={ORDER_TONE[r.status]}>{st(r.status)}</Badge>
+          </Cell>
+          <Cell>
+            <Badge tone={PAYMENT_TONE[r.paymentStatus]}>{ps(r.paymentStatus)}</Badge>
+          </Cell>
+          <Cell end className="font-semibold whitespace-nowrap">
+            {formatPrice(r.total, locale)}
+          </Cell>
+        </tr>
+      ))}
+    </DataTable>
+  );
   return (
     <>
       <PageHeader title={t("title")} description={c("results", { count: total })} />
@@ -64,41 +115,12 @@ export default async function OrdersPage({ params, searchParams }: Props) {
       </FilterBar>
       {rows.length === 0 ? (
         <EmptyState title={t("empty")} body={t("emptyBody")} />
+      ) : waiting ? (
+        <BulkCancel numbers={rows.filter((r) => payLater(r.paymentStatus)).map((r) => r.number)}>
+          {table}
+        </BulkCancel>
       ) : (
-        <DataTable
-          label={t("title")}
-          head={[
-            { key: "n", label: t("number") },
-            { key: "c", label: t("customer") },
-            { key: "p", label: t("placed") },
-            { key: "s", label: t("status") },
-            { key: "m", label: t("payment") },
-            { key: "t", label: t("total"), end: true },
-          ]}
-        >
-          {rows.map((r) => (
-            <tr key={r.id} className="hover:bg-accent/50" data-testid="admin-order-row">
-              <Cell>
-                <Link href={adminRoutes.order(r.number)} className={rowLink}>
-                  {r.number}
-                </Link>
-              </Cell>
-              <Cell>
-                <bdi>{r.customerName}</bdi>
-              </Cell>
-              <Cell className="whitespace-nowrap">{formatDateTime(r.placedAt, locale)}</Cell>
-              <Cell>
-                <Badge tone={ORDER_TONE[r.status]}>{st(r.status)}</Badge>
-              </Cell>
-              <Cell>
-                <Badge tone={PAYMENT_TONE[r.paymentStatus]}>{ps(r.paymentStatus)}</Badge>
-              </Cell>
-              <Cell end className="font-semibold whitespace-nowrap">
-                {formatPrice(r.total, locale)}
-              </Cell>
-            </tr>
-          ))}
-        </DataTable>
+        table
       )}
       <PageLinks page={page} pages={pages} href={pageHref(adminRoutes.orders, query)} nofollow />
     </>

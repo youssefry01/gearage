@@ -25,6 +25,7 @@ import { hmacHex } from "@/server/security/keys";
 import { withMinimumDuration } from "@/server/security/timing";
 import { dispatchAfterResponse } from "@/server/services/after-response";
 import { enforceLimit } from "@/server/services/enforce-limit";
+import { guardSignUp, takeStrangerMail } from "@/server/services/protection.service";
 import { assessPassword } from "@/server/services/password-policy.service";
 
 /**
@@ -76,6 +77,7 @@ export async function register(
     dateOfBirth = dob.date;
   }
 
+  await guardSignUp(data.email);
   const [termsVersion, privacyVersion] = await Promise.all([
     currentLegalLabel("TERMS"),
     currentLegalLabel("PRIVACY"),
@@ -157,6 +159,7 @@ export async function verifyEmail(
 /** Sends a new code if (and only if) the address has an UNVERIFIED account; otherwise does nothing, identically. */
 export async function resendCode(email: string, locale: Locale): Promise<{ status: "sent" }> {
   await limit(policies.codeSendEmail, email);
+  await takeStrangerMail();
   const { queuedEmailIds } = await withMinimumDuration(ENUMERATION_FLOOR_MS, async () => {
     const user = await repo.findUserBrief(email);
     if (!user || user.emailVerified) return { value: undefined, queuedEmailIds: [] as string[] };

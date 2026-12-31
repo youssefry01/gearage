@@ -41,4 +41,5 @@ Everything else (every page in both languages, both themes and ten screen sizes,
 
 - [x] Card payment, declined card, Pay now and a refund in Paymob's test mode (2026-12-29)
 - [ ] Rate limits count each visitor and not everyone together: wrong promo codes on a phone must not block a computer
+- [ ] With Turnstile keys set: sign up on a computer and a phone; the check stays invisible or asks for one click
 - [ ] The status page while the database is paused, and after it is back

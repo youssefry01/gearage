@@ -1,3 +1,9 @@
+import {
+  defaultProtectionSettings,
+  PROTECTION_SETTINGS_KEY,
+  protectionSettingsSchema,
+  type ProtectionSettings,
+} from "@/domain/protection";
 import type { ZodType } from "zod";
 import {
   CONTACT_SETTINGS_KEY,
@@ -99,6 +105,14 @@ export const getSearchSettings = (): Promise<SearchSettings> =>
 /** Which ways to pay are switched on. Read from the database each time, so a pause works at once. */
 export const getPaymentSettings = (): Promise<PaymentSettings> =>
   readValidatedSetting(PAYMENT_SETTINGS_KEY, paymentSettingsSchema, defaultPaymentSettings);
+
+/** Limits against mass sign-ups and orders. Read from the database each time, so the attack switch works at once. */
+export const getProtectionSettings = (): Promise<ProtectionSettings> =>
+  readValidatedSetting(
+    PROTECTION_SETTINGS_KEY,
+    protectionSettingsSchema,
+    defaultProtectionSettings,
+  );
 
 /** Limits and terms for gift cards. */
 export const getGiftSettings = (): Promise<GiftSettings> =>

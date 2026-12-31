@@ -7,7 +7,7 @@ import { seedMatrixWishlist } from "./wishlist-seed";
 import { fillAndSaveAddress } from "./address-ui";
 import { guestCartJson, setStoredCart } from "./cart-fixtures";
 import { signOut, whenHydrated } from "./helpers";
-import { restockForE2E } from "./restock";
+import { relaxProtectionForE2E, restockForE2E } from "./restock";
 
 const KEYBOARD_SLUG = "redragon-k552-kumara-mechanical-gaming-keyboard-tkl";
 const BUNDLE_SLUG = "budget-gaming-pc-ryzen-5-5600-rtx-4060";
@@ -25,6 +25,7 @@ const BUNDLE_SLUG = "budget-gaming-pc-ryzen-5-5600-rtx-4060";
  *     one throw-away account is registered and verified through the real UI and its cookies are saved to disk.
  */
 export default async function globalSetup(config: FullConfig): Promise<void> {
+  await relaxProtectionForE2E();
   const project = config.projects[0]!;
   const baseURL = project.use.baseURL!;
   const browser = await chromium.launch(project.use.launchOptions ?? {});

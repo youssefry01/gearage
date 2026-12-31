@@ -36,6 +36,14 @@ export const policies = {
   loginIp: policy("auth.login.ip", 20, 5 * 60, "closed"),
   loginEmail: policy("auth.login.email", 10, 15 * 60, "closed"),
   registerIp: policy("auth.register.ip", 10, 60 * 60, "closed"),
+  // For the whole store, not per connection, so they hold against a group (ADR 0063). A mailbox counts once however its address
+  // is written; a domain that is not a public mail service can belong to one attacker.
+  registerMailbox: policy("auth.register.mailbox", 3, 24 * 60 * 60, "closed"),
+  registerDomain: policy("auth.register.domain", 20, 24 * 60 * 60, "closed"),
+  // The maximum of these two follows the email plan (`strangerMail` in domain/protection.ts).
+  strangerMailHour: policy("auth.mail.hour", 30, 60 * 60, "closed"),
+  strangerMailDay: policy("auth.mail.day", 150, 24 * 60 * 60, "closed"),
+  attackAlert: policy("alert.attack", 1, 6 * 60 * 60, "open"),
   codeSendEmail: policy("auth.code.send.email", 3, 10 * 60, "closed"),
   codeSendIp: policy("auth.code.send.ip", 10, 60 * 60, "closed"),
   codeVerifyEmail: policy("auth.code.verify.email", 10, 15 * 60, "closed"),
