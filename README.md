@@ -6,7 +6,7 @@ A PC hardware store for the Egyptian market: storefront, checkout and back offic
 
 **Live demo: [gearage-store.vercel.app](https://gearage-store.vercel.app)**
 
-> **Status:** complete, tested and online as a demo. No real products are sold. The catalog is sample data: 37 products show official pictures from Open Icecat on the demo and the others drawn placeholders, and the legal texts are drafts until a lawyer has read them.
+> **Status:** complete, tested and online as a demo. No real products are sold. The catalog is sample data: 38 products show official pictures from Open Icecat on the demo and the others drawn placeholders, and the legal texts are drafts until a lawyer has read them.
 
 **Contents:** [Highlights](#highlights) · [Features](#features) · [Stack](#stack) · [Architecture](#architecture) · [Data model](#data-model) · [Getting started](#getting-started) · [Environment variables](#environment-variables) · [Scripts](#scripts) · [Testing](#testing) · [Migrations](#migrations) · [Security](#security) · [Deployment](#deployment) · [Roadmap](#roadmap) · [Documentation](#documentation)
 
@@ -19,7 +19,7 @@ A PC hardware store for the Egyptian market: storefront, checkout and back offic
 - **Arabic as a first-class language.** Right-to-left layout, normalized Arabic search with typo tolerance, bilingual emails and invoices. A third language is one entry and one file of translations.
 - **Built for a bad day.** 1,000 robots with a connection and a mailbox each get 30 accounts and cannot empty the stock with unpaid orders, while known customers go on shopping. A test runs that attack.
 - **Accounts that leak nothing.** Argon2id with a versioned pepper, breached-password check, progressive lockout, and the same answer whether or not an address has an account.
-- **Checked on every push.** 1,395 unit tests, 824 database tests and 1,735 end-to-end tests, including accessibility and responsive matrices in both languages.
+- **Checked on every push.** 1,411 unit tests, 825 database tests and 1,736 end-to-end tests, including accessibility and responsive matrices in both languages.
 
 ## Features
 
@@ -140,7 +140,7 @@ Everything runs without outside accounts: emails are written to `.emails/` and t
 
 **The back office** is at `/en/admin`. Register an account, then make it the first administrator with `npm run ops -- staff grant you@example.com admin` and sign in again. It asks you to set up a code app such as Google Authenticator.
 
-**Demo data.** The seed creates 53 categories, 21 brands, 79 products and 6 PC bundles, and is safe to run again. It creates 3 sample branches and no users, orders or reviews. Prices follow Egyptian shops at the end of December 2026, are not kept up to date, and some specs are flagged for checking ([docs/SEEDING.md](docs/SEEDING.md)). The pictures are generated placeholders ([docs/ASSETS.md](docs/ASSETS.md)).
+**Demo data.** The seed creates 53 categories, 21 brands, 94 products and 6 PC bundles, and is safe to run again. It creates 3 sample branches and no users, orders or reviews. Prices follow Egyptian shops at the end of December 2026, are not kept up to date, and some specs are flagged for checking ([docs/SEEDING.md](docs/SEEDING.md)). The pictures are generated placeholders ([docs/ASSETS.md](docs/ASSETS.md)).
 
 **Safety.** `prisma migrate dev`, `migrate reset`, `db push`, `db seed`, `db execute` and `prisma studio` refuse to run against a database that is not local (`prisma/guard.ts`).
 

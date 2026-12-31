@@ -20,7 +20,7 @@ import {
   priceOf,
   productSlug,
 } from "./derive";
-import { allPlaceholderAssets, PRODUCT_IMAGE_COUNT } from "./placeholders";
+import { allPlaceholderAssets, PRODUCT_IMAGE_COUNT, productAssets } from "./placeholders";
 import type { Localized, SeedBundle, SeedProduct, ShowcaseSeed } from "./types";
 import { branches } from "./data/branches";
 import { photos } from "./data/photos";
@@ -749,4 +749,64 @@ export async function runSeed(options: SeedOptions): Promise<SeedReport> {
   );
 
   return report;
+}
+
+/**
+ * Adds the products of the sample catalog that a store does not have yet, for a hosted store that is already running. Only what is
+ * missing is added, one product at a time, so it can be stopped and repeated and never undoes what staff changed, archived or
+ * deleted. Categories, brands and tags must be there already.
+ */
+export async function addMissingProducts({
+  storage,
+  data = loadSeedData(),
+}: {
+  storage: StorageProvider;
+  data?: SeedData;
+}): Promise<{ added: string[] }> {
+  assertValidSeedData(data);
+  const db = getDb();
+  const known = new Set(
+    (await db.product.findMany({ select: { sku: true } })).map((product) => product.sku),
+  );
+  const missing = data.products.filter((p) => !known.has(p.sku));
+  const ids = (rows: { id: string; key: string }[]) => new Map(rows.map((r) => [r.key, r.id]));
+  const categoryIds = ids(
+    (await db.category.findMany({ select: { id: true, path: true } })).map((c) => ({
+      id: c.id,
+      key: c.path,
+    })),
+  );
+  const bySlug = { select: { id: true, slug: true } } as const;
+  const slugs = (rows: { id: string; slug: string }[]) =>
+    ids(rows.map((r) => ({ id: r.id, key: r.slug })));
+  const brandIds = slugs(await db.brand.findMany(bySlug));
+  const tagIds = slugs(await db.tag.findMany(bySlug));
+  for (const p of missing)
+    if (
+      !categoryIds.has(p.category) ||
+      !brandIds.has(p.brand) ||
+      p.tags.some((x) => !tagIds.has(x))
+    )
+      throw new Error(`${p.sku}: its category, brand or a tag is not in this store`);
+
+  const added: string[] = [];
+  for (const p of missing) {
+    for (const asset of productAssets(data, p))
+      await storage.put({
+        key: asset.key,
+        body: new TextEncoder().encode(asset.svg),
+        contentType: "image/svg+xml",
+        overwrite: true,
+      });
+    await db.$transaction(
+      (tx) =>
+        syncPhysical(
+          { tx, report: emptyReport(), data, categoryIds, brandIds, tagIds, productIds: new Map() },
+          p,
+        ),
+      TX_OPTIONS,
+    );
+    added.push(p.sku);
+  }
+  return { added };
 }

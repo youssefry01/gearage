@@ -6,7 +6,7 @@
 
 - **Everything planned is built** (M1 to M16) and online as a demo at [gearage-store.vercel.app](https://gearage-store.vercel.app): the store, accounts, checkout with Cash on Delivery, cards and transfers, gift cards with codes, orders, returns, invoices, the back office, legal texts, the PC Builder and the hardening.
 - **Not done, because it needs a person, an account or a device:** see the launch checklist in section 6.
-- The catalog is sample data; its pictures are drawn placeholders, and on the hosted demo official ones for 37 products (docs/ASSETS.md). The store says so on every catalog page until `CATALOG_DEMO_NOTICE=false`.
+- The catalog is sample data; its pictures are drawn placeholders, and on the hosted demo official ones for 38 products (docs/ASSETS.md). The store says so on every catalog page until `CATALOG_DEMO_NOTICE=false`.
 
 ## 2. Milestones
 

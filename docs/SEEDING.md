@@ -60,6 +60,9 @@ help pages as of December 2026; the amounts and prices are samples.
 How many points a card gives is sample data too, collected in December 2026 ([ADR 0062](adr/0062-what-a-gift-card-gives.md)): check it
 against the cards you buy, and change it in the product editor.
 
+A hosted store that is already running gets new sample products with `npm run hosting -- products`: only the ones it does not have, so
+prices, stock and texts that staff changed stay as they are.
+
 ## Spec definitions and inheritance
 
 Definitions belong to the category that owns a product family (`components/cpus`); products live in its sub-categories
@@ -73,7 +76,7 @@ as strings ("360") until a `NUMBER_LIST` type is justified; the compatibility mo
 The prices are a **snapshot of Egyptian shops on 31 December 2026**, rounded. Nothing keeps them up to date: set your own in the back
 office before launch, and look again at memory, storage and graphics cards, which moved the most that year.
 
-- **50 products** have the price shops ask for that model, or asked last when it is sold out.
+- **65 products** have the price shops ask for that model, or asked last when it is sold out.
 - **29 products** are hardly sold in Egypt any more, or only as a close relative. Their price is an estimate from the nearest model on sale:
   `MIC-HYPERX-QUADCAST-S`, `CASE-CM-MASTERBOX-Q300L`, `CASE-CM-NR200P`, `COOL-CM-HYPER-212-BLACK`, `COOL-CM-MASTERLIQUID-ML360L-V2`, `GPU-INTEL-ARC-B580-LE-12G`, `GPU-NVIDIA-RTX5080-FE`, `RAM-KINGSTON-FURY-D4-16G-3200`, `RAM-CORSAIR-VENGEANCE-D5-32G-6000`, `RAM-CORSAIR-VENGEANCE-D5-64G-5600`, `RAM-KINGSTON-FURY-D5-16G-5600`, `RAM-KINGSTON-FURY-D5-32G-6000`, `RAM-KINGSTON-RENEGADE-D5-32G-6400`, `MB-MSI-PRO-B650M-A-WIFI`, `MB-ASUS-TUF-B760-PLUS-WIFI-D4`, `MB-MSI-PRO-B760M-A-WIFI-DDR4`, `PSU-CM-MWE-BRONZE-550-V2`, `SSD-SAMSUNG-990EVO-1TB`, `SSD-WD-BLUE-SN580-1TB`, `LAP-LENOVO-THINKPAD-E14-G5`, `LAP-ASUS-TUF-A15-FA507NV`, `LAP-LENOVO-LOQ-15IRX9`, `LAP-ASUS-ZENBOOK-14-OLED-UX3405MA`, `MON-GIGABYTE-M27Q`, `MON-LG-27GP850-B`, `MON-LG-24MR400-B`, `MON-SAMSUNG-ODYSSEY-G5-34`, `NET-TPLINK-ARCHER-TX20E`, `HS-HYPERX-CLOUD-II`.
 - **Bundles** keep the saving over their parts that they had before, about 5%.
@@ -130,20 +133,20 @@ The block below is generated from the data files (`npm run seed:docs`; CI fails 
 | PC Bundles | 0 | 6 |
 | Laptops | 4 | 0 |
 | Monitors | 5 | 0 |
-| Peripherals | 6 | 0 |
+| Peripherals | 19 | 0 |
 | Networking | 3 | 0 |
-| Audio & Streaming | 2 | 0 |
-| Accessories | 2 | 0 |
-| **Total** | **79** | **6** |
+| Audio & Streaming | 3 | 0 |
+| Accessories | 3 | 0 |
+| **Total** | **94** | **6** |
 
 52 categories, 21 brands, 17 tags, 123 spec definitions across 22 categories.
 Inserted: 27 governorates in 6 shipping zones. 5 sample promo codes. 3 sample branches.
 
-### Specs to verify (56 of 79 products flagged)
+### Specs to verify (56 of 94 products flagged)
 
 Every spec was written from the author's knowledge, not copied from a datasheet. The products below carry specs the author is
 **not sure about**: confirm them on the manufacturer's page before trusting the compatibility badge or a spec filter. This is
-a list of KNOWN doubt, not a certificate: the 23 unflagged products (`CPU-AMD-R5-5600`, `CPU-AMD-R5-7600`, `CPU-AMD-R7-7800X3D`, `CPU-AMD-R7-9700X`, `CPU-AMD-R9-9950X`, `CPU-INT-I5-12400F`, `CPU-INT-I5-14400F`, `GPU-NVIDIA-RTX5080-FE`, `RAM-KINGSTON-FURY-D4-16G-3200`, `RAM-CORSAIR-LPX-D4-32G-3200`, `SSD-SAMSUNG-870EVO-1TB`, `PSU-CM-MWE-BRONZE-550-V2`, `PSU-CORSAIR-CX650`, `PSU-CM-MWE-GOLD-750-V2`, `FAN-NOCTUA-NF-A12X25-PWM`, `FAN-NOCTUA-NF-P12-REDUX-1700`, `MOUSE-LOGITECH-G502-HERO`, `MOUSE-LOGITECH-G305-LIGHTSPEED`, `CAM-LOGITECH-C920-HD-PRO`, `NET-TPLINK-TL-SG108`, `MIC-HYPERX-QUADCAST-S`, `MIC-LOGITECH-BLUE-YETI`, `ACC-NOCTUA-NT-H1-3G5`) are believed correct but are also unverified.
+a list of KNOWN doubt, not a certificate: the 38 unflagged products (`CPU-AMD-R5-5600`, `CPU-AMD-R5-7600`, `CPU-AMD-R7-7800X3D`, `CPU-AMD-R7-9700X`, `CPU-AMD-R9-9950X`, `CPU-INT-I5-12400F`, `CPU-INT-I5-14400F`, `GPU-NVIDIA-RTX5080-FE`, `RAM-KINGSTON-FURY-D4-16G-3200`, `RAM-CORSAIR-LPX-D4-32G-3200`, `SSD-SAMSUNG-870EVO-1TB`, `PSU-CM-MWE-BRONZE-550-V2`, `PSU-CORSAIR-CX650`, `PSU-CM-MWE-GOLD-750-V2`, `FAN-NOCTUA-NF-A12X25-PWM`, `FAN-NOCTUA-NF-P12-REDUX-1700`, `MOUSE-LOGITECH-G502-HERO`, `MOUSE-LOGITECH-G305-LIGHTSPEED`, `CAM-LOGITECH-C920-HD-PRO`, `MOUSE-REDRAGON-M711-COBRA`, `MOUSE-REDRAGON-M908-IMPACT`, `MOUSE-REDRAGON-M656-GAINER`, `MOUSE-REDRAGON-M916-PRO`, `HS-REDRAGON-H510-ZEUS-X`, `HS-REDRAGON-H260-HYLAS`, `HS-REDRAGON-H350-PANDORA`, `HS-REDRAGON-H376-AURORA`, `HS-REDRAGON-H848-IRE`, `KB-REDRAGON-K617-FIZZ`, `KB-REDRAGON-K616-FIZZ-PRO`, `KB-REDRAGON-K608-VALHEIM`, `MIC-REDRAGON-GM200-QUASAR`, `CAM-REDRAGON-GW900-APEX`, `ACC-REDRAGON-P012`, `NET-TPLINK-TL-SG108`, `MIC-HYPERX-QUADCAST-S`, `MIC-LOGITECH-BLUE-YETI`, `ACC-NOCTUA-NT-H1-3G5`) are believed correct but are also unverified.
 
 | SKU | Product | Verify these specs | Why |
 | --- | --- | --- | --- |

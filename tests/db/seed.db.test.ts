@@ -7,7 +7,7 @@ import { getBundleDetail, listStorefrontProducts } from "@/server/services/catal
 import { fetchAvailability } from "@/server/repositories/catalog.repository";
 import { LocalStorageProvider } from "@/server/storage/local";
 import { loadSeedData } from "../../prisma/seed/data";
-import { changesIn, runSeed, type SeedReport } from "../../prisma/seed/run";
+import { addMissingProducts, changesIn, runSeed, type SeedReport } from "../../prisma/seed/run";
 import { GOVERNORATE_CODES } from "@/domain/egypt-governorates";
 import { fromPounds } from "@/domain/money";
 import {
@@ -156,7 +156,7 @@ describe("seed: catalog data only", () => {
 describe("seed: product data", () => {
   it("seeds the volumes the brief asks for", () => {
     expect(data.products.length).toBeGreaterThanOrEqual(60);
-    expect(data.products.length).toBeLessThanOrEqual(80);
+    expect(data.products.length).toBeLessThanOrEqual(120);
     expect(data.bundles.length).toBeGreaterThanOrEqual(5);
     expect(data.bundles.length).toBeLessThanOrEqual(8);
     expect(data.brands.length).toBeGreaterThanOrEqual(15);
@@ -368,5 +368,43 @@ describe("the demo seed for a hosted database", () => {
     await expect(
       runSeed({ storage, emptyRemoteHost: new URL(process.env.DATABASE_URL!).hostname }),
     ).rejects.toThrow(/already has/);
+  });
+});
+
+// Last in this file: it leaves one more product behind.
+describe("adding products to a running store", () => {
+  it("adds only what is missing, with its stock, and leaves the rest as staff left it", async () => {
+    const sample = data.products.find((p) => p.sku === "MOUSE-REDRAGON-M711-COBRA")!;
+    const fresh = {
+      ...sample,
+      sku: "MOUSE-REDRAGON-NEW",
+      model: "New Mouse",
+      title: { en: "Redragon New Mouse", ar: "ماوس Redragon جديد" },
+    };
+    const more = { ...data, products: [...data.products, fresh] };
+    const [changed, deleted] = [
+      await idOfSku("HS-REDRAGON-H260-HYLAS"),
+      await idOfSku("HS-REDRAGON-H376-AURORA"),
+    ];
+    await db().product.update({ where: { id: changed }, data: { price: 123_00 } });
+    await db().product.update({ where: { id: deleted }, data: { deletedAt: new Date() } });
+
+    expect(await addMissingProducts({ storage, data: more })).toEqual({ added: [fresh.sku] });
+    expect(await addMissingProducts({ storage, data: more })).toEqual({ added: [] });
+
+    const added = await db().product.findFirstOrThrow({
+      where: { sku: fresh.sku },
+      include: { inventory: true, images: true, tags: true },
+    });
+    expect(added).toMatchObject({ status: "ACTIVE", price: fromPounds(fresh.priceEgp) });
+    expect(added.inventory?.onHand).toBe(fresh.stock);
+    expect(added.images).toHaveLength(2);
+    expect(added.tags).toHaveLength(fresh.tags.length);
+    expect(await db().product.findUniqueOrThrow({ where: { id: changed } })).toMatchObject({
+      price: 123_00,
+    });
+    expect(
+      await db().product.count({ where: { sku: "HS-REDRAGON-H376-AURORA", deletedAt: null } }),
+    ).toBe(0);
   });
 });

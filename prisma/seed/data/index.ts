@@ -25,6 +25,7 @@ import {
   powerSupplies,
   psuSpecs,
 } from "./catalog/power-cases-cooling";
+import { redragon } from "./catalog/redragon";
 import { storage, storageSpecs } from "./catalog/storage";
 import { categories } from "./categories";
 import { descriptions } from "./descriptions";
@@ -92,6 +93,7 @@ export function loadSeedData(): SeedData {
       ...laptops,
       ...monitors,
       ...peripherals,
+      ...redragon,
       ...networking,
       ...audioAccessories,
     ].map(withDescription),

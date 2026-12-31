@@ -17,7 +17,7 @@ not the companies' official artwork; each company has rules for the use of its m
 
 **The catalog in this repository has no photos.** `prisma/seed/data/photos.ts` is ready for licensed product pictures.
 
-**The hosted demo shows official pictures for 37 products**, from [Open Icecat](https://icecat.com/structured-data-content-users/),
+**The hosted demo shows official pictures for 38 products**, from [Open Icecat](https://icecat.com/structured-data-content-users/),
 the free part of a catalogue shops take manufacturer data from. `scripts/lib/icecat.ts` lists the products and part numbers;
 the pictures themselves are **never in this repository**.
 

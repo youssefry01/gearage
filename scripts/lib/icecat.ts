@@ -16,6 +16,8 @@ export const ICECAT_PRODUCTS: Readonly<Record<string, readonly [brand: string, c
   "HS-HYPERX-CLOUD-II": ["HyperX", "KHX-HSCP-RD"],
   "LAP-ASUS-TUF-A15-FA507NV": ["ASUS", "FA507NV-LP023W"],
   "LAP-ASUS-ZENBOOK-14-OLED-UX3405MA": ["ASUS", "UX3405MA-PP287W"],
+  // The part number sold in the Middle East: the same body, screen and graphics card.
+  "LAP-LENOVO-LOQ-15IRX9": ["Lenovo", "83DV0007AX"],
   "LAP-LENOVO-THINKPAD-E14-G5": ["Lenovo", "21JK0059GE"],
   "MB-ASUS-TUF-B650-PLUS-WIFI": ["ASUS", "90MB1BZ0-M0EAY0"],
   "MB-ASUS-TUF-B760-PLUS-WIFI-D4": ["ASUS", "90MB1DF0-M0EAY0"],

@@ -25,7 +25,7 @@ describe("seed data", () => {
 
   it("has the volumes the brief asks for", () => {
     expect(data.products.length).toBeGreaterThanOrEqual(60);
-    expect(data.products.length).toBeLessThanOrEqual(80);
+    expect(data.products.length).toBeLessThanOrEqual(120);
     expect(data.bundles.length).toBeGreaterThanOrEqual(5);
     expect(data.bundles.length).toBeLessThanOrEqual(8);
     expect(data.brands.length).toBeGreaterThanOrEqual(15);

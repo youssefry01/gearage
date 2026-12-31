@@ -10,6 +10,9 @@ What each milestone added, newest first. The milestones are listed in [HANDOFF.m
 - **Cleaning up:** select fake orders, cancel them together without sending emails, and stop those accounts from ordering.
 - **Owner:** one administrator nobody else can change, remove or lock out, and who alone adds and removes administrators. A table on the Staff page shows what each role can do (ADR 0064).
 - **Fixed questions on product pages:** answers the store wrote, chosen in the back office with one tick, with their own set for gift cards. Customers no longer ask in public (ADR 0065).
+- **15 more Redragon products:** mice, headsets, keyboards, a microphone, a webcam and a mouse pad, at the prices Egyptian shops ask. `npm run hosting -- products` adds new sample products to a running store.
+- **Search results open in a new tab** with a middle click, Ctrl or Cmd, and from the browser's menu, like any link.
+- **Official pictures** for the Lenovo LOQ 15IRX9.
 - **Bot check** by Cloudflare on the sign-up form, when its free keys are set.
 
 ## M15 — Speed gift cards and questions (2026-12-30)

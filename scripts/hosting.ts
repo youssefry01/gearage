@@ -9,6 +9,7 @@
  *   npm run hosting -- pictures        fetch the official pictures listed in scripts/lib/icecat.ts and fill in missing
  *                                      descriptions (`pictures remove` takes the pictures out again, `pictures drawings`
  *                                      renews the drawn ones)
+ *   npm run hosting -- products        add the sample products that are missing; what is there stays as it is
  *   npm run hosting -- gift-cards      add the sample gift cards that are missing, sold out until you upload codes
  *   npm run hosting -- admin <email>   make a registered customer the first administrator
  */
@@ -20,6 +21,7 @@ import { getDb } from "@/server/db";
 import { supabaseHeaders } from "@/server/storage/supabase";
 import { hostOf } from "../prisma/guard";
 import { addGiftCards } from "../prisma/seed/gift-cards";
+import { addMissingProducts } from "../prisma/seed/run";
 import {
   clearSamples,
   importPictures,
@@ -226,6 +228,14 @@ async function main(): Promise<void> {
       await importPictures(pictures, values.ICECAT_USERNAME, say);
     }
     say("Pages show the change after the next release, or within an hour.");
+  } else if (command === "products") {
+    const values = readSettings();
+    process.env.DATABASE_URL = values.DATABASE_URL;
+    const { added } = await addMissingProducts({ storage: storageOf(values, true) });
+    say(
+      added.length === 0 ? "Every sample product is already there." : `Added: ${added.join(", ")}`,
+    );
+    say("Pages show them within minutes.");
   } else if (command === "gift-cards") {
     const values = readSettings();
     process.env.DATABASE_URL = values.DATABASE_URL;
@@ -245,7 +255,7 @@ async function main(): Promise<void> {
     ]);
   } else
     throw new Error(
-      "Usage: npm run hosting -- init | check | setup | cards | pictures | gift-cards | admin <email>",
+      "Usage: npm run hosting -- init | check | setup | cards | pictures | products | gift-cards | admin <email>",
     );
 }
 
