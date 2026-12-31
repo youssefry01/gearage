@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-3333 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+3431 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -2699,6 +2699,10 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Builder.roles.case | Case | الكيس |
 | messages: Builder.roles.cooler | CPU cooler | مبرد المعالج |
 | messages: Builder.roles.storage | Storage | التخزين |
+| messages: Builder.roles.monitor | Monitor | الشاشة |
+| messages: Builder.roles.keyboard | Keyboard | الكيبورد |
+| messages: Builder.roles.mouse | Mouse | الماوس |
+| messages: Builder.roles.headset | Headset | السماعة |
 | messages: Builder.optional | optional | اختياري |
 | messages: Builder.choose | Choose | اختر |
 | messages: Builder.change | Change | تغيير |
@@ -2718,7 +2722,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Builder.draw | Estimated power use | استهلاك الطاقة التقديري |
 | messages: Builder.psu | Power supply to look for | مزود الطاقة المناسب |
 | messages: Builder.lacking | Still needed to start a PC: {list}. | ما زال ينقصك لتشغيل الجهاز: {list}. |
-| messages: Builder.total | {count, plural, =0 {No parts yet} one {# part} other {# parts}} | {count, plural, =0 {لا توجد قطع بعد} one {قطعة واحدة} two {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}} |
+| messages: Builder.total | {count, plural, =0 {Nothing yet} one {# item} other {# items}} | {count, plural, =0 {لا شيء بعد} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}} |
 | messages: Builder.addAll | Add all to cart | أضف الكل إلى السلة |
 | messages: Builder.copy | Copy link | نسخ الرابط |
 | messages: Builder.copied | Link copied. Anyone with it can open this build. | تم نسخ الرابط. يمكن لأي شخص لديه الرابط فتح هذه التجميعة. |
@@ -2734,12 +2738,15 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Builder.search | Search this list | ابحث في القائمة |
 | messages: Builder.onlyFitting | Only parts that fit | القطع المتوافقة فقط |
 | messages: Builder.loading | Loading parts… | جارٍ تحميل القطع… |
-| messages: Builder.found | {count, plural, =0 {No parts} one {# part} other {# parts}} | {count, plural, =0 {لا توجد قطع} one {قطعة واحدة} two {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}} |
+| messages: Builder.found | {count, plural, =0 {No results} one {# result} other {# results}} | {count, plural, =0 {لا توجد قطع} one {قطعة واحدة} two {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}} |
 | messages: Builder.loadFailed | The list didn’t load. | لم يتم تحميل القائمة. |
 | messages: Builder.retry | Try again | حاول مرة أخرى |
 | messages: Builder.noneFit | Nothing here fits the parts you’ve chosen. | لا شيء هنا يناسب القطع التي اخترتها. |
 | messages: Builder.noneFound | Nothing matches. | لا توجد نتائج مطابقة. |
 | messages: Builder.showAll | Show parts that don’t fit | عرض القطع غير المتوافقة |
+| messages: Builder.extras | Extras | إضافات |
+| messages: Builder.extrasHint | Monitor, keyboard, mouse or headset | شاشة أو كيبورد أو ماوس أو سماعة |
+| messages: Builder.extrasChosen | {count, plural, one {# extra} other {# extras}}, {total} | {count, plural, one {إضافة واحدة} two {إضافتان} few {# إضافات} many {# إضافة} other {# إضافة}}، {total} |
 | messages: GiftCards.codesOf | Codes for {title} | أكواد {title} |
 | messages: GiftCards.yourCode | Your code | الكود الخاص بك |
 | messages: GiftCards.codeNumber | Code {number} | الكود {number} |
@@ -2847,6 +2854,7 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | search synonyms: mouse | mouse, mice | ماوس، ماوسات، فأرة، فأرات، فارة |
 | search synonyms: mouse-pad | mouse pad, mousepad | ماوس باد، ماوسباد |
 | search synonyms: headset | headset, headsets, headphone, headphones | هيدسيت، هيدفون، سماعة، سماعات، سماعة رأس، سماعات رأس |
+| search synonyms: controller | controller, controllers, gamepad, gamepads, joystick | ذراع، أذرع، دراع، دراعات، يد تحكم، جويستيك، كونترولر |
 | search synonyms: webcam | webcam, webcams, web cam, camera | كاميرا ويب، كاميرات الويب، ويب كام، ويبكام، كاميرا |
 | search synonyms: microphone | microphone, mic | ميكروفون، مايكروفون، مايك، ميك |
 | search synonyms: router | router, routers | راوتر، راوترات، روتر |
@@ -2932,6 +2940,7 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | seed category: peripherals/keyboards | Keyboards | لوحات المفاتيح |
 | seed category: peripherals/mice | Mice | الفأرات |
 | seed category: peripherals/headsets | Headsets | سماعات الرأس |
+| seed category: peripherals/controllers | Controllers | أذرع التحكم |
 | seed category: peripherals/webcams | Webcams | كاميرات الويب |
 | seed category: networking | Networking | الشبكات |
 | seed category: networking/routers | Routers | الراوترات |
@@ -3062,6 +3071,11 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | spec label | Frame rate | معدل الإطارات |
 | spec label | Autofocus | تركيز تلقائي |
 | spec label | Built-in microphone | ميكروفون مدمج |
+| spec label | Works with | يعمل مع |
+| spec label | Drift-resistant sticks | عصي مقاومة للانحراف |
+| spec option | Hall effect | تأثير هول |
+| spec label | Back buttons | أزرار خلفية |
+| spec label | 3.5 mm headset jack | منفذ سماعة 3.5 مم |
 | spec label | Wi-Fi standard | معيار الواي فاي |
 | spec label | Combined wireless speed | السرعة اللاسلكية المجمعة |
 | spec label | Bands | النطاقات |
@@ -3148,6 +3162,12 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | --- | --- | --- |
 | CPU-AMD-R5-5600: title | AMD Ryzen 5 5600 Processor | معالج AMD Ryzen 5 5600 |
 | CPU-AMD-R5-5600: short | 6 cores and 12 threads on the AM4 socket: the value pick for a first gaming PC. | 6 أنوية و12 خيطاً بمقبس AM4: الاختيار الاقتصادي لأول جهاز ألعاب. |
+| CPU-AMD-R9-5900X: title | AMD Ryzen 9 5900X Processor | معالج AMD Ryzen 9 5900X |
+| CPU-AMD-R9-5900X: short | 12 cores for AM4: the strong upgrade that keeps your board and memory. Cooler not included. | 12 نواة لمقبس AM4: ترقية قوية تحتفظ معها باللوحة والذاكرة. بدون مبرد. |
+| CPU-AMD-R9-5900X: description | The big step up for an AM4 computer. Keep the board and the DDR4 memory and get twelve cores for editing, compiling and games.  # Highlights - 12 cores and 24 threads - Up to 4.8 GHz - 64 MB of L3 cache - 105 W, cooler not included - Needs a graphics card | النقلة الكبيرة لجهاز AM4. احتفظ باللوحة وذاكرة DDR4 واحصل على اثني عشر نواة للمونتاج والبرمجة والألعاب.  # أبرز المميزات - عدد 12 نواة و24 خيطًا - حتى 4.8 جيجاهرتز - ذاكرة مخبأة L3 بسعة 64 ميجا - طاقة 105 واط والمبرد غير مرفق - يحتاج إلى كارت شاشة |
+| CPU-AMD-R7-7700X: title | AMD Ryzen 7 7700X Processor | معالج AMD Ryzen 7 7700X |
+| CPU-AMD-R7-7700X: short | 8 fast cores on AM5 for games and work. Cooler not included. | 8 أنوية سريعة بمقبس AM5 للألعاب والعمل. بدون مبرد. |
+| CPU-AMD-R7-7700X: description | High clock speeds on the current AM5 platform, so there is room to upgrade later. Strong in games and everyday work.  # Highlights - 8 cores and 16 threads - Up to 5.4 GHz - 32 MB of L3 cache - 105 W, cooler not included - Basic graphics built in | ترددات عالية على منصة AM5 الحالية، مع إمكانية الترقية لاحقًا. قوي في الألعاب والعمل اليومي.  # أبرز المميزات - عدد 8 أنوية و16 خيطًا - حتى 5.4 جيجاهرتز - ذاكرة مخبأة L3 بسعة 32 ميجا - طاقة 105 واط والمبرد غير مرفق - رسوميات أساسية مدمجة |
 | CPU-AMD-R5-7600: title | AMD Ryzen 5 7600 Processor | معالج AMD Ryzen 5 7600 |
 | CPU-AMD-R5-7600: short | 6-core Zen 4 on AM5 with DDR5 support and basic integrated graphics. | معالج Zen 4 بـ 6 أنوية على AM5 مع دعم DDR5 ورسوميات مدمجة أساسية. |
 | CPU-AMD-R7-7800X3D: title | AMD Ryzen 7 7800X3D Processor | معالج AMD Ryzen 7 7800X3D |
@@ -3168,6 +3188,9 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | GPU-ASUS-DUAL-RTX4060-O8G: title | ASUS Dual GeForce RTX 4060 OC Edition 8GB | كارت شاشة ASUS Dual GeForce RTX 4060 OC بسعة 8 جيجا |
 | GPU-ASUS-DUAL-RTX4060-O8G: short | Efficient 1080p graphics card with DLSS 3 and an 8 GB buffer. | كارت شاشة اقتصادي في الطاقة للعب بدقة 1080p مع DLSS 3 وذاكرة 8 جيجا. |
 | GPU-ASUS-DUAL-RTX4060-O8G: description | A compact card for smooth 1080p gaming. At 227 mm it fits most cases, and with 115 W it is easy on the power supply and on the electricity bill.  # Highlights - GeForce RTX 4060 with 8 GB of GDDR6 memory - Ray tracing and DLSS 3 with frame generation - Two fans in a 2.5-slot design - Needs one 8-pin power cable and a 550 W power supply | كارت صغير الحجم للعب بسلاسة على دقة 1080p. طوله 227 مم فيناسب معظم الكيسات، واستهلاكه 115 واط فقط فلا يرهق مزود الطاقة ولا فاتورة الكهرباء.  # أبرز المميزات - كارت GeForce RTX 4060 بذاكرة 8 جيجا من نوع GDDR6 - تتبّع الأشعة وتقنية DLSS 3 مع توليد الإطارات - مروحتان في تصميم بعرض 2.5 فتحة - يحتاج كابل طاقة واحدًا 8-pin ومزود طاقة 550 واط |
+| GPU-ASUS-PROART-RTX4060-O8G: title | ASUS ProArt GeForce RTX 4060 OC Edition 8GB | كارت شاشة ASUS ProArt GeForce RTX 4060 OC بسعة 8 جيجا |
+| GPU-ASUS-PROART-RTX4060-O8G: short | A calm, dark RTX 4060 without lights, made for creative workstations. | كارت RTX 4060 داكن وهادئ بدون إضاءة، لأجهزة صناع المحتوى. |
+| GPU-ASUS-PROART-RTX4060-O8G: description | The RTX 4060 for people who edit, draw and render. A quiet design without lights that looks right on a work desk.  # Highlights - GeForce RTX 4060 with 8 GB of GDDR6 memory - Three fans in a 2.5-slot design, 300 mm long - Three DisplayPort outputs and one HDMI - Needs one 8-pin power cable and a 550 W power supply | كارت RTX 4060 لمن يعمل في المونتاج والرسم والتصميم. شكل هادئ بدون إضاءة يناسب مكتب العمل.  # أبرز المميزات - معالج GeForce RTX 4060 بذاكرة 8 جيجا GDDR6 - ثلاث مراوح بسمك 2.5 فتحة وطول 300 مم - ثلاثة مخارج DisplayPort ومخرج HDMI واحد - يحتاج كابل طاقة واحد 8 سنون ومصدر طاقة 550 واط |
 | GPU-MSI-RTX5060-VENTUS2X-8G: title | MSI GeForce RTX 5060 Ventus 2X OC 8GB | كارت شاشة MSI GeForce RTX 5060 Ventus 2X OC بسعة 8 جيجا |
 | GPU-MSI-RTX5060-VENTUS2X-8G: short | Current-generation 1080p card with GDDR7 memory and DLSS 4. | كارت من الجيل الحالي للعب بدقة 1080p بذاكرة GDDR7 ودعم DLSS 4. |
 | GPU-MSI-RTX5060-VENTUS2X-8G: description | The newer generation for 1080p, with faster GDDR7 memory in a card that is only two slots wide. A good match for a compact gaming PC.  # Highlights - GeForce RTX 5060 with 8 GB of GDDR7 memory - Ray tracing and DLSS 4 with multi frame generation - Two fans, two slots, 247 mm long - Needs one 8-pin power cable and a 550 W power supply | الجيل الأحدث للعب على دقة 1080p، بذاكرة GDDR7 أسرع في كارت بعرض فتحتين فقط. مناسب لجهاز ألعاب صغير الحجم.  # أبرز المميزات - كارت GeForce RTX 5060 بذاكرة 8 جيجا من نوع GDDR7 - تتبّع الأشعة وتقنية DLSS 4 مع توليد إطارات متعددة - مروحتان، بعرض فتحتين وطول 247 مم - يحتاج كابل طاقة واحدًا 8-pin ومزود طاقة 550 واط |
@@ -3194,6 +3217,9 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | MB-GIGABYTE-B550M-DS3H: title | Gigabyte B550M DS3H Motherboard (AM4) | لوحة أم Gigabyte B550M DS3H (AM4) |
 | MB-GIGABYTE-B550M-DS3H: short | Compact AM4 board with DDR4 and PCIe 4.0: the budget base for Ryzen 5000. | لوحة صغيرة بمقبس AM4 وذاكرة DDR4 وPCIe 4.0: أساس اقتصادي لمعالجات Ryzen 5000. |
 | MB-GIGABYTE-B550M-DS3H: description | An affordable base for a Ryzen build on AM4. It takes inexpensive DDR4 memory and still has four slots for a later upgrade.  # Highlights - Socket AM4 with the B550 chipset - Four DDR4 slots, up to 128 GB - Two M.2 slots and four SATA ports - Micro-ATX. No built-in Wi-Fi: use a cable or add a card | أساس اقتصادي لتجميعة Ryzen على مقبس AM4. تستخدم ذاكرة DDR4 منخفضة التكلفة، وبها أربع فتحات للترقية لاحقًا.  # أبرز المميزات - مقبس AM4 بشريحة B550 - أربع فتحات DDR4 حتى 128 جيجا - فتحتا M.2 وأربعة منافذ SATA - مقاس Micro-ATX. بدون واي فاي مدمج: استخدم كابلًا أو أضف كارت |
+| MB-GIGABYTE-B550-AORUS-ELITE-V2: title | Gigabyte B550 AORUS ELITE V2 Motherboard (AM4) | لوحة أم Gigabyte B550 AORUS ELITE V2 (AM4) |
+| MB-GIGABYTE-B550-AORUS-ELITE-V2: short | Full-size AM4 board with strong power delivery and 2.5 gigabit network. | لوحة AM4 كاملة الحجم بدوائر طاقة قوية وشبكة 2.5 جيجابت. |
+| MB-GIGABYTE-B550-AORUS-ELITE-V2: description | A solid base for Ryzen 5000. Room for fast storage and a 2.5 gigabit network port, without paying for Wi-Fi you may not need.  # Highlights - AM4 socket, B550 chipset, ATX - Four DDR4 slots, up to 128 GB - Two M.2 slots, one with PCIe 4.0 - 2.5 gigabit network - Four SATA ports | أساس متين لمعالجات Ryzen 5000. مساحة لتخزين سريع ومنفذ شبكة 2.5 جيجابت، بدون دفع ثمن واي فاي قد لا تحتاجه.  # أبرز المميزات - مقبس AM4 وشيبسيت B550 بمقاس ATX - أربع فتحات DDR4 حتى 128 جيجا - فتحتا M.2 إحداهما PCIe 4.0 - شبكة 2.5 جيجابت - أربعة منافذ SATA |
 | MB-MSI-PRO-B650M-A-WIFI: title | MSI PRO B650M-A WIFI Motherboard (AM5) | لوحة أم MSI PRO B650M-A WIFI (AM5) |
 | MB-MSI-PRO-B650M-A-WIFI: short | Micro-ATX AM5 board with DDR5 and built-in Wi-Fi for compact builds. | لوحة Micro-ATX بمقبس AM5 وذاكرة DDR5 وواي فاي مدمج للتجميعات الصغيرة. |
 | MB-MSI-PRO-B650M-A-WIFI: description | A sensible AM5 board in a compact size. You get DDR5, built-in Wi-Fi and a platform made for processor upgrades later on.  # Highlights - Socket AM5 with the B650 chipset - Four DDR5 slots, up to 192 GB - Two M.2 slots and four SATA ports - Micro-ATX with built-in Wi-Fi | لوحة AM5 عملية بحجم صغير. تحصل على ذاكرة DDR5 وواي فاي مدمج ومنصة تسمح بترقية المعالج لاحقًا.  # أبرز المميزات - مقبس AM5 بشريحة B650 - أربع فتحات DDR5 حتى 192 جيجا - فتحتا M.2 وأربعة منافذ SATA - مقاس Micro-ATX مع واي فاي مدمج |
@@ -3228,6 +3254,9 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | RAM-KINGSTON-FURY-D4-16G-3200: title | Kingston FURY Beast DDR4 16GB (2x8GB) 3200MT/s CL16 | ذاكرة Kingston FURY Beast DDR4 سعة 16 جيجا (2x8) بسرعة 3200 |
 | RAM-KINGSTON-FURY-D4-16G-3200: short | A dependable 16 GB DDR4-3200 kit for AM4 and DDR4 Intel builds. | طقم DDR4-3200 بسعة 16 جيجا موثوق لتجميعات AM4 وإنتل بذاكرة DDR4. |
 | RAM-KINGSTON-FURY-D4-16G-3200: description | Reliable DDR4 for an AM4 or DDR4 Intel board, and a simple upgrade for an older PC that runs out of memory.  # Highlights - Two modules of 8 GB, for dual channel - 3200 MT/s at CL16 - One-click speed profile (XMP 2.0) - Low heatsink without lighting, fits under large coolers | ذاكرة DDR4 موثوقة للوحات AM4 أو لوحات Intel بذاكرة DDR4، وترقية سهلة لجهاز قديم تنفد ذاكرته.  # أبرز المميزات - قطعتان بسعة 8 جيجا للعمل بقناتين - سرعة 3200 MT/s بتوقيت CL16 - تفعيل السرعة بضغطة واحدة (XMP 2.0) - مشتت منخفض بدون إضاءة يناسب المبردات الكبيرة |
+| RAM-XPG-SPECTRIX-D60G-16G-3600: title | XPG SPECTRIX D60G RGB DDR4 16GB (2x8GB) 3600MT/s CL18 | ذاكرة XPG SPECTRIX D60G RGB DDR4 سعة 16 جيجا (2x8) بسرعة 3600 |
+| RAM-XPG-SPECTRIX-D60G-16G-3600: short | Fast DDR4-3600 kit with RGB lighting across the whole module. | طقم DDR4-3600 سريع بإضاءة RGB على كامل الشريحة. |
+| RAM-XPG-SPECTRIX-D60G-16G-3600: description | A good match for Ryzen 5000, and the brightest part of the case. Turn on XMP in the BIOS to reach full speed.  # Highlights - 16 GB as 2 x 8 GB - DDR4 at 3600 MT/s, CL18 - RGB lighting across the whole module - XMP 2.0 | مناسبة لمعالجات Ryzen 5000 وتضيء الصندوق كله. فعّل XMP من البيوس للوصول إلى السرعة الكاملة.  # أبرز المميزات - سعة 16 جيجا على شكل 2 × 8 جيجا - ذاكرة DDR4 بسرعة 3600 وزمن CL18 - إضاءة RGB على كامل الشريحة - ملف XMP 2.0 |
 | RAM-CORSAIR-LPX-D4-32G-3200: title | Corsair VENGEANCE LPX DDR4 32GB (2x16GB) 3200MT/s CL16 | ذاكرة Corsair VENGEANCE LPX DDR4 سعة 32 جيجا (2x16) بسرعة 3200 |
 | RAM-CORSAIR-LPX-D4-32G-3200: short | Low-profile 32 GB DDR4 that fits under large air coolers. | ذاكرة DDR4 بسعة 32 جيجا منخفضة الارتفاع تناسب تحت المبردات الهوائية الكبيرة. |
 | SSD-SAMSUNG-990EVO-1TB: title | Samsung 990 EVO 1TB NVMe M.2 SSD | هارد SSD سامسونج 990 EVO سعة 1 تيرا NVMe M.2 |
@@ -3236,6 +3265,9 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | SSD-SAMSUNG-990PRO-2TB: title | Samsung 990 PRO 2TB NVMe M.2 SSD | هارد SSD سامسونج 990 PRO سعة 2 تيرا NVMe M.2 |
 | SSD-SAMSUNG-990PRO-2TB: short | PCIe 4.0 flagship with 2 TB of capacity for editing and large game libraries. | قرص PCIe 4.0 رائد بسعة 2 تيرا للمونتاج ومكتبات الألعاب الكبيرة. |
 | SSD-SAMSUNG-990PRO-2TB: description | One of the fastest PCIe 4.0 drives, with room for a large game library and heavy projects. A strong choice for video editing and big files.  # Highlights - 2 TB in the M.2 2280 format - Reads up to 7,450 MB/s and writes up to 6,900 MB/s - Rated for 1,200 TB written - 60 months warranty | من أسرع أقراص PCIe 4.0، بمساحة تتسع لمكتبة ألعاب كبيرة ومشاريع ثقيلة. اختيار قوي للمونتاج والملفات الضخمة.  # أبرز المميزات - سعة 2 تيرا بمقاس M.2 2280 - قراءة حتى 7,450 ميجابايت/ث وكتابة حتى 6,900 ميجابايت/ث - عمر كتابة 1,200 تيرابايت - ضمان 60 شهرًا |
+| SSD-GIGABYTE-AORUS-GEN4-1TB: title | Gigabyte AORUS NVMe Gen4 SSD 1TB with Copper Heatsink | هارد SSD جيجابايت AORUS NVMe Gen4 SSD 1TB بمشتت نحاسي |
+| SSD-GIGABYTE-AORUS-GEN4-1TB: short | PCIe 4.0 drive wrapped in a full copper heatsink. | قرص PCIe 4.0 مغلف بمشتت حراري من النحاس بالكامل. |
+| SSD-GIGABYTE-AORUS-GEN4-1TB: description | Fast storage that keeps its cool: copper covers both sides of the drive. Check that nothing sits too close above the slot, it is 11 mm high.  # Highlights - 1 TB, M.2 2280 - Reads up to 5,000 MB/s, writes up to 4,400 MB/s - PCIe 4.0 x4 - Full copper heatsink | تخزين سريع لا يسخن بسهولة: النحاس يغطي وجهي القرص. تأكد من وجود مساحة فوق الفتحة لأن ارتفاعه 11 مم.  # أبرز المميزات - سعة 1 تيرا بمقاس M.2 2280 - قراءة حتى 5,000 ميجابايت/ث وكتابة حتى 4,400 ميجابايت/ث - واجهة PCIe 4.0 x4 - مشتت نحاسي كامل |
 | SSD-WD-BLUE-SN580-1TB: title | WD Blue SN580 1TB NVMe M.2 SSD | هارد SSD WD Blue SN580 سعة 1 تيرا NVMe M.2 |
 | SSD-WD-BLUE-SN580-1TB: short | Everyday PCIe 4.0 SSD with solid speed at a friendly price. | قرص PCIe 4.0 للاستخدام اليومي بسرعة جيدة وسعر مناسب. |
 | SSD-WD-BLACK-SN850X-1TB: title | WD_BLACK SN850X 1TB NVMe M.2 SSD | هارد SSD WD_BLACK SN850X سعة 1 تيرا NVMe M.2 |
@@ -3254,6 +3286,9 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | PSU-CORSAIR-CX650: short | Dependable 650 W supply for mainstream gaming PCs. | مصدر طاقة موثوق بقدرة 650 واط لأجهزة الألعاب المتوسطة. |
 | PSU-CM-MWE-GOLD-750-V2: title | Cooler Master MWE Gold 750 V2 Fully Modular Power Supply | مصدر طاقة Cooler Master MWE Gold 750 V2 قابل للفك بالكامل |
 | PSU-CM-MWE-GOLD-750-V2: short | 750 W 80+ Gold with fully modular cables for tidy builds. | مصدر طاقة 750 واط بشهادة 80+ Gold وكابلات قابلة للفك لتجميع منظم. |
+| PSU-CM-G800-GOLD: title | Cooler Master G800 Gold 800W 80+ Gold Power Supply | مصدر طاقة Cooler Master G800 Gold بقدرة 800 واط وشهادة 80+ Gold |
+| PSU-CM-G800-GOLD: short | 800 W of 80+ Gold power with fixed cables, at a sensible price. | قدرة 800 واط بشهادة 80+ Gold وكابلات ثابتة بسعر معقول. |
+| PSU-CM-G800-GOLD: description | Efficient power for a gaming PC with one strong graphics card. The cables are fixed, which keeps the price down.  # Highlights - 800 W - 80+ Gold - 120 mm fan - Two processor connectors and four 6+2-pin graphics connectors | قدرة بكفاءة عالية لجهاز ألعاب بكارت شاشة قوي. الكابلات ثابتة مما يخفض السعر.  # أبرز المميزات - القدرة 800 واط - شهادة 80+ Gold - مروحة 120 مم - وصلتان للمعالج وأربع وصلات 6+2 لكارت الشاشة |
 | PSU-CORSAIR-RM750E: title | Corsair RM750e 750W 80+ Gold Fully Modular Power Supply | مصدر طاقة Corsair RM750e بقدرة 750 واط 80+ Gold |
 | PSU-CORSAIR-RM750E: short | Quiet fully modular 750 W Gold supply with a 12V-2x6 cable for modern graphics cards. | مصدر طاقة هادئ 750 واط Gold قابل للفك بالكامل مع كابل 12V-2x6 لكروت الشاشة الحديثة. |
 | PSU-MSI-MAG-A850GL-PCIE5: title | MSI MAG A850GL PCIE5 850W 80+ Gold Power Supply | مصدر طاقة MSI MAG A850GL PCIE5 بقدرة 850 واط 80+ Gold |
@@ -3266,6 +3301,12 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | CASE-NZXT-H5-FLOW: short | Airflow-focused mid tower with a perforated front panel and simple cable management. | صندوق ميد تاور يركز على تدفق الهواء بواجهة مثقبة وتنظيم كابلات سهل. |
 | CASE-CORSAIR-4000D-AIRFLOW: title | Corsair 4000D Airflow Mid-Tower Case | صندوق كمبيوتر Corsair 4000D Airflow ميد تاور |
 | CASE-CORSAIR-4000D-AIRFLOW: short | A proven mid tower with room for a 360 mm radiator and long graphics cards. | ميد تاور مجرّب بمساحة لراديتر 360 مم وكروت شاشة طويلة. |
+| CASE-CM-TD500-MESH-BLACK: title | Cooler Master MasterBox TD500 Mesh Mid-Tower Case (Black) | صندوق كمبيوتر Cooler Master MasterBox TD500 Mesh ميد تاور (أسود) |
+| CASE-CM-TD500-MESH-BLACK: short | Open mesh front, faceted glass side and three ARGB fans in the box. | واجهة شبكية وجانب زجاجي بأوجه وثلاث مراوح ARGB داخل العلبة. |
+| CASE-CM-TD500-MESH-BLACK: description | A case that breathes. Air goes straight through the mesh front, and the faceted glass side shows off the build.  # Highlights - Up to three 120 mm fans in front, three ARGB fans included - Graphics cards up to 410 mm and coolers up to 165 mm high - Radiators up to 360 mm in front or on top - ATX, Micro-ATX and Mini-ITX boards | صندوق جيد التهوية. يمر الهواء مباشرة من الواجهة الشبكية، والجانب الزجاجي يعرض التجميعة.  # أبرز المميزات - حتى ثلاث مراوح 120 مم في الأمام، وثلاث مراوح ARGB مرفقة - كروت شاشة حتى 410 مم ومبردات بارتفاع حتى 165 مم - راديتر حتى 360 مم في الأمام أو في الأعلى - لوحات ATX وMicro-ATX وMini-ITX |
+| CASE-CM-TD500-MESH-WHITE: title | Cooler Master MasterBox TD500 Mesh White Mid-Tower Case | صندوق كمبيوتر Cooler Master MasterBox TD500 Mesh أبيض ميد تاور |
+| CASE-CM-TD500-MESH-WHITE: short | The TD500 Mesh in white, with three ARGB fans in the box. | صندوق TD500 Mesh باللون الأبيض مع ثلاث مراوح ARGB داخل العلبة. |
+| CASE-CM-TD500-MESH-WHITE: description | A case that breathes. Air goes straight through the mesh front, and the faceted glass side shows off the build.  # Highlights - Up to three 120 mm fans in front, three ARGB fans included - Graphics cards up to 410 mm and coolers up to 165 mm high - Radiators up to 360 mm in front or on top - ATX, Micro-ATX and Mini-ITX boards | صندوق جيد التهوية. يمر الهواء مباشرة من الواجهة الشبكية، والجانب الزجاجي يعرض التجميعة.  # أبرز المميزات - حتى ثلاث مراوح 120 مم في الأمام، وثلاث مراوح ARGB مرفقة - كروت شاشة حتى 410 مم ومبردات بارتفاع حتى 165 مم - راديتر حتى 360 مم في الأمام أو في الأعلى - لوحات ATX وMicro-ATX وMini-ITX |
 | CASE-LIANLI-LANCOOL-216: title | Lian Li LANCOOL 216 Mid-Tower Case | صندوق كمبيوتر Lian Li LANCOOL 216 ميد تاور |
 | CASE-LIANLI-LANCOOL-216: short | Spacious high-airflow case that fits very long graphics cards and tall coolers. | صندوق واسع بتدفق هواء عالٍ يتسع لأطول كروت الشاشة والمبردات المرتفعة. |
 | CASE-CM-MASTERBOX-Q300L: title | Cooler Master MasterBox Q300L Micro-ATX Case | صندوق كمبيوتر Cooler Master MasterBox Q300L Micro-ATX |
@@ -3280,6 +3321,9 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | COOL-NOCTUA-NH-D15: short | Dual-tower air cooler with two fans, known for near-liquid performance and low noise. | مبرد هوائي ببرجين ومروحتين، معروف بأداء قريب من المائي وضوضاء منخفضة. |
 | COOL-CM-MASTERLIQUID-ML240L-V2: title | Cooler Master MasterLiquid ML240L V2 RGB 240mm AIO | مبرد مائي Cooler Master MasterLiquid ML240L V2 RGB مقاس 240 مم |
 | COOL-CM-MASTERLIQUID-ML240L-V2: short | 240 mm all-in-one liquid cooler with RGB lighting. | مبرد مائي متكامل بمقاس 240 مم مع إضاءة RGB. |
+| COOL-XIGMATEK-LKX-ARCTIC-240: title | XIGMATEK Liquid Killer X Arctic 240 ARGB Liquid Cooler (White) | مبرد مائي XIGMATEK Liquid Killer X Arctic 240 ARGB (أبيض) |
+| COOL-XIGMATEK-LKX-ARCTIC-240: short | White 240 mm liquid cooler with lighting on the pump and both fans. | مبرد مائي أبيض مقاس 240 مم بإضاءة على المضخة والمروحتين. |
+| COOL-XIGMATEK-LKX-ARCTIC-240: description | A clean white look for a white build, with enough cooling for a mid-range gaming processor.  # Highlights - 240 mm radiator - Two 120 mm ARGB fans - Lit pump head and tubes - For AM4, AM5 and LGA1700 | مظهر أبيض نظيف لتجميعة بيضاء، وتبريد يكفي معالج ألعاب متوسط.  # أبرز المميزات - راديتر 240 مم - مروحتان ARGB مقاس 120 مم - إضاءة على المضخة والأنابيب - لمقابس AM4 وAM5 وLGA1700 |
 | COOL-CM-MASTERLIQUID-ML360L-V2: title | Cooler Master MasterLiquid ML360L ARGB V2 360mm AIO | مبرد مائي Cooler Master MasterLiquid ML360L ARGB V2 مقاس 360 مم |
 | COOL-CM-MASTERLIQUID-ML360L-V2: short | 360 mm all-in-one liquid cooler for high-power CPUs, with addressable RGB fans. | مبرد مائي متكامل بمقاس 360 مم للمعالجات عالية الاستهلاك مع مراوح RGB قابلة للتحكم. |
 | FAN-NOCTUA-NF-A12X25-PWM: title | Noctua NF-A12x25 PWM 120mm Fan | مروحة Noctua NF-A12x25 PWM مقاس 120 مم |
@@ -3304,6 +3348,9 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | MON-GIGABYTE-M27Q: title | Gigabyte M27Q 27" QHD 170Hz IPS Gaming Monitor | شاشة ألعاب Gigabyte M27Q مقاس 27 بوصة QHD بتردد 170 هرتز |
 | MON-GIGABYTE-M27Q: short | 27-inch QHD IPS with a built-in KVM switch and a high refresh rate. | شاشة IPS مقاس 27 بوصة QHD مع مفتاح KVM مدمج وتردد تحديث عالٍ. |
 | MON-GIGABYTE-M27Q: description | A sharp 1440p screen for gaming that is just as good at work during the day. 170 Hz makes every movement look smooth.  # Highlights - 27" at 2560 x 1440 - 170 Hz with a 0.5 ms response time - FreeSync Premium against torn frames - Flat IPS panel with wide viewing angles | شاشة 1440p واضحة للألعاب ومناسبة للعمل خلال اليوم أيضًا. تردد 170 هرتز يجعل كل حركة سلسة.  # أبرز المميزات - مقاس 27 بوصة بدقة 2560 × 1440 - تردد 170 هرتز وزمن استجابة 0.5 مللي ثانية - تقنية FreeSync Premium لمنع تقطّع الصورة - لوحة IPS مسطحة بزوايا رؤية واسعة |
+| MON-ALIENWARE-AW2521HFLA: title | Alienware AW2521HFLA 25" Full HD 240Hz IPS Gaming Monitor | شاشة ألعاب Alienware AW2521HFLA مقاس 25 بوصة Full HD بتردد 240 هرتز |
+| MON-ALIENWARE-AW2521HFLA: short | Fast 240 Hz IPS screen in white, for competitive games. | شاشة IPS بيضاء وسريعة بتردد 240 هرتز للألعاب التنافسية. |
+| MON-ALIENWARE-AW2521HFLA: description | Made for shooters and other fast games: 240 pictures a second, a quick IPS panel and a stand that moves the way you need.  # Highlights - 24.5-inch visible size at 1920 x 1080 - 240 Hz with a 1 ms response time - FreeSync Premium and G-SYNC Compatible - Stand with height, tilt and rotation - Two HDMI and one DisplayPort | لألعاب التصويب والألعاب السريعة: 240 صورة في الثانية ولوحة IPS سريعة وحامل يتحرك كما تريد.  # أبرز المميزات - مقاس مرئي 24.5 بوصة بدقة 1920 × 1080 - تردد 240 هرتز وزمن استجابة 1 مللي ثانية - تدعم FreeSync Premium ومتوافقة مع G-SYNC - حامل بارتفاع وميل ودوران قابل للتعديل - منفذا HDMI ومنفذ DisplayPort واحد |
 | MON-SAMSUNG-ODYSSEY-G5-34: title | Samsung Odyssey G5 34" Ultrawide 165Hz Curved Gaming Monitor | شاشة سامسونج Odyssey G5 مقاس 34 بوصة عريضة منحنية بتردد 165 هرتز |
 | MON-SAMSUNG-ODYSSEY-G5-34: short | 34-inch 1000R curved ultrawide for immersive gaming and multitasking. | شاشة عريضة منحنية 1000R مقاس 34 بوصة للألعاب الغامرة وتعدد المهام. |
 | MON-SAMSUNG-ODYSSEY-G5-34: description | An ultrawide, curved screen that fills your view. Games feel closer, and at work two full windows fit side by side.  # Highlights - 34" ultrawide at 3440 x 1440 - 165 Hz with a 1 ms response time - Curved VA panel with deep contrast - FreeSync Premium against torn frames | شاشة عريضة منحنية تملأ مجال رؤيتك. تشعر بأنك داخل اللعبة، وفي العمل تتسع لنافذتين كاملتين جنبًا إلى جنب.  # أبرز المميزات - مقاس 34 بوصة عريضة بدقة 3440 × 1440 - تردد 165 هرتز وزمن استجابة 1 مللي ثانية - لوحة VA منحنية بتباين عميق - تقنية FreeSync Premium لمنع تقطّع الصورة |
@@ -3321,6 +3368,12 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | MOUSE-LOGITECH-G502-HERO: short | Popular wired gaming mouse with a 25,600 DPI sensor and tunable weights. | ماوس ألعاب سلكي شهير بحساس 25600 DPI وأوزان قابلة للتعديل. |
 | MOUSE-LOGITECH-G305-LIGHTSPEED: title | Logitech G305 LIGHTSPEED Wireless Gaming Mouse | ماوس ألعاب لاسلكي Logitech G305 LIGHTSPEED |
 | MOUSE-LOGITECH-G305-LIGHTSPEED: short | Light wireless gaming mouse with a fast 2.4 GHz connection and long battery life. | ماوس ألعاب لاسلكي خفيف باتصال 2.4 جيجاهرتز سريع وعمر بطارية طويل. |
+| MOUSE-LOGITECH-SUPERLIGHT-2-BLACK: title | Logitech G PRO X SUPERLIGHT 2 Wireless Gaming Mouse (Black) | ماوس ألعاب لاسلكي Logitech G PRO X SUPERLIGHT 2 (أسود) |
+| MOUSE-LOGITECH-SUPERLIGHT-2-BLACK: short | 60 g wireless mouse for competitive games, in black. | ماوس لاسلكي وزنه 60 جرامًا للألعاب التنافسية، باللون الأسود. |
+| MOUSE-LOGITECH-SUPERLIGHT-2-BLACK: description | Light, exact and made for fast games. At 60 g it follows your hand, and one charge lasts for days of play.  # Highlights - HERO 2 sensor, up to 44,000 DPI - 60 g - Up to 8,000 reports a second - Up to 95 hours on one charge - Five programmable buttons | خفيف ودقيق وللألعاب السريعة. وزنه 60 جرامًا فيتبع يدك، والشحنة الواحدة تكفي أيامًا من اللعب.  # أبرز المميزات - حساس HERO 2 حتى 44,000 DPI - الوزن 60 جرامًا - حتى 8,000 إشارة في الثانية - حتى 95 ساعة بالشحنة الواحدة - خمسة أزرار قابلة للبرمجة |
+| MOUSE-LOGITECH-SUPERLIGHT-2-WHITE: title | Logitech G PRO X SUPERLIGHT 2 Wireless Gaming Mouse (White) | ماوس ألعاب لاسلكي Logitech G PRO X SUPERLIGHT 2 (أبيض) |
+| MOUSE-LOGITECH-SUPERLIGHT-2-WHITE: short | 60 g wireless mouse for competitive games, in white. | ماوس لاسلكي وزنه 60 جرامًا للألعاب التنافسية، باللون الأبيض. |
+| MOUSE-LOGITECH-SUPERLIGHT-2-WHITE: description | Light, exact and made for fast games. At 60 g it follows your hand, and one charge lasts for days of play.  # Highlights - HERO 2 sensor, up to 44,000 DPI - 60 g - Up to 8,000 reports a second - Up to 95 hours on one charge - Five programmable buttons | خفيف ودقيق وللألعاب السريعة. وزنه 60 جرامًا فيتبع يدك، والشحنة الواحدة تكفي أيامًا من اللعب.  # أبرز المميزات - حساس HERO 2 حتى 44,000 DPI - الوزن 60 جرامًا - حتى 8,000 إشارة في الثانية - حتى 95 ساعة بالشحنة الواحدة - خمسة أزرار قابلة للبرمجة |
 | HS-HYPERX-CLOUD-II: title | HyperX Cloud II Gaming Headset | سماعة ألعاب HyperX Cloud II |
 | HS-HYPERX-CLOUD-II: short | Comfortable wired gaming headset with 53 mm drivers and a detachable microphone. | سماعة ألعاب سلكية مريحة بسماعات 53 مم وميكروفون قابل للفصل. |
 | HS-HYPERX-CLOUD-II: description | A classic among gaming headsets, known for its comfort. Soft pads and an aluminium frame make long evenings easy, and the microphone comes off when you only listen.  # Highlights - 53 mm drivers - Detachable microphone - 3.5 mm plug, or USB through the sound card in the box - 24 months warranty | من السماعات الكلاسيكية للألعاب والمعروفة براحتها. وسائد ناعمة وهيكل ألومنيوم يناسبان الجلسات الطويلة، والميكروفون يُفصل عندما تكتفي بالاستماع.  # أبرز المميزات - سماعات داخلية 53 مم - ميكروفون قابل للفصل - وصلة 3.5 مم، أو USB عبر كارت الصوت المرفق - ضمان 24 شهرًا |
@@ -3353,6 +3406,12 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | HS-REDRAGON-H848-IRE: title | Redragon H848 Ire Wireless Gaming Headset | سماعة ألعاب لاسلكية Redragon H848 Ire |
 | HS-REDRAGON-H848-IRE: short | Wireless headset for the PC, the phone and the console, with a detachable microphone. | سماعة لاسلكية للكمبيوتر والهاتف وأجهزة الألعاب مع ميكروفون قابل للفصل. |
 | HS-REDRAGON-H848-IRE: description | One headset for everything. Play over the fast 2.4 GHz link, take calls over Bluetooth, or plug in the cable when the battery is empty.  # Highlights - 2.4 GHz, Bluetooth or USB-C cable - 40 mm drivers - Detachable microphone - Fabric ear cushions | سماعة واحدة لكل شيء. العب عبر اتصال 2.4 جيجاهرتز السريع، ورد على المكالمات عبر البلوتوث، أو وصّل السلك عند نفاد البطارية.  # أبرز المميزات - اتصال 2.4 جيجاهرتز أو بلوتوث أو كابل USB-C - سماعات قطرها 40 مم - ميكروفون قابل للفصل - وسائد أذن من القماش |
+| HS-REDRAGON-H888-LUCE-BLACK: title | Redragon H888 Luce Wireless Gaming Headset (Black) | سماعة ألعاب لاسلكية Redragon H888 Luce (أسود) |
+| HS-REDRAGON-H888-LUCE-BLACK: short | Light 168 g headset with three ways to connect, in black. | سماعة خفيفة وزنها 168 جرامًا بثلاث طرق للاتصال، باللون الأسود. |
+| HS-REDRAGON-H888-LUCE-BLACK: description | You hardly notice it is there. 168 g, soft ear pads and no cable unless you want one.  # Highlights - 2.4 GHz for games, Bluetooth 5.3 for the phone, 3.5 mm cable for everything else - 40 mm drivers with virtual 7.1 surround sound - 168 g - Detachable microphone | بالكاد تشعر بوجودها. وزنها 168 جرامًا بوسائد ناعمة وبدون سلك إلا إذا أردت.  # أبرز المميزات - اتصال 2.4 جيجاهرتز للألعاب وبلوتوث 5.3 للهاتف وسلك 3.5 مم لأي جهاز آخر - سماعات 40 مم مع صوت محيطي افتراضي 7.1 - الوزن 168 جرامًا - ميكروفون قابل للفصل |
+| HS-REDRAGON-H888-LUCE-WHITE: title | Redragon H888 Luce Wireless Gaming Headset (White) | سماعة ألعاب لاسلكية Redragon H888 Luce (أبيض) |
+| HS-REDRAGON-H888-LUCE-WHITE: short | Light 168 g headset with three ways to connect, in white. | سماعة خفيفة وزنها 168 جرامًا بثلاث طرق للاتصال، باللون الأبيض. |
+| HS-REDRAGON-H888-LUCE-WHITE: description | You hardly notice it is there. 168 g, soft ear pads and no cable unless you want one.  # Highlights - 2.4 GHz for games, Bluetooth 5.3 for the phone, 3.5 mm cable for everything else - 40 mm drivers with virtual 7.1 surround sound - 168 g - Detachable microphone | بالكاد تشعر بوجودها. وزنها 168 جرامًا بوسائد ناعمة وبدون سلك إلا إذا أردت.  # أبرز المميزات - اتصال 2.4 جيجاهرتز للألعاب وبلوتوث 5.3 للهاتف وسلك 3.5 مم لأي جهاز آخر - سماعات 40 مم مع صوت محيطي افتراضي 7.1 - الوزن 168 جرامًا - ميكروفون قابل للفصل |
 | KB-REDRAGON-K617-FIZZ: title | Redragon K617 Fizz 60% Mechanical Gaming Keyboard | كيبورد ميكانيكال Redragon K617 Fizz للألعاب (60%) |
 | KB-REDRAGON-K617-FIZZ: short | Tiny 61-key RGB keyboard that leaves more room for the mouse. | كيبورد صغير بإضاءة RGB وعدد 61 مفتاحًا يترك مساحة أكبر للماوس. |
 | KB-REDRAGON-K617-FIZZ: description | No number pad and no function row, so the mouse gets the space. The switches come out without soldering if you want to try others.  # Highlights - 60% layout with 61 keys - Red switches: smooth and without a click - Switches can be swapped - RGB lighting - USB-C cable that comes off | بدون لوحة أرقام وبدون صف الوظائف، فتبقى المساحة للماوس. ويمكن تغيير المفاتيح بدون لحام إذا أردت تجربة غيرها.  # أبرز المميزات - تصميم 60% بعدد 61 مفتاحًا - مفاتيح حمراء سلسة وبدون نقرة - المفاتيح قابلة للتبديل - إضاءة RGB - كابل USB-C قابل للفصل |
@@ -3371,6 +3430,45 @@ variants and Egyptian colloquial forms are the most valuable additions.
 | ACC-REDRAGON-P012: title | Redragon P012 Cloth Gaming Mouse Pad | ماوس باد قماشي Redragon P012 للألعاب |
 | ACC-REDRAGON-P012: short | Cloth mouse pad, 3 mm thick, that fits a small desk. | ماوس باد قماشي بسمك 3 مم يناسب المكتب الصغير. |
 | ACC-REDRAGON-P012: description | A smoother surface than the bare desk, at a small price. Works with optical and laser mice.  # Highlights - 325 x 260 mm - 3 mm thick - Cloth surface | سطح أنعم من المكتب نفسه وبسعر بسيط. يعمل مع الماوس الضوئي والليزر.  # أبرز المميزات - المقاس 325 × 260 مم - السمك 3 مم - سطح قماشي |
+| PAD-SONY-DUALSENSE-WHITE: title | Sony DualSense Wireless Controller for PS5 (White) | ذراع تحكم Sony DualSense لاسلكي لجهاز PS5 (أبيض) |
+| PAD-SONY-DUALSENSE-WHITE: short | The PlayStation 5 controller, with vibration you can feel and triggers that push back. | ذراع بلايستيشن 5 باهتزاز دقيق وأزرار خلفية تقاوم الضغط. |
+| PAD-SONY-DUALSENSE-WHITE: description | Made for the PlayStation 5. You feel rain, gravel and engines in your hands, and the triggers get heavier when you draw a bow.  # Highlights - Precise vibration and triggers with changing resistance - Built-in microphone and a 3.5 mm headset jack - 1,560 mAh battery, charged by USB-C - Also works with PC, Android and iOS | مصمم لجهاز بلايستيشن 5. تشعر بالمطر والحصى والمحركات بين يديك، وتزداد مقاومة الأزرار الخلفية عند شد القوس.  # أبرز المميزات - اهتزاز دقيق وأزرار خلفية بمقاومة متغيرة - ميكروفون مدمج ومنفذ سماعة 3.5 مم - بطارية 1,560 مللي أمبير تُشحن عبر USB-C - يعمل أيضًا مع الكمبيوتر وأندرويد وiOS |
+| PAD-SONY-DUALSENSE-BLACK: title | Sony DualSense Wireless Controller for PS5 (Midnight Black) | ذراع تحكم Sony DualSense لاسلكي لجهاز PS5 (أسود) |
+| PAD-SONY-DUALSENSE-BLACK: short | The PlayStation 5 controller in black. | ذراع بلايستيشن 5 باللون الأسود. |
+| PAD-SONY-DUALSENSE-BLACK: description | Made for the PlayStation 5. You feel rain, gravel and engines in your hands, and the triggers get heavier when you draw a bow.  # Highlights - Precise vibration and triggers with changing resistance - Built-in microphone and a 3.5 mm headset jack - 1,560 mAh battery, charged by USB-C - Also works with PC, Android and iOS | مصمم لجهاز بلايستيشن 5. تشعر بالمطر والحصى والمحركات بين يديك، وتزداد مقاومة الأزرار الخلفية عند شد القوس.  # أبرز المميزات - اهتزاز دقيق وأزرار خلفية بمقاومة متغيرة - ميكروفون مدمج ومنفذ سماعة 3.5 مم - بطارية 1,560 مللي أمبير تُشحن عبر USB-C - يعمل أيضًا مع الكمبيوتر وأندرويد وiOS |
+| PAD-SONY-DUALSHOCK-4-BLACK: title | Sony DualShock 4 Wireless Controller for PS4 (Black) | ذراع تحكم Sony DualShock 4 لاسلكي لجهاز PS4 (أسود) |
+| PAD-SONY-DUALSHOCK-4-BLACK: short | The original PlayStation 4 controller, with a touchpad and a light bar. | ذراع بلايستيشن 4 الأصلي بلوحة لمس وشريط ضوئي. |
+| PAD-SONY-DUALSHOCK-4-BLACK: description | The controller the PlayStation 4 came with. For a second player, or to replace a worn one.  # Highlights - Bluetooth - Touchpad and light bar - 1,000 mAh battery - 3.5 mm headset jack - 210 g | الذراع الذي جاء مع بلايستيشن 4. للاعب ثانٍ أو بديل لذراع قديم.  # أبرز المميزات - اتصال بلوتوث - لوحة لمس وشريط ضوئي - بطارية 1,000 مللي أمبير - منفذ سماعة 3.5 مم - الوزن 210 جرامات |
+| PAD-XBOX-WIRELESS-BLACK: title | Xbox Wireless Controller with USB-C Cable (Carbon Black) | ذراع تحكم لاسلكي Xbox Wireless Controller مع كابل USB-C (أسود) |
+| PAD-XBOX-WIRELESS-BLACK: short | For Xbox, Windows and phones, with a cable in the box. | لأجهزة Xbox وويندوز والهواتف، والكابل داخل العلبة. |
+| PAD-XBOX-WIRELESS-BLACK: description | One controller for the console, the PC and the phone. Runs on AA batteries, or on the 2.7 m cable in the box.  # Highlights - Xbox Wireless, Bluetooth and USB-C - Up to 40 hours on AA batteries - 2.7 m USB-C cable included - 3.5 mm headset jack - Share button | ذراع واحد لجهاز الألعاب والكمبيوتر والهاتف. يعمل ببطاريات AA أو بالكابل المرفق بطول 2.7 متر.  # أبرز المميزات - اتصال Xbox Wireless وبلوتوث وUSB-C - حتى 40 ساعة ببطاريات AA - كابل USB-C بطول 2.7 متر مرفق - منفذ سماعة 3.5 مم - زر المشاركة |
+| PAD-REDRAGON-G807-SATURN: title | Redragon G807 Saturn Wired Controller | ذراع تحكم سلكي Redragon G807 Saturn |
+| PAD-REDRAGON-G807-SATURN: short | Plug it in and play: a simple wired controller for the PC. | وصّله والعب: ذراع سلكي بسيط للكمبيوتر. |
+| PAD-REDRAGON-G807-SATURN: description | No battery, no pairing and no delay. A familiar layout for racing, football and platform games.  # Highlights - USB cable - Two vibration motors - Turbo button - For PC, PlayStation 3 and Android | بدون بطارية وبدون إقران وبدون تأخير. شكل مألوف لألعاب السباق وكرة القدم والمنصات.  # أبرز المميزات - كابل USB - محركا اهتزاز - زر توربو - للكمبيوتر وبلايستيشن 3 وأندرويد |
+| PAD-REDRAGON-G808-HARROW-PRO: title | Redragon G808 Harrow Pro Wireless Controller | ذراع تحكم لاسلكي Redragon G808 Harrow Pro |
+| PAD-REDRAGON-G808-HARROW-PRO: short | Wireless through a small USB receiver, for the PC and older consoles. | لاسلكي بمستقبل USB صغير للكمبيوتر والأجهزة الأقدم. |
+| PAD-REDRAGON-G808-HARROW-PRO: description | Play from the sofa: plug in the receiver and start. The battery charges by cable.  # Highlights - 2.4 GHz wireless with a USB receiver - Built-in battery you can charge - Two vibration motors - For PC, PlayStation 3 and Android | العب من الأريكة: وصّل المستقبل وابدأ. وتُشحن البطارية بالكابل.  # أبرز المميزات - اتصال لاسلكي 2.4 جيجاهرتز بمستقبل USB - بطارية مدمجة قابلة للشحن - محركا اهتزاز - للكمبيوتر وبلايستيشن 3 وأندرويد |
+| PAD-REDRAGON-G818-JUNO: title | Redragon G818 Juno Bluetooth Controller for PS4 and PC | ذراع تحكم بلوتوث Redragon G818 Juno لجهاز PS4 والكمبيوتر |
+| PAD-REDRAGON-G818-JUNO: short | A PS4-style controller with touchpad and motion sensor, for less. | ذراع بأسلوب PS4 مع لوحة لمس وحساس حركة بسعر أقل. |
+| PAD-REDRAGON-G818-JUNO: description | A second controller for the PS4 that also works with the PC and the phone.  # Highlights - Bluetooth or USB-C cable - Touchpad and 6-axis motion sensor - 600 mAh battery - Two vibration motors - 3.5 mm headset jack | ذراع ثانٍ لجهاز PS4 يعمل أيضًا مع الكمبيوتر والهاتف.  # أبرز المميزات - بلوتوث أو كابل USB-C - لوحة لمس وحساس حركة 6 محاور - بطارية 600 مللي أمبير - محركا اهتزاز - منفذ سماعة 3.5 مم |
+| PAD-REDRAGON-G820-DARKFLAME: title | Redragon G820 DarkFlame Wireless Controller | ذراع تحكم لاسلكي Redragon G820 DarkFlame |
+| PAD-REDRAGON-G820-DARKFLAME: short | Magnetic sticks that resist drift, and three ways to connect. | عصي مغناطيسية تقاوم الانحراف وثلاث طرق للاتصال. |
+| PAD-REDRAGON-G820-DARKFLAME: description | Magnetic sticks have no parts that rub, so they stay exact for longer. Connect it the way that suits the device.  # Highlights - Hall effect sticks - 2.4 GHz, Bluetooth or USB-C - 600 mAh battery - Turbo and adjustable vibration - RGB lighting | العصي المغناطيسية ليس بها أجزاء تحتك ببعضها، فتبقى دقيقة لفترة أطول. وصّله بالطريقة التي تناسب جهازك.  # أبرز المميزات - عصي بتقنية تأثير هول - اتصال 2.4 جيجاهرتز أو بلوتوث أو USB-C - بطارية 600 مللي أمبير - توربو واهتزاز قابل للتعديل - إضاءة RGB |
+| PAD-GAMESIR-G7-SE: title | GameSir G7 SE Wired Controller for Xbox and PC | ذراع تحكم سلكي GameSir G7 SE لأجهزة Xbox والكمبيوتر |
+| PAD-GAMESIR-G7-SE: short | Licensed for Xbox, with magnetic sticks and triggers and two back buttons. | مرخص لأجهزة Xbox بعصي وأزرار خلفية مغناطيسية وزرين في الخلف. |
+| PAD-GAMESIR-G7-SE: description | Licensed for Xbox and just as good on the PC. Magnets instead of contacts in the sticks and the triggers keep drift away.  # Highlights - Hall effect sticks and triggers - Two back buttons with locks - 3 m USB-C cable that comes off - Four vibration motors - 3.5 mm headset jack | مرخص لأجهزة Xbox وممتاز على الكمبيوتر أيضًا. المغناطيس بدل التلامس في العصي والأزرار الخلفية يبعد الانحراف.  # أبرز المميزات - عصي وأزرار خلفية بتقنية تأثير هول - زران خلفيان بقفل - كابل USB-C بطول 3 أمتار قابل للفصل - أربعة محركات اهتزاز - منفذ سماعة 3.5 مم |
+| PAD-GAMESIR-G7-PRO: title | GameSir G7 Pro Controller with Charging Dock | ذراع تحكم GameSir G7 Pro مع قاعدة شحن |
+| PAD-GAMESIR-G7-PRO: short | Wired on Xbox, wireless on the PC and the phone, with a dock to charge it. | سلكي على Xbox ولاسلكي على الكمبيوتر والهاتف، مع قاعدة لشحنه. |
+| PAD-GAMESIR-G7-PRO: description | The one to keep on the desk. Put it on the dock after the game and it is charged for the next one.  # Highlights - TMR magnetic sticks - Hall effect triggers with stops - Wired on Xbox; 2.4 GHz and Bluetooth on PC and Android - Charging dock included - Back buttons you can program | الذراع الذي يبقى على المكتب. ضعه على القاعدة بعد اللعب ليكون مشحونًا للمرة التالية.  # أبرز المميزات - عصي مغناطيسية بتقنية TMR - أزرار خلفية بتقنية تأثير هول مع حدود للضغط - سلكي على Xbox، و2.4 جيجاهرتز وبلوتوث على الكمبيوتر وأندرويد - قاعدة الشحن مرفقة - أزرار خلفية قابلة للبرمجة |
+| PAD-GAMESIR-NOVA-2-LITE: title | GameSir Nova 2 Lite Wireless Controller | ذراع تحكم لاسلكي GameSir Nova 2 Lite |
+| PAD-GAMESIR-NOVA-2-LITE: short | Magnetic sticks and triggers for the PC, the Switch and the phone. | عصي وأزرار خلفية مغناطيسية للكمبيوتر وسويتش والهاتف. |
+| PAD-GAMESIR-NOVA-2-LITE: description | Much of what expensive controllers offer, at an everyday price.  # Highlights - Hall effect sticks and triggers - 2.4 GHz, Bluetooth or cable - Two back buttons - 600 mAh battery - 225 g | الكثير مما تقدمه الأذرع الغالية بسعر مناسب.  # أبرز المميزات - عصي وأزرار خلفية بتقنية تأثير هول - اتصال 2.4 جيجاهرتز أو بلوتوث أو كابل - زران خلفيان - بطارية 600 مللي أمبير - الوزن 225 جرامًا |
+| PAD-GAMESIR-X5-LITE: title | GameSir X5 Lite USB-C Controller for Android Phones | ذراع تحكم GameSir X5 Lite بمنفذ USB-C لهواتف أندرويد |
+| PAD-GAMESIR-X5-LITE: short | Holds your phone in the middle and turns it into a handheld console. | يثبت هاتفك في المنتصف ويحوله إلى جهاز ألعاب محمول. |
+| PAD-GAMESIR-X5-LITE: description | Real sticks for mobile games. The phone plugs straight in, so nothing has to be paired or charged.  # Highlights - For Android phones with USB-C - Fits devices from 105 to 213 mm - Hall effect sticks - Charge the phone while you play - About 135 g | عصي حقيقية لألعاب الهاتف. يتصل الهاتف مباشرة فلا إقران ولا شحن.  # أبرز المميزات - لهواتف أندرويد بمنفذ USB-C - يناسب الأجهزة من 105 إلى 213 مم - عصي بتقنية تأثير هول - اشحن الهاتف أثناء اللعب - الوزن حوالي 135 جرامًا |
+| PAD-8BITDO-ULTIMATE-C: title | 8BitDo Ultimate C 2.4G Wireless Controller | ذراع تحكم لاسلكي 8BitDo Ultimate C 2.4G |
+| PAD-8BITDO-ULTIMATE-C: short | Colorful, light on the budget, and ready as soon as the receiver is in. | ملون واقتصادي وجاهز فور توصيل المستقبل. |
+| PAD-8BITDO-ULTIMATE-C: description | A friendly controller for the PC: put in the receiver and play.  # Highlights - 2.4 GHz wireless or USB cable - 480 mAh battery for up to 25 hours - Vibration and turbo - For Windows 10 and Android 9 or newer | ذراع بسيط للكمبيوتر: وصّل المستقبل والعب.  # أبرز المميزات - اتصال لاسلكي 2.4 جيجاهرتز أو كابل USB - بطارية 480 مللي أمبير تكفي حتى 25 ساعة - اهتزاز وتوربو - لنظام Windows 10 وAndroid 9 أو أحدث |
 | NET-TPLINK-ARCHER-AX55: title | TP-Link Archer AX55 AX3000 Wi-Fi 6 Router | راوتر TP-Link Archer AX55 AX3000 واي فاي 6 |
 | NET-TPLINK-ARCHER-AX55: short | Dual-band Wi-Fi 6 router with Gigabit ports for fast home networks. | راوتر واي فاي 6 ثنائي النطاق بمنافذ جيجابت لشبكات منزلية سريعة. |
 | NET-TPLINK-ARCHER-AX55: description | Wi-Fi 6 for a busy home. It handles phones, laptops and TVs at the same time without slowing everyone down.  # Highlights - Wi-Fi 6 (AX3000) on two bands - Up to 3,000 Mbps in total - Four LAN ports for wired devices - Four antennas for wide coverage | واي فاي 6 لمنزل مليء بالأجهزة. يخدم الهواتف واللابتوب والتلفزيونات في الوقت نفسه بدون إبطاء الجميع.  # أبرز المميزات - واي فاي 6 (AX3000) على نطاقين - سرعة إجمالية حتى 3,000 ميجابت/ث - أربعة منافذ LAN للأجهزة السلكية - أربعة هوائيات لتغطية واسعة |

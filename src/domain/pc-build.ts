@@ -1,6 +1,7 @@
 import { isValidSlug } from "./catalog";
 import {
   analyzeBuild,
+  categoryPathOfRole,
   PART_ROLES,
   roleOfCategoryPath,
   type BuildPart,
@@ -12,12 +13,37 @@ import {
  * shared, bookmarked and opened without an account, and nothing is stored on the device. Text from an address is
  * untrusted: unknown roles, bad slugs and extra parts are dropped.
  */
+/** Things around the PC. They share the picker, the link and the total, but no rule checks them and none is ever missing (ADR 0066). */
+export const EXTRA_ROLES = ["monitor", "keyboard", "mouse", "headset"] as const;
+export type ExtraRole = (typeof EXTRA_ROLES)[number];
+export type BuilderRole = PartRole | ExtraRole;
+export const BUILDER_ROLES = [...PART_ROLES, ...EXTRA_ROLES] as const;
+const EXTRA_PATHS: Readonly<Record<ExtraRole, string>> = {
+  monitor: "monitors",
+  keyboard: "peripherals/keyboards",
+  mouse: "peripherals/mice",
+  headset: "peripherals/headsets",
+};
+export const isExtra = (role: BuilderRole): role is ExtraRole =>
+  (EXTRA_ROLES as readonly string[]).includes(role);
+export const builderRoleOf = (path: string): BuilderRole | null =>
+  roleOfCategoryPath(path) ??
+  EXTRA_ROLES.find((r) => path === EXTRA_PATHS[r] || path.startsWith(`${EXTRA_PATHS[r]}/`)) ??
+  null;
+export const categoryPathOfBuilderRole = (role: BuilderRole): string =>
+  isExtra(role) ? EXTRA_PATHS[role] : categoryPathOfRole(role);
+/** The parts the compatibility rules know. */
+export const withoutExtras = <T extends { role: BuilderRole }>(
+  parts: readonly T[],
+): (T & { role: PartRole })[] => parts.filter((p): p is T & { role: PartRole } => !isExtra(p.role));
+
 export type Choice = { slug: string; quantity: number };
-export type BuildChoice = Partial<Record<PartRole, Choice[]>>;
+export type BuildChoice = Partial<Record<BuilderRole, Choice[]>>;
 
 /** Different products allowed per role, and units of one product. */
-export const maxProducts = (role: PartRole): number => (role === "storage" ? 3 : 1);
-export const maxUnits = (role: PartRole): number => (role === "ram" || role === "storage" ? 4 : 1);
+export const maxProducts = (role: BuilderRole): number => (role === "storage" ? 3 : 1);
+export const maxUnits = (role: BuilderRole): number =>
+  role === "ram" || role === "storage" ? 4 : role === "monitor" ? 3 : 1;
 /** A PC does not start without these. Many processors have their own graphics and cooler. */
 export const REQUIRED_ROLES: readonly PartRole[] = [
   "cpu",
@@ -32,7 +58,7 @@ export function parseBuild(
   query: Readonly<Record<string, string | string[] | undefined>>,
 ): BuildChoice {
   const out: BuildChoice = {};
-  for (const role of PART_ROLES) {
+  for (const role of BUILDER_ROLES) {
     const raw = query[role];
     if (typeof raw !== "string" || raw.length > 500) continue;
     const seen = new Set<string>();
@@ -49,7 +75,7 @@ export function parseBuild(
 }
 
 export function buildQuery(build: BuildChoice): string {
-  return PART_ROLES.flatMap((role) =>
+  return BUILDER_ROLES.flatMap((role) =>
     build[role]?.length
       ? [
           `${role}=${build[role].map((c) => (c.quantity > 1 ? `${c.slug}~${c.quantity}` : c.slug)).join(",")}`,
@@ -58,8 +84,8 @@ export function buildQuery(build: BuildChoice): string {
   ).join("&");
 }
 
-/** Spec keys the rules read, so the page sends no more than that. */
-export const RULE_SPECS: Readonly<Record<PartRole, readonly string[]>> = {
+/** Spec keys the rules and the short facts read, so the page sends no more than that. */
+export const RULE_SPECS: Readonly<Record<BuilderRole, readonly string[]>> = {
   cpu: ["socket", "tdp_w"],
   motherboard: [
     "socket",
@@ -81,10 +107,14 @@ export const RULE_SPECS: Readonly<Record<PartRole, readonly string[]>> = {
   ],
   cooler: ["cooler_type", "sockets", "height_mm", "radiator_mm", "tdp_rating_w"],
   storage: ["interface", "form_factor", "capacity_gb"],
+  monitor: ["screen_size_in", "resolution", "refresh_hz"],
+  keyboard: ["form_factor", "connectivity"],
+  mouse: ["dpi_max", "connectivity"],
+  headset: ["connectivity"],
 };
 
 /** The two or three facts that tell parts of a role apart, in technical notation that reads the same in both languages. */
-export function partFacts(role: PartRole, specs: Readonly<Record<string, unknown>>): string[] {
+export function partFacts(role: BuilderRole, specs: Readonly<Record<string, unknown>>): string[] {
   const s = (k: string) => (typeof specs[k] === "string" ? (specs[k] as string) : null);
   const n = (k: string, unit: string) =>
     typeof specs[k] === "number" ? `${specs[k] as number} ${unit}` : null;
@@ -94,7 +124,7 @@ export function partFacts(role: PartRole, specs: Readonly<Record<string, unknown
     const gb = specs[k];
     return typeof gb !== "number" ? null : gb >= 1000 ? `${gb / 1000} TB` : `${gb} GB`;
   };
-  const facts: Record<PartRole, (string | null)[]> = {
+  const facts: Record<BuilderRole, (string | null)[]> = {
     cpu: [s("socket"), n("tdp_w", "W")],
     motherboard: [s("socket"), s("form_factor"), s("memory_type")],
     ram: [
@@ -107,6 +137,14 @@ export function partFacts(role: PartRole, specs: Readonly<Record<string, unknown
     case: [list("form_factors")],
     cooler: [n("radiator_mm", "mm") ?? n("height_mm", "mm"), n("tdp_rating_w", "W")],
     storage: [size("capacity_gb"), s("interface"), s("form_factor")],
+    monitor: [
+      typeof specs["screen_size_in"] === "number" ? `${specs["screen_size_in"]}"` : null,
+      s("resolution"),
+      n("refresh_hz", "Hz"),
+    ],
+    keyboard: [s("form_factor"), list("connectivity")],
+    mouse: [n("dpi_max", "DPI"), list("connectivity")],
+    headset: [list("connectivity")],
   };
   return facts[role].filter((x): x is string => x !== null && x !== "");
 }

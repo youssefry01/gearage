@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "./fixtures";
 import { whenHydrated } from "./helpers";
 
@@ -40,4 +41,41 @@ test("a shared link that names a missing part says so and keeps the rest", async
   await page.goto("/en/pc-builder?gpu=asus-dual-geforce-rtx-4060-oc-edition-8gb&cpu=gone-for-good");
   await expect(page.getByTestId("chosen-part")).toHaveCount(1);
   await expect(page.getByText("1 part from this link is no longer available.")).toBeVisible();
+});
+
+test("extras stay folded away, go in the cart with the PC, and never count as a missing or wrong part", async ({
+  page,
+}) => {
+  await page.goto("/en/pc-builder");
+  const toggle = page.getByTestId("extras-toggle");
+  await whenHydrated(toggle);
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByTestId("pick-monitor")).toBeHidden();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  for (const role of ["monitor", "keyboard", "mouse", "headset"]) {
+    await page.getByTestId(`pick-${role}`).click();
+    await expect(page.getByLabel("Only parts that fit")).toHaveCount(0);
+    await page.getByTestId("part-option").first().getByRole("button").click();
+    await expect(page.getByTestId("part-picker")).toBeHidden();
+  }
+  await expect(page.getByTestId("chosen-part")).toHaveCount(4);
+  // Four extras are no PC: nothing to check and nothing missing.
+  await expect(page.getByTestId("build-status")).toHaveAttribute("data-status", "empty");
+  await expect(page.getByText(/Still needed/)).toHaveCount(0);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+
+  const total = await page.getByTestId("build-total").innerText();
+  await toggle.click();
+  await expect(toggle).toContainText(`4 extras, ${total}`);
+  await expect(page.getByTestId("pick-monitor")).toBeHidden();
+
+  // A shared link opens them, so nobody misses what is in the total.
+  await page.reload();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByTestId("chosen-part")).toHaveCount(4);
+  await whenHydrated(page.getByTestId("build-add"));
+  await page.getByTestId("build-add").click();
+  await expect(page.getByText("All parts are in your cart.")).toBeVisible();
 });

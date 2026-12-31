@@ -1,10 +1,11 @@
 import {
-  categoryPathOfRole,
-  PART_ROLES,
-  roleOfCategoryPath,
-  type PartRole,
-} from "@/domain/compatibility";
-import { RULE_SPECS, type BuildChoice } from "@/domain/pc-build";
+  BUILDER_ROLES,
+  builderRoleOf,
+  categoryPathOfBuilderRole,
+  RULE_SPECS,
+  type BuildChoice,
+  type BuilderRole,
+} from "@/domain/pc-build";
 import type { Bilingual } from "@/domain/product-page";
 import {
   fetchCompareRows,
@@ -17,7 +18,7 @@ import { publicImageUrl } from "@/server/storage/public-url";
 export type BuilderPart = {
   id: string;
   slug: string;
-  role: PartRole;
+  role: BuilderRole;
   title: Bilingual;
   brand: Bilingual | null;
   price: number;
@@ -32,7 +33,7 @@ export type BuilderPart = {
 export const BUILDER_LIST_MAX = 300;
 
 function toPart(r: CompareRow): BuilderPart | null {
-  const role = r.type === "PHYSICAL" ? roleOfCategoryPath(r.categoryPath) : null;
+  const role = r.type === "PHYSICAL" ? builderRoleOf(r.categoryPath) : null;
   if (!role) return null;
   return {
     id: r.id,
@@ -51,8 +52,8 @@ function toPart(r: CompareRow): BuilderPart | null {
 }
 
 /** Everything a shopper can pick for one role. */
-export async function listParts(role: PartRole): Promise<BuilderPart[]> {
-  const rows = await fetchPartsUnder(categoryPathOfRole(role), BUILDER_LIST_MAX);
+export async function listParts(role: BuilderRole): Promise<BuilderPart[]> {
+  const rows = await fetchPartsUnder(categoryPathOfBuilderRole(role), BUILDER_LIST_MAX);
   return rows.flatMap((r) => toPart(r) ?? []);
 }
 
@@ -60,7 +61,7 @@ export async function listParts(role: PartRole): Promise<BuilderPart[]> {
 export async function getBuild(
   choice: BuildChoice,
 ): Promise<{ parts: (BuilderPart & { quantity: number })[]; missing: number }> {
-  const wanted = PART_ROLES.flatMap((role) => (choice[role] ?? []).map((c) => ({ role, ...c })));
+  const wanted = BUILDER_ROLES.flatMap((role) => (choice[role] ?? []).map((c) => ({ role, ...c })));
   if (wanted.length === 0 || !process.env.DATABASE_URL) return { parts: [], missing: 0 };
   const bySlug = new Map(
     (await fetchCompareRows(wanted.map((w) => w.slug))).map((r) => [r.slug, toPart(r)]),

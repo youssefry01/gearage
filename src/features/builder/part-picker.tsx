@@ -8,9 +8,9 @@ import Image from "next/image";
 import { Dialog } from "radix-ui";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { BuildPart, PartRole } from "@/domain/compatibility";
+import type { BuildPart } from "@/domain/compatibility";
 import { formatPrice } from "@/domain/money";
-import { conflictsOf, partFacts } from "@/domain/pc-build";
+import { conflictsOf, isExtra, partFacts, type BuilderRole } from "@/domain/pc-build";
 import { normalizeSearchText } from "@/domain/search-normalize";
 import type { Locale } from "@/i18n/locales";
 import type { BuilderPart } from "@/server/services/builder.service";
@@ -25,7 +25,7 @@ export function PartPicker({
   onPick,
   onClose,
 }: {
-  role: PartRole;
+  role: BuilderRole;
   others: readonly BuildPart[];
   taken: readonly string[];
   onPick: (part: BuilderPart) => void;
@@ -51,7 +51,12 @@ export function PartPicker({
     () =>
       (data ?? [])
         .filter((p) => !taken.includes(p.slug))
-        .map((part) => ({ part, conflicts: conflictsOf(others, part) })),
+        .map((part) => ({
+          part,
+          conflicts: isExtra(part.role)
+            ? []
+            : conflictsOf(others, { role: part.role, specs: part.specs }),
+        })),
     [data, others, taken],
   );
   const words = normalizeSearchText(wanted).split(" ").filter(Boolean);
@@ -100,15 +105,17 @@ export function PartPicker({
               onChange={(e) => setText(e.target.value)}
               className="border-input bg-background placeholder:text-muted-foreground rounded-control min-h-11 flex-1 basis-56 border px-3"
             />
-            <label className="inline-flex min-h-11 items-center gap-2">
-              <input
-                type="checkbox"
-                checked={!all}
-                onChange={(e) => setAll(!e.target.checked)}
-                className="accent-primary size-5"
-              />
-              {t("onlyFitting")}
-            </label>
+            {isExtra(role) ? null : (
+              <label className="inline-flex min-h-11 items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={!all}
+                  onChange={(e) => setAll(!e.target.checked)}
+                  className="accent-primary size-5"
+                />
+                {t("onlyFitting")}
+              </label>
+            )}
           </div>
           <p role="status" className="text-small text-muted-foreground px-4 pt-3">
             {isPending ? t("loading") : isError ? "" : t("found", { count: shown.length })}

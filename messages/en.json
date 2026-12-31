@@ -3104,7 +3104,11 @@
       "psu": "Power supply",
       "case": "Case",
       "cooler": "CPU cooler",
-      "storage": "Storage"
+      "storage": "Storage",
+      "monitor": "Monitor",
+      "keyboard": "Keyboard",
+      "mouse": "Mouse",
+      "headset": "Headset"
     },
     "optional": "optional",
     "choose": "Choose",
@@ -3127,7 +3131,7 @@
     "draw": "Estimated power use",
     "psu": "Power supply to look for",
     "lacking": "Still needed to start a PC: {list}.",
-    "total": "{count, plural, =0 {No parts yet} one {# part} other {# parts}}",
+    "total": "{count, plural, =0 {Nothing yet} one {# item} other {# items}}",
     "addAll": "Add all to cart",
     "copy": "Copy link",
     "copied": "Link copied. Anyone with it can open this build.",
@@ -3143,12 +3147,15 @@
     "search": "Search this list",
     "onlyFitting": "Only parts that fit",
     "loading": "Loading parts…",
-    "found": "{count, plural, =0 {No parts} one {# part} other {# parts}}",
+    "found": "{count, plural, =0 {No results} one {# result} other {# results}}",
     "loadFailed": "The list didn’t load.",
     "retry": "Try again",
     "noneFit": "Nothing here fits the parts you’ve chosen.",
     "noneFound": "Nothing matches.",
-    "showAll": "Show parts that don’t fit"
+    "showAll": "Show parts that don’t fit",
+    "extras": "Extras",
+    "extrasHint": "Monitor, keyboard, mouse or headset",
+    "extrasChosen": "{count, plural, one {# extra} other {# extras}}, {total}"
   },
   "GiftCards": {
     "codesOf": "Codes for {title}",
