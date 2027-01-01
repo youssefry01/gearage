@@ -144,7 +144,7 @@ Search (ADR 0019): normalize with `domain/search-normalize` ONLY (its SQL twins 
 ## 7. Running the store
 
 - **First administrator:** register, verify the email, then `npm run ops -- staff grant you@example.com admin`. The next sign-in asks to set up a code app. Everyone else gets a role under **Staff**.
-- **Lost phone:** a recovery code, someone else under **Staff**, "Reset code app" (for an administrator only the owner), or `npm run ops -- staff reset you@example.com`, which is the only way for the owner without recovery codes.
+- **Lost phone:** type a recovery code instead of the code from the app, then set up the new phone on the page that opens (**Your sign-in**, also behind your name at the top; new recovery codes are there too, ADR 0068). Without recovery codes: someone else under **Staff**, "Reset code app" (for an administrator only the owner), or `npm run ops -- staff reset you@example.com`, which is the only way for the owner.
 - **Owner:** one administrator nobody else can change or remove, and the only one who adds, changes or removes administrators (ADR 0064). Hand the store over under **Staff**, "Make owner", or with `npm run ops -- staff owner you@example.com`.
 - **Roles:** staff run orders, returns, stock, products, customers, reviews, common questions and messages. Administrators also handle refunds, gift card codes, transfers, promo codes, shipping, settings, legal texts, access for staff and the activity log. The full table is on the **Staff** page, made from the rules themselves.
 - **Every working day:** Overview shows new orders, returns to decide, refunds owed (send within 7 days), low stock and unread messages. **Visitors** shows who comes, from where, and what they searched for in vain.

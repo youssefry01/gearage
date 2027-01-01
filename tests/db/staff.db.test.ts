@@ -113,6 +113,81 @@ describe("the second step", () => {
     expect(stored).not.toContain(recoveryCodes[1]!.replaceAll("-", ""));
   });
 
+  it("gives new recovery codes only for a fresh code, and the old ones stop working", async () => {
+    const p = await person("ADMIN");
+    const { secret } = await staff.startEnrollment(p.session, at());
+    const { recoveryCodes: old } = await staff.confirmEnrollment(p.session, codeAt(secret), at());
+    for (const wrong of ["000000", codeAt(secret), "ABCD-EFGH-JKLM-NPQR"])
+      await expect(staff.renewRecoveryCodes(p.session, wrong, at(5))).rejects.toMatchObject({
+        details: { field: "code", issue: "wrong_code" },
+      });
+    expect(await staff.countRecoveryCodes(p.session)).toBe(8);
+
+    await staff.verifyStaffCode(p.session, old[0]!, at(10));
+    expect(await staff.countRecoveryCodes(p.session)).toBe(7);
+    const { recoveryCodes } = await staff.renewRecoveryCodes(p.session, old[1]!, at(20));
+    expect(await staff.countRecoveryCodes(p.session)).toBe(8);
+    await expect(staff.verifyStaffCode(p.session, old[2]!, at(30))).rejects.toThrow();
+    await staff.verifyStaffCode(p.session, recoveryCodes[0]!, at(40));
+    expect(await audits()).toContain("staff.recovery_codes_renewed");
+  });
+
+  it("moves the code app to a new phone: all of it or nothing, and other browsers need a code again", async () => {
+    const p = await person("ADMIN");
+    const { secret } = await staff.startEnrollment(p.session, at());
+    const { recoveryCodes: old } = await staff.confirmEnrollment(p.session, codeAt(secret), at());
+    const elsewhere = await db().session.create({
+      data: {
+        userId: p.user.id,
+        token: randomUUID(),
+        expiresAt: new Date("2030-01-01"),
+        createdAt: NOW,
+        updatedAt: NOW,
+        staffVerifiedAt: NOW,
+      },
+    });
+    const offer = staff.offerAuthenticator(p.session);
+    const move = (code: string, newCode: string, s: number, sealed = offer.sealed) =>
+      staff.replaceAuthenticator(p.session, { code, newCode, sealed }, at(s));
+
+    await expect(move("000000", codeAt(offer.secret, 60), 60)).rejects.toMatchObject({
+      details: { field: "code" },
+    });
+    // A wrong code from the new phone uses nothing up: the recovery code and the old phone still work.
+    await expect(move(old[0]!, "000000", 60)).rejects.toMatchObject({
+      details: { field: "newCode", issue: "wrong_new_code" },
+    });
+    expect(await staff.countRecoveryCodes(p.session)).toBe(8);
+    await staff.verifyStaffCode(p.session, codeAt(secret, 60), at(60));
+    // An offer made for somebody else, or a changed one, is worth nothing.
+    const other = staff.offerAuthenticator((await person("ADMIN")).session);
+    for (const sealed of [other.sealed, `${offer.sealed.slice(0, -4)}AAAA`, "v1.x", ""])
+      await expect(move(old[0]!, codeAt(other.secret, 90), 90, sealed)).rejects.toMatchObject({
+        details: { issue: "conflict" },
+      });
+
+    const { recoveryCodes } = await move(old[0]!, codeAt(offer.secret, 120), 120);
+    await expect(staff.verifyStaffCode(p.session, codeAt(secret, 180), at(180))).rejects.toThrow();
+    await staff.verifyStaffCode(p.session, codeAt(offer.secret, 180), at(180));
+    await expect(staff.verifyStaffCode(p.session, old[1]!, at(190))).rejects.toThrow();
+    await staff.verifyStaffCode(p.session, recoveryCodes[0]!, at(190));
+    const session = await db().session.findUniqueOrThrow({ where: { id: elsewhere.id } });
+    expect(session.staffVerifiedAt).toBeNull();
+    expect(JSON.stringify(await db().staffTotp.findMany())).not.toContain(offer.secret);
+    expect(await audits()).toContain("staff.authenticator_replaced");
+  });
+
+  it("gives a shopper no codes and no new phone", async () => {
+    const shopper = await person();
+    const { sealed } = staff.offerAuthenticator(shopper.session);
+    await expect(staff.renewRecoveryCodes(shopper.session, "000000")).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    await expect(
+      staff.replaceAuthenticator(shopper.session, { code: "000000", newCode: "000000", sealed }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
   it("two requests cannot both use one code", async () => {
     const p = await person("STAFF");
     const { secret } = await staff.startEnrollment(p.session, at());

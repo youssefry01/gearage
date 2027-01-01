@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, KeyRound } from "lucide-react";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -49,10 +49,21 @@ export default async function DashboardLayout({ children, params }: Props) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="border-border bg-background sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b px-4 py-2 sm:px-6 print:hidden">
           <AdminDrawer groups={groups} counts={counts} />
-          <p className="text-small text-muted-foreground min-w-0 flex-1 truncate">
-            <span className="text-foreground font-semibold">{session.user.firstName}</span>{" "}
-            <span className="hidden sm:inline">· {t(`roles.${access.role}`)}</span>
-          </p>
+          <div className="flex min-w-0 flex-1">
+            <Link
+              href={adminRoutes.signIn}
+              prefetch={false}
+              className="text-small text-muted-foreground hover:bg-accent rounded-control flex min-h-11 min-w-0 items-center gap-2 px-2"
+              data-testid="admin-sign-in-link"
+            >
+              <KeyRound aria-hidden className="size-4 shrink-0" />
+              <span className="min-w-0 truncate">
+                <span className="text-foreground font-semibold">{session.user.firstName}</span>{" "}
+                <span className="hidden sm:inline">· {t(`roles.${access.role}`)}</span>
+                <span className="sr-only">: {t("signIn")}</span>
+              </span>
+            </Link>
+          </div>
           <Link
             href={routes.home}
             className="text-small hover:bg-accent rounded-control hidden min-h-11 items-center gap-2 px-3 font-medium sm:inline-flex"

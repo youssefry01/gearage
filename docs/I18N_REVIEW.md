@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-3436 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+3460 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -1606,6 +1606,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.nav.audit | Activity log | سجل النشاط |
 | messages: Admin.nav.codes | Gift card codes | أكواد البطاقات |
 | messages: Admin.nav.problems | Code problems | مشكلات الأكواد |
+| messages: Admin.nav.signIn | Your sign-in and recovery codes | تسجيل دخولك ورموز الاسترداد |
 | messages: Admin.common.keep | Keep it | تراجع |
 | messages: Admin.common.save | Save | حفظ |
 | messages: Admin.common.saving | Saving… | جارٍ الحفظ… |
@@ -1642,7 +1643,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.errors.signed_out | You were signed out. Sign in again. | تم تسجيل خروجك. سجّل الدخول من جديد. |
 | messages: Admin.errors.step_up | Your code has expired. Reload the page and enter a new one. | انتهت صلاحية الرمز. أعد تحميل الصفحة وأدخل رمزًا جديدًا. |
 | messages: Admin.errors.not_allowed | Your role can’t do this. | دورك لا يسمح بذلك. |
-| messages: Admin.errors.wrong_code | That code isn’t right. Use the newest one from your app. | الرمز غير صحيح. استخدم أحدث رمز من التطبيق. |
+| messages: Admin.errors.wrong_code | That code isn’t right. Use the newest one from your app, or a recovery code you haven’t used. | الرمز غير صحيح. استخدم أحدث رمز في التطبيق، أو رمز استرداد لم تستخدمه. |
 | messages: Admin.errors.already_enrolled | This is already set up. Reload the page. | تم الإعداد من قبل. أعد تحميل الصفحة. |
 | messages: Admin.errors.not_enrolled | Set up your authenticator first. | أعدّ تطبيق المصادقة أولًا. |
 | messages: Admin.errors.no_account | No account uses this email. | لا يوجد حساب بهذا البريد. |
@@ -1716,6 +1717,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.errors.owner_protected | The owner’s access can’t be changed. Only the owner can hand it over. | لا يمكن تغيير صلاحيات المالك. المالك وحده يستطيع نقل الملكية. |
 | messages: Admin.errors.owner_needs_admin | Only an administrator who has set up a code app can become the owner. | لا يصبح مالكًا إلا مدير أعدّ تطبيق الأكواد. |
 | messages: Admin.errors.owner_only | Only the owner can add, change or remove administrators. | المالك وحده يستطيع إضافة المديرين أو تغييرهم أو إزالتهم. |
+| messages: Admin.errors.wrong_new_code | That isn’t the code the new phone shows now. | ليس هذا هو الرمز الظاهر الآن على الهاتف الجديد. |
 | messages: Admin.twoStep.verifyTitle | Enter your code | أدخل الرمز |
 | messages: Admin.twoStep.verifyBody | Open your authenticator app and type the 6-digit code. | افتح تطبيق المصادقة واكتب الرمز المكوّن من 6 أرقام. |
 | messages: Admin.twoStep.enrollTitle | Protect your staff access | أمّن دخولك كموظف |
@@ -1726,13 +1728,35 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Admin.twoStep.qrAlt | Setup code for your authenticator app | رمز الإعداد لتطبيق المصادقة |
 | messages: Admin.twoStep.manual | Can’t scan it? Type this key instead | لا يمكنك المسح؟ اكتب هذا المفتاح |
 | messages: Admin.twoStep.code | Code | الرمز |
-| messages: Admin.twoStep.codeHint | Lost your phone? Type one of your recovery codes. | فقدت هاتفك؟ اكتب أحد رموز الاسترداد. |
+| messages: Admin.twoStep.codeHint | From your app, or one of your recovery codes. | من التطبيق، أو أحد رموز الاسترداد. |
 | messages: Admin.twoStep.verify | Continue | متابعة |
 | messages: Admin.twoStep.confirm | Turn it on | تفعيل |
 | messages: Admin.twoStep.checking | Checking… | جارٍ التحقق… |
 | messages: Admin.twoStep.recoveryTitle | Keep these recovery codes | احتفظ برموز الاسترداد |
 | messages: Admin.twoStep.recoveryBody | Each works once if you lose your phone. Save them somewhere safe: you won’t see them again. | كل رمز يعمل مرة واحدة إذا فقدت هاتفك. احفظها في مكان آمن: لن تراها مرة أخرى. |
 | messages: Admin.twoStep.recoveryDone | I saved them | حفظتها |
+| messages: Admin.twoStep.noCode | Can’t get a code? | لا يمكنك الحصول على رمز؟ |
+| messages: Admin.twoStep.noCodeRecovery | Type one of your recovery codes in the same box. They look like ABCD-EFGH-JKLM-NPQR, and you saved them when you set up the app. Each works once. | اكتب أحد رموز الاسترداد في الخانة نفسها. شكلها ABCD-EFGH-JKLM-NPQR، وقد حفظتها عند إعداد التطبيق. كل رمز يعمل مرة واحدة. |
+| messages: Admin.twoStep.noCodeReset | No recovery codes? Ask the owner or an administrator to reset your code app on the Staff page. | ليست لديك رموز استرداد؟ اطلب من المالك أو أحد المديرين إعادة ضبط تطبيق الرموز من صفحة «فريق العمل». |
+| messages: Admin.twoStep.noCodeOwner | Are you the owner? Reset it from the computer the store is managed from. The store’s handbook says how, under “Lost phone”. | هل أنت المالك؟ أعد ضبطه من الجهاز الذي يُدار منه المتجر. الطريقة في دليل المتجر تحت عنوان «Lost phone». |
+| messages: Admin.twoStep.copy | Copy | نسخ |
+| messages: Admin.twoStep.copied | Copied. | تم النسخ. |
+| messages: Admin.twoStep.copyFailed | Couldn’t copy. Select the codes and copy them yourself. | تعذّر النسخ. حدّد الرموز وانسخها بنفسك. |
+| messages: Admin.twoStep.download | Save as a file | حفظ كملف |
+| messages: Admin.twoStep.signInTitle | Your sign-in | تسجيل دخولك |
+| messages: Admin.twoStep.signInBody | How you get into the back office when your phone isn’t with you, or when you have a new one. | كيف تدخل إلى لوحة الإدارة عندما لا يكون هاتفك معك، أو عندما تستخدم هاتفًا جديدًا. |
+| messages: Admin.twoStep.codesTitle | Recovery codes | رموز الاسترداد |
+| messages: Admin.twoStep.codesLeft | {count, plural, =0 {No recovery codes left} one {# recovery code left} other {# recovery codes left}} | {count, plural, =0 {لم يتبقَّ أي رمز استرداد} one {تبقّى رمز استرداد واحد} two {تبقّى رمزا استرداد} few {تبقّت # رموز استرداد} many {تبقّى # رمز استرداد} other {تبقّى # رمز استرداد}} |
+| messages: Admin.twoStep.codesBody | A recovery code opens the back office instead of the code from your app. Keep them away from your phone. New codes replace all the old ones. | يفتح رمز الاسترداد لوحة الإدارة بدلًا من رمز التطبيق. احفظ الرموز بعيدًا عن هاتفك. الرموز الجديدة تلغي كل الرموز القديمة. |
+| messages: Admin.twoStep.currentCode | A code to confirm it’s you | رمز لتأكيد هويتك |
+| messages: Admin.twoStep.currentCodeHint | The next one from your app, or a recovery code. | الرمز التالي من التطبيق، أو أحد رموز الاسترداد. |
+| messages: Admin.twoStep.renew | Get new codes | الحصول على رموز جديدة |
+| messages: Admin.twoStep.phoneTitle | Code app | تطبيق الرموز |
+| messages: Admin.twoStep.phoneBody | New phone, or lost the old one? Set up the app again here. The old phone works until you finish, and you get new recovery codes. | هاتف جديد، أو فقدت القديم؟ أعدّ التطبيق من جديد هنا. يظل الهاتف القديم يعمل حتى تنتهي، وتحصل على رموز استرداد جديدة. |
+| messages: Admin.twoStep.newPhone | Set up a new phone | إعداد هاتف جديد |
+| messages: Admin.twoStep.newStep3 | Type the code the new phone shows, then a code to confirm it’s you. | اكتب الرمز الذي يظهر على الهاتف الجديد، ثم رمزًا لتأكيد هويتك. |
+| messages: Admin.twoStep.newCode | Code from the new phone | الرمز من الهاتف الجديد |
+| messages: Admin.twoStep.newPhoneConfirm | Use this phone | استخدام هذا الهاتف |
 | messages: Admin.orderStatus.PENDING | New | جديد |
 | messages: Admin.orderStatus.CONFIRMED | Confirmed | مؤكد |
 | messages: Admin.orderStatus.PACKED | Packed | تم التجهيز |

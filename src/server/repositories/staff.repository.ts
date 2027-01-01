@@ -48,6 +48,25 @@ export const updateTotp = (
   tx: Tx,
 ) => tx.staffTotp.update({ where: { userId }, data });
 
+/** Puts a confirmed new secret in place of the old one. Other browsers of this person need a code again. */
+export async function replaceTotp(
+  userId: string,
+  data: { secret: string; step: number; sessionId: string; now: Date },
+  tx: Tx,
+) {
+  await tx.staffTotp.update({
+    where: { userId },
+    data: { secret: data.secret, confirmedAt: data.now, lastUsedStep: data.step },
+  });
+  await tx.session.updateMany({
+    where: { userId, id: { not: data.sessionId } },
+    data: { staffVerifiedAt: null },
+  });
+}
+
+export const countRecoveryCodes = (userId: string, db: Db = getDb()) =>
+  db.staffRecoveryCode.count({ where: { userId, usedAt: null } });
+
 export async function replaceRecoveryCodes(userId: string, hashes: readonly string[], tx: Tx) {
   await tx.staffRecoveryCode.deleteMany({ where: { userId } });
   await tx.staffRecoveryCode.createMany({ data: hashes.map((codeHash) => ({ userId, codeHash })) });

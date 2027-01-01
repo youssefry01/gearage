@@ -5,6 +5,7 @@ export const adminRoutes = {
   home: "/admin",
   visitors: "/admin/visitors",
   twoStep: "/admin/two-step",
+  signIn: "/admin/sign-in",
   orders: "/admin/orders",
   order: (number: number) => `/admin/orders/${number}`,
   orderPrint: (number: number) => `/admin/orders/${number}/print`,

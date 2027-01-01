@@ -1863,7 +1863,8 @@
       "staff": "Staff",
       "audit": "Activity log",
       "codes": "Gift card codes",
-      "problems": "Code problems"
+      "problems": "Code problems",
+      "signIn": "Your sign-in and recovery codes"
     },
     "common": {
       "keep": "Keep it",
@@ -1904,7 +1905,7 @@
       "signed_out": "You were signed out. Sign in again.",
       "step_up": "Your code has expired. Reload the page and enter a new one.",
       "not_allowed": "Your role can’t do this.",
-      "wrong_code": "That code isn’t right. Use the newest one from your app.",
+      "wrong_code": "That code isn’t right. Use the newest one from your app, or a recovery code you haven’t used.",
       "already_enrolled": "This is already set up. Reload the page.",
       "not_enrolled": "Set up your authenticator first.",
       "no_account": "No account uses this email.",
@@ -1977,7 +1978,8 @@
       "stock_gone": "The items were sold meanwhile. Cancel this order and send the money back.",
       "owner_protected": "The owner’s access can’t be changed. Only the owner can hand it over.",
       "owner_needs_admin": "Only an administrator who has set up a code app can become the owner.",
-      "owner_only": "Only the owner can add, change or remove administrators."
+      "owner_only": "Only the owner can add, change or remove administrators.",
+      "wrong_new_code": "That isn’t the code the new phone shows now."
     },
     "twoStep": {
       "verifyTitle": "Enter your code",
@@ -1990,13 +1992,35 @@
       "qrAlt": "Setup code for your authenticator app",
       "manual": "Can’t scan it? Type this key instead",
       "code": "Code",
-      "codeHint": "Lost your phone? Type one of your recovery codes.",
+      "codeHint": "From your app, or one of your recovery codes.",
       "verify": "Continue",
       "confirm": "Turn it on",
       "checking": "Checking…",
       "recoveryTitle": "Keep these recovery codes",
       "recoveryBody": "Each works once if you lose your phone. Save them somewhere safe: you won’t see them again.",
-      "recoveryDone": "I saved them"
+      "recoveryDone": "I saved them",
+      "noCode": "Can’t get a code?",
+      "noCodeRecovery": "Type one of your recovery codes in the same box. They look like ABCD-EFGH-JKLM-NPQR, and you saved them when you set up the app. Each works once.",
+      "noCodeReset": "No recovery codes? Ask the owner or an administrator to reset your code app on the Staff page.",
+      "noCodeOwner": "Are you the owner? Reset it from the computer the store is managed from. The store’s handbook says how, under “Lost phone”.",
+      "copy": "Copy",
+      "copied": "Copied.",
+      "copyFailed": "Couldn’t copy. Select the codes and copy them yourself.",
+      "download": "Save as a file",
+      "signInTitle": "Your sign-in",
+      "signInBody": "How you get into the back office when your phone isn’t with you, or when you have a new one.",
+      "codesTitle": "Recovery codes",
+      "codesLeft": "{count, plural, =0 {No recovery codes left} one {# recovery code left} other {# recovery codes left}}",
+      "codesBody": "A recovery code opens the back office instead of the code from your app. Keep them away from your phone. New codes replace all the old ones.",
+      "currentCode": "A code to confirm it’s you",
+      "currentCodeHint": "The next one from your app, or a recovery code.",
+      "renew": "Get new codes",
+      "phoneTitle": "Code app",
+      "phoneBody": "New phone, or lost the old one? Set up the app again here. The old phone works until you finish, and you get new recovery codes.",
+      "newPhone": "Set up a new phone",
+      "newStep3": "Type the code the new phone shows, then a code to confirm it’s you.",
+      "newCode": "Code from the new phone",
+      "newPhoneConfirm": "Use this phone"
     },
     "orderStatus": {
       "PENDING": "New",

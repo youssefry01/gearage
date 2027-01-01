@@ -3,10 +3,13 @@
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { adminRoutes } from "@/config/admin-routes";
 import { useRouter } from "@/i18n/navigation";
 import { StatusLine } from "../ui/controls";
 import { Input } from "../ui/fields";
 import { useAdminAction } from "../ui/use-admin-action";
+import { RecoveryCodes } from "./recovery-codes";
+import { SetupCode } from "./setup-code";
 import { confirmAuthenticatorAction, verifyStaffCodeAction } from "./two-step.actions";
 
 const codeOf = (e: FormEvent<HTMLFormElement>) => {
@@ -20,7 +23,8 @@ export function VerifyForm({ next }: { next: string }) {
   const router = useRouter();
   const { run, pending, message, fields } = useAdminAction(verifyStaffCodeAction, {
     refresh: false,
-    onSuccess: () => router.replace(next),
+    // Whoever needed a recovery code sees how many are left, and can set up a new phone.
+    onSuccess: (d) => router.replace(d.usedRecovery ? adminRoutes.signIn : next),
   });
   return (
     <form
@@ -43,6 +47,16 @@ export function VerifyForm({ next }: { next: string }) {
         {pending ? t("checking") : t("verify")}
       </Button>
       {fields.code ? null : <StatusLine message={message} />}
+      <details className="text-small" data-testid="staff-no-code">
+        <summary className="text-link hover:text-link-hover min-h-11 content-center font-semibold">
+          {t("noCode")}
+        </summary>
+        <ul className="text-muted-foreground flex list-disc flex-col gap-2 ps-5">
+          <li>{t("noCodeRecovery")}</li>
+          <li>{t("noCodeReset")}</li>
+          <li>{t("noCodeOwner")}</li>
+        </ul>
+      </details>
     </form>
   );
 }
@@ -57,23 +71,7 @@ export function EnrollForm({ secret, qr, next }: { secret: string; qr: string; n
     onSuccess: (d) => setCodes(d.recoveryCodes),
   });
 
-  if (codes)
-    return (
-      <div className="flex flex-col gap-4" data-testid="staff-recovery">
-        <h2 className="text-lg font-bold">{t("recoveryTitle")}</h2>
-        <p className="text-small text-muted-foreground">{t("recoveryBody")}</p>
-        <ul
-          dir="ltr"
-          translate="no"
-          className="bg-muted rounded-control grid gap-1 p-4 font-mono sm:grid-cols-2"
-        >
-          {codes.map((c) => (
-            <li key={c}>{c}</li>
-          ))}
-        </ul>
-        <Button onClick={() => router.replace(next)}>{t("recoveryDone")}</Button>
-      </div>
-    );
+  if (codes) return <RecoveryCodes codes={codes} onDone={() => router.replace(next)} />;
 
   return (
     <div className="flex flex-col gap-5">
@@ -82,28 +80,7 @@ export function EnrollForm({ secret, qr, next }: { secret: string; qr: string; n
         <li>{t("step2")}</li>
         <li>{t("step3")}</li>
       </ol>
-      {/* A generated data: image of the setup address; it never leaves this page. White behind it so every phone can read it. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={qr}
-        alt={t("qrAlt")}
-        width={208}
-        height={208}
-        className="rounded-control self-center bg-white p-2"
-      />
-      <details className="text-small">
-        <summary className="text-link hover:text-link-hover min-h-11 content-center font-semibold">
-          {t("manual")}
-        </summary>
-        <p
-          dir="ltr"
-          translate="no"
-          className="bg-muted rounded-control p-3 font-mono break-all"
-          data-testid="staff-secret"
-        >
-          {secret}
-        </p>
-      </details>
+      <SetupCode secret={secret} qr={qr} />
       <form
         onSubmit={(e) => run(codeOf(e))}
         className="flex flex-col gap-4"

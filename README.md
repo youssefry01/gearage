@@ -19,7 +19,7 @@ A PC hardware store for the Egyptian market: storefront, checkout and back offic
 - **Arabic as a first-class language.** Right-to-left layout, normalized Arabic search with typo tolerance, bilingual emails and invoices. A third language is one entry and one file of translations.
 - **Built for a bad day.** 1,000 robots with a connection and a mailbox each get 30 accounts and cannot empty the stock with unpaid orders, while known customers go on shopping. A test runs that attack.
 - **Accounts that leak nothing.** Argon2id with a versioned pepper, breached-password check, progressive lockout, and the same answer whether or not an address has an account.
-- **Checked on every push.** 1,444 unit tests, 834 database tests and 1,738 end-to-end tests, including accessibility and responsive matrices in both languages.
+- **Checked on every push.** 1,444 unit tests, 837 database tests and 1,739 end-to-end tests, including accessibility and responsive matrices in both languages.
 
 ## Features
 
@@ -138,7 +138,7 @@ npm run dev                # http://localhost:3000
 
 Everything runs without outside accounts: emails are written to `.emails/` and their text, with the code or link, is printed in the server log. Set `PAYMENT_PROVIDER=mock` to try card payment.
 
-**The back office** is at `/en/admin`. Register an account, then make it the first administrator with `npm run ops -- staff grant you@example.com admin` and sign in again. It asks you to set up a code app such as Google Authenticator.
+**The back office** is at `/en/admin`. Register an account, then make it the first administrator with `npm run ops -- staff grant you@example.com admin` and sign in again. It asks you to set up a code app such as Google Authenticator and gives you recovery codes, which open it without the phone ([ADR 0068](docs/adr/0068-another-way-into-the-back-office.md)).
 
 **Demo data.** The seed creates 53 categories, 28 brands, 122 products, 6 PC bundles and 56 gift cards, and is safe to run again. It creates 3 sample branches and no users, orders or reviews. Prices follow Egyptian shops at the end of December 2026, are not kept up to date, and some specs are flagged for checking ([docs/SEEDING.md](docs/SEEDING.md)). The pictures are generated placeholders ([docs/ASSETS.md](docs/ASSETS.md)).
 

@@ -4,6 +4,7 @@ import { requireStaff } from "@/features/admin/require-staff";
 import { GrantForm, StaffRowActions } from "@/features/admin/store/forms";
 import { RoleTable } from "@/features/admin/store/role-table";
 import { Badge, Card, PageHeader } from "@/features/admin/ui/kit";
+import { Link } from "@/i18n/navigation";
 import { formatDateTime } from "@/lib/format-datetime";
 import { listStaff } from "@/server/services/staff.service";
 
@@ -41,7 +42,13 @@ export default async function StaffPage({ params }: Props) {
             {p.id === actor.id ? (
               <span className="text-small text-muted-foreground">
                 {t("you")}
-                {p.isOwner ? `. ${t("ownerNote")}` : ""}
+                {p.isOwner ? `. ${t("ownerNote")}` : ""}{" "}
+                <Link
+                  href={adminRoutes.signIn}
+                  className="text-link hover:text-link-hover inline-flex min-h-11 items-center underline underline-offset-4"
+                >
+                  {n("signIn")}
+                </Link>
               </span>
             ) : p.isOwner ? (
               <span className="text-small text-muted-foreground">{t("ownerNote")}</span>

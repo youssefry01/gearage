@@ -36,6 +36,7 @@ const PAGES = [
   "/legal/terms",
   "/settings",
   "/staff",
+  "/sign-in",
   "/audit",
 ];
 const overflow = (page: Page) =>

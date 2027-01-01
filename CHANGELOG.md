@@ -16,6 +16,8 @@ What each milestone added, newest first. The milestones are listed in [HANDOFF.m
 - **Controllers:** a category of their own with 13 models for PlayStation, Xbox, PC and phones, and filters for what they work with.
 - **15 more products:** processors, a graphics card, memory, storage, a motherboard, cases, cooling, a power supply, a monitor, mice and headsets.
 - **Extras in the PC Builder:** monitor, keyboard, mouse and headset in one line that folds out (ADR 0066).
+- **Without your phone:** the back office opens with a recovery code too, the sign-in page says so, and **Your sign-in** gives new codes and moves the code app to a new phone (ADR 0068).
+- **Keyboard in the PC Builder:** closing the list of parts returns to the button that opened it.
 - **Official pictures** for the Lenovo LOQ 15IRX9 and eight of the new products.
 - **Bot check** by Cloudflare on the sign-up form, when its free keys are set.
 

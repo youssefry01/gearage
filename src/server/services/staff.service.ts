@@ -21,6 +21,7 @@ import {
   otpauthUri,
   RECOVERY_CODE_COUNT,
 } from "@/domain/totp";
+import type { Prisma } from "@/generated/prisma/client";
 import { AppError } from "@/lib/errors";
 import { logger } from "@/lib/logger";
 import type { AppSession } from "@/server/auth/session";
@@ -34,6 +35,7 @@ import { enforceLimit } from "@/server/services/enforce-limit";
 type Deps = { now?: () => Date };
 const clock = (deps: Deps): Date => (deps.now ?? (() => new Date()))();
 const PURPOSE = "staff-totp";
+const PURPOSE_NEXT = "staff-totp-next";
 const hmacSha1 = (key: Uint8Array, message: Uint8Array) =>
   new Uint8Array(createHmac("sha1", key).update(message).digest());
 const recoveryHash = (userId: string, code: string) =>
@@ -102,17 +104,27 @@ export async function startEnrollment(session: AppSession, deps: Deps = {}) {
 const wrongCode = () =>
   new AppError("BAD_REQUEST", "Wrong code", { details: { field: "code", issue: "wrong_code" } });
 
+/** Gives this person new recovery codes; the ones before stop working. They are returned once and stored only as hashes. */
+async function issueRecoveryCodes(userId: string, tx: Prisma.TransactionClient) {
+  const codes = Array.from({ length: RECOVERY_CODE_COUNT }, () => {
+    const raw = base32Encode(new Uint8Array(randomBytes(10)));
+    return raw.match(/.{4}/g)!.join("-");
+  });
+  await repo.replaceRecoveryCodes(
+    userId,
+    codes.map((c) => recoveryHash(userId, c)),
+    tx,
+  );
+  return codes;
+}
+
 /** Confirms the authenticator with its first code. Returns the recovery codes, which are shown once and never again. */
 export async function confirmEnrollment(session: AppSession, code: string, deps: Deps = {}) {
   await requireStaffSession(session);
   await enforceLimit(policies.staffCodeUser, session.user.id);
   const userId = session.user.id;
   const now = clock(deps);
-  const codes = Array.from({ length: RECOVERY_CODE_COUNT }, () => {
-    const raw = base32Encode(new Uint8Array(randomBytes(10)));
-    return raw.match(/.{4}/g)!.join("-");
-  });
-  await getDb().$transaction(async (tx) => {
+  const codes = await getDb().$transaction(async (tx) => {
     const row = await repo.lockTotp(userId, tx);
     if (!row || row.confirmedAt)
       throw new AppError("CONFLICT", "Start again", { details: { issue: "already_enrolled" } });
@@ -125,11 +137,7 @@ export async function confirmEnrollment(session: AppSession, code: string, deps:
     });
     if (step === null) throw wrongCode();
     await repo.updateTotp(userId, { confirmedAt: now, lastUsedStep: step }, tx);
-    await repo.replaceRecoveryCodes(
-      userId,
-      codes.map((c) => recoveryHash(userId, c)),
-      tx,
-    );
+    const issued = await issueRecoveryCodes(userId, tx);
     await repo.markSessionVerified(session.sessionId, now, tx);
     // The first administrator of a new store is its owner.
     if ((await repo.lockAdmins(tx)) === 1) await repo.claimOwnership(userId, tx);
@@ -144,52 +152,141 @@ export async function confirmEnrollment(session: AppSession, code: string, deps:
       },
       now,
     );
+    return issued;
   });
   return { recoveryCodes: codes };
+}
+
+const ownAudit = (
+  tx: Prisma.TransactionClient,
+  session: AppSession,
+  action: string,
+  now: Date,
+): Promise<unknown> =>
+  recordAudit(
+    tx,
+    { id: session.user.id, label: actorLabel(session.user) },
+    {
+      action,
+      entityType: "staff",
+      entityId: session.user.id,
+      label: session.user.email,
+    },
+    now,
+  );
+
+/** Uses up a code from the authenticator or a recovery code, or throws. True when it was a recovery code. */
+async function useCode(
+  session: AppSession,
+  input: string,
+  now: Date,
+  tx: Prisma.TransactionClient,
+): Promise<boolean> {
+  const userId = session.user.id;
+  const digits = input.replace(/\s/g, "");
+  const row = await repo.lockTotp(userId, tx);
+  if (!row?.confirmedAt)
+    throw new AppError("CONFLICT", "Not set up", { details: { issue: "not_enrolled" } });
+  const isRecovery = !/^\d{6}$/.test(digits);
+  if (isRecovery) {
+    if (!(await repo.useRecoveryCode(userId, recoveryHash(userId, input), now, tx)))
+      throw wrongCode();
+    await ownAudit(tx, session, "staff.recovery_code_used", now);
+  } else {
+    const step = matchingStep({
+      secret: open(PURPOSE, row.secret, userId),
+      code: digits,
+      now,
+      lastUsedStep: row.lastUsedStep,
+      hmac: hmacSha1,
+    });
+    if (step === null) throw wrongCode();
+    await repo.updateTotp(userId, { lastUsedStep: step }, tx);
+  }
+  await repo.markSessionVerified(session.sessionId, now, tx);
+  return isRecovery;
 }
 
 /** The second step of a staff sign-in: a code from the authenticator, or one of the recovery codes. */
 export async function verifyStaffCode(session: AppSession, input: string, deps: Deps = {}) {
   await requireStaffSession(session);
   await enforceLimit(policies.staffCodeUser, session.user.id);
-  const userId = session.user.id;
   const now = clock(deps);
-  const digits = input.replace(/\s/g, "");
-  const usedRecovery = await getDb().$transaction(async (tx) => {
-    const row = await repo.lockTotp(userId, tx);
-    if (!row?.confirmedAt)
-      throw new AppError("CONFLICT", "Not set up", { details: { issue: "not_enrolled" } });
-    if (/^\d{6}$/.test(digits)) {
-      const step = matchingStep({
-        secret: open(PURPOSE, row.secret, userId),
-        code: digits,
-        now,
-        lastUsedStep: row.lastUsedStep,
-        hmac: hmacSha1,
-      });
-      if (step === null) throw wrongCode();
-      await repo.updateTotp(userId, { lastUsedStep: step }, tx);
-      await repo.markSessionVerified(session.sessionId, now, tx);
-      return false;
-    }
-    if (!(await repo.useRecoveryCode(userId, recoveryHash(userId, input), now, tx)))
-      throw wrongCode();
-    await repo.markSessionVerified(session.sessionId, now, tx);
-    await recordAudit(
-      tx,
-      { id: userId, label: actorLabel(session.user) },
-      {
-        action: "staff.recovery_code_used",
-        entityType: "staff",
-        entityId: userId,
-        label: session.user.email,
-      },
-      now,
-    );
-    return true;
-  });
+  const usedRecovery = await getDb().$transaction((tx) => useCode(session, input, now, tx));
   logger.info("staff_verified", { recovery: usedRecovery });
   return { usedRecovery };
+}
+
+// --- Another way in (ADR 0068) -----------------------------------------------------------------------------------
+
+export const countRecoveryCodes = (session: AppSession): Promise<number> =>
+  repo.countRecoveryCodes(session.user.id);
+
+/** New recovery codes for someone who can prove it is them right now; an open browser is not enough. */
+export async function renewRecoveryCodes(session: AppSession, code: string, deps: Deps = {}) {
+  await requireStaffSession(session);
+  await enforceLimit(policies.staffCodeUser, session.user.id);
+  const now = clock(deps);
+  const recoveryCodes = await getDb().$transaction(async (tx) => {
+    await useCode(session, code, now, tx);
+    await ownAudit(tx, session, "staff.recovery_codes_renewed", now);
+    return issueRecoveryCodes(session.user.id, tx);
+  });
+  return { recoveryCodes };
+}
+
+/** A secret for a new phone. Nothing is stored: the sealed copy comes back with the form, so the old phone works until then. */
+export function offerAuthenticator(session: AppSession) {
+  const secret = new Uint8Array(randomBytes(20));
+  const text = base32Encode(secret);
+  return {
+    secret: text,
+    uri: otpauthUri({ secret: text, account: session.user.email, issuer: brand.name.en }),
+    sealed: seal(PURPOSE_NEXT, secret, session.user.id),
+  };
+}
+
+function openOffer(sealed: string, userId: string): Uint8Array {
+  try {
+    return open(PURPOSE_NEXT, sealed, userId);
+  } catch {
+    throw new AppError("CONFLICT", "Start again", { details: { issue: "conflict" } });
+  }
+}
+
+/** Moves the code app to a new phone: a code the person has now, and the first one from the new phone. All of it or nothing. */
+export async function replaceAuthenticator(
+  session: AppSession,
+  input: { code: string; newCode: string; sealed: string },
+  deps: Deps = {},
+) {
+  await requireStaffSession(session);
+  await enforceLimit(policies.staffCodeUser, session.user.id);
+  const userId = session.user.id;
+  const now = clock(deps);
+  const secret = openOffer(input.sealed, userId);
+  const recoveryCodes = await getDb().$transaction(async (tx) => {
+    await useCode(session, input.code, now, tx);
+    const step = matchingStep({
+      secret,
+      code: input.newCode,
+      now,
+      lastUsedStep: null,
+      hmac: hmacSha1,
+    });
+    if (step === null)
+      throw new AppError("BAD_REQUEST", "Wrong code", {
+        details: { field: "newCode", issue: "wrong_new_code" },
+      });
+    await repo.replaceTotp(
+      userId,
+      { secret: seal(PURPOSE, secret, userId), step, sessionId: session.sessionId, now },
+      tx,
+    );
+    await ownAudit(tx, session, "staff.authenticator_replaced", now);
+    return issueRecoveryCodes(userId, tx);
+  });
+  return { recoveryCodes };
 }
 
 // --- People ------------------------------------------------------------------------------------------------------
