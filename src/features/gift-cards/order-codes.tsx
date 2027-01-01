@@ -99,6 +99,7 @@ function CodeRow({
   const [reporting, setReporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const shown = useRef<HTMLElement>(null);
+  const show = useRef<HTMLButtonElement>(null);
   const headingId = useId();
   const opened = c.viewedAt !== null || value !== null;
 
@@ -110,7 +111,17 @@ function CodeRow({
     setAsking(false);
     if (!res.data) return setError(errorText(res.serverError));
     setValue(res.data.code);
-    requestAnimationFrame(() => shown.current?.focus());
+    requestAnimationFrame(placeFocus);
+  }
+
+  /** The keyboard goes to the code when it is on the page, otherwise to the button that shows it. */
+  function placeFocus() {
+    (shown.current ?? show.current)?.focus();
+  }
+
+  function hide() {
+    setValue(null);
+    requestAnimationFrame(placeFocus);
   }
 
   async function copy() {
@@ -182,7 +193,7 @@ function CodeRow({
                 <ExternalLink aria-hidden className="size-4" />
               </a>
             ) : null}
-            <Button variant="ghost" onClick={() => setValue(null)}>
+            <Button variant="ghost" onClick={hide}>
               <EyeOff aria-hidden className="size-4" />
               {t("hide")}
             </Button>
@@ -193,6 +204,7 @@ function CodeRow({
         </>
       ) : (
         <Button
+          ref={show}
           className="self-start"
           disabled={busy}
           // Opened before: the recording was made then, so there is nothing to agree to again.
@@ -232,6 +244,10 @@ function CodeRow({
         <Dialog.Portal>
           <Dialog.Overlay className="data-[state=open]:animate-fade-in fixed inset-0 z-50 bg-black/60" />
           <Dialog.Content
+            onCloseAutoFocus={(e) => {
+              e.preventDefault();
+              placeFocus();
+            }}
             className="bg-background text-foreground rounded-panel fixed start-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto p-5 shadow-xl focus:outline-none sm:p-6 rtl:translate-x-1/2"
             data-testid="gift-code-dialog"
           >

@@ -100,6 +100,11 @@ test("a gift card is added, sold, opened, reported and replaced", async ({ page,
   const code = buyer.getByTestId("gift-code");
   await expect(code).toHaveCount(1);
   await whenHydrated(buyer.getByTestId("gift-code-show"));
+  // Closing the window without opening the code puts the keyboard back on the button.
+  await buyer.getByTestId("gift-code-show").press("Enter");
+  await expect(buyer.getByTestId("gift-code-dialog")).toBeVisible();
+  await buyer.keyboard.press("Escape");
+  await expect(buyer.getByTestId("gift-code-show")).toBeFocused();
   await buyer.getByTestId("gift-code-show").click();
   await expect(buyer.getByTestId("gift-code-dialog")).toBeVisible();
   await expect(buyer.getByTestId("gift-code-open")).toBeDisabled();
@@ -107,6 +112,7 @@ test("a gift card is added, sold, opened, reported and replaced", async ({ page,
   await buyer.getByTestId("gift-code-recording").check();
   await buyer.getByTestId("gift-code-open").click();
   await expect(buyer.getByTestId("gift-code-value")).toHaveText(codes[0]!);
+  await expect(buyer.getByTestId("gift-code-value")).toBeFocused();
   await accessible(buyer);
 
   // It does not work.
@@ -143,6 +149,8 @@ test("a gift card is added, sold, opened, reported and replaced", async ({ page,
   await expect(buyer.getByTestId("gift-code-value")).toHaveText(codes[1]!);
   await buyer.setViewportSize({ width: 320, height: 700 });
   await accessible(buyer);
+  await buyer.getByRole("button", { name: "Hide" }).press("Enter");
+  await expect(buyer.getByTestId("gift-code-show").nth(1)).toBeFocused();
   await shop.close();
 });
 
