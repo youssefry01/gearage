@@ -2,7 +2,7 @@
 
 What each milestone added, newest first. The milestones are listed in [HANDOFF.md](HANDOFF.md#2-milestones), the reasons behind a decision in the [ADRs](docs/adr).
 
-## M16 — Protection against robots (2026-12-31)
+## M16 — Protection, more products and live orders (2027-01-01)
 
 - **Order pages update by themselves:** the overview, orders and returns in the back office, and an order on its way for the customer. They never move while somebody is using them, and a Live button pauses them (ADR 0067).
 - **Sign-ups** are limited for the whole store, not only per connection, and half of the daily emails are kept for customers (ADR 0063).

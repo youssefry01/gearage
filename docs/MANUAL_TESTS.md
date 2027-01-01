@@ -25,6 +25,8 @@ Everything else (every page in both languages, both themes and ten screen sizes,
 - [ ] Cart: quantity changed, line removed, promo code applied and refused
 - [ ] Checkout: address choice, an error message, the confirmation
 - [ ] Order timeline, cancelling an order, the payment waiting page
+- [ ] An open order whose status changes: the new status is read out once, and the Live button says what it does
+- [ ] PC Builder: the Extras line says whether it is open and what it holds
 - [ ] Review stars and helpful votes, wishlist messages, notification choices, status page
 
 ## Other browsers and paper

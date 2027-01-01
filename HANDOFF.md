@@ -10,24 +10,24 @@
 
 ## 2. Milestones
 
-| Milestone | What it delivered                                                                                                                                         |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M1        | Foundations: tooling, CI, design tokens, light and dark themes, English and Arabic (right to left), header, footer, cookie choice                         |
-| M2        | Catalog schema, stock with row locks, bundles without a stock number of their own, compatibility rules, seed data                                         |
-| M3        | Listings with filters, home page, product and bundle pages                                                                                                |
-| M4        | Search in both languages with typo tolerance, compare, recently viewed                                                                                    |
-| M5        | Accounts: verification, sign-in with lockout, reset, email change with undo, devices, address book                                                        |
-| M6        | Shipping zones, cart, promo codes, Cash on Delivery checkout, order history                                                                               |
-| M7        | Card payments (Paymob) with signed webhooks, status page                                                                                                  |
-| M8        | Reviews, wishlist, stock alerts, notifications, data export and deletion, returns, refunds, invoices                                                      |
-| M9        | Back office: roles, two-step sign-in, audit log, orders, returns, refunds, stock, overview                                                                |
-| M10       | Back office catalog: products, bundles, pictures, categories, brands, tags, CSV; the PC Builder                                                           |
-| M11       | Back office for promo codes, shipping, customers, reviews, messages, content and settings; versioned legal texts                                          |
-| M12       | Trust pages: legal texts, contact, questions, branches with a map, about, newsletter; serial numbers and warranty dates                                   |
-| M13       | Hardening: security policy and headers, error reporting, hosted image storage, product feed, installable app, documentation                               |
-| M14       | New look, product pages in tabs with a gallery, reviews from customers only, pausing orders, a visitors page                                              |
-| M15       | Gift cards with encrypted codes, payment methods that can be paused, a shared cache for the catalog, questions on product pages, ready for more languages |
-| M16       | Protection against groups of robots: store-wide limits, an attack switch, cleaning up fake orders                                                         |
+| Milestone | What it delivered                                                                                                                                                                        |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1        | Foundations: tooling, CI, design tokens, light and dark themes, English and Arabic (right to left), header, footer, cookie choice                                                        |
+| M2        | Catalog schema, stock with row locks, bundles without a stock number of their own, compatibility rules, seed data                                                                        |
+| M3        | Listings with filters, home page, product and bundle pages                                                                                                                               |
+| M4        | Search in both languages with typo tolerance, compare, recently viewed                                                                                                                   |
+| M5        | Accounts: verification, sign-in with lockout, reset, email change with undo, devices, address book                                                                                       |
+| M6        | Shipping zones, cart, promo codes, Cash on Delivery checkout, order history                                                                                                              |
+| M7        | Card payments (Paymob) with signed webhooks, status page                                                                                                                                 |
+| M8        | Reviews, wishlist, stock alerts, notifications, data export and deletion, returns, refunds, invoices                                                                                     |
+| M9        | Back office: roles, two-step sign-in, audit log, orders, returns, refunds, stock, overview                                                                                               |
+| M10       | Back office catalog: products, bundles, pictures, categories, brands, tags, CSV; the PC Builder                                                                                          |
+| M11       | Back office for promo codes, shipping, customers, reviews, messages, content and settings; versioned legal texts                                                                         |
+| M12       | Trust pages: legal texts, contact, questions, branches with a map, about, newsletter; serial numbers and warranty dates                                                                  |
+| M13       | Hardening: security policy and headers, error reporting, hosted image storage, product feed, installable app, documentation                                                              |
+| M14       | New look, product pages in tabs with a gallery, reviews from customers only, pausing orders, a visitors page                                                                             |
+| M15       | Gift cards with encrypted codes, payment methods that can be paused, a shared cache for the catalog, ready for more languages                                                            |
+| M16       | Protection against groups of robots, a protected owner, fixed questions on product pages, controllers and more products, extras in the PC Builder, order pages that update by themselves |
 
 ## 3. Decisions
 
@@ -96,6 +96,7 @@ Search (ADR 0019): normalize with `domain/search-normalize` ONLY (its SQL twins 
 - A new admin page calls `requireStaff(locale, capability, path)` first, and a new admin action is a `staffAction(capability)`. A structure test fails otherwise. Capabilities live in `domain/staff.ts`.
 - Every change staff make writes an audit entry in the same transaction (`recordAudit`). Names, never secrets or whole records.
 - After a change that shoppers can see, call `refreshCatalog()` so the cached pages are rebuilt.
+- A page that should keep itself current gets `<LiveRefresh>` with a stamp read **before** its data (ADR 0067). Not on pages with a form: nobody may lose what they type.
 - Errors carry an `issue` code; its text is `Admin.errors.<issue>` in both languages.
 
 **Legal texts** (ADR 0047)
@@ -158,6 +159,6 @@ Search (ADR 0019): normalize with `domain/search-normalize` ONLY (its SQL twins 
 ## 8. Environments
 
 - Local: `.env` (from `.env.example`) with a local Postgres. Avoid a file called `.env.production`: `next build`/`start` load it.
-- Production: `npm run hosting` (`init`, `check`, `setup`, `admin`) works from `.env.hosting` (also `gift-cards`, which adds the sample cards), which is also what Vercel imports. Supabase `DATABASE_URL` = transaction pooler (6543), `DIRECT_URL` = session pooler (5432); the `db.*` address needs IPv6. `APP_URL` defaults to the Vercel domain. Only `main` deploys. `ENABLE_STYLEGUIDE` stays `0`.
+- Production: `npm run hosting` (`init`, `check`, `setup`, `admin`) works from `.env.hosting`, which is also what Vercel imports. `products`, `gift-cards` and `pictures` bring new samples to a running store and leave changed ones alone. Supabase `DATABASE_URL` = transaction pooler (6543), `DIRECT_URL` = session pooler (5432); the `db.*` address needs IPv6. `APP_URL` defaults to the Vercel domain. Only `main` deploys. `ENABLE_STYLEGUIDE` stays `0`.
 - Migrations: local `prisma migrate dev`; production **only** `prisma migrate deploy`. `prisma/guard.ts` refuses `migrate dev|reset`, `db push|seed|execute` and `studio` on any non-local host; the one exception is `npm run db:seed:demo`, which fills an empty database whose host you type.
 - `.github/workflows/cron-tick.yml` calls `/api/cron/tick` every 10 minutes. It needs the repo secrets `APP_URL` and `CRON_SECRET`; without them a run does nothing.

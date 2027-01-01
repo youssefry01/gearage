@@ -1,6 +1,6 @@
 # ADR 0047: Versioned legal texts and staff-edited content
 
-Status: accepted (2026-12-28).
+Status: accepted (2026-12-28). Extended by [ADR 0065](0065-fixed-questions-on-product-pages.md): the questions also stand on product pages.
 
 ## Decision
 

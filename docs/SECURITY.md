@@ -104,6 +104,11 @@ An email change can be undone from the old mailbox for 7 days (ADR 0027); after 
 - A gateway message can only record a refund for a payment that was received, never above what is paid and owed, once, and it never sends money (ADR 0051).
 - Refund references refuse long digit runs, so account and card numbers are not stored.
 
+## Pages that update by themselves (ADR 0067)
+
+- An open page asks only whether something changed. The answer for one order goes to its owner; anybody else gets the same 404 as for an order that does not exist. The answer about all orders needs a staff session with the second step.
+- Both are limited per connection and never cached. They carry times and states, no names or amounts.
+
 ## Invoices and credit notes (ADR 0045)
 
 - Owner only; another account's order answers 404, as an unknown one does. Pages are per request and noindex.
@@ -131,6 +136,6 @@ An email change can be undone from the old mailbox for 7 days (ADR 0027); after 
 
 ## Public forms (ADR 0047)
 
-- **Groups of robots** ([ADR 0063](adr/0063-protection-against-robots.md)): sign-ups and the emails strangers cause are limited for the whole store, unpaid orders of new customers per person, phone, amount and hour. `tests/db/bot-attack.db.test.ts` runs the attack. The host's firewall handles floods of page views.
+- **Groups of robots** ([ADR 0063](adr/0063-protection-against-robots.md)): sign-ups and the emails strangers cause are limited for the whole store, unpaid orders of new customers per person, phone, amount and hour. `tests/db/bot-attack.db.test.ts` runs the attack. The host's firewall handles floods of page views. With its free keys set, Cloudflare Turnstile also checks the sign-up form.
 - Contact and newsletter are limited per address and per connection, contain a trap field for robots, and answer the same whether an address is known or not.
 - The newsletter link's code sits in the part of the address that browsers never send, is stored only as a hash, and is used on a press, not on opening.

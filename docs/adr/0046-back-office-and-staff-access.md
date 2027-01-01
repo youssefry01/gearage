@@ -1,6 +1,6 @@
 # ADR 0046: Back office and staff access
 
-Status: accepted (2026-12-28).
+Status: accepted (2026-12-28). Extended by [ADR 0064](0064-store-owner.md): one administrator is the owner, and only the owner manages administrators.
 
 ## Context
 

@@ -33,6 +33,7 @@ npm run db:seed        # safe to run as often as you like
 | `data/categories.ts`                 | The category tree (3 levels, 8 top-level).                                                |
 | `data/brands.ts`, `data/tags.ts`     | Brands and editorial tags.                                                                |
 | `data/catalog/*.ts`                  | One file per product family: its **spec definitions** and its **products** (en + ar).     |
+| `data/descriptions.ts`               | Long descriptions, in both languages.                                                     |
 | `data/bundles.ts`                    | Six fixed-price bundles and the `pc-bundles` spec definitions.                            |
 | `data/shipping-zones.ts`             | 27 governorates in 6 zones, fees, delivery estimates, free-shipping threshold (ADR 0030). |
 | `data/promo-codes.ts`                | Sample promo codes: valid, expired, usage-limited, category-restricted.                   |
