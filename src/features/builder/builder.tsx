@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import { useId, useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/routes";
 import { productHref } from "@/domain/catalog";
@@ -81,6 +81,7 @@ export function Builder({ initial, missing }: { initial: readonly ChosenPart[]; 
   const queryClient = useQueryClient();
   const [parts, setParts] = useState<ChosenPart[]>([...initial]);
   const [picking, setPicking] = useState<BuilderRole | null>(null);
+  const opener = useRef<{ button: HTMLElement; row: HTMLElement | null } | null>(null);
   const [message, setMessage] = useState<{
     tone: "good" | "bad";
     text: string;
@@ -109,6 +110,19 @@ export function Builder({ initial, missing }: { initial: readonly ChosenPart[]; 
     const kept = maxProducts(part.role) === 1 ? parts.filter((p) => p.role !== part.role) : parts;
     change([...kept, { ...part, quantity: 1 }]);
     setPicking(null);
+  };
+  const openPicker = (role: BuilderRole, button: HTMLElement) => {
+    opener.current = { button, row: button.closest("li") };
+    setPicking(role);
+  };
+  /** Back to the button that opened the list, or to the part just added when the role is full and the button is gone. */
+  const returnFocus = (e: Event) => {
+    e.preventDefault();
+    const from = opener.current;
+    const target = from?.button.isConnected
+      ? from.button
+      : [...(from?.row?.querySelectorAll("a") ?? [])].at(-1);
+    target?.focus({ preventScroll: true });
   };
   const share = async () => {
     try {
@@ -184,7 +198,7 @@ export function Builder({ initial, missing }: { initial: readonly ChosenPart[]; 
             (chosen.length === 1 && maxProducts(role) === 1) ? (
               <Button
                 variant="secondary"
-                onClick={() => setPicking(role)}
+                onClick={(e) => openPicker(role, e.currentTarget)}
                 data-testid={`pick-${role}`}
               >
                 {chosen.length === 0 || maxProducts(role) > 1 ? (
@@ -388,6 +402,7 @@ export function Builder({ initial, missing }: { initial: readonly ChosenPart[]; 
           taken={parts.map((p) => p.slug)}
           onPick={pick}
           onClose={() => setPicking(null)}
+          onClosed={returnFocus}
         />
       ) : null}
     </div>

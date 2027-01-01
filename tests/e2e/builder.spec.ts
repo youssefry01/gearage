@@ -11,7 +11,23 @@ test("PC Builder: offers parts that fit, warns when one is forced, and fills the
     await page.getByTestId(`pick-${role}`).click();
     await page.getByTestId("part-option").first().getByRole("button").click();
     await expect(page.getByTestId("part-picker")).toBeHidden();
+    await expect(page.getByTestId(`pick-${role}`)).toBeFocused();
   }
+  // Closing the list without a choice puts the keyboard back too.
+  const storage = page.getByTestId("pick-storage");
+  await storage.press("Enter");
+  await expect(page.getByTestId("part-picker")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(storage).toBeFocused();
+  // With the last drive that is allowed the button goes away, so the keyboard goes to that drive.
+  const drives = page.getByTestId("role-storage").getByTestId("chosen-part");
+  for (let n = 1; n <= 3; n++) {
+    await storage.click();
+    await page.getByTestId("part-option").first().getByRole("button").click();
+    await expect(drives).toHaveCount(n);
+  }
+  await expect(storage).toHaveCount(0);
+  await expect(drives.last().getByRole("link")).toBeFocused();
   const status = page.getByTestId("build-status");
   await expect(status).toHaveAttribute("data-status", /ok|notes/);
   await expect(page).toHaveURL(/cpu=[a-z0-9-]+&motherboard=[a-z0-9-]+&ram=[a-z0-9-]+/);
@@ -28,13 +44,13 @@ test("PC Builder: offers parts that fit, warns when one is forced, and fills the
   await expect(status.getByRole("listitem").first()).toBeVisible();
 
   await page.reload(); // the address holds the build
-  await expect(page.getByTestId("chosen-part")).toHaveCount(3);
+  await expect(page.getByTestId("chosen-part")).toHaveCount(6);
   const add = page.getByTestId("build-add");
   await whenHydrated(add);
   await add.click();
   await expect(page.getByText("All parts are in your cart.")).toBeVisible();
   await page.goto("/en/cart");
-  await expect(page.getByTestId("cart-line")).toHaveCount(3);
+  await expect(page.getByTestId("cart-line")).toHaveCount(6);
 });
 
 test("a shared link that names a missing part says so and keeps the rest", async ({ page }) => {

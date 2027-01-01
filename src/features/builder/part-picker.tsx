@@ -24,12 +24,15 @@ export function PartPicker({
   taken,
   onPick,
   onClose,
+  onClosed,
 }: {
   role: BuilderRole;
   others: readonly BuildPart[];
   taken: readonly string[];
   onPick: (part: BuilderPart) => void;
   onClose: () => void;
+  /** The list is gone: the place to put the keyboard back. */
+  onClosed: (e: Event) => void;
 }) {
   const t = useTranslations("Builder");
   const compat = useTranslations("Compatibility");
@@ -83,6 +86,7 @@ export function PartPicker({
       <Dialog.Portal>
         <Dialog.Overlay className="data-[state=open]:animate-fade-in fixed inset-0 z-50 bg-black/60" />
         <Dialog.Content
+          onCloseAutoFocus={onClosed}
           className="bg-background text-foreground data-[state=open]:animate-drawer-in fixed inset-y-0 start-0 z-50 flex w-[min(40rem,100vw)] flex-col shadow-xl focus:outline-none"
           data-testid="part-picker"
         >
