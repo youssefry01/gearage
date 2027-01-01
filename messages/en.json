@@ -7,7 +7,11 @@
     "themeDark": "Dark",
     "themeSystem": "System",
     "backToHome": "Back to home",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "live": "Live",
+    "livePaused": "Paused",
+    "livePause": "Updates by itself. Pause",
+    "liveResume": "Update by itself again"
   },
   "Home": {
     "heroTitle": "Everything for your next PC build",
@@ -1177,7 +1181,8 @@
       "warrantyUntil": "Under warranty until {date}",
       "warrantyOver": "Warranty ended {date}",
       "serialNumbers": "Serial number:",
-      "warrantyHelp": "Something wrong? Get warranty help"
+      "warrantyHelp": "Something wrong? Get warranty help",
+      "statusNow": "Order status: {status}"
     },
     "overview": {
       "profileTitle": "Profile",

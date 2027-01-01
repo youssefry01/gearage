@@ -8,8 +8,10 @@ import { requireStaff } from "@/features/admin/require-staff";
 import { ORDER_TONE, PAYMENT_TONE } from "@/features/admin/tones";
 import { FilterBar, FilterSelect, pageHref, ViewTabs } from "@/features/admin/ui/filters";
 import { Badge, Cell, DataTable, EmptyState, PageHeader, rowLink } from "@/features/admin/ui/kit";
+import { LiveRefresh } from "@/features/live/live-refresh";
 import { Link } from "@/i18n/navigation";
 import { formatDateTime } from "@/lib/format-datetime";
+import { getOrdersStamp } from "@/server/services/live.service";
 import { listAdminOrders, type RawQuery } from "@/server/services/admin-order.service";
 
 export const dynamic = "force-dynamic";
@@ -17,12 +19,14 @@ type Props = { params: Promise<{ locale: string }>; searchParams: Promise<RawQue
 
 export default async function OrdersPage({ params, searchParams }: Props) {
   const { locale } = await requireStaff((await params).locale, "orders", adminRoutes.orders);
+  const stamp = await getOrdersStamp();
   const { filter, rows, total, page, pages, counts } = await listAdminOrders(await searchParams);
-  const [t, c, st, ps] = await Promise.all([
+  const [t, c, st, ps, o] = await Promise.all([
     getTranslations({ locale, namespace: "Admin.orders" }),
     getTranslations({ locale, namespace: "Admin.common" }),
     getTranslations({ locale, namespace: "Admin.orderStatus" }),
     getTranslations({ locale, namespace: "Admin.paymentStatus" }),
+    getTranslations({ locale, namespace: "Admin.overview" }),
   ]);
   const all = Object.values(counts).reduce((a, b) => a + (b ?? 0), 0);
   const query = { q: filter.q, status: filter.status, payment: filter.payment };
@@ -78,7 +82,17 @@ export default async function OrdersPage({ params, searchParams }: Props) {
   );
   return (
     <>
-      <PageHeader title={t("title")} description={c("results", { count: total })} />
+      <PageHeader
+        title={t("title")}
+        description={c("results", { count: total })}
+        actions={
+          <LiveRefresh
+            url="/api/admin/changes"
+            stamp={stamp}
+            summary={o("newOrders", { count: counts.PENDING ?? 0 })}
+          />
+        }
+      />
       <ViewTabs
         label={t("status")}
         items={[

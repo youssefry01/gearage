@@ -7,7 +7,11 @@
     "themeDark": "داكن",
     "themeSystem": "حسب النظام",
     "backToHome": "العودة إلى الرئيسية",
-    "tryAgain": "حاول مرة أخرى"
+    "tryAgain": "حاول مرة أخرى",
+    "live": "مباشر",
+    "livePaused": "متوقف",
+    "livePause": "تتحدث الصفحة تلقائيًا. إيقاف مؤقت",
+    "liveResume": "استئناف التحديث التلقائي"
   },
   "Home": {
     "heroTitle": "كل ما تحتاجه لتجميع جهازك القادم",
@@ -1177,7 +1181,8 @@
       "warrantyUntil": "تحت الضمان حتى {date}",
       "warrantyOver": "انتهى الضمان في {date}",
       "serialNumbers": "الرقم التسلسلي:",
-      "warrantyHelp": "هناك مشكلة؟ اطلب خدمة الضمان"
+      "warrantyHelp": "هناك مشكلة؟ اطلب خدمة الضمان",
+      "statusNow": "حالة الطلب: {status}"
     },
     "overview": {
       "profileTitle": "الملف الشخصي",

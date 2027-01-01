@@ -1,6 +1,6 @@
 # Arabic copy that needs native review
 
-3431 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
+3436 Arabic strings are drafts that a native copywriter has not reviewed yet. Review tone, terminology (Egyptian retail wording, for
 example the category names) and plural forms. Brand and model names left in Latin (AMD Ryzen, DDR5, ...) are not listed.
 One native-review pass is planned before launch.
 
@@ -21,6 +21,10 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Common.themeSystem | System | حسب النظام |
 | messages: Common.backToHome | Back to home | العودة إلى الرئيسية |
 | messages: Common.tryAgain | Try again | حاول مرة أخرى |
+| messages: Common.live | Live | مباشر |
+| messages: Common.livePaused | Paused | متوقف |
+| messages: Common.livePause | Updates by itself. Pause | تتحدث الصفحة تلقائيًا. إيقاف مؤقت |
+| messages: Common.liveResume | Update by itself again | استئناف التحديث التلقائي |
 | messages: Home.heroTitle | Everything for your next PC build | كل ما تحتاجه لتجميع جهازك القادم |
 | messages: Home.heroLead | Browse CPUs, graphics cards, motherboards, memory, storage and more, or start from a curated bundle of parts. | تصفّح المعالجات وكروت الشاشة واللوحات الأم والذاكرة ووحدات التخزين وغيرها، أو ابدأ من حزمة قطع مختارة. |
 | messages: Home.ctaCategories | Shop by category | تسوّق حسب الفئة |
@@ -1004,6 +1008,7 @@ run `npm run i18n:review` after adding strings (CI runs `npm run i18n:review:che
 | messages: Account.orderDetail.warrantyOver | Warranty ended {date} | انتهى الضمان في {date} |
 | messages: Account.orderDetail.serialNumbers | Serial number: | الرقم التسلسلي: |
 | messages: Account.orderDetail.warrantyHelp | Something wrong? Get warranty help | هناك مشكلة؟ اطلب خدمة الضمان |
+| messages: Account.orderDetail.statusNow | Order status: {status} | حالة الطلب: {status} |
 | messages: Account.overview.profileTitle | Profile | الملف الشخصي |
 | messages: Account.overview.profileBody | Your name, mobile number, date of birth and gender. | اسمك ورقم موبايلك وتاريخ ميلادك ونوعك. |
 | messages: Account.overview.profileLink | Edit profile | تعديل الملف الشخصي |

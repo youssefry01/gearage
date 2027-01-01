@@ -4,6 +4,7 @@ What each milestone added, newest first. The milestones are listed in [HANDOFF.m
 
 ## M16 — Protection against robots (2026-12-31)
 
+- **Order pages update by themselves:** the overview, orders and returns in the back office, and an order on its way for the customer. They never move while somebody is using them, and a Live button pauses them (ADR 0067).
 - **Sign-ups** are limited for the whole store, not only per connection, and half of the daily emails are kept for customers (ADR 0063).
 - **Unpaid orders** of new customers have limits: how many at a time, up to which amount, and how many in an hour for the whole store. Customers who bought before hardly notice.
 - **Under attack:** one switch in Settings. You get an email when a limit is reached.

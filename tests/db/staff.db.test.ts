@@ -12,6 +12,7 @@ vi.mock("@/server/security/rate-limit/limiter", () => ({
 }));
 vi.mock("@/server/services/after-response", () => ({ dispatchAfterResponse: () => undefined }));
 const staff = await import("@/server/services/staff.service");
+const live = await import("@/server/services/live.service");
 const work = await import("@/server/services/return-staff.service");
 const orders = await import("@/server/services/order.service");
 const payments = await import("@/server/services/payment.service");
@@ -345,6 +346,22 @@ async function order(method: "COD" | "CARD", productId: string) {
 }
 
 describe("orders in staff hands", () => {
+  it("an open page learns that its order moved on, and nobody else's page does (ADR 0067)", async () => {
+    const boss = await person("ADMIN");
+    const p = await makeProduct({ onHand: 10 });
+    const [mine, other] = [await order("COD", p.id), await order("COD", p.id)];
+    const before = await live.getOrderStamp(mine.userId, mine.orderId);
+    const others = await live.getOrderStamp(other.userId, other.orderId);
+    expect(await live.getOrderStamp(mine.userId, mine.orderId)).toBe(before);
+    await work.advanceOrder(mine.number, "CONFIRMED", { ...at(60), actor: boss.actor });
+    expect(await live.getOrderStamp(mine.userId, mine.orderId)).not.toBe(before);
+    expect(await live.getOrderStamp(other.userId, other.orderId)).toBe(others);
+    for (const id of [mine.orderId, "1' or '1'='1"])
+      await expect(live.getOrderStamp(other.userId, id)).rejects.toMatchObject({
+        code: "NOT_FOUND",
+      });
+  });
+
   it("ships with tracking, tells the shopper in their language, and records who did it", async () => {
     const boss = await person("ADMIN");
     const p = await makeProduct({ onHand: 10 });

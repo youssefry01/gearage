@@ -24,6 +24,8 @@ export const policies = {
   searchSuggest: policy("search.suggest", 120, 60, "open"),
   productCards: policy("products.cards", 60, 60, "open"),
   status: policy("status", 60, 60, "open"),
+  // Open order pages ask twice a minute whether anything changed (ADR 0067); an office shares one address.
+  changes: policy("changes", 120, 60, "open"),
   // The header asks who is signed in once per page load of anyone holding a session cookie (ADR 0028).
   accountState: policy("account.state", 120, 60, "open"),
   // View tracking (fail open: the event is dropped, the shopper never notices).

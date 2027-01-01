@@ -27,6 +27,7 @@ import { FocusedNotice } from "@/features/orders/focused-notice";
 import { OrderReturns } from "@/features/orders/order-returns";
 import { OrderStatusBadge } from "@/features/orders/order-status-badge";
 import { OrderTimeline } from "@/features/orders/order-timeline";
+import { LiveRefresh } from "@/features/live/live-refresh";
 import { PayNowButton } from "@/features/payments/pay-now-button";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -34,6 +35,7 @@ import { isAppError } from "@/lib/errors";
 import { formatDate, formatDateTime } from "@/lib/format-datetime";
 import { storeMailbox } from "@/server/services/contact.service";
 import { getOrderCodes } from "@/server/services/gift-code.service";
+import { getOrderStamp } from "@/server/services/live.service";
 import { getMyOrder } from "@/server/services/order.service";
 import { getReturnView } from "@/server/services/return.service";
 import {
@@ -73,6 +75,7 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
   const [{ locale, orderId }, query] = await Promise.all([params, searchParams]);
   if (!hasLocale(routing.locales, locale)) notFound();
   const session = await requireSession(locale, accountRoutes.order(orderId));
+  const stamp = await getOrderStamp(session.user.id, orderId).catch(() => "");
   const order = await getMyOrder(session.user.id, orderId).catch((e: unknown) => {
     if (isAppError(e) && e.code === "NOT_FOUND") return null;
     throw e;
@@ -171,6 +174,14 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
             <p className="text-small text-muted-foreground">
               {t("cancelledOn", { date: formatDate(order.cancelledAt, locale) })}
             </p>
+          ) : null}
+          {showEta ? (
+            <LiveRefresh
+              url={`/api/account/orders/${order.id}/changes`}
+              stamp={stamp}
+              summary={t("statusNow", { status: to(`status.${shown}`) })}
+              className="ms-auto"
+            />
           ) : null}
         </div>
         <CancelOrder

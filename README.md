@@ -19,7 +19,7 @@ A PC hardware store for the Egyptian market: storefront, checkout and back offic
 - **Arabic as a first-class language.** Right-to-left layout, normalized Arabic search with typo tolerance, bilingual emails and invoices. A third language is one entry and one file of translations.
 - **Built for a bad day.** 1,000 robots with a connection and a mailbox each get 30 accounts and cannot empty the stock with unpaid orders, while known customers go on shopping. A test runs that attack.
 - **Accounts that leak nothing.** Argon2id with a versioned pepper, breached-password check, progressive lockout, and the same answer whether or not an address has an account.
-- **Checked on every push.** 1,442 unit tests, 832 database tests and 1,737 end-to-end tests, including accessibility and responsive matrices in both languages.
+- **Checked on every push.** 1,444 unit tests, 834 database tests and 1,738 end-to-end tests, including accessibility and responsive matrices in both languages.
 
 ## Features
 

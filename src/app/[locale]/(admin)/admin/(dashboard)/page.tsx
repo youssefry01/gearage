@@ -11,9 +11,11 @@ import { requireStaff } from "@/features/admin/require-staff";
 import { ORDER_TONE } from "@/features/admin/tones";
 import { ViewTabs } from "@/features/admin/ui/filters";
 import { Badge, Card, PageHeader, rowLink } from "@/features/admin/ui/kit";
+import { LiveRefresh } from "@/features/live/live-refresh";
 import { Link } from "@/i18n/navigation";
 import { formatDateTime } from "@/lib/format-datetime";
 import { getOverview, RANGES, type Range } from "@/server/services/admin-overview.service";
+import { getOrdersStamp } from "@/server/services/live.service";
 import { getOrderingSettings } from "@/server/services/store-settings.service";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +28,7 @@ export default async function OverviewPage({ params, searchParams }: Props) {
   const { locale, role } = await requireStaff((await params).locale, "orders", adminRoutes.home);
   const { days: raw } = await searchParams;
   const days: Range = RANGES.find((r) => String(r) === raw) ?? 30;
+  const stamp = await getOrdersStamp();
   const [o, ordering] = await Promise.all([getOverview(days), getOrderingSettings()]);
   const t = await getTranslations({ locale, namespace: "Admin.overview" });
   const st = await getTranslations({ locale, namespace: "Admin.orderStatus" });
@@ -111,14 +114,21 @@ export default async function OverviewPage({ params, searchParams }: Props) {
       <PageHeader
         title={t("title")}
         actions={
-          <ViewTabs
-            label={t("range")}
-            items={RANGES.map((r) => ({
-              href: `${adminRoutes.home}?days=${r}`,
-              label: t("days", { days: r }),
-              active: r === days,
-            }))}
-          />
+          <>
+            <LiveRefresh
+              url="/api/admin/changes"
+              stamp={stamp}
+              summary={t("newOrders", { count: o.waiting.orders })}
+            />
+            <ViewTabs
+              label={t("range")}
+              items={RANGES.map((r) => ({
+                href: `${adminRoutes.home}?days=${r}`,
+                label: t("days", { days: r }),
+                active: r === days,
+              }))}
+            />
+          </>
         }
       />
       {ordering.paused ? (

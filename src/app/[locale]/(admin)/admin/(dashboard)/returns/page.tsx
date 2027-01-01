@@ -6,8 +6,10 @@ import { requireStaff } from "@/features/admin/require-staff";
 import { RETURN_TONE } from "@/features/admin/tones";
 import { pageHref, ViewTabs } from "@/features/admin/ui/filters";
 import { Badge, Cell, DataTable, EmptyState, PageHeader, rowLink } from "@/features/admin/ui/kit";
+import { LiveRefresh } from "@/features/live/live-refresh";
 import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/lib/format-datetime";
+import { getOrdersStamp } from "@/server/services/live.service";
 import { listAdminReturns, type RawQuery } from "@/server/services/admin-order.service";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +17,7 @@ type Props = { params: Promise<{ locale: string }>; searchParams: Promise<RawQue
 
 export default async function ReturnsPage({ params, searchParams }: Props) {
   const { locale } = await requireStaff((await params).locale, "returns", adminRoutes.returns);
+  const stamp = await getOrdersStamp();
   const { rows, total, page, pages, open } = await listAdminReturns(await searchParams);
   const t = await getTranslations({ locale, namespace: "Admin.returns" });
   const c = await getTranslations({ locale, namespace: "Admin.common" });
@@ -24,13 +27,20 @@ export default async function ReturnsPage({ params, searchParams }: Props) {
         title={t("title")}
         description={c("results", { count: total })}
         actions={
-          <ViewTabs
-            label={t("status")}
-            items={[
-              { href: adminRoutes.returns, label: t("open"), active: open },
-              { href: `${adminRoutes.returns}?view=all`, label: t("all"), active: !open },
-            ]}
-          />
+          <>
+            <LiveRefresh
+              url="/api/admin/changes"
+              stamp={stamp}
+              summary={c("results", { count: total })}
+            />
+            <ViewTabs
+              label={t("status")}
+              items={[
+                { href: adminRoutes.returns, label: t("open"), active: open },
+                { href: `${adminRoutes.returns}?view=all`, label: t("all"), active: !open },
+              ]}
+            />
+          </>
         }
       />
       {rows.length === 0 ? (
