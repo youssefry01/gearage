@@ -19,7 +19,8 @@ not the companies' official artwork; each company has rules for the use of its m
 
 **The hosted demo shows official pictures for 46 products**, from [Open Icecat](https://icecat.com/structured-data-content-users/),
 the free part of a catalogue shops take manufacturer data from. `scripts/lib/icecat.ts` lists the products and part numbers;
-the pictures themselves are **never in this repository**.
+the pictures themselves are **never in this repository**. The same goes for the screenshots in `docs/images`: take them from a
+local store with the drawings and sample orders, never from the hosted one.
 
 - `npm run hosting -- pictures` fetches all open pictures of these products (at most 12 each) with your own free account
   (`ICECAT_USERNAME` in `.env.hosting`) into the store's storage, and `npm run hosting -- pictures remove` takes them out again.

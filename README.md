@@ -8,7 +8,26 @@ A PC hardware store for the Egyptian market: storefront, checkout and back offic
 
 > **Status:** complete, tested and online as a demo. No real products are sold. The catalog is sample data: 46 products show official pictures from Open Icecat on the demo and the others drawn placeholders, and the legal texts are drafts until a lawyer has read them.
 
-**Contents:** [Highlights](#highlights) · [Features](#features) · [Stack](#stack) · [Architecture](#architecture) · [Data model](#data-model) · [Getting started](#getting-started) · [Environment variables](#environment-variables) · [Scripts](#scripts) · [Testing](#testing) · [Migrations](#migrations) · [Security](#security) · [Deployment](#deployment) · [Roadmap](#roadmap) · [Documentation](#documentation)
+**Contents:** [Screenshots](#screenshots) · [Highlights](#highlights) · [Features](#features) · [Stack](#stack) · [Architecture](#architecture) · [Data model](#data-model) · [Getting started](#getting-started) · [Environment variables](#environment-variables) · [Scripts](#scripts) · [Testing](#testing) · [Migrations](#migrations) · [Security](#security) · [Deployment](#deployment) · [Roadmap](#roadmap) · [Documentation](#documentation)
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/home.webp" alt="The home page in English, in the light theme"><br><sub>Home page</sub></td>
+    <td width="50%"><img src="docs/images/product-arabic.webp" alt="A product page in Arabic, laid out from right to left, in the dark theme"><br><sub>Product page in Arabic, right to left</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/pc-builder.webp" alt="The PC Builder warns that the processor and the memory do not fit the chosen motherboard"><br><sub>PC Builder, explaining why parts do not fit</sub></td>
+    <td width="50%"><img src="docs/images/back-office.webp" alt="The back office overview: work that is waiting, sales, orders, and a chart of sales per day"><br><sub>Back office overview</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/orders-arabic.webp" alt="The list of orders in the back office in Arabic, with the status and payment of each"><br><sub>Orders in the back office, in Arabic</sub></td>
+    <td width="50%"><img src="docs/images/phones.webp" alt="Three phone screens: the home page in English, and a product and the monitors in Arabic"><br><sub>On a phone</sub></td>
+  </tr>
+</table>
+
+Names, orders and figures are made up. The repository ships with drawings in place of product photos; the [live demo](https://gearage-store.vercel.app) shows official pictures for 46 products.
 
 ## Highlights
 
